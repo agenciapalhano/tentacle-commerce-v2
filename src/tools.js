@@ -9,7 +9,7 @@ export class ToolDenied extends Error {
   constructor(tool, reason) { super(`tool_denied:${tool}:${reason}`); this.code = 'PERMISSION_DENIED'; this.tool = tool; this.reason = reason; }
 }
 
-const WRITABLE = /^(src|test)\/[A-Za-z0-9_./-]+\.js$/;
+const DEFAULT_WRITABLE = ['^(src|test)/[A-Za-z0-9_./-]+\\.js$'];
 
 export function safeResolve(root, rel) {
   if (typeof rel !== 'string' || !rel || path.isAbsolute(rel) || rel.includes('\0')) throw new ToolDenied('path', 'INVALID_PATH');
@@ -87,7 +87,8 @@ export function makeTools({ profile, grant, task, limits, checkoutRoot, tmpDir, 
   return {
     async fs_write(rel, content) {
       gate('fs_write');
-      if (!WRITABLE.test(rel)) throw new ToolDenied('fs_write', 'PATH_NOT_WRITABLE');
+      const patterns = (profile.writable?.length || profile.team ? profile.writable : DEFAULT_WRITABLE) ?? [];
+      if (!patterns.some((p) => new RegExp(p).test(rel))) throw new ToolDenied('fs_write', 'PATH_NOT_WRITABLE');
       if (Buffer.byteLength(content) > limits.maxFileBytes) throw new ToolDenied('fs_write', 'FILE_TOO_LARGE');
       const abs = safeResolve(checkoutRoot, rel);
       fs.mkdirSync(path.dirname(abs), { recursive: true });

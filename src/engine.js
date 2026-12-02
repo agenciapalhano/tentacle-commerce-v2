@@ -38,7 +38,7 @@ export const TASK_TEMPLATE = Object.freeze([
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 
 export class Engine {
-  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true } = {}) {
+  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false } = {}) {
     this.db = db;
     this.provider = provider;
     this.handlers = handlers;
@@ -50,7 +50,7 @@ export class Engine {
     this.now = now;
     this.enforceMfa = enforceMfa;
     this.running = new Map(); // taskId -> AbortController (interrupcao imediata de chamadas em andamento)
-    this.guard = new BudgetGuard({ maxTokensPerCall: this.limits.maxTokensPerCall, maxTokensPerSession: this.limits.maxTokensPerSession });
+    this.guard = new BudgetGuard({ realProviderAuthorized, maxTokensPerCall: this.limits.maxTokensPerCall, maxTokensPerSession: this.limits.maxTokensPerSession });
   }
 
   // ---------- autorizacao + auditoria ----------
@@ -389,7 +389,7 @@ export class Engine {
       reopenCount: () => this.db.prepare("SELECT COUNT(*) c FROM transitions WHERE task_id=? AND note LIKE 'reopen%'").get(task.id).c,
       recordDelivery: (key, manifestSha) => this.db.prepare('INSERT OR IGNORE INTO deliveries(delivery_key,session_id,task_id,manifest_sha256,created_at) VALUES (?,?,?,?,?)').run(key, session.id, task.id, manifestSha, nowIso()).changes === 1,
       deliveryExists: (key) => Boolean(this.db.prepare('SELECT 1 FROM deliveries WHERE delivery_key=?').get(key)),
-      model: (role, input) => this._model({ role, input, task, taskInfo, session, ac, corr, checkCancel, nextSeq: () => (callSeq += 1) }),
+      model: (role, input, opts = {}) => this._model({ role, input, task, taskInfo, session, ac, corr, checkCancel, nextSeq: () => (callSeq += 1), schemaKey: opts.schemaKey }),
     };
     return ctx;
   }
@@ -404,7 +404,7 @@ export class Engine {
     });
   }
 
-  async _model({ role, input, task, taskInfo, session, ac, corr, checkCancel, nextSeq }) {
+  async _model({ role, input, task, taskInfo, session, ac, corr, checkCancel, nextSeq, schemaKey }) {
     checkCancel();
     const profile = PROFILES[role];
     const grant = this._grant(session.org_id);
@@ -436,11 +436,12 @@ export class Engine {
     const parse = (text) => {
       let obj;
       try { obj = JSON.parse(text); } catch { return { errors: ['saida nao e JSON valido (sem cercas de codigo)'] }; }
-      const errors = validate(SCHEMAS[profile.deliverable.schema], obj);
+      const errors = validate(SCHEMAS[schemaKey ?? profile.deliverable.schema], obj);
       return errors.length ? { errors } : { value: obj };
     };
 
     const req = buildRequest(profile, task, input);
+    if (schemaKey) req.schemaKey = schemaKey;
     if (this.provider.kind === 'simulated') req.simulationHints = JSON.parse(session.scenario);
     let res = await call(req);
     let p = parse(res.text);
