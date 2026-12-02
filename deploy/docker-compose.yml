@@ -5,6 +5,7 @@
 name: tdc-${TDC_ENV:?defina TDC_ENV (sandbox|testing|staging)}
 
 x-app: &app
+  image: tdc:${TDC_ENV}                 # tag estavel: o deploy guarda a anterior como tdc:<env>-previous para rollback
   build: { context: .., dockerfile: deploy/Dockerfile }
   restart: unless-stopped
   env_file: [ "./env/${TDC_ENV}.env" ]       # valores reais ficam FORA do Git (secret store do servidor)

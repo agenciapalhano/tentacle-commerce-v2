@@ -13,6 +13,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'docs/evidencias');
+import httpMod from 'node:http';
 const checks = [];
 const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
 
@@ -164,6 +165,22 @@ try {
   await nav('Matriz de testes'); await page.locator('.row', { hasText: 'CT-01' }).getByText('Sandbox: Desatualizado v1').waitFor();
   ok('testing-resultado-desatualizado-apos-nova-versao', true, 'pass de v1 aparece como desatualizado quando o Sandbox recebe v2');
   await shot('painel-11-testing-center.png');
+
+  // --- Execucao dos ambientes: release real, promocao, iniciar, o app responde, parar
+  a.engine.runtimeHome = (await import('node:fs')).mkdtempSync(path.join((await import('node:os')).tmpdir(), 'tdc-rt-ui-'));
+  const rtApp = "import http from 'node:http'; http.createServer((q, r) => r.end(q.url === '/healthz' ? 'ok' : 'ola do ambiente')).listen(Number(process.env.PORT), '127.0.0.1');";
+  await nav('Execução dos ambientes'); await page.locator('h1', { hasText: 'Execução dos ambientes' }).waitFor();
+  await page.selectOption('#rt-proj', tproj); await page.locator('h1', { hasText: 'Execução dos ambientes' }).waitFor();
+  await page.fill('#rl-ver', 'v2'); await page.fill('#rl-code', rtApp); await page.getByRole('button', { name: 'Criar release' }).click();
+  await page.locator('.row', { hasText: 'v2' }).first().waitFor();
+  ok('release-criada-pela-interface', a.db.prepare("SELECT COUNT(*) c FROM releases WHERE version='v2'").get().c === 1, 'release imutavel gravada');
+  await page.locator('section.rack', { hasText: 'Sandbox' }).getByRole('button', { name: 'Iniciar' }).click(); await page.locator('section.rack', { hasText: 'Sandbox' }).getByText('Rodando').waitFor({ timeout: 20000 });
+  const rtPort = a.db.prepare("SELECT port FROM runtimes WHERE environment='sandbox' AND status='running'").get().port;
+  const rtBody = await new Promise((res, rej) => httpMod.get({ host: '127.0.0.1', port: rtPort, path: '/' }, (x) => { let b = ''; x.on('data', (c) => (b += c)); x.on('end', () => res(b)); }).on('error', rej));
+  ok('ambiente-executa-de-verdade', rtBody === 'ola do ambiente', 'o app promovido respondeu na porta local do Sandbox');
+  await shot('painel-12-execucao.png');
+  await page.locator('section.rack', { hasText: 'Sandbox' }).getByRole('button', { name: 'Parar' }).click(); await page.locator('section.rack', { hasText: 'Sandbox' }).getByText('Parado').waitFor();
+  ok('ambiente-para-pela-interface', a.db.prepare("SELECT status FROM runtimes WHERE environment='sandbox'").get().status === 'stopped', 'status parado e processo encerrado');
 
   // revogacao pelo servidor com a interface aberta
   await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');

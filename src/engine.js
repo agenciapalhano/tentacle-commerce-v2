@@ -54,8 +54,9 @@ export const MAX_CORRECTIONS = 2;
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 
 export class Engine {
-  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false, vaultKey = null } = {}) {
+  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false, vaultKey = null, runtimeHome = null } = {}) {
     this.db = db;
+    this.runtimeHome = runtimeHome; // pasta de releases, dados e logs dos ambientes executaveis
     this.vaultKey = vaultKey; // chave-mestra do cofre (somente memoria; nunca persistida nem registrada)
     this.provider = provider;
     this.handlers = handlers;

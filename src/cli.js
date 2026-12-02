@@ -26,6 +26,7 @@ import { createBackup, restoreBackup } from './backup.js';
 import { totpAt } from './totp.js';
 import { registerOrg } from './center.js';
 import { useCredential } from './vault.js';
+import { reconcileRuntimes } from './runtime.js';
 const vaultRef = { engine: null }; // preenchido depois que o Engine existe (a chave do cofre so e lida na hora da chamada)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,7 +62,7 @@ function boot() {
   const num = (v, d) => (v ? Number(v) : d);
   const engine = new Engine({
     db, provider, handlers, workRoot: path.join(home, 'work'), skeletonDir: path.join(root, 'fixtures/target-skeleton'), harnessPath: path.join(root, 'scripts/acceptance-harness.mjs'),
-    vaultKey: process.env.TDC_VAULT_KEY ?? null,
+    vaultKey: process.env.TDC_VAULT_KEY ?? null, runtimeHome: path.join(home, 'runtime'),
     limits: { leaseMs: num(process.env.TDC_LEASE_MS, 30_000), maxTokensPerCall: 30_000, maxTokensPerSession: 400_000 },
     realProviderAuthorized: flag('--authorize-real-provider'),
   });
@@ -155,6 +156,7 @@ async function main() {
   } else if (cmd === 'serve') {
     const port = Number(opt('--port', '8787'));
     const origins = (process.env.TDC_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean);
+    reconcileRuntimes(engine); // apps de uma execucao anterior nao ficam marcados como rodando
     const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1', background: !flag('--no-inline-worker') });
     server.listen(port, '127.0.0.1', () => {
       console.log(`Sala de Trabalho (piloto privado) em http://127.0.0.1:${port}`);

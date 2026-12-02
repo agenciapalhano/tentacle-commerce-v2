@@ -157,6 +157,15 @@ CREATE TABLE IF NOT EXISTS test_runs(
   id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, case_id TEXT NOT NULL REFERENCES test_cases(id), environment TEXT NOT NULL CHECK(environment IN ('sandbox','testing','staging')),
   version TEXT NOT NULL, result TEXT NOT NULL CHECK(result IN ('pass','fail','blocked')), executor TEXT NOT NULL, executor_kind TEXT NOT NULL CHECK(executor_kind IN ('human','automated')),
   evidence TEXT NOT NULL, operation_id TEXT NOT NULL, at TEXT NOT NULL, UNIQUE(org_id, operation_id));
+
+-- Runtime (07-05 Sandbox, 07-06 Staging): releases imutaveis por (projeto, versao) e instancia em execucao por (projeto, ambiente).
+CREATE TABLE IF NOT EXISTS releases(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL REFERENCES projects(id), version TEXT NOT NULL, entry TEXT NOT NULL,
+  sha256 TEXT NOT NULL, files INTEGER NOT NULL, bytes INTEGER NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(project_id, version));
+CREATE TABLE IF NOT EXISTS runtimes(
+  project_id TEXT NOT NULL REFERENCES projects(id), environment TEXT NOT NULL CHECK(environment IN ('sandbox','testing','staging')),
+  version TEXT, status TEXT NOT NULL CHECK(status IN ('stopped','running','failed')), port INTEGER, pid INTEGER, started_at TEXT, stopped_at TEXT, last_error TEXT,
+  PRIMARY KEY(project_id, environment));
 `;
 
 export function openDb(file = ':memory:') {

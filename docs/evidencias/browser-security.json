@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T21:57:21.190Z",
+  "geradoEm": "2026-12-02T22:09:25.415Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -137,6 +137,21 @@
       "id": "testing-resultado-desatualizado-apos-nova-versao",
       "pass": true,
       "detail": "pass de v1 aparece como desatualizado quando o Sandbox recebe v2"
+    },
+    {
+      "id": "release-criada-pela-interface",
+      "pass": true,
+      "detail": "release imutavel gravada"
+    },
+    {
+      "id": "ambiente-executa-de-verdade",
+      "pass": true,
+      "detail": "o app promovido respondeu na porta local do Sandbox"
+    },
+    {
+      "id": "ambiente-para-pela-interface",
+      "pass": true,
+      "detail": "status parado e processo encerrado"
     },
     {
       "id": "sessao-revogada-limpa-a-interface",

@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 28 parciais · 66 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 29 parciais · 65 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -75,7 +75,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-04-08 | Biblioteca universal | ausente | - | - | P3 |
 | TDC-CAP-04-09 | Marketplace privado | ausente | - | - | P3 |
 
-## Infraestrutura (3 de 12 com alguma implementação)
+## Infraestrutura (4 de 12 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
@@ -89,7 +89,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-05-08 | Mail Center | ausente | - | - | P3 |
 | TDC-CAP-05-09 | Migration Center | ausente | - | - | P3 |
 | TDC-CAP-05-10 | Backup & Recovery | parcial | `src/backup.js` | painel, destino remoto e restauração agendada | P1 |
-| TDC-CAP-05-11 | Auto Deploy | ausente | - | aplicar deploy/ no servidor com preflight e rollback (depende de autorização) | P1 |
+| TDC-CAP-05-11 | Auto Deploy | parcial | `deploy/install.sh` | rodar no servidor real (depende de servidor e subdomínio) e integrar ao painel | P1 |
 | TDC-CAP-05-12 | AI FinOps | parcial | `src/overview.js` | orçamentos por organização/projeto na interface e alertas | P2 |
 
 ## Custódia e conhecimento (4 de 7 com alguma implementação)
@@ -112,8 +112,8 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-07-02 | Painel executivo | ausente | - | cronograma, estimativas por capacidade e previsão dinâmica | P2 |
 | TDC-CAP-07-03 | Architecture Center | ausente | - | - | P3 |
 | TDC-CAP-07-04 | Security Center | parcial | `src/audit.js` | vulnerabilidades, incidentes e políticas na interface | P1 |
-| TDC-CAP-07-05 | Sandbox | parcial | `src/registry.js` | ambiente executável real (hoje só registro e promoção) | P1 |
-| TDC-CAP-07-06 | Staging | parcial | `src/registry.js` | ambiente executável real com MFA e rollback | P1 |
+| TDC-CAP-07-05 | Sandbox | parcial | `src/runtime.js` | isolamento de rede por container, URL por subdomínio do ambiente, cotas de CPU | P1 |
+| TDC-CAP-07-06 | Staging | parcial | `src/runtime.js` | dados e banco próprios do ambiente, URL por subdomínio, janela de promoção | P1 |
 | TDC-CAP-07-07 | Testing Center | parcial | `src/testing.js` | execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados | P1 |
 | TDC-CAP-07-08 | Publish Center | ausente | - | - | P2 |
 

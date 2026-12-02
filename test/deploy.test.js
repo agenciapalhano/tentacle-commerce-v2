@@ -31,3 +31,19 @@ test('[DEP-02] retencao de backups pelo CLI: remove so os mais antigos, so dentr
   assert.deepEqual(left, ['b4', 'b5', 'sem-manifesto'], 'mantem os 2 mais novos; nada alem de backups com manifesto foi tocado');
   assert.equal(JSON.parse(r.stdout).pruned, 3);
 });
+
+test('[DEP-03] install.sh: recusa IP, ambiente invalido, env ausente e chave do cofre vazia; nunca chega ao Docker com entrada ruim', () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const run = (...a) => spawnSync('bash', [path.join(root, 'deploy/install.sh'), ...a], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(run('producao', 'a.exemplo.com').status, 0); assert.match(run('producao', 'a.exemplo.com').stderr, /sandbox, testing ou staging/);
+  assert.match(run('sandbox', '203.0.113.7').stderr, /IP nao e aceito/);
+  assert.match(run('sandbox', 'localhost').stderr, /SUBDOMINIO/);
+  assert.equal(run('sandbox', 'a.exemplo.com', '--invalida').status, 2);
+  const f = path.join(root, 'deploy/env/testing.env'); assert.ok(!fs.existsSync(f), 'o teste nao pode sobrescrever um env real');
+  assert.match(run('testing', 'a.exemplo.com', '--check').stderr, /falta deploy\/env\/testing\.env/);
+  fs.writeFileSync(f, 'TDC_VAULT_KEY=curta\n');
+  try { assert.match(run('testing', 'a.exemplo.com', '--check').stderr, /TDC_VAULT_KEY ausente ou curta/); } finally { fs.unlinkSync(f); }
+  const src = fs.readFileSync(path.join(root, 'deploy/install.sh'), 'utf8');
+  assert.ok(!/\brm\s+-/.test(src) && !/dns|cloudflare|certbot/i.test(src.replace(/#.*$/gm, '').replace(/DNS apontando/, '')), 'sem remocao em shell e sem tocar DNS');
+  assert.match(src, /-previous/); assert.match(src, /revert/);
+});

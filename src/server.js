@@ -17,6 +17,7 @@ import { authenticate, login, revokeSession, verifyMfa } from './identity.js';
 import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
+import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, runtimeLogs, rollbackRuntime } from './runtime.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
 import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
@@ -39,8 +40,8 @@ export const HSTS = 'max-age=31536000; includeSubDomains';
 // Unica lista de arquivos estaticos publicos. Nao ha source maps nem rotas de arquivo arbitrarias.
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/draft.js': ['draft.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409 };
-const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
+const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
@@ -75,9 +76,9 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
   };
   const fail = (req, res, code, corr, incidentId) => send(req, res, STATUS[code] ?? 500, { error: { code, message: MESSAGE[code] ?? MESSAGE.INTERNAL, correlation_id: corr, ...(incidentId ? { incident_id: incidentId } : {}) } });
 
-  const readBody = (req) => new Promise((resolve, reject) => {
+  const readBody = (req, max = MAX_BODY) => new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(Object.assign(new Error('too_large'), { code: 'BAD_REQUEST' })); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > max) { reject(Object.assign(new Error('too_large'), { code: 'BAD_REQUEST' })); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(Object.assign(new Error('bad_json'), { code: 'BAD_REQUEST' })); } });
     req.on('error', reject);
   });
@@ -202,6 +203,18 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && m) return send(req, res, 200, getIntegration(engine, principal, m[1]));
       m = /^\/api\/integrations\/([\w]+)\/(activate|disable)$/.exec(p);
       if (req.method === 'POST' && m) { const out = setIntegrationStatus(engine, principal, m[1], m[2] === 'activate' ? 'active' : 'disabled'); return send(req, res, 200, out); }
+      m = /^\/api\/projects\/([\w]+)\/releases$/.exec(p);
+      if (req.method === 'GET' && m) return send(req, res, 200, listReleases(engine, principal, m[1]));
+      if (req.method === 'POST' && m) { const b = await readBody(req, 2_000_000); return send(req, res, 201, createRelease(engine, principal, m[1], { version: b.version, entry: b.entry, files: b.files })); }
+      m = /^\/api\/projects\/([\w]+)\/runtime$/.exec(p);
+      if (req.method === 'GET' && m) return send(req, res, 200, runtimeStatus(engine, principal, m[1]));
+      m = /^\/api\/projects\/([\w]+)\/runtime\/(sandbox|testing|staging)\/(start|stop|rollback|logs)$/.exec(p);
+      if (m && req.method === 'GET' && m[3] === 'logs') return send(req, res, 200, runtimeLogs(engine, principal, m[1], m[2]));
+      if (m && req.method === 'POST') {
+        if (m[3] === 'start') return send(req, res, 200, await startRuntime(engine, principal, m[1], m[2]));
+        if (m[3] === 'stop') return send(req, res, 200, await stopRuntime(engine, principal, m[1], m[2]));
+        if (m[3] === 'rollback') return send(req, res, 200, await rollbackRuntime(engine, principal, m[1], m[2], req.headers['idempotency-key'] ?? `rb-${Date.now()}`));
+      }
       m = /^\/api\/projects\/([\w]+)\/tests\/matrix$/.exec(p);
       if (req.method === 'GET' && m) return send(req, res, 200, matrix(engine, principal, m[1]));
       m = /^\/api\/projects\/([\w]+)\/tests$/.exec(p);

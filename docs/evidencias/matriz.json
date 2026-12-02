@@ -1,6 +1,6 @@
 {
   "branch": "main",
-  "commit": "ddc71c4",
+  "commit": "3f7db1f",
   "provider": "simulado",
   "pass": 24,
   "failed": 0,
@@ -108,7 +108,7 @@
       "where": "src/engine.js (cancelSession, checkCancel)",
       "method": "Abort da chamada pendente; nenhuma nova chamada; historico preservado",
       "state": "PASS",
-      "ev": "1/1 teste(s) automatizados; chamada interrompida em 2 ms"
+      "ev": "1/1 teste(s) automatizados; chamada interrompida em 1 ms"
     },
     {
       "id": "SEC-14",
@@ -180,7 +180,7 @@
       "where": "src/backup.js",
       "method": "Manifesto SHA-256; integrity_check; contagens iguais; backup adulterado e destino nao vazio recusados",
       "state": "PASS",
-      "ev": "2/2 teste(s) automatizados; RPO medido 23 ms, RTO 6 ms"
+      "ev": "2/2 teste(s) automatizados; RPO medido 42 ms, RTO 11 ms"
     },
     {
       "id": "SEC-23",
@@ -257,14 +257,14 @@
   ],
   "diag": {
     "suspensao_agente_interrompe_chamada_em_ms": "1",
-    "cancelamento_interrompe_chamada_em_ms": "2",
+    "cancelamento_interrompe_chamada_em_ms": "1",
     "revogacao_sessao_efetiva_em_ms": "2",
-    "restore_rpo_ms": "23",
-    "restore_rto_ms": "6",
+    "restore_rpo_ms": "42",
+    "restore_rto_ms": "11",
     "ledger_aplicado": "4",
     "jobs_retidos": "1",
     "matriz_linhas": "33",
     "tentativa_backend": "2",
-    "sigterm_ms": "93"
+    "sigterm_ms": "88"
   }
 }

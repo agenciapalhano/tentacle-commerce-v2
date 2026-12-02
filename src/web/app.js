@@ -17,7 +17,7 @@ const DEC = { proposed: 'proposta', approved: 'aprovada por pessoa', declared_in
 
 const MENU = [
   { g: 'Gestão', items: [
-    { t: 'Painel Geral', cap: 'TDC-CAP-07-01', subs: [['overview', 'Visão geral'], ['envs', 'Ambientes']] },
+    { t: 'Painel Geral', cap: 'TDC-CAP-07-01', subs: [['overview', 'Visão geral'], ['envs', 'Ambientes'], ['runtime', 'Execução dos ambientes']] },
     { t: 'Aprovações', subs: [['approvals', 'Fila de decisões']] },
     { t: 'Segurança', cap: 'TDC-CAP-07-04', subs: [['security', 'Auditoria e alertas']] },
     { t: 'Organização', cap: 'TDC-CAP-01-04', subs: [['org', 'Dados da organização']] }] },
@@ -222,6 +222,34 @@ async function vTests() {
       h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', `/api/projects/${pid}/tests/${encodeURIComponent(rs.key.value)}/runs`, { environment: rs.env.value, result: rs.res.value, version: rs.ver.value.trim(), evidence: rs.ev.value }, { 'Idempotency-Key': `ui-${Date.now()}-${Math.random().toString(36).slice(2)}` }); rs.ev.value = ''; flash('Resultado registrado.'); }) }, 'Registrar'))] : null];
 }
 
+// ---------- Execucao dos ambientes (Sandbox/Testing/Staging executaveis) ----------
+const RT = { running: ['ok', 'Rodando'], stopped: ['idle', 'Parado'], failed: ['bad', 'Falhou'] };
+async function vRuntime() {
+  const projects = await api('GET', '/api/projects');
+  if (!projects.length) return [h('h1', {}, 'Execução dos ambientes'), h('p', { class: 'muted' }, 'Cadastre um projeto em Projetos e módulos.')];
+  const pid = S.rtProject && projects.some((p) => p.id === S.rtProject) ? S.rtProject : projects[0].id; S.rtProject = pid;
+  const [st, rels] = await Promise.all([api('GET', `/api/projects/${pid}/runtime`), api('GET', `/api/projects/${pid}/releases`)]);
+  const sel = h('select', { id: 'rt-proj', 'aria-label': 'Projeto', onchange: (e) => { S.rtProject = e.target.value; S.rtLogs = null; refresh(); } }, projects.map((p) => h('option', { value: p.id, ...(p.id === pid ? { selected: true } : {}) }, p.name)));
+  const ver = h('input', { id: 'rl-ver', type: 'text', maxlength: '40', placeholder: 'v1', 'aria-label': 'Versão da release' }); const entry = h('input', { id: 'rl-entry', type: 'text', value: 'server.mjs', 'aria-label': 'Arquivo de entrada' });
+  const code = h('textarea', { id: 'rl-code', rows: '8', spellcheck: 'false', 'aria-label': 'Código do arquivo de entrada', placeholder: 'Servidor Node que escute a porta indicada na variável PORT (em 127.0.0.1) e responda 200 em /healthz' });
+  const ctl = (env, action) => act(async () => { const r = await api('POST', `/api/projects/${pid}/runtime/${env}/${action}`, {}, action === 'rollback' ? { 'Idempotency-Key': `ui-${Date.now()}` } : {}); flash(action === 'start' ? 'Ambiente iniciado.' : action === 'stop' ? 'Ambiente parado.' : `Revertido de ${r.rolledBackFrom} para ${r.rolledBackTo}.`); });
+  const logsBlock = S.rtLogs ? [h('h2', {}, `Logs de ${ENVS[S.rtLogs.env]}`), h('pre', { class: 'panel mono', id: 'rt-logs' }, S.rtLogs.lines.join('\n') || '(sem saída ainda)')] : null;
+  return [h('h1', {}, 'Execução dos ambientes'), h('p', { class: 'lead' }, 'Cada ambiente roda a release da versão promovida, isolada: lê só a própria pasta, grava só nos próprios dados e não cria processos. Iniciar exige o aplicativo responder 200 em /healthz.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Projeto', sel)),
+    h('div', { class: 'wall' }, st.map((e) => h('section', { class: 'rack', 'aria-label': `Ambiente ${ENVS[e.environment]}` },
+      h('header', {}, h('h3', {}, ENVS[e.environment]), led(...RT[e.status])),
+      h('dl', { class: 'kv' }, h('dt', {}, 'Versão promovida'), h('dd', {}, e.placedVersion ?? 'nenhuma'), h('dt', {}, 'Em execução'), h('dd', {}, e.status === 'running' ? `${e.version}, porta local ${e.port}${e.outdated ? ' (desatualizada)' : ''}` : '-'), h('dt', {}, 'Observação'), h('dd', {}, e.error ?? '-')),
+      h('div', { class: 'actions' }, h('button', { class: 'btn primary small', disabled: !e.placedVersion, onclick: () => ctl(e.environment, 'start') }, e.status === 'running' ? 'Reiniciar' : 'Iniciar'),
+        h('button', { class: 'btn small', disabled: e.status !== 'running', onclick: () => ctl(e.environment, 'stop') }, 'Parar'),
+        h('button', { class: 'btn small', onclick: () => ctl(e.environment, 'rollback') }, 'Reverter'),
+        h('button', { class: 'btn small quiet', onclick: async () => { try { const r = await api('GET', `/api/projects/${pid}/runtime/${e.environment}/logs`); S.rtLogs = { env: e.environment, lines: r.lines }; refresh(); } catch (er) { flash(er.message); } } }, 'Ver logs'))))),
+    logsBlock,
+    h('h2', {}, 'Nova release'), h('p', { class: 'muted' }, 'Uma release é imutável: a mesma versão não pode ser publicada duas vezes. Depois de criar, promova a versão em Ambientes e inicie aqui.'),
+    h('div', { class: 'form' }, h('div', { class: 'inline' }, h('label', {}, 'Versão', ver), h('label', {}, 'Arquivo de entrada (.js ou .mjs)', entry)), h('label', {}, 'Código', code),
+      h('div', { class: 'actions' }, h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', `/api/projects/${pid}/releases`, { version: ver.value.trim(), entry: entry.value.trim(), files: { [entry.value.trim()]: code.value } }); ver.value = ''; flash('Release criada.'); }) }, 'Criar release'))),
+    h('h2', {}, 'Releases'), rels.length ? h('div', { class: 'rows' }, rels.map((r) => h('div', { class: 'row' }, h('span', { class: 'grow' }, r.version, h('small', {}, `${r.files} arquivo(s), ${r.bytes} bytes, entrada ${r.entry}`)), h('span', { class: 'mono' }, r.sha256.slice(0, 12))))) : h('p', { class: 'muted' }, 'Nenhuma release criada.')];
+}
+
 async function vWorkList() {
   const list = await api('GET', '/api/sessions');
   return [h('h1', {}, 'Work Center'), h('p', { class: 'lead' }, 'Cada trabalho percorre a equipe, com evidências e decisões visíveis.'),
@@ -307,7 +335,7 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests };
+const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime };
 async function refresh() {
   if (!S.token) return;
   try {

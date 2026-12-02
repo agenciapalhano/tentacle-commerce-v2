@@ -10,3 +10,6 @@ node_modules/
 *.key
 *.map
 dist/
+
+# valores reais dos ambientes ficam FORA do Git
+deploy/env/*.env
