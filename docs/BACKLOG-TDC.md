@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 27 parciais · 67 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 28 parciais · 66 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -104,7 +104,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-06-06 | Prompt Center | parcial | `src/team/projectpack.js` | versionamento e edição com aprovação na interface | P2 |
 | TDC-CAP-06-07 | Intranet | ausente | - | - | P3 |
 
-## Gestão e qualidade (4 de 8 com alguma implementação)
+## Gestão e qualidade (5 de 8 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-07-04 | Security Center | parcial | `src/audit.js` | vulnerabilidades, incidentes e políticas na interface | P1 |
 | TDC-CAP-07-05 | Sandbox | parcial | `src/registry.js` | ambiente executável real (hoje só registro e promoção) | P1 |
 | TDC-CAP-07-06 | Staging | parcial | `src/registry.js` | ambiente executável real com MFA e rollback | P1 |
-| TDC-CAP-07-07 | Testing Center | ausente | - | matriz por tela/ação/ambiente e execução registrada | P1 |
+| TDC-CAP-07-07 | Testing Center | parcial | `src/testing.js` | execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados | P1 |
 | TDC-CAP-07-08 | Publish Center | ausente | - | - | P2 |
 
 ## Criação (0 de 15 com alguma implementação)

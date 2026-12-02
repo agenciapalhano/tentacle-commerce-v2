@@ -579,9 +579,9 @@
     "id": "TDC-CAP-07-07",
     "family": "Gestão e qualidade",
     "name": "Testing Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "matriz por tela/ação/ambiente e execução registrada",
+    "as_is": "parcial",
+    "evidence": "src/testing.js",
+    "next_increment": "execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados",
     "priority": "P1"
   },
   {

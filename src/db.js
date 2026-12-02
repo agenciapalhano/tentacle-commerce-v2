@@ -148,6 +148,15 @@ CREATE TABLE IF NOT EXISTS integrations(
   id TEXT PRIMARY KEY, org_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, scopes TEXT NOT NULL, credential_name TEXT,
   status TEXT NOT NULL CHECK(status IN ('pending','active','disabled')), created_by TEXT NOT NULL, created_at TEXT NOT NULL, changed_at TEXT NOT NULL,
   UNIQUE(org_id, name));
+
+-- Testing Center (07-07): casos por projeto e execucoes APPEND-ONLY por ambiente/versao (historico nunca sobrescrito).
+CREATE TABLE IF NOT EXISTS test_cases(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL REFERENCES projects(id), key TEXT NOT NULL, title TEXT NOT NULL,
+  area TEXT NOT NULL, action TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(project_id, key));
+CREATE TABLE IF NOT EXISTS test_runs(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, case_id TEXT NOT NULL REFERENCES test_cases(id), environment TEXT NOT NULL CHECK(environment IN ('sandbox','testing','staging')),
+  version TEXT NOT NULL, result TEXT NOT NULL CHECK(result IN ('pass','fail','blocked')), executor TEXT NOT NULL, executor_kind TEXT NOT NULL CHECK(executor_kind IN ('human','automated')),
+  evidence TEXT NOT NULL, operation_id TEXT NOT NULL, at TEXT NOT NULL, UNIQUE(org_id, operation_id));
 `;
 
 export function openDb(file = ':memory:') {

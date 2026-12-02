@@ -27,7 +27,8 @@ const MENU = [
     { t: 'Repository Center', cap: 'TDC-CAP-06-02', subs: [['repos', 'Repositórios privados']] }] },
   { g: 'Desenvolvimento', items: [
     { t: 'Projetos e módulos', cap: 'TDC-CAP-01-05', subs: [['projects', 'Registro']] },
-    { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] }] },
+    { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] },
+    { t: 'Testing Center', cap: 'TDC-CAP-07-07', subs: [['tests', 'Matriz de testes']] }] },
   { g: 'Profissionais', items: [
     { t: 'Equipe de agentes', cap: 'TDC-CAP-03-01', subs: [['team', 'Profissionais'], ['skills', 'Skills e ferramentas']] }] },
 ];
@@ -196,6 +197,31 @@ async function vIntegrations() {
       i.status === 'active' ? h('button', { class: 'btn small', onclick: () => act(() => api('POST', `/api/integrations/${i.id}/disable`, {})) }, 'Desativar') : h('button', { class: 'btn primary small', onclick: () => act(async () => { await api('POST', `/api/integrations/${i.id}/activate`, {}); flash('Integração ativada.'); }) }, 'Ativar')))) : h('p', { class: 'muted' }, 'Nenhuma integração cadastrada.')];
 }
 
+// ---------- Testing Center ----------
+const CELL = { pass: ['ok', 'Aprovado'], fail: ['bad', 'Falhou'], blocked: ['warn', 'Bloqueado'], stale: ['warn', 'Desatualizado'], not_run: ['idle', 'Não executado'] };
+async function vTests() {
+  const projects = await api('GET', '/api/projects');
+  if (!projects.length) return [h('h1', {}, 'Testing Center'), h('p', { class: 'muted' }, 'Cadastre um projeto em Projetos e módulos para definir testes.')];
+  const pid = S.testProject && projects.some((p) => p.id === S.testProject) ? S.testProject : projects[0].id; S.testProject = pid;
+  const m = await api('GET', `/api/projects/${pid}/tests/matrix`);
+  const sel = h('select', { id: 'ts-proj', 'aria-label': 'Projeto', onchange: (e) => { S.testProject = e.target.value; refresh(); } }, projects.map((p) => h('option', { value: p.id, ...(p.id === pid ? { selected: true } : {}) }, p.name)));
+  const f = { key: h('input', { id: 'ts-key', type: 'text', maxlength: '40', placeholder: 'CT-01', 'aria-label': 'Código do caso' }), title: h('input', { id: 'ts-title', type: 'text', maxlength: '160', 'aria-label': 'Título do caso' }),
+    area: h('input', { id: 'ts-area', type: 'text', maxlength: '60', placeholder: 'Tela ou módulo', 'aria-label': 'Tela ou módulo' }), action: h('input', { id: 'ts-action', type: 'text', maxlength: '80', placeholder: 'Ação testada', 'aria-label': 'Ação testada' }) };
+  const rs = { key: h('select', { id: 'rs-key', 'aria-label': 'Caso' }, m.rows.map((r) => h('option', { value: r.key }, `${r.key}: ${r.title}`))),
+    env: h('select', { id: 'rs-env', 'aria-label': 'Ambiente' }, Object.entries(ENVS).map(([v, l]) => h('option', { value: v }, l))),
+    res: h('select', { id: 'rs-res', 'aria-label': 'Resultado' }, [['pass', 'Aprovado'], ['fail', 'Falhou'], ['blocked', 'Bloqueado']].map(([v, l]) => h('option', { value: v }, l))),
+    ver: h('input', { id: 'rs-ver', type: 'text', maxlength: '40', placeholder: 'v1', 'aria-label': 'Versão testada' }), ev: h('input', { id: 'rs-ev', type: 'text', maxlength: '400', placeholder: 'O que foi conferido', 'aria-label': 'Evidência' }) };
+  return [h('h1', {}, 'Testing Center'), h('p', { class: 'lead' }, 'Cada resultado vale só para a versão testada. Se o ambiente recebe uma versão nova, o resultado antigo aparece como desatualizado. O painel não executa testes: registra o que foi executado, com evidência.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Projeto', sel)),
+    h('div', { class: 'strip' }, Object.entries(ENVS).map(([e, l]) => { const s = m.summary[e]; return h('div', { class: `gauge${s.fail ? ' alert' : ''}` }, h('b', {}, `${s.pass}/${m.rows.length}`), h('span', {}, `${l} aprovados${s.deployedVersion ? `, versão ${s.deployedVersion}` : ', nada implantado'}${s.stale ? `, ${s.stale} desatualizado(s)` : ''}${s.fail ? `, ${s.fail} falha(s)` : ''}`)); })),
+    m.rows.length ? h('div', { class: 'rows' }, m.rows.map((r) => h('div', { class: 'row' }, h('span', { class: 'grow' }, `${r.key}: ${r.title}`, h('small', {}, `${r.area}, ${r.action}`)),
+      Object.entries(ENVS).map(([e, l]) => { const c = r.cells[e]; return h('span', { class: 'state', title: c.evidence ?? '' }, led(...CELL[c.state]).childNodes[0], `${l}: ${CELL[c.state][1]}${c.version ? ` ${c.version}` : ''}${c.executorKind === 'automated' ? ' (automático)' : ''}`); })))) : h('p', { class: 'muted' }, 'Nenhum caso definido para este projeto.'),
+    h('h2', {}, 'Definir caso'), h('div', { class: 'inline' }, h('label', {}, 'Código', f.key), h('label', {}, 'Título', f.title), h('label', {}, 'Tela ou módulo', f.area), h('label', {}, 'Ação', f.action),
+      h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', `/api/projects/${pid}/tests`, { key: f.key.value, title: f.title.value, area: f.area.value, action: f.action.value }); f.key.value = f.title.value = f.area.value = f.action.value = ''; flash('Caso definido.'); }) }, 'Definir caso')),
+    m.rows.length ? [h('h2', {}, 'Registrar resultado'), h('div', { class: 'inline' }, h('label', {}, 'Caso', rs.key), h('label', {}, 'Ambiente', rs.env), h('label', {}, 'Resultado', rs.res), h('label', {}, 'Versão', rs.ver), h('label', {}, 'Evidência', rs.ev),
+      h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', `/api/projects/${pid}/tests/${encodeURIComponent(rs.key.value)}/runs`, { environment: rs.env.value, result: rs.res.value, version: rs.ver.value.trim(), evidence: rs.ev.value }, { 'Idempotency-Key': `ui-${Date.now()}-${Math.random().toString(36).slice(2)}` }); rs.ev.value = ''; flash('Resultado registrado.'); }) }, 'Registrar'))] : null];
+}
+
 async function vWorkList() {
   const list = await api('GET', '/api/sessions');
   return [h('h1', {}, 'Work Center'), h('p', { class: 'lead' }, 'Cada trabalho percorre a equipe, com evidências e decisões visíveis.'),
@@ -281,7 +307,7 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations };
+const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests };
 async function refresh() {
   if (!S.token) return;
   try {

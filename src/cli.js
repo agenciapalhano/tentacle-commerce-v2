@@ -117,6 +117,15 @@ async function main() {
     const password = crypto.randomBytes(12).toString('base64url');
     const u = createUser(db, { id, orgId: org, roles, projects, password, synthetic: flag('--synthetic') });
     console.log(`Usuario ${u.id} criado.\nSenha (exibida uma unica vez): ${password}\nSegredo TOTP (cadastre no autenticador; exibido uma unica vez): ${u.totpSecret}`);
+  } else if (cmd === 'tests:run') {
+    // Execucao REAL da suite do repositorio; cada teste [XXX-nn] vira um resultado automatizado do projeto/ambiente informados.
+    const { spawnSync } = await import('node:child_process'); const { ingestTap } = await import('./testing.js');
+    const projectId = opt('--project'); const environment = opt('--env', 'sandbox');
+    const version = opt('--version', spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim() || 'local');
+    const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', '--test', '--test-reporter=tap', 'test/'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const out = ingestTap(engine, OWNER, { projectId, environment, version, tap: r.stdout, batch: `cli-${Date.now()}` });
+    console.log(JSON.stringify({ exit: r.status, version, environment, ...out }));
+    process.exitCode = r.status === 0 ? 0 : 1;
   } else if (cmd === 'org:add') {
     registerOrg(db, { id: opt('--id'), name: opt('--name', opt('--id')) });
     console.log(`Organizacao ${opt('--id')} registrada.`);
@@ -153,7 +162,7 @@ async function main() {
     });
     return; // mantem o processo vivo
   } else {
-    console.log('Comandos: demo | serve [--no-inline-worker] | worker | team:create | board <sessao> | approve <tarefa> | run | grant | user:add | org:add | vault:key | backup [--keep N] | restore');
+    console.log('Comandos: demo | serve [--no-inline-worker] | worker | team:create | board <sessao> | approve <tarefa> | run | grant | user:add | org:add | tests:run | vault:key | backup [--keep N] | restore');
   }
 }
 

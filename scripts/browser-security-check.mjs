@@ -149,6 +149,22 @@ try {
   await shot('painel-10-integracoes.png');
   await nav('Dados da organização'); await page.locator('h1', { hasText: 'Organização' }).waitFor(); ok('organizacao-mostra-contagens-reais', (await text()).includes('org-a') && (await text()).includes('Repositórios'), 'dados da propria organizacao');
 
+  // --- Testing Center: caso, resultado com evidencia, e resultado fica DESATUALIZADO quando o ambiente recebe versao nova
+  a.clock.t += 31_000; const ownTok = await a.login('owner-a'); await a.mfa(ownTok, 'owner-a');
+  const tproj = (await a.call('POST', '/api/projects', { token: ownTok, body: { name: 'Alvo dos testes', kind: 'project' } })).json.id;
+  await nav('Matriz de testes'); await page.locator('h1', { hasText: 'Testing Center' }).waitFor();
+  await page.selectOption('#ts-proj', tproj); await page.locator('h1', { hasText: 'Testing Center' }).waitFor();
+  await page.fill('#ts-key', 'CT-01'); await page.fill('#ts-title', 'Promover projeto ao Sandbox'); await page.fill('#ts-area', 'Ambientes'); await page.fill('#ts-action', 'Promover');
+  await page.getByRole('button', { name: 'Definir caso' }).click(); await page.locator('.row', { hasText: 'CT-01' }).waitFor();
+  await page.selectOption('#rs-res', 'pass'); await page.fill('#rs-ver', 'v1'); await page.getByRole('button', { name: 'Registrar', exact: true }).click(); await page.waitForTimeout(500);
+  ok('testing-pass-sem-evidencia-e-recusado', a.db.prepare('SELECT COUNT(*) c FROM test_runs').get().c === 0, 'a interface exibiu o erro do servidor e nada foi gravado');
+  await page.fill('#rs-ev', 'captura da promocao conferida'); await page.getByRole('button', { name: 'Registrar', exact: true }).click();
+  await page.locator('.row', { hasText: 'CT-01' }).getByText('Sandbox: Aprovado v1').waitFor();
+  const pr = await a.call('POST', `/api/projects/${tproj}/promote`, { token: ownTok, headers: { 'Idempotency-Key': 'tst-ui-1' }, body: { environment: 'sandbox', version: 'v2' } }); if (pr.status >= 300) console.log('DEBUG promote', pr.status, JSON.stringify(pr.json));
+  await nav('Matriz de testes'); await page.locator('.row', { hasText: 'CT-01' }).getByText('Sandbox: Desatualizado v1').waitFor();
+  ok('testing-resultado-desatualizado-apos-nova-versao', true, 'pass de v1 aparece como desatualizado quando o Sandbox recebe v2');
+  await shot('painel-11-testing-center.png');
+
   // revogacao pelo servidor com a interface aberta
   await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');
   a.db.prepare("UPDATE auth_sessions SET revoked_at=? WHERE user_id='owner-a'").run(Date.now());

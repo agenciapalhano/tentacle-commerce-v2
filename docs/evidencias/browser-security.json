@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T21:52:47.354Z",
+  "geradoEm": "2026-12-02T21:57:21.190Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -129,6 +129,16 @@
       "detail": "dados da propria organizacao"
     },
     {
+      "id": "testing-pass-sem-evidencia-e-recusado",
+      "pass": true,
+      "detail": "a interface exibiu o erro do servidor e nada foi gravado"
+    },
+    {
+      "id": "testing-resultado-desatualizado-apos-nova-versao",
+      "pass": true,
+      "detail": "pass de v1 aparece como desatualizado quando o Sandbox recebe v2"
+    },
+    {
       "id": "sessao-revogada-limpa-a-interface",
       "pass": true,
       "detail": "a proxima chamada recebeu 401 e a interface limpou os dados de trabalho"
@@ -136,7 +146,7 @@
     {
       "id": "erro-500-sem-vazamento-no-console-e-tela",
       "pass": true,
-      "detail": "6 mensagens de console inspecionadas"
+      "detail": "7 mensagens de console inspecionadas"
     },
     {
       "id": "sem-violacao-de-csp-nem-erro-de-pagina",

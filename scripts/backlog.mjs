@@ -60,7 +60,7 @@ const ROWS = [
   ['07-03', 'Architecture Center', A, '', '', 'P3'], ['07-04', 'Security Center', P, 'src/audit.js', 'vulnerabilidades, incidentes e políticas na interface', 'P1'],
   ['07-05', 'Sandbox', P, 'src/registry.js', 'ambiente executável real (hoje só registro e promoção)', 'P1'],
   ['07-06', 'Staging', P, 'src/registry.js', 'ambiente executável real com MFA e rollback', 'P1'],
-  ['07-07', 'Testing Center', A, '', 'matriz por tela/ação/ambiente e execução registrada', 'P1'], ['07-08', 'Publish Center', A, '', '', 'P2'],
+  ['07-07', 'Testing Center', P, 'src/testing.js', 'execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados', 'P1'], ['07-08', 'Publish Center', A, '', '', 'P2'],
   ...['Design & Creative Factory', 'Brand Studio', 'Graphic Studio', 'UI/UX Studio', 'Image Studio', 'Web Design', 'Video Studio', 'Motion Studio', '3D Studio', 'Audio Studio', 'Social Design', 'Presentation Studio', 'Campaign Studio', 'Template Studio', 'Prototype Studio'].map((n, i) => [`08-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
   ...['Site Studio', 'Commerce Studio', 'Checkout Studio', 'Theme Studio', 'Store Builder', 'Commerce App Store'].map((n, i) => [`09-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
   ...['Marketing Factory', 'Brand Center', 'Creative Studio', 'Analytics', 'SEO e conteúdo', 'CRM e relacionamento', 'Mídia e publicidade'].map((n, i) => [`10-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),

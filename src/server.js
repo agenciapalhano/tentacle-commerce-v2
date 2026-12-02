@@ -17,6 +17,7 @@ import { authenticate, login, revokeSession, verifyMfa } from './identity.js';
 import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
+import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
 import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
 
@@ -201,6 +202,13 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && m) return send(req, res, 200, getIntegration(engine, principal, m[1]));
       m = /^\/api\/integrations\/([\w]+)\/(activate|disable)$/.exec(p);
       if (req.method === 'POST' && m) { const out = setIntegrationStatus(engine, principal, m[1], m[2] === 'activate' ? 'active' : 'disabled'); return send(req, res, 200, out); }
+      m = /^\/api\/projects\/([\w]+)\/tests\/matrix$/.exec(p);
+      if (req.method === 'GET' && m) return send(req, res, 200, matrix(engine, principal, m[1]));
+      m = /^\/api\/projects\/([\w]+)\/tests$/.exec(p);
+      if (req.method === 'POST' && m) { const b = await readBody(req); return send(req, res, 201, defineCase(engine, principal, m[1], { key: b.key, title: b.title, area: b.area, action: b.action })); }
+      m = /^\/api\/projects\/([\w]+)\/tests\/([\w.\-]{2,40})\/runs$/.exec(p);
+      if (req.method === 'GET' && m) return send(req, res, 200, history(engine, principal, m[1], m[2]));
+      if (req.method === 'POST' && m) { const b = await readBody(req); const out = recordRun(engine, principal, m[1], m[2], { environment: b.environment, result: b.result, version: b.version, evidence: b.evidence }, req.headers['idempotency-key']); return send(req, res, out.replayed ? 200 : 201, out); }
       m = /^\/api\/projects\/([\w]+)$/.exec(p);
       if (req.method === 'GET' && m) return send(req, res, 200, getProject(engine, principal, m[1]));
       m = /^\/api\/projects\/([\w]+)\/promote$/.exec(p);
