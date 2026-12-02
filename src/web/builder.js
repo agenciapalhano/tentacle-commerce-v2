@@ -3,7 +3,7 @@
 (() => {
   const gjs = window.grapesjs;
   const editor = gjs.init({
-    container: '#gjs', height: '100%', width: 'auto', fromElement: false, storageManager: false, cssIcons: '', showOffsets: true,
+    container: '#gjs', height: '100%', width: 'auto', fromElement: false, storageManager: false, cssIcons: '', telemetry: false, showOffsets: true,
     panels: { defaults: [] }, undoManager: { trackSelection: false },
     blockManager: { appendTo: '#blocks' }, layerManager: { appendTo: '#layers' }, traitManager: { appendTo: '#traits' },
     styleManager: { appendTo: '#styles', sectors: [

@@ -1,6 +1,7 @@
 // Painel do Tentacle Development Center. Renderizacao SOMENTE por nos de texto (sem interpolar HTML):
 // briefing, saidas de modelo, nomes e erros sao dados nao confiaveis. Toda decisao sensivel e validada no servidor.
 import { createDraftStore } from '/draft.js';
+import { createStudio } from '/studio.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
@@ -22,7 +23,7 @@ const MENU = [
     { t: 'Segurança', cap: 'TDC-CAP-07-04', subs: [['security', 'Auditoria e alertas']] },
     { t: 'Organização', cap: 'TDC-CAP-01-04', subs: [['org', 'Dados da organização']] }] },
   { g: 'Integrações e custódia', items: [
-    { t: 'Integration Center', cap: 'TDC-CAP-04-01', subs: [['integrations', 'Conexões']] },
+    { t: 'Integration Center', cap: 'TDC-CAP-04-01', subs: [['cs-integrations', 'Catálogo'], ['integrations', 'Conexões']] },
     { t: 'Credential Engine', cap: 'TDC-CAP-04-05', subs: [['vault', 'Cofre de credenciais']] },
     { t: 'Repository Center', cap: 'TDC-CAP-06-02', subs: [['repos', 'Repositórios privados']] }] },
   { g: 'Desenvolvimento', items: [
@@ -30,7 +31,7 @@ const MENU = [
     { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] },
     { t: 'Testing Center', cap: 'TDC-CAP-07-07', subs: [['tests', 'Matriz de testes']] }] },
   { g: 'Estúdios', items: [
-    { t: 'Commerce Studio', cap: 'TDC-CAP-09-02', subs: [['commerce', 'Lojas']] }] },
+    { t: 'Commerce Studio', cap: 'TDC-CAP-09-02', subs: [['cs-home', 'Início'], ['cs-projects', 'Projetos de loja'], ['cs-editor', 'Editor visual'], ['cs-themes', 'Biblioteca de temas'], ['cs-integrations', 'Integrações'], ['commerce', 'Operação da loja (teste)']] }] },
   { g: 'Profissionais', items: [
     { t: 'Equipe de agentes', cap: 'TDC-CAP-03-01', subs: [['team', 'Profissionais'], ['skills', 'Skills e ferramentas']] }] },
 ];
@@ -93,7 +94,7 @@ function logout() {
 }
 
 // ---------- navegacao ----------
-function go(view, extra = {}) { S.view = view; Object.assign(S, extra); drawMenu(); refresh(); clearInterval(S.timer); if (['overview', 'envs', 'approvals', 'work', 'team'].includes(view)) S.timer = setInterval(refresh, 3000); }
+function go(view, extra = {}) { S.view = view; Object.assign(S, extra); clearInterval(S.timer); S.timer = null; drawMenu(); refresh(); if (['overview', 'envs', 'approvals', 'work', 'team'].includes(view)) S.timer = setInterval(refresh, 3000); }
 function drawMenu() {
   $('menu').replaceChildren(...MENU.map((g) => h('div', { class: 'group' }, h('div', { class: 'gname' }, g.g),
     g.items.map((it) => [h('div', { class: 'mi', 'aria-hidden': 'true' }, it.t), it.subs.map(([id, label]) => h('button', { class: `mi sub${S.view === id ? ' on' : ''}`, title: it.cap ?? '', onclick: () => go(id, { sessionId: id === 'work' ? null : S.sessionId }) }, label))]))));
@@ -386,7 +387,9 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
+let STUDIO = null;
 const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
+for (const k of ['cs-home', 'cs-projects', 'cs-editor', 'cs-themes', 'cs-integrations']) VIEWS[k] = () => (STUDIO ??= createStudio({ h, api, S, act, flash, go, led, time }))[k]();
 async function refresh() {
   if (!S.token) return;
   try {

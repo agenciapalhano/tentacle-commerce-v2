@@ -732,9 +732,9 @@
     "id": "TDC-CAP-09-01",
     "family": "Sites e comércio",
     "name": "Site Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "construtor visual (GrapesJS), prévia responsiva, publicação com rollback",
+    "as_is": "parcial",
+    "evidence": "src/builder.js",
+    "next_increment": "publicação em destino de teste com domínio, tags/SEO por IA (depende da chave), várias páginas e biblioteca de seções do site",
     "priority": "P1"
   },
   {
@@ -743,7 +743,7 @@
     "name": "Commerce Studio",
     "as_is": "parcial",
     "evidence": "src/commerce.js",
-    "next_increment": "conectores reais (Nuvemshop, Shopify, Mercado Pago) com conta de teste, checkout, frete, conversor de temas",
+    "next_increment": "conectores reais com conta de teste, Checkout/Product Page/Mobile Studio, App Store, aprovação visual das famílias de temas pelo proprietário",
     "priority": "P1"
   },
   {
@@ -760,17 +760,17 @@
     "family": "Sites e comércio",
     "name": "Theme Studio",
     "as_is": "parcial",
-    "evidence": "src/commerce.js",
-    "next_increment": "editor de seções/componentes e conversor Shopify para Nuvemshop",
+    "evidence": "src/themes.js",
+    "next_increment": "editor de propriedades por seção, adaptadores reais por plataforma, regressão visual, temas autorais aprovados",
     "priority": "P1"
   },
   {
     "id": "TDC-CAP-09-05",
     "family": "Sites e comércio",
     "name": "Store Builder",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/builder.js",
+    "next_increment": "páginas por rota ligadas ao tema, vitrines com dados reais da loja, publicação em destino de teste",
     "priority": "P2"
   },
   {

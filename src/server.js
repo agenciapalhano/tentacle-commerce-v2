@@ -23,7 +23,7 @@ import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
 import { createBuild, listBuilds, saveVersion, buildState, getVersion, activateVersion, rollbackBuild, BUILD_KINDS, PLATFORMS } from './builder.js';
 import { externalCatalog, adaptersInfo, componentRegistry, createTheme, listThemes, getTheme, saveThemeVersion, previewTheme, setVisualStatus, instantiateTheme, convertTheme, listConversions, PLATFORM_IDS } from './themes.js';
-import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
+import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, integrationsCatalog, registerProvider, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, 'web');
@@ -45,7 +45,9 @@ const JS = 'text/javascript; charset=utf-8';
 // Editor visual: documento proprio, CSP propria (estilos inline sao necessarios ao editor; script continua somente 'self'; sem rede).
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/studio.js': ['studio.js', JS],
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
+  '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
 const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
@@ -206,6 +208,9 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'DELETE' && m) return send(req, res, 200, revokeCredential(engine, principal, m[1]));
       if (req.method === 'GET' && p === '/api/repositories') return send(req, res, 200, listRepos(engine, principal));
       if (req.method === 'POST' && p === '/api/repositories') { const b = await readBody(req); return send(req, res, 201, registerRepo(engine, principal, { url: b.url, visibility: b.visibility, projectId: b.projectId })); }
+      if (req.method === 'GET' && p === '/api/integrations/catalog') return send(req, res, 200, integrationsCatalog(engine, principal, { category: url.searchParams.get('category') || undefined, q: url.searchParams.get('q') || undefined }));
+      m = /^\/api\/integrations\/catalog\/([a-z0-9-]{1,60})\/register$/.exec(p);
+      if (req.method === 'POST' && m) { const b = await readBody(req); return send(req, res, 201, registerProvider(engine, principal, m[1], b.credential ?? null)); }
       if (req.method === 'GET' && p === '/api/integrations') return send(req, res, 200, { kinds: INTEGRATION_KINDS, items: listIntegrations(engine, principal) });
       if (req.method === 'POST' && p === '/api/integrations') { const b = await readBody(req); return send(req, res, 201, createIntegration(engine, principal, { name: b.name, kind: b.kind, scopes: b.scopes, credential: b.credential ?? null })); }
       m = /^\/api\/integrations\/([\w]+)$/.exec(p);

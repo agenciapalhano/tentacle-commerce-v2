@@ -2,6 +2,8 @@
 // Nenhuma funcao aqui faz chamada de rede nem altera sistema externo: registram, validam e controlam ativacao.
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
+import fs from 'node:fs';
+const CATALOG = JSON.parse(fs.readFileSync(new URL('../catalog/integrations.json', import.meta.url), 'utf8'));
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 
@@ -98,4 +100,18 @@ export function setIntegrationStatus(engine, principal, id, status) {
   engine.db.prepare('UPDATE integrations SET status=?, changed_at=? WHERE id=?').run(status, nowIso(), id);
   audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: `integration.${status === 'active' ? 'activate' : 'disable'}`, resource: id, decision: 'allow', now: engine.now() });
   return { ...getIntegration(engine, principal, id), replayed: false };
+}
+
+// Catalogo canonico de provedores (R02 secao 6). "catalogado" nao e "conectado": nenhum conector de provedor externo esta implementado,
+// entao nenhum item passa de "catalogado"/"configurado" aqui. Configurar registra a intencao e a credencial no cofre; nao chama o provedor.
+export function integrationsCatalog(engine, principal, { category, q } = {}) {
+  engine._assert(principal, 'integration.read', { orgId: principal.orgId });
+  const mine = new Map(listIntegrations(engine, principal).map((i) => [i.name, i]));
+  const items = CATALOG.providers.filter((p) => (!category || p.category === category) && (!q || p.name.toLowerCase().includes(String(q).toLowerCase())))
+    .map((p) => { const i = mine.get(p.id); return { ...p, registered: Boolean(i), integrationId: i?.id ?? null, state: i ? (i.credentialReady ? 'configurado' : 'catalogado') : 'catalogado', connector: 'nao_implementado' }; });
+  return { states: CATALOG.states, categories: CATALOG.categories, items, notice: 'Nenhum conector de provedor externo esta implementado. Estados "conectado" e "operacional" exigem conector, conta de teste e evidencia; nenhum item os possui.' };
+}
+export function registerProvider(engine, principal, providerId, credential = null) {
+  const p = CATALOG.providers.find((x) => x.id === providerId); if (!p) throw bad('NOT_FOUND');
+  return createIntegration(engine, principal, { name: p.id, kind: 'custom', scopes: [], credential });
 }

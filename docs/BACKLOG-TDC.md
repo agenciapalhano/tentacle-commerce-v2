@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 31 parciais · 63 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 33 parciais · 61 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -137,15 +137,15 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-08-14 | Template Studio | ausente | - | - | P3 |
 | TDC-CAP-08-15 | Prototype Studio | ausente | - | - | P3 |
 
-## Sites e comércio (2 de 6 com alguma implementação)
+## Sites e comércio (4 de 6 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-09-01 | Site Studio | ausente | - | construtor visual (GrapesJS), prévia responsiva, publicação com rollback | P1 |
-| TDC-CAP-09-02 | Commerce Studio | parcial | `src/commerce.js` | conectores reais (Nuvemshop, Shopify, Mercado Pago) com conta de teste, checkout, frete, conversor de temas | P1 |
+| TDC-CAP-09-01 | Site Studio | parcial | `src/builder.js` | publicação em destino de teste com domínio, tags/SEO por IA (depende da chave), várias páginas e biblioteca de seções do site | P1 |
+| TDC-CAP-09-02 | Commerce Studio | parcial | `src/commerce.js` | conectores reais com conta de teste, Checkout/Product Page/Mobile Studio, App Store, aprovação visual das famílias de temas pelo proprietário | P1 |
 | TDC-CAP-09-03 | Checkout Studio | ausente | - | configuração one page/multistep/express sobre o motor de pedidos | P1 |
-| TDC-CAP-09-04 | Theme Studio | parcial | `src/commerce.js` | editor de seções/componentes e conversor Shopify para Nuvemshop | P1 |
-| TDC-CAP-09-05 | Store Builder | ausente | - | - | P2 |
+| TDC-CAP-09-04 | Theme Studio | parcial | `src/themes.js` | editor de propriedades por seção, adaptadores reais por plataforma, regressão visual, temas autorais aprovados | P1 |
+| TDC-CAP-09-05 | Store Builder | parcial | `src/builder.js` | páginas por rota ligadas ao tema, vitrines com dados reais da loja, publicação em destino de teste | P2 |
 | TDC-CAP-09-06 | Commerce App Store | ausente | - | avaliação e vínculo de apps (compre junto, cashback, upsell) | P2 |
 
 ## Critério de prioridade

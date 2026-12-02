@@ -183,7 +183,7 @@ try {
   ok('ambiente-para-pela-interface', a.db.prepare("SELECT status FROM runtimes WHERE environment='sandbox'").get().status === 'stopped', 'status parado e processo encerrado');
 
   // --- Commerce Studio: loja, produto, pedido de teste, pagamento simulado baixa estoque uma vez, tema com MFA
-  await nav('Lojas'); await page.locator('h1', { hasText: 'Commerce Studio' }).waitFor();
+  await nav('Operação da loja'); await page.locator('h1', { hasText: 'Commerce Studio' }).waitFor();
   await page.fill('#st-name', 'Loja do navegador'); await page.getByRole('button', { name: 'Criar loja' }).click(); await page.locator('#st-sel').waitFor();
   await page.getByRole('button', { name: 'Produtos', exact: true }).click();
   await page.fill('#pd-sku', 'NAV-1'); await page.fill('#pd-title', 'Caneca de teste'); await page.fill('#pd-price', '39,90'); await page.fill('#pd-stock', '5');
@@ -199,6 +199,38 @@ try {
   ok('commerce-tema-ativado-com-mfa', a.db.prepare('SELECT version v FROM theme_active').get().v === 1, 'versao 1 ativa apos confirmacao em duas etapas');
   await shot('painel-13-commerce.png');
 
+  // --- Commerce Studio construtor: abertura, projetos, biblioteca de temas, editor GrapesJS isolado, integracoes
+  await nav('Início'); await page.locator('h1', { hasText: 'O que você vai desenvolver hoje?' }).waitFor();
+  ok('studio-abertura-estilo-conversa', (await page.locator('#cs-ask').count()) === 1 && (await page.locator('.cs-card.off').count()) >= 4, 'campo de conversa e estudios ainda nao implementados marcados como tal');
+  await page.fill('#cs-ask', 'quero um tema novo para moda'); await page.keyboard.press('Enter'); await page.locator('h1', { hasText: 'Biblioteca de temas' }).waitFor();
+  await page.fill('#cs-t-name', 'Tema do navegador'); await page.getByRole('button', { name: 'Criar tema do esqueleto técnico' }).click(); await page.locator('h2', { hasText: 'Tema do navegador' }).waitFor();
+  const pv = page.frameLocator('iframe.frame').frameLocator('iframe'); await pv.getByText('Produto sintético 1').first().waitFor({ timeout: 8000 });
+  ok('tema-previa-isolada-renderiza', true, 'previa em iframe sandbox sem scripts mostra a home com produtos sinteticos');
+  await page.locator('#cs-route').selectOption('/produto'); await pv.getByRole('button', { name: 'Adicionar ao carrinho' }).waitFor({ timeout: 8000 });
+  await page.selectOption('#cs-target', 'shopify'); await page.getByRole('button', { name: 'Gerar relatório' }).click(); await page.locator('#cs-report', { hasText: 'Nenhum arquivo gerado' }).waitFor();
+  ok('conversao-externa-nao-finge', a.db.prepare("SELECT exportable e FROM conversion_jobs WHERE target='shopify'").get().e === 0, 'destino Shopify gerou relatorio e nenhum arquivo');
+  await shot('painel-14-temas.png');
+  await page.getByRole('button', { name: 'Referências por plataforma' }).click(); await page.locator('h2', { hasText: 'Referências (75)' }).waitFor();
+  await page.selectOption('#cs-plat', 'nuvemshop'); await page.locator('.row', { hasText: 'Zenit Flex' }).waitFor();
+  ok('biblioteca-referencias-por-plataforma', !(await text()).includes('Atelier Âmbar —') && (await text()).includes('Reprovados pelo proprietário'), 'referencias filtradas por plataforma; reprovados so aparecem como reprovados');
+  await nav('Catálogo'); await page.locator('h1', { hasText: 'Biblioteca de integrações' }).waitFor();
+  await page.locator('.cs-card', { hasText: 'Nuvemshop' }).first().waitFor();
+  ok('catalogo-integracoes-honesto', (await text()).includes('Conector: não implementado') && !(await text()).includes('Estado: conectado'), 'nenhum item aparece como conectado');
+  await nav('Editor visual'); await page.fill('#cs-b-name', 'Página do navegador'); await page.getByRole('button', { name: 'Criar', exact: true }).click();
+  const ed = page.frameLocator('iframe.editor'); await ed.locator('.gjs-block').first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  const blk = await ed.locator('.gjs-block', { hasText: 'Destaque principal' }).boundingBox(); const cv = await ed.locator('.gjs-frame-wrapper').boundingBox();
+  await page.mouse.move(blk.x + blk.width / 2, blk.y + blk.height / 2); await page.mouse.down(); await page.mouse.move(blk.x + blk.width / 2 + 12, blk.y + blk.height / 2 + 12); await page.waitForTimeout(150);
+  for (const [dx, dy] of [[60, 40], [140, 80], [220, 120], [230, 130]]) { await page.mouse.move(cv.x + dx, cv.y + dy, { steps: 6 }); await page.waitForTimeout(120); }
+  await page.mouse.up(); await page.waitForTimeout(600);
+  await ed.locator('#seo-toggle').click(); await ed.locator('#seo-title').fill('Página de teste'); await ed.locator('#seo-desc').fill('Descrição de teste');
+  await ed.locator('#save').click(); await page.locator('#flash', { hasText: 'Versão 1 salva' }).waitFor({ timeout: 8000 });
+  const bv = a.db.prepare('SELECT data FROM build_versions WHERE version=1').get(); const bd = JSON.parse(bv.data);
+  ok('editor-arrastar-bloco-e-salvar-versao', /Título principal da página/.test(bd.html) && bd.seo.title === 'Página de teste' && !/<script/.test(bd.html), 'bloco arrastado no GrapesJS, salvo como versao higienizada com SEO');
+  await shot('painel-15-editor.png');
+  await page.getByRole('button', { name: 'Ativar', exact: true }).click(); await mfaIfAsked(); await page.locator('.row', { hasText: 'Versão 1' }).getByText('Ativa', { exact: true }).waitFor();
+  ok('editor-ativacao-com-mfa', a.db.prepare('SELECT version v FROM build_active').get().v === 1, 'versao 1 ativa apos confirmacao em duas etapas');
+
   // revogacao pelo servidor com a interface aberta
   await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');
   a.db.prepare("UPDATE auth_sessions SET revoked_at=? WHERE user_id='owner-a'").run(Date.now());
@@ -212,7 +244,7 @@ try {
   const leaked = [...consoleMsgs, ...pageErrors, await text()].filter((m) => /SEGREDO-INTERNO|\/srv\/|engine\.js|token=|stack/i.test(m));
   ok('erro-500-sem-vazamento-no-console-e-tela', leaked.length === 0, `${consoleMsgs.length} mensagens de console inspecionadas`);
   ok('sem-violacao-de-csp-nem-erro-de-pagina', !consoleMsgs.some((m) => /Content Security Policy|Refused to/i.test(m)) && pageErrors.length === 0, 'console sem violacao de CSP; sem pageerror');
-} catch (e) { ok('execucao-sem-excecao', false, e.message.slice(0, 240)); }
+} catch (e) { ok('execucao-sem-excecao', false, e.message.slice(0, 240)); try { console.log('FLASH:', await flashText(), '| CONSOLE:', consoleMsgs.slice(-4).join(' || ').slice(0, 600)); } catch {} }
 await browser.close(); await a.close();
 fs.writeFileSync(path.join(out, 'browser-security.json'), JSON.stringify({ ambiente: 'Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos', provider: 'simulado', geradoEm: new Date().toISOString(), checks }, null, 2));
 process.exit(checks.every((c) => c.pass) ? 0 : 1);

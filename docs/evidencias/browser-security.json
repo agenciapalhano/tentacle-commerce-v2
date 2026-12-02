@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T22:17:20.864Z",
+  "geradoEm": "2026-12-02T23:43:53.031Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -165,6 +165,41 @@
     },
     {
       "id": "commerce-tema-ativado-com-mfa",
+      "pass": true,
+      "detail": "versao 1 ativa apos confirmacao em duas etapas"
+    },
+    {
+      "id": "studio-abertura-estilo-conversa",
+      "pass": true,
+      "detail": "campo de conversa e estudios ainda nao implementados marcados como tal"
+    },
+    {
+      "id": "tema-previa-isolada-renderiza",
+      "pass": true,
+      "detail": "previa em iframe sandbox sem scripts mostra a home com produtos sinteticos"
+    },
+    {
+      "id": "conversao-externa-nao-finge",
+      "pass": true,
+      "detail": "destino Shopify gerou relatorio e nenhum arquivo"
+    },
+    {
+      "id": "biblioteca-referencias-por-plataforma",
+      "pass": true,
+      "detail": "referencias filtradas por plataforma; reprovados so aparecem como reprovados"
+    },
+    {
+      "id": "catalogo-integracoes-honesto",
+      "pass": true,
+      "detail": "nenhum item aparece como conectado"
+    },
+    {
+      "id": "editor-arrastar-bloco-e-salvar-versao",
+      "pass": true,
+      "detail": "bloco arrastado no GrapesJS, salvo como versao higienizada com SEO"
+    },
+    {
+      "id": "editor-ativacao-com-mfa",
       "pass": true,
       "detail": "versao 1 ativa apos confirmacao em duas etapas"
     },

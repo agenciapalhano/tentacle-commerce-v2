@@ -8,5 +8,5 @@
     "grapes.min.css": { "sha256": "fb55e939b3349c280d68c0617dc87e56baa3eab55ea56a1855db9f5efcc7268d", "modificacao": "nenhuma" }
   },
   "uso": "construtor visual do Site Studio e do Commerce Studio; copia local, nada e carregado de CDN em tempo de execucao",
-  "configuracao_obrigatoria": "grapesjs.init({ cssIcons: '' }) para nao buscar Font Awesome na internet"
+  "configuracao_obrigatoria": "grapesjs.init({ cssIcons: '', telemetry: false }): sem Font Awesome da internet e SEM telemetria para app.grapesjs.com (a versao 0.23.9 envia telemetria por padrao; a CSP do editor com connect-src none e a segunda barreira)"
 }

@@ -1,0 +1,1049 @@
+{
+ "states": [
+  "catalogado",
+  "implementado",
+  "testado",
+  "conectado",
+  "configurado",
+  "operacional",
+  "bloqueado",
+  "expirado",
+  "revogado"
+ ],
+ "categories": [
+  {
+   "id": "plataformas",
+   "name": "Plataformas comerciais"
+  },
+  {
+   "id": "pagamentos",
+   "name": "Pagamentos"
+  },
+  {
+   "id": "logistica",
+   "name": "Logística"
+  },
+  {
+   "id": "marketplaces",
+   "name": "Marketplaces"
+  },
+  {
+   "id": "erp-fiscal",
+   "name": "ERP e fiscal"
+  },
+  {
+   "id": "marketing",
+   "name": "Marketing e analytics"
+  },
+  {
+   "id": "atendimento",
+   "name": "Atendimento e CRM"
+  },
+  {
+   "id": "email",
+   "name": "E-mail e mensagens"
+  },
+  {
+   "id": "busca",
+   "name": "Busca e catálogo"
+  },
+  {
+   "id": "conteudo",
+   "name": "Conteúdo e mídia"
+  },
+  {
+   "id": "infra",
+   "name": "Infraestrutura"
+  },
+  {
+   "id": "identidade",
+   "name": "Identidade e segurança"
+  },
+  {
+   "id": "ia",
+   "name": "Automação e IA"
+  }
+ ],
+ "providers": [
+  {
+   "id": "tentacle-commerce",
+   "name": "Tentacle Commerce",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "nuvemshop",
+   "name": "Nuvemshop",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "loja-integrada",
+   "name": "Loja Integrada",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "tray",
+   "name": "Tray",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "bagy",
+   "name": "Bagy",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "cartpanda",
+   "name": "Cartpanda",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "woocommerce",
+   "name": "WooCommerce",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "magento",
+   "name": "Magento",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "prestashop",
+   "name": "PrestaShop",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "bigcommerce",
+   "name": "BigCommerce",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "vtex",
+   "name": "VTEX",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "integre-shop",
+   "name": "Integre Shop",
+   "category": "plataformas",
+   "categoryName": "Plataformas comerciais",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Produto, variante, categoria, preço, estoque, cliente, pedido, carrinho, checkout, tema, webhook."
+  },
+  {
+   "id": "tentacle-pay",
+   "name": "Tentacle Pay",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "mercado-pago",
+   "name": "Mercado Pago",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "pagar-me",
+   "name": "Pagar.me",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "pagbank",
+   "name": "PagBank",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "asaas",
+   "name": "Asaas",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "ef",
+   "name": "Efí",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "paypal",
+   "name": "PayPal",
+   "category": "pagamentos",
+   "categoryName": "Pagamentos",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Pix, cartão, boleto, tokenização, estorno, conciliação. Nunca persistir PAN/CVV. Tarifas e KYC são externos."
+  },
+  {
+   "id": "tentacle-envios",
+   "name": "Tentacle Envios",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "correios",
+   "name": "Correios",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "melhor-envio",
+   "name": "Melhor Envio",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "frenet",
+   "name": "Frenet",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "jadlog",
+   "name": "Jadlog",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "loggi",
+   "name": "Loggi",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "manda",
+   "name": "Mandaê",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "kangu",
+   "name": "Kangu",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "viacep",
+   "name": "ViaCEP",
+   "category": "logistica",
+   "categoryName": "Logística",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "CEP, cotação, etiqueta, tracking, devolução. Frete real pode ter custo."
+  },
+  {
+   "id": "mercado-livre",
+   "name": "Mercado Livre",
+   "category": "marketplaces",
+   "categoryName": "Marketplaces",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Catálogo, anúncio, preço, estoque, pedidos. Via Hub quando previsto."
+  },
+  {
+   "id": "amazon-sp-api",
+   "name": "Amazon SP-API",
+   "category": "marketplaces",
+   "categoryName": "Marketplaces",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Catálogo, anúncio, preço, estoque, pedidos. Via Hub quando previsto."
+  },
+  {
+   "id": "shopee",
+   "name": "Shopee",
+   "category": "marketplaces",
+   "categoryName": "Marketplaces",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Catálogo, anúncio, preço, estoque, pedidos. Via Hub quando previsto."
+  },
+  {
+   "id": "magalu",
+   "name": "Magalu",
+   "category": "marketplaces",
+   "categoryName": "Marketplaces",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Catálogo, anúncio, preço, estoque, pedidos. Via Hub quando previsto."
+  },
+  {
+   "id": "aliexpress",
+   "name": "AliExpress",
+   "category": "marketplaces",
+   "categoryName": "Marketplaces",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Catálogo, anúncio, preço, estoque, pedidos. Via Hub quando previsto."
+  },
+  {
+   "id": "americanas-marketplace",
+   "name": "Americanas Marketplace",
+   "category": "marketplaces",
+   "categoryName": "Marketplaces",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Catálogo, anúncio, preço, estoque, pedidos. Via Hub quando previsto."
+  },
+  {
+   "id": "bling",
+   "name": "Bling",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "tiny-olist",
+   "name": "Tiny/Olist",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "omie",
+   "name": "Omie",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "conta-azul",
+   "name": "Conta Azul",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "totvs",
+   "name": "TOTVS",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "focus-nfe",
+   "name": "Focus NFe",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "nfe-io",
+   "name": "NFe.io",
+   "category": "erp-fiscal",
+   "categoryName": "ERP e fiscal",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Não emitir documento fiscal nem integrar certificado sem autorização."
+  },
+  {
+   "id": "google-analytics-4",
+   "name": "Google Analytics 4",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "google-tag-manager",
+   "name": "Google Tag Manager",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "google-merchant-center",
+   "name": "Google Merchant Center",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "google-search-console",
+   "name": "Google Search Console",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "meta-pixel-e-conversions-api",
+   "name": "Meta (Pixel e Conversions API)",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "tiktok",
+   "name": "TikTok",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "pinterest",
+   "name": "Pinterest",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "marketing-hub",
+   "name": "Marketing Hub",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "performark",
+   "name": "Performark",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "matomo",
+   "name": "Matomo",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "umami",
+   "name": "Umami",
+   "category": "marketing",
+   "categoryName": "Marketing e analytics",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Consentimento LGPD; não ativar campanhas."
+  },
+  {
+   "id": "chatwoot",
+   "name": "Chatwoot",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "whatsapp-business",
+   "name": "WhatsApp Business",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "e-mail-smtp",
+   "name": "E-mail (SMTP)",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "crm-pr-prio",
+   "name": "CRM próprio",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "hubspot",
+   "name": "HubSpot",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "rd-station",
+   "name": "RD Station",
+   "category": "atendimento",
+   "categoryName": "Atendimento e CRM",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "WhatsApp oficial pode cobrar mensagens."
+  },
+  {
+   "id": "nodemailer-smtp",
+   "name": "Nodemailer/SMTP",
+   "category": "email",
+   "categoryName": "E-mail e mensagens",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "SPF/DKIM/DMARC e filas."
+  },
+  {
+   "id": "mjml",
+   "name": "MJML",
+   "category": "email",
+   "categoryName": "E-mail e mensagens",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "SPF/DKIM/DMARC e filas."
+  },
+  {
+   "id": "mautic",
+   "name": "Mautic",
+   "category": "email",
+   "categoryName": "E-mail e mensagens",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "SPF/DKIM/DMARC e filas."
+  },
+  {
+   "id": "brevo",
+   "name": "Brevo",
+   "category": "email",
+   "categoryName": "E-mail e mensagens",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "SPF/DKIM/DMARC e filas."
+  },
+  {
+   "id": "amazon-ses",
+   "name": "Amazon SES",
+   "category": "email",
+   "categoryName": "E-mail e mensagens",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "SPF/DKIM/DMARC e filas."
+  },
+  {
+   "id": "twilio",
+   "name": "Twilio",
+   "category": "email",
+   "categoryName": "E-mail e mensagens",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "SPF/DKIM/DMARC e filas."
+  },
+  {
+   "id": "postgresql-full-text",
+   "name": "PostgreSQL full-text",
+   "category": "busca",
+   "categoryName": "Busca e catálogo",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Self-hosted preferido; sem serviço hospedado obrigatório."
+  },
+  {
+   "id": "meilisearch",
+   "name": "Meilisearch",
+   "category": "busca",
+   "categoryName": "Busca e catálogo",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Self-hosted preferido; sem serviço hospedado obrigatório."
+  },
+  {
+   "id": "typesense",
+   "name": "Typesense",
+   "category": "busca",
+   "categoryName": "Busca e catálogo",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Self-hosted preferido; sem serviço hospedado obrigatório."
+  },
+  {
+   "id": "opensearch",
+   "name": "OpenSearch",
+   "category": "busca",
+   "categoryName": "Busca e catálogo",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Self-hosted preferido; sem serviço hospedado obrigatório."
+  },
+  {
+   "id": "payload-cms",
+   "name": "Payload CMS",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "uppy",
+   "name": "Uppy",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "sharp",
+   "name": "Sharp",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "storage-s3-compat-vel",
+   "name": "Storage S3-compatível",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "cdn",
+   "name": "CDN",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "google-drive",
+   "name": "Google Drive",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "google-fonts-fontes-locais",
+   "name": "Google Fonts / fontes locais",
+   "category": "conteudo",
+   "categoryName": "Conteúdo e mídia",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Importar somente recursos autorizados."
+  },
+  {
+   "id": "tentacle-cloud",
+   "name": "Tentacle Cloud",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "tentacle-pages",
+   "name": "Tentacle Pages",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "dns",
+   "name": "DNS",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "tls-acme-let-s-encrypt",
+   "name": "TLS/ACME (Let's Encrypt)",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "caddy-nginx",
+   "name": "Caddy/Nginx",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "backup",
+   "name": "Backup",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "cloudflare",
+   "name": "Cloudflare",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "registro-br",
+   "name": "Registro.br",
+   "category": "infra",
+   "categoryName": "Infraestrutura",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "Domínio e infraestrutura podem custar."
+  },
+  {
+   "id": "identidade-existente",
+   "name": "Identidade existente",
+   "category": "identidade",
+   "categoryName": "Identidade e segurança",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "LGPD, MFA, RBAC, vault."
+  },
+  {
+   "id": "keycloak",
+   "name": "Keycloak",
+   "category": "identidade",
+   "categoryName": "Identidade e segurança",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "LGPD, MFA, RBAC, vault."
+  },
+  {
+   "id": "google-oauth-oidc",
+   "name": "Google OAuth/OIDC",
+   "category": "identidade",
+   "categoryName": "Identidade e segurança",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "LGPD, MFA, RBAC, vault."
+  },
+  {
+   "id": "antifraude-do-psp",
+   "name": "Antifraude do PSP",
+   "category": "identidade",
+   "categoryName": "Identidade e segurança",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "LGPD, MFA, RBAC, vault."
+  },
+  {
+   "id": "clearsale",
+   "name": "ClearSale",
+   "category": "identidade",
+   "categoryName": "Identidade e segurança",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "LGPD, MFA, RBAC, vault."
+  },
+  {
+   "id": "konduto",
+   "name": "Konduto",
+   "category": "identidade",
+   "categoryName": "Identidade e segurança",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "LGPD, MFA, RBAC, vault."
+  },
+  {
+   "id": "ai-orchestrator",
+   "name": "AI Orchestrator",
+   "category": "ia",
+   "categoryName": "Automação e IA",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "APIs de IA comerciais desativadas por padrão; sem fallback pago."
+  },
+  {
+   "id": "ollama-modelo-local",
+   "name": "Ollama (modelo local)",
+   "category": "ia",
+   "categoryName": "Automação e IA",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "APIs de IA comerciais desativadas por padrão; sem fallback pago."
+  },
+  {
+   "id": "openrouter-modelos-gratuitos",
+   "name": "OpenRouter (modelos gratuitos)",
+   "category": "ia",
+   "categoryName": "Automação e IA",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "APIs de IA comerciais desativadas por padrão; sem fallback pago."
+  },
+  {
+   "id": "agent-factory",
+   "name": "Agent Factory",
+   "category": "ia",
+   "categoryName": "Automação e IA",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "APIs de IA comerciais desativadas por padrão; sem fallback pago."
+  },
+  {
+   "id": "n8n-avaliar-licen-a",
+   "name": "n8n (avaliar licença)",
+   "category": "ia",
+   "categoryName": "Automação e IA",
+   "state": "catalogado",
+   "logo": "pendente (direitos de uso nao confirmados)",
+   "cost": "a_confirmar",
+   "note": "APIs de IA comerciais desativadas por padrão; sem fallback pago."
+  }
+ ]
+}
