@@ -18,6 +18,7 @@ import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
 import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, runtimeLogs, rollbackRuntime } from './runtime.js';
+import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
 import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
@@ -203,6 +204,29 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && m) return send(req, res, 200, getIntegration(engine, principal, m[1]));
       m = /^\/api\/integrations\/([\w]+)\/(activate|disable)$/.exec(p);
       if (req.method === 'POST' && m) { const out = setIntegrationStatus(engine, principal, m[1], m[2] === 'activate' ? 'active' : 'disabled'); return send(req, res, 200, out); }
+      // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
+      if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
+      if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency })); }
+      m = /^\/api\/stores\/([\w]+)\/(products|orders|stock|theme)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
+      if (m) {
+        const [, sid, area, a1, a2, a3] = m;
+        if (area === 'products') {
+          if (!a1) { if (req.method === 'GET') return send(req, res, 200, listProducts(engine, principal, sid, { q: url.searchParams.get('q') ?? '', category: url.searchParams.get('category') ?? '' })); if (req.method === 'POST') return send(req, res, 201, createProduct(engine, principal, sid, await readBody(req))); }
+          else if (a1 === 'import' && !a2 && req.method === 'POST') { const b = await readBody(req, 2_000_000); return send(req, res, 200, importProducts(engine, principal, sid, b.rows)); }
+          else if (!a2) { if (req.method === 'GET') return send(req, res, 200, getProduct(engine, principal, sid, a1)); if (req.method === 'PUT') return send(req, res, 200, updateProduct(engine, principal, sid, a1, await readBody(req))); }
+          else if (a2 === 'ai-draft' && !a3 && req.method === 'POST') return send(req, res, 200, proposeAiDraft(engine, principal, sid, a1, await readBody(req)));
+          else if (a2 === 'ai-draft' && a3 === 'review' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, reviewAiDraft(engine, principal, sid, a1, b.decision)); }
+        } else if (area === 'stock' && !a1 && req.method === 'POST') { const b = await readBody(req); const out = adjustStock(engine, principal, sid, { sku: b.sku, delta: b.delta, eventId: req.headers['idempotency-key'] ?? b.eventId, reason: b.reason }); return send(req, res, out.replayed ? 200 : 201, out); }
+        else if (area === 'orders') {
+          if (!a1) { if (req.method === 'GET') return send(req, res, 200, listOrders(engine, principal, sid)); if (req.method === 'POST') { const b = await readBody(req); const out = createOrder(engine, principal, sid, { items: b.items }, req.headers['idempotency-key']); return send(req, res, out.replayed ? 200 : 201, out); } }
+          else if (a2 === 'payment-events' && req.method === 'POST') { const b = await readBody(req); const out = paymentEvent(engine, principal, sid, a1, { eventId: req.headers['idempotency-key'] ?? b.eventId, kind: b.kind }); return send(req, res, out.replayed ? 200 : 201, out); }
+        } else if (area === 'theme') {
+          if (!a1) { if (req.method === 'GET') return send(req, res, 200, themeState(engine, principal, sid)); if (req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, saveTheme(engine, principal, sid, { name: b.name, sections: b.sections })); } }
+          else if (a1 === 'rollback' && req.method === 'POST') return send(req, res, 200, rollbackTheme(engine, principal, sid));
+          else if (/^\d+$/.test(a1) && !a2 && req.method === 'GET') return send(req, res, 200, themePreview(engine, principal, sid, Number(a1)));
+          else if (/^\d+$/.test(a1) && a2 === 'activate' && req.method === 'POST') return send(req, res, 200, activateTheme(engine, principal, sid, a1));
+        }
+      }
       m = /^\/api\/projects\/([\w]+)\/releases$/.exec(p);
       if (req.method === 'GET' && m) return send(req, res, 200, listReleases(engine, principal, m[1]));
       if (req.method === 'POST' && m) { const b = await readBody(req, 2_000_000); return send(req, res, 201, createRelease(engine, principal, m[1], { version: b.version, entry: b.entry, files: b.files })); }

@@ -29,6 +29,8 @@ const MENU = [
     { t: 'Projetos e módulos', cap: 'TDC-CAP-01-05', subs: [['projects', 'Registro']] },
     { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] },
     { t: 'Testing Center', cap: 'TDC-CAP-07-07', subs: [['tests', 'Matriz de testes']] }] },
+  { g: 'Estúdios', items: [
+    { t: 'Commerce Studio', cap: 'TDC-CAP-09-02', subs: [['commerce', 'Lojas']] }] },
   { g: 'Profissionais', items: [
     { t: 'Equipe de agentes', cap: 'TDC-CAP-03-01', subs: [['team', 'Profissionais'], ['skills', 'Skills e ferramentas']] }] },
 ];
@@ -250,6 +252,55 @@ async function vRuntime() {
     h('h2', {}, 'Releases'), rels.length ? h('div', { class: 'rows' }, rels.map((r) => h('div', { class: 'row' }, h('span', { class: 'grow' }, r.version, h('small', {}, `${r.files} arquivo(s), ${r.bytes} bytes, entrada ${r.entry}`)), h('span', { class: 'mono' }, r.sha256.slice(0, 12))))) : h('p', { class: 'muted' }, 'Nenhuma release criada.')];
 }
 
+// ---------- Commerce Studio ----------
+const BRL = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const ORD = { pending: ['warn', 'Aguardando pagamento'], paid: ['ok', 'Pago'], payment_failed: ['bad', 'Pagamento recusado'], blocked_stock: ['bad', 'Sem estoque'], refunded: ['idle', 'Reembolsado'], cancelled: ['idle', 'Cancelado'] };
+const idem = () => ({ 'Idempotency-Key': `ui-${Date.now()}-${Math.random().toString(36).slice(2)}` });
+async function vCommerce() {
+  const stores = await api('GET', '/api/stores');
+  const nm = h('input', { id: 'st-name', type: 'text', maxlength: '80', 'aria-label': 'Nome da loja' }); const env = h('select', { id: 'st-env', 'aria-label': 'Ambiente' }, Object.entries(ENVS).map(([v, l]) => h('option', { value: v }, l)));
+  const head = [h('h1', {}, 'Commerce Studio'), h('p', { class: 'lead' }, 'Lojas, catálogo, estoque, pedidos e tema. O pagamento é um simulador interno rotulado como tal: nenhuma cobrança real e nenhuma chamada a Mercado Pago, Nuvemshop ou Shopify.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Nova loja', nm), h('label', {}, 'Ambiente', env), h('button', { class: 'btn primary', onclick: () => act(async () => { const r = await api('POST', '/api/stores', { name: nm.value, environment: env.value }); S.store = r.id; nm.value = ''; flash('Loja criada.'); }) }, 'Criar loja'))];
+  if (!stores.length) return [...head, h('p', { class: 'muted' }, 'Nenhuma loja ainda.')];
+  const sid = S.store && stores.some((x) => x.id === S.store) ? S.store : stores[0].id; S.store = sid; const tab = S.cTab ?? 'overview'; const st = stores.find((x) => x.id === sid);
+  const sel = h('select', { id: 'st-sel', 'aria-label': 'Loja', onchange: (e) => { S.store = e.target.value; refresh(); } }, stores.map((x) => h('option', { value: x.id, ...(x.id === sid ? { selected: true } : {}) }, `${x.name} (${ENVS[x.environment]})`)));
+  const tabs = h('div', { class: 'actions' }, [['overview', 'Visão geral'], ['products', 'Produtos'], ['orders', 'Pedidos'], ['theme', 'Loja virtual e tema']].map(([id, l]) => h('button', { class: `btn small${tab === id ? ' primary' : ''}`, onclick: () => { S.cTab = id; refresh(); } }, l)));
+  let body;
+  if (tab === 'overview') body = h('div', { class: 'strip' }, [[st.products, 'produtos'], [st.orders, 'pedidos'], [BRL(st.paidCents), 'faturado (pagos)'], [st.lowStock, 'variantes com estoque baixo']].map(([v, l]) => h('div', { class: 'gauge' }, h('b', {}, v), h('span', {}, l))));
+  if (tab === 'products') {
+    const prods = await api('GET', `/api/stores/${sid}/products`);
+    const f = { sku: h('input', { id: 'pd-sku', type: 'text', maxlength: '40', 'aria-label': 'SKU' }), title: h('input', { id: 'pd-title', type: 'text', maxlength: '160', 'aria-label': 'Título' }), price: h('input', { id: 'pd-price', type: 'text', inputmode: 'decimal', placeholder: '59,90', 'aria-label': 'Preço' }), stock: h('input', { id: 'pd-stock', type: 'text', inputmode: 'numeric', value: '0', 'aria-label': 'Estoque inicial' }) };
+    const csv = h('textarea', { id: 'pd-csv', rows: '4', spellcheck: 'false', 'aria-label': 'Linhas para importar', placeholder: 'sku;título;preço;estoque (uma linha por produto)' });
+    const toCents = (v) => Math.round(Number(String(v).replace(/\./g, '').replace(',', '.')) * 100);
+    body = [h('div', { class: 'inline' }, h('label', {}, 'SKU', f.sku), h('label', {}, 'Título', f.title), h('label', {}, 'Preço (R$)', f.price), h('label', {}, 'Estoque', f.stock),
+      h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', `/api/stores/${sid}/products`, { sku: f.sku.value.trim(), title: f.title.value, priceCents: toCents(f.price.value), variants: [{ sku: f.sku.value.trim(), option: '', priceCents: toCents(f.price.value), stock: Number(f.stock.value) }] }); f.sku.value = f.title.value = f.price.value = ''; flash('Produto cadastrado.'); }) }, 'Cadastrar produto')),
+      h('details', {}, h('summary', {}, 'Importar vários produtos'), h('div', { class: 'form' }, csv, h('div', { class: 'actions' }, h('button', { class: 'btn small', onclick: () => act(async () => {
+        const rows = csv.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [sku, title, price, stock] = l.split(';').map((x) => x.trim()); return { sku, title, priceCents: toCents(price), stock: Number(stock || 0) }; });
+        const r = await api('POST', `/api/stores/${sid}/products/import`, { rows }); flash(`Importação: ${r.tally.created} criados, ${r.tally.updated} atualizados, ${r.tally.unchanged} iguais, ${r.tally.error} com erro${r.tally.error ? ` (linhas ${r.rows.filter((x) => x.result === 'error').map((x) => x.line).join(', ')})` : ''}.`); }) }, 'Importar')))),
+      prods.length ? h('div', { class: 'rows' }, prods.map((p) => h('div', { class: 'row' }, h('span', { class: 'grow' }, p.title, h('small', {}, `${p.sku}, ${BRL(p.priceCents)}${p.category ? `, ${p.category}` : ''}`)),
+        p.variants.map((v) => h('span', { class: 'state' }, led(v.stock <= 2 ? 'warn' : 'ok', '').childNodes[0], `${v.option || v.sku}: ${v.stock}`)),
+        h('button', { class: 'btn small', onclick: () => act(async () => { await api('POST', `/api/stores/${sid}/stock`, { sku: p.variants[0].sku, delta: 1, reason: 'entrada manual' }, idem()); flash('Estoque ajustado em +1.'); }) }, '+1 no estoque')))) : h('p', { class: 'muted' }, 'Nenhum produto cadastrado.')];
+  }
+  if (tab === 'orders') {
+    const [prods, orders] = await Promise.all([api('GET', `/api/stores/${sid}/products`), api('GET', `/api/stores/${sid}/orders`)]);
+    const skus = prods.flatMap((p) => p.variants.map((v) => [v.sku, `${p.title} ${v.option}`.trim()])); const sk = h('select', { id: 'od-sku', 'aria-label': 'Item' }, skus.map(([v, l]) => h('option', { value: v }, l))); const qty = h('input', { id: 'od-qty', type: 'text', value: '1', inputmode: 'numeric', 'aria-label': 'Quantidade' });
+    const ev = (o, kind, label, primary) => h('button', { class: `btn small${primary ? ' primary' : ''}`, onclick: () => act(async () => { const r = await api('POST', `/api/stores/${sid}/orders/${o.id}/payment-events`, { kind }, idem()); flash(r.note || `Pedido: ${ORD[r.status][1]}.`); }) }, label);
+    body = [h('p', { class: 'muted' }, 'Pedido de teste: crie e simule o evento do pagamento. Cada evento só tem efeito uma vez.'),
+      h('div', { class: 'inline' }, h('label', {}, 'Item', sk), h('label', {}, 'Quantidade', qty), h('button', { class: 'btn primary', disabled: !skus.length, onclick: () => act(async () => { await api('POST', `/api/stores/${sid}/orders`, { items: [{ sku: sk.value, qty: Number(qty.value) }] }, idem()); flash('Pedido criado.'); }) }, 'Criar pedido de teste')),
+      orders.length ? h('div', { class: 'rows' }, orders.map((o) => h('div', { class: 'row' }, h('span', { class: 'grow' }, `${BRL(o.totalCents)}, ${o.items.map((i) => `${i.qty}x ${i.sku}`).join(', ')}`, h('small', {}, `${o.provider}, ${time(o.createdAt)}`)), led(...ORD[o.status]),
+        o.status === 'pending' || o.status === 'payment_failed' ? [ev(o, 'approved', 'Simular aprovado', true), ev(o, 'failed', 'Simular recusado')] : null, o.status === 'paid' ? ev(o, 'refunded', 'Reembolsar') : null))) : h('p', { class: 'muted' }, 'Nenhum pedido ainda.')];
+  }
+  if (tab === 'theme') {
+    const t = await api('GET', `/api/stores/${sid}/theme`); const tn = h('input', { id: 'th-name', type: 'text', maxlength: '80', 'aria-label': 'Nome da versão do tema' }); const ts = h('input', { id: 'th-sections', type: 'text', value: 'header, hero, grade-produtos, footer', 'aria-label': 'Seções separadas por vírgula' });
+    body = [h('p', { class: 'muted' }, 'Cada versão do tema é guardada. Ativar pede confirmação em duas etapas e dá para reverter à versão anterior. O tema não duplica catálogo nem pedidos.'),
+      h('div', { class: 'inline' }, h('label', {}, 'Nome', tn), h('label', {}, 'Seções', ts), h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', `/api/stores/${sid}/theme`, { name: tn.value, sections: ts.value.split(',').map((x) => ({ type: x.trim() })).filter((x) => x.type) }); tn.value = ''; flash('Versão salva.'); }) }, 'Salvar versão')),
+      h('div', { class: 'actions' }, h('button', { class: 'btn small', disabled: !t.previous, onclick: () => act(async () => { const r = await api('POST', `/api/stores/${sid}/theme/rollback`, {}); flash(`Revertido da versão ${r.rolledBackFrom} para ${r.active}.`); }) }, 'Reverter à versão anterior')),
+      t.versions.length ? h('div', { class: 'rows' }, t.versions.map((v) => h('div', { class: 'row' }, h('span', { class: 'grow' }, `Versão ${v.version}: ${v.name}`, h('small', {}, time(v.createdAt))), led(v.version === t.active ? 'ok' : 'idle', v.version === t.active ? 'Ativa' : 'Rascunho'),
+        v.version === t.active ? null : h('button', { class: 'btn primary small', onclick: () => act(async () => { await api('POST', `/api/stores/${sid}/theme/${v.version}/activate`, {}); flash('Tema ativado.'); }) }, 'Ativar')))) : h('p', { class: 'muted' }, 'Nenhuma versão de tema salva.')];
+  }
+  return [...head, h('div', { class: 'inline' }, h('label', {}, 'Loja', sel)), tabs, body];
+}
+
 async function vWorkList() {
   const list = await api('GET', '/api/sessions');
   return [h('h1', {}, 'Work Center'), h('p', { class: 'lead' }, 'Cada trabalho percorre a equipe, com evidências e decisões visíveis.'),
@@ -335,7 +386,7 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime };
+const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
 async function refresh() {
   if (!S.token) return;
   try {

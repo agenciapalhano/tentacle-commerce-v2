@@ -734,17 +734,17 @@
     "name": "Site Studio",
     "as_is": "ausente",
     "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "next_increment": "construtor visual (GrapesJS), prévia responsiva, publicação com rollback",
+    "priority": "P1"
   },
   {
     "id": "TDC-CAP-09-02",
     "family": "Sites e comércio",
     "name": "Commerce Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/commerce.js",
+    "next_increment": "conectores reais (Nuvemshop, Shopify, Mercado Pago) com conta de teste, checkout, frete, conversor de temas",
+    "priority": "P1"
   },
   {
     "id": "TDC-CAP-09-03",
@@ -752,17 +752,17 @@
     "name": "Checkout Studio",
     "as_is": "ausente",
     "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "next_increment": "configuração one page/multistep/express sobre o motor de pedidos",
+    "priority": "P1"
   },
   {
     "id": "TDC-CAP-09-04",
     "family": "Sites e comércio",
     "name": "Theme Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/commerce.js",
+    "next_increment": "editor de seções/componentes e conversor Shopify para Nuvemshop",
+    "priority": "P1"
   },
   {
     "id": "TDC-CAP-09-05",
@@ -771,7 +771,7 @@
     "as_is": "ausente",
     "evidence": "",
     "next_increment": "",
-    "priority": "P3"
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-09-06",
@@ -779,8 +779,8 @@
     "name": "Commerce App Store",
     "as_is": "ausente",
     "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "next_increment": "avaliação e vínculo de apps (compre junto, cashback, upsell)",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-01",

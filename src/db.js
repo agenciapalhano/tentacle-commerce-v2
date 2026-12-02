@@ -166,6 +166,28 @@ CREATE TABLE IF NOT EXISTS runtimes(
   project_id TEXT NOT NULL REFERENCES projects(id), environment TEXT NOT NULL CHECK(environment IN ('sandbox','testing','staging')),
   version TEXT, status TEXT NOT NULL CHECK(status IN ('stopped','running','failed')), port INTEGER, pid INTEGER, started_at TEXT, stopped_at TEXT, last_error TEXT,
   PRIMARY KEY(project_id, environment));
+
+-- Commerce Studio (09-02): lojas, catalogo, estoque, pedidos, eventos de pagamento idempotentes e temas versionados.
+CREATE TABLE IF NOT EXISTS stores(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, name TEXT NOT NULL, environment TEXT NOT NULL CHECK(environment IN ('sandbox','testing','staging')),
+  currency TEXT NOT NULL DEFAULT 'BRL', created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(org_id, name));
+CREATE TABLE IF NOT EXISTS products(
+  id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), sku TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+  seo_title TEXT NOT NULL DEFAULT '', category TEXT NOT NULL DEFAULT '', price_cents INTEGER NOT NULL CHECK(price_cents >= 0),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','active')), ai_draft TEXT, updated_at TEXT NOT NULL, UNIQUE(store_id, sku));
+CREATE TABLE IF NOT EXISTS variants(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT NOT NULL REFERENCES products(id), store_id TEXT NOT NULL, sku TEXT NOT NULL, option TEXT NOT NULL DEFAULT '',
+  price_cents INTEGER NOT NULL CHECK(price_cents >= 0), stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0), UNIQUE(store_id, sku));
+CREATE TABLE IF NOT EXISTS stock_events(
+  store_id TEXT NOT NULL, event_id TEXT NOT NULL, sku TEXT NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(store_id, event_id, sku));
+CREATE TABLE IF NOT EXISTS orders(
+  id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), idem_key TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','paid','payment_failed','blocked_stock','refunded','cancelled')),
+  total_cents INTEGER NOT NULL, items TEXT NOT NULL, provider TEXT NOT NULL DEFAULT 'sandbox-simulado', created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(store_id, idem_key));
+CREATE TABLE IF NOT EXISTS payment_events(
+  store_id TEXT NOT NULL, event_id TEXT NOT NULL, order_id TEXT NOT NULL, kind TEXT NOT NULL, applied INTEGER NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY(store_id, event_id));
+CREATE TABLE IF NOT EXISTS theme_versions(
+  store_id TEXT NOT NULL REFERENCES stores(id), version INTEGER NOT NULL, name TEXT NOT NULL, data TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(store_id, version));
+CREATE TABLE IF NOT EXISTS theme_active(store_id TEXT PRIMARY KEY REFERENCES stores(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
 `;
 
 export function openDb(file = ':memory:') {

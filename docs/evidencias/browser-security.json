@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T22:09:25.415Z",
+  "geradoEm": "2026-12-02T22:17:20.864Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -152,6 +152,21 @@
       "id": "ambiente-para-pela-interface",
       "pass": true,
       "detail": "status parado e processo encerrado"
+    },
+    {
+      "id": "commerce-produto-cadastrado",
+      "pass": true,
+      "detail": "preco em centavos: 39,90 -> 3990"
+    },
+    {
+      "id": "commerce-pagamento-simulado-baixa-estoque-uma-vez",
+      "pass": true,
+      "detail": "estoque 5 -> 4 e um unico evento"
+    },
+    {
+      "id": "commerce-tema-ativado-com-mfa",
+      "pass": true,
+      "detail": "versao 1 ativa apos confirmacao em duas etapas"
     },
     {
       "id": "sessao-revogada-limpa-a-interface",

@@ -62,7 +62,12 @@ const ROWS = [
   ['07-06', 'Staging', P, 'src/runtime.js', 'dados e banco próprios do ambiente, URL por subdomínio, janela de promoção', 'P1'],
   ['07-07', 'Testing Center', P, 'src/testing.js', 'execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados', 'P1'], ['07-08', 'Publish Center', A, '', '', 'P2'],
   ...['Design & Creative Factory', 'Brand Studio', 'Graphic Studio', 'UI/UX Studio', 'Image Studio', 'Web Design', 'Video Studio', 'Motion Studio', '3D Studio', 'Audio Studio', 'Social Design', 'Presentation Studio', 'Campaign Studio', 'Template Studio', 'Prototype Studio'].map((n, i) => [`08-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
-  ...['Site Studio', 'Commerce Studio', 'Checkout Studio', 'Theme Studio', 'Store Builder', 'Commerce App Store'].map((n, i) => [`09-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
+  ['09-01', 'Site Studio', A, '', 'construtor visual (GrapesJS), prévia responsiva, publicação com rollback', 'P1'],
+  ['09-02', 'Commerce Studio', P, 'src/commerce.js', 'conectores reais (Nuvemshop, Shopify, Mercado Pago) com conta de teste, checkout, frete, conversor de temas', 'P1'],
+  ['09-03', 'Checkout Studio', A, '', 'configuração one page/multistep/express sobre o motor de pedidos', 'P1'],
+  ['09-04', 'Theme Studio', P, 'src/commerce.js', 'editor de seções/componentes e conversor Shopify para Nuvemshop', 'P1'],
+  ['09-05', 'Store Builder', A, '', '', 'P2'],
+  ['09-06', 'Commerce App Store', A, '', 'avaliação e vínculo de apps (compre junto, cashback, upsell)', 'P2'],
   ...['Marketing Factory', 'Brand Center', 'Creative Studio', 'Analytics', 'SEO e conteúdo', 'CRM e relacionamento', 'Mídia e publicidade'].map((n, i) => [`10-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
 ];
 

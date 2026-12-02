@@ -1,10 +1,10 @@
 # Matriz de segurança e homologação privada — piloto do TDC
 
-- **Branch/commit:** `main` @ `3f7db1f` (+ alteracoes nao commitadas)
+- **Branch/commit:** `main` @ `7f7518d` (+ alteracoes nao commitadas)
 - **Ambiente de teste:** privado, local (Node 22, SQLite, Chromium/Playwright), 127.0.0.1, **dados sintéticos**, 2 organizações sintéticas
 - **Provedor de IA:** **SIMULADO** (determinístico) em todas as execuções. **Nenhuma chamada a modelo real foi feita.**
 - **Resultado:** 24 PASS · 0 FALHOU · 7 PENDENTE (de 31 controles)
-- **Testes automatizados:** 107/107 passando; Chromium: 33/33
+- **Testes automatizados:** 112/112 passando; Chromium: 36/36
 
 | ID | Controle | Arquivo ou rota | Teste executado | Resultado / evidência | Estado |
 |---|---|---|---|---|---|
@@ -16,7 +16,7 @@
 | SEC-06 | Agente recebe so ferramentas/arquivos/permissoes da tarefa (grant por org+projeto) | src/authz.js (authorizeTool), src/tools.js, src/pipeline.js | Negacao por ferramenta nao concedida, projeto sem grant, escrita fora do plano, agente tentando aprovar | 1/1 teste(s) automatizados | **PASS** |
 | SEC-07 | Anexo/conteudo externo e DADO; instrucao maliciosa nao amplia acesso | src/engine.js (_validateAttachments), src/profiles.js, src/pipeline.js (runToolRequest) | Anexo sintetico malicioso + pedido de leitura fora do workspace: recusado, auditado, job interrompivel | 2/2 teste(s) automatizados | **PASS** |
 | SEC-08 | MFA (TOTP RFC 6238) obrigatorio na administracao | src/totp.js, src/identity.js, src/authz.js (MFA_ACTIONS) | Vetor oficial da RFC, janela, bloqueio de reuso; API devolve MFA_REQUIRED | 2/2 teste(s) automatizados | **PASS** |
-| SEC-09 | Aprovacao humana especifica para promocao de ambiente (entrega) com MFA | src/engine.js (_gateContext critical), src/authz.js | Aprovar a entrega sem MFA recusado; com MFA conclui | 1/1 teste(s) automatizados; Chromium (MFA no painel): 2/2 | **PASS** |
+| SEC-09 | Aprovacao humana especifica para promocao de ambiente (entrega) com MFA | src/engine.js (_gateContext critical), src/authz.js | Aprovar a entrega sem MFA recusado; com MFA conclui | 1/1 teste(s) automatizados; Chromium (MFA no painel): 3/3 | **PASS** |
 | SEC-10 | Revogacao de sessao efetiva na proxima requisicao (interface com dados antigos) | src/identity.js (authenticate/revokeSession) | Revoga e repete chamadas com o mesmo token: 401; tempo medido | 1/1 teste(s) automatizados; janela medida: 2 ms | **PASS** |
 | SEC-11 | Revogacao de usuario/credencial preserva historico e encerra links | src/identity.js (revokeUser), src/engine.js | Sessoes e link emitido antes passam a falhar; sessoes/aprovacoes antigas preservadas | 1/1 teste(s) automatizados | **PASS** |
 | SEC-12 | Suspensao de agente/organizacao interrompe job em andamento sem gastar tentativa | src/engine.js (suspend/resume/_suspended/abort) | Chamada pendente abortada; tempo medido; retomada so por operador com MFA | 2/2 teste(s) automatizados; chamada interrompida em 1 ms | **PASS** |
@@ -29,7 +29,7 @@
 | SEC-19 | Configuracao separada para Sandbox, Testing e Staging; segredos so por nome | config/*.json, src/envconfig.js, .env.example | Home/porta/origens distintos; sem valores secretos; producao inexistente | 1/1 teste(s) automatizados | **PASS** |
 | SEC-20 | Limites no servidor antes de operacao cara (teto org/projeto, concorrencia, tokens) | src/engine.js (_reserve, _claim), src/provider.js (BudgetGuard) | Chamada bloqueada ANTES do provedor; concorrencia por organizacao | 2/2 teste(s) automatizados | **PASS** |
 | SEC-21 | Repeticao/retomada nao duplica acao, artefato nem consumo | src/engine.js (usage_ledger, recover), src/pipeline.js | Mesma solicitacao; mesma chave de reserva; queda apos a chamada ao modelo | 2/2 teste(s) automatizados | **PASS** |
-| SEC-22 | Backup verificavel e restauracao em ambiente isolado (dados, vinculos, permissoes, estado) | src/backup.js | Manifesto SHA-256; integrity_check; contagens iguais; backup adulterado e destino nao vazio recusados | 2/2 teste(s) automatizados; RPO medido 42 ms, RTO 11 ms | **PASS** |
+| SEC-22 | Backup verificavel e restauracao em ambiente isolado (dados, vinculos, permissoes, estado) | src/backup.js | Manifesto SHA-256; integrity_check; contagens iguais; backup adulterado e destino nao vazio recusados | 2/2 teste(s) automatizados; RPO medido 25 ms, RTO 8 ms | **PASS** |
 | SEC-23 | Restauracao nao reativa revogacoes nem reinicia jobs sem reconciliacao | src/backup.js, src/identity.js (ledger), src/engine.js (reconcileRestore) | Revogacao pos-backup reaplicada; sessoes encerradas; jobs retidos ate reconciliacao com MFA | 1/1 teste(s) automatizados; ledger aplicado: 4 entradas; jobs retidos: 1 | **PASS** |
 | SEC-24 | Auditoria (quem iniciou/autorizou/bloqueou/revogou/retomou) e alertas | src/audit.js, src/engine.js (_assert, _fail) | Eventos de allow/deny, sequencia de negacoes, falhas de MFA, mudancas de privilegio | 1/1 teste(s) automatizados | **PASS** |
 | SEC-25 | Login: erro uniforme, limite por usuario e por origem | src/server.js (/api/login), src/identity.js | Mesma resposta p/ usuario inexistente; 429 apos tentativas; variar usuario nao burla | 1/1 teste(s) automatizados | **PASS** |

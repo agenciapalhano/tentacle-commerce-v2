@@ -1,6 +1,6 @@
 {
   "branch": "main",
-  "commit": "3f7db1f",
+  "commit": "7f7518d",
   "provider": "simulado",
   "pass": 24,
   "failed": 0,
@@ -76,7 +76,7 @@
       "where": "src/engine.js (_gateContext critical), src/authz.js",
       "method": "Aprovar a entrega sem MFA recusado; com MFA conclui",
       "state": "PASS",
-      "ev": "1/1 teste(s) automatizados; Chromium (MFA no painel): 2/2"
+      "ev": "1/1 teste(s) automatizados; Chromium (MFA no painel): 3/3"
     },
     {
       "id": "SEC-10",
@@ -180,7 +180,7 @@
       "where": "src/backup.js",
       "method": "Manifesto SHA-256; integrity_check; contagens iguais; backup adulterado e destino nao vazio recusados",
       "state": "PASS",
-      "ev": "2/2 teste(s) automatizados; RPO medido 42 ms, RTO 11 ms"
+      "ev": "2/2 teste(s) automatizados; RPO medido 25 ms, RTO 8 ms"
     },
     {
       "id": "SEC-23",
@@ -259,12 +259,12 @@
     "suspensao_agente_interrompe_chamada_em_ms": "1",
     "cancelamento_interrompe_chamada_em_ms": "1",
     "revogacao_sessao_efetiva_em_ms": "2",
-    "restore_rpo_ms": "42",
-    "restore_rto_ms": "11",
+    "restore_rpo_ms": "25",
+    "restore_rto_ms": "8",
     "ledger_aplicado": "4",
     "jobs_retidos": "1",
     "matriz_linhas": "33",
     "tentativa_backend": "2",
-    "sigterm_ms": "88"
+    "sigterm_ms": "74"
   }
 }

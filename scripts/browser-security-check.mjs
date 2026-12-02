@@ -182,6 +182,23 @@ try {
   await page.locator('section.rack', { hasText: 'Sandbox' }).getByRole('button', { name: 'Parar' }).click(); await page.locator('section.rack', { hasText: 'Sandbox' }).getByText('Parado').waitFor();
   ok('ambiente-para-pela-interface', a.db.prepare("SELECT status FROM runtimes WHERE environment='sandbox'").get().status === 'stopped', 'status parado e processo encerrado');
 
+  // --- Commerce Studio: loja, produto, pedido de teste, pagamento simulado baixa estoque uma vez, tema com MFA
+  await nav('Lojas'); await page.locator('h1', { hasText: 'Commerce Studio' }).waitFor();
+  await page.fill('#st-name', 'Loja do navegador'); await page.getByRole('button', { name: 'Criar loja' }).click(); await page.locator('#st-sel').waitFor();
+  await page.getByRole('button', { name: 'Produtos', exact: true }).click();
+  await page.fill('#pd-sku', 'NAV-1'); await page.fill('#pd-title', 'Caneca de teste'); await page.fill('#pd-price', '39,90'); await page.fill('#pd-stock', '5');
+  await page.getByRole('button', { name: 'Cadastrar produto' }).click(); await page.locator('.row', { hasText: 'Caneca de teste' }).waitFor();
+  ok('commerce-produto-cadastrado', a.db.prepare("SELECT price_cents p FROM products WHERE sku='NAV-1'").get().p === 3990, 'preco em centavos: 39,90 -> 3990');
+  await page.getByRole('button', { name: 'Pedidos', exact: true }).click(); await page.locator('#od-sku').waitFor();
+  await page.getByRole('button', { name: 'Criar pedido de teste' }).click(); await page.locator('.row', { hasText: 'Aguardando pagamento' }).waitFor();
+  await page.getByRole('button', { name: 'Simular aprovado' }).click(); await page.locator('.row', { hasText: 'Pago' }).waitFor();
+  ok('commerce-pagamento-simulado-baixa-estoque-uma-vez', a.db.prepare("SELECT stock s FROM variants WHERE sku='NAV-1'").get().s === 4 && a.db.prepare("SELECT COUNT(*) c FROM payment_events").get().c === 1, 'estoque 5 -> 4 e um unico evento');
+  await page.getByRole('button', { name: 'Loja virtual e tema' }).click(); await page.locator('#th-name').waitFor();
+  await page.fill('#th-name', 'Tema inicial'); await page.getByRole('button', { name: 'Salvar versão' }).click(); await page.locator('.row', { hasText: 'Tema inicial' }).waitFor();
+  await page.getByRole('button', { name: 'Ativar', exact: true }).click(); await mfaIfAsked(); await page.locator('.row', { hasText: 'Tema inicial' }).getByText('Ativa', { exact: true }).waitFor();
+  ok('commerce-tema-ativado-com-mfa', a.db.prepare('SELECT version v FROM theme_active').get().v === 1, 'versao 1 ativa apos confirmacao em duas etapas');
+  await shot('painel-13-commerce.png');
+
   // revogacao pelo servidor com a interface aberta
   await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');
   a.db.prepare("UPDATE auth_sessions SET revoked_at=? WHERE user_id='owner-a'").run(Date.now());
