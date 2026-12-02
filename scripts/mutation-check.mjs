@@ -19,7 +19,7 @@ const M = [
   ['idempotencia de sessao removida', 'src/engine.js', 'if (existing) {', 'if (false) {'],
   ['erro interno vaza mensagem original', 'src/engine.js', "else { code = 'INTERNAL'; msg = 'Erro interno. Informe o numero do incidente ao suporte.'; }", "else { code = 'INTERNAL'; msg = e.message; }"],
   ['grant de piloto sempre concedido', 'src/engine.js', "return r ? { orgId: r.org_id, projects: JSON.parse(r.projects), grantedBy: r.granted_by, synthetic: true } : null;", "return { orgId, projects: '*', grantedBy: 'x', synthetic: true };"],
-  ['agente pode aprovar', 'src/authz.js', "const HUMAN_ONLY = new Set(['task.approve', 'task.reject', 'pilot.grant']);", 'const HUMAN_ONLY = new Set();'],
+  ['agente pode aprovar', 'src/authz.js', "if (HUMAN_ONLY.has(action) && principal.kind !== 'human') return deny('HUMAN_REQUIRED');", ''],
   ['organizacao nao conferida', 'src/authz.js', "if (!resource || principal.orgId !== resource.orgId) return deny('CROSS_ORG');", "if (!resource) return deny('CROSS_ORG');"],
   ['symlink nao verificado', 'src/tools.js', "if (!(real === realRoot || real.startsWith(realRoot + path.sep))) throw new ToolDenied('path', 'SYMLINK_ESCAPE');", ''],
   ['testes sem confinamento de permissoes', 'src/tools.js', "'--permission', `--allow-fs-read=${checkoutRoot}`, `--allow-fs-write=${tmpDir}`, `--allow-fs-read=${tmpDir}`,", ''],
@@ -27,7 +27,7 @@ const M = [
   ['limite de tokens por chamada ignorado', 'src/provider.js', "if (estTokensIn > this.maxTokensPerCall) throw new BudgetBlocked('TOKENS_PER_CALL');", ''],
   ['validacao de schema desligada', 'src/schemas.js', 'export function validate(schema, value, path = \'$\') {', "export function validate(schema, value, path = '$') {\n  if (path === '$') return [];"],
   ['CSP removida', 'src/server.js', "  'Content-Security-Policy': \"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\",\n", ''],
-  ['outra organizacao recebe 403 (enumeravel)', 'src/server.js', "code: a.reason === 'CROSS_ORG' || a.reason === 'PROJECT_NOT_IN_SCOPE' ? 'NOT_FOUND' : 'FORBIDDEN'", "code: 'FORBIDDEN'"],
+  ['outra organizacao recebe 403 (enumeravel)', 'src/server.js', "if (a.reason === 'CROSS_ORG' || a.reason === 'PROJECT_NOT_IN_SCOPE') {", 'if (false) {'],
   ['rascunho nao e limpo na troca de conta', 'src/web/draft.js', "if (!d || d.u !== userId || clock() - d.at > ttlMs)", "if (!d || clock() - d.at > ttlMs)"],
   ['campo de cliente controla o cenario de simulacao', 'src/server.js', "title: typeof b.title === 'string' ? b.title.slice(0, 120) : 'Sessao', briefing: b.briefing,", "title: typeof b.title === 'string' ? b.title.slice(0, 120) : 'Sessao', scenario: b.scenario, briefing: b.briefing,"],
   ['quadro vaza prompt mestre ao navegador', 'src/state.js', "agent: profile ? { id: profile.agentId, registry: profile.registryId, version: profile.version, status: profile.status } : null,", "agent: profile ? { id: profile.agentId, registry: profile.registryId, version: profile.version, status: profile.status, prompt: profile.rolePrompt } : null,"],
@@ -55,7 +55,8 @@ const M = [
 ];
 
 let survived = 0;
-for (const [name, file, search, replace] of M) {
+const only = process.env.ONLY;
+for (const [name, file, search, replace] of M.filter((m) => !only || m[0].includes(only))) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdc-mut-'));
   fs.cpSync(root, dir, { recursive: true, filter: (s) => !/[\\/](\.git|\.tdc-pilot|node_modules)([\\/]|$)/.test(s) });
   const f = path.join(dir, file);
@@ -69,5 +70,6 @@ for (const [name, file, search, replace] of M) {
   console.log(`${killed ? 'MORTA   ' : 'SOBREVIVEU'} ${name}${killed ? ` (${Number.isNaN(fails) ? 'suite quebrou' : fails + ' teste(s) falharam'})` : ''}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
-console.log(`\n${M.length - survived}/${M.length} mutacoes detectadas`);
+const total = M.filter((m) => !only || m[0].includes(only)).length;
+console.log(`\n${total - survived}/${total} mutacoes detectadas`);
 process.exit(survived ? 1 : 0);

@@ -9,8 +9,8 @@
 ## Segurança e homologação privada
 Ver `docs/MATRIZ-SEGURANCA.md` (gerada dos resultados reais), `docs/CONTRATO-PUBLICO.md` e `docs/MODELO-DE-AMEACAS.md`.
 ```
-npm test                                   # suite [SEC-nn] + pipeline (adaptador SIMULADO)
-node scripts/mutation-check.mjs            # quebra cada controle e exige suite vermelha
+npm test                                   # 66 testes: [SEC-nn] + pipeline (adaptador SIMULADO)
+node scripts/mutation-check.mjs            # 44 mutacoes: cada controle quebrado deve deixar a suite vermelha (ONLY=texto filtra)
 NODE_PATH=$(npm root -g) node scripts/browser-security-check.mjs   # Chromium real
 node scripts/scan-secrets.mjs .            # segredos: arvore + historico (nunca imprime valores)
 node scripts/security-matrix.mjs           # regenera a matriz

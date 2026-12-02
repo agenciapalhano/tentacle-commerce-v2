@@ -1,0 +1,265 @@
+{
+  "branch": "main",
+  "commit": "4b81113",
+  "provider": "simulado",
+  "pass": 24,
+  "failed": 0,
+  "pending": 7,
+  "rows": [
+    {
+      "id": "SEC-01",
+      "ctrl": "Cliente sem prompts mestres, segredos nem regras de orquestracao",
+      "where": "src/server.js (contrato publico), src/state.js, src/web/*",
+      "method": "Sentinelas sinteticas + prompts privados varridos em HTML/JS/CSS e em todas as respostas da API",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-02",
+      "ctrl": "Sem source maps nem rotas de arquivo alem dos 4 estaticos",
+      "where": "src/server.js (STATIC), .gitignore",
+      "method": "Listagem do diretorio publico; GET de .map/.env/src/config/.git => 404",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-03",
+      "ctrl": "Autorizacao no servidor por papel x acao x recurso",
+      "where": "src/authz.js, src/engine.js (_assert), src/server.js",
+      "method": "Matriz 33 chamadas HTTP reais (viewer/member/owner/outra org/anonimo)",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-04",
+      "ctrl": "Isolamento entre 2 organizacoes (conversas, dados, artefatos, downloads, links)",
+      "where": "src/server.js (scoped, artifactFor), src/engine.js",
+      "method": "Duas organizacoes sinteticas; 404 sem enumeracao; links TTL 60 s, revogaveis",
+      "state": "PASS",
+      "ev": "3/3 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-05",
+      "ctrl": "Politicas de banco/storage (RLS, grants, ACL de bucket)",
+      "where": "n/a — o incremento usa SQLite e arquivos locais; sem Supabase/RLS",
+      "method": "Controle equivalente (escopo por organizacao na camada de servico) coberto por SEC-03/04",
+      "state": "PENDENTE",
+      "ev": "Sem RLS/storage gerenciado neste incremento (ver SEC-29). Escopo equivalente testado em SEC-03/04."
+    },
+    {
+      "id": "SEC-06",
+      "ctrl": "Agente recebe so ferramentas/arquivos/permissoes da tarefa (grant por org+projeto)",
+      "where": "src/authz.js (authorizeTool), src/tools.js, src/pipeline.js",
+      "method": "Negacao por ferramenta nao concedida, projeto sem grant, escrita fora do plano, agente tentando aprovar",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-07",
+      "ctrl": "Anexo/conteudo externo e DADO; instrucao maliciosa nao amplia acesso",
+      "where": "src/engine.js (_validateAttachments), src/profiles.js, src/pipeline.js (runToolRequest)",
+      "method": "Anexo sintetico malicioso + pedido de leitura fora do workspace: recusado, auditado, job interrompivel",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-08",
+      "ctrl": "MFA (TOTP RFC 6238) obrigatorio na administracao",
+      "where": "src/totp.js, src/identity.js, src/authz.js (MFA_ACTIONS)",
+      "method": "Vetor oficial da RFC, janela, bloqueio de reuso; API devolve MFA_REQUIRED",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-09",
+      "ctrl": "Aprovacao humana especifica para promocao de ambiente (entrega) com MFA",
+      "where": "src/engine.js (_gateContext critical), src/authz.js",
+      "method": "Aprovar a entrega sem MFA recusado; com MFA conclui",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados; Chromium (MFA no painel): 2/2"
+    },
+    {
+      "id": "SEC-10",
+      "ctrl": "Revogacao de sessao efetiva na proxima requisicao (interface com dados antigos)",
+      "where": "src/identity.js (authenticate/revokeSession)",
+      "method": "Revoga e repete chamadas com o mesmo token: 401; tempo medido",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados; janela medida: 2 ms"
+    },
+    {
+      "id": "SEC-11",
+      "ctrl": "Revogacao de usuario/credencial preserva historico e encerra links",
+      "where": "src/identity.js (revokeUser), src/engine.js",
+      "method": "Sessoes e link emitido antes passam a falhar; sessoes/aprovacoes antigas preservadas",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-12",
+      "ctrl": "Suspensao de agente/organizacao interrompe job em andamento sem gastar tentativa",
+      "where": "src/engine.js (suspend/resume/_suspended/abort)",
+      "method": "Chamada pendente abortada; tempo medido; retomada so por operador com MFA",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados; chamada interrompida em 1 ms"
+    },
+    {
+      "id": "SEC-13",
+      "ctrl": "Cancelamento interrompe chamada em andamento e impede novas etapas",
+      "where": "src/engine.js (cancelSession, checkCancel)",
+      "method": "Abort da chamada pendente; nenhuma nova chamada; historico preservado",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados; chamada interrompida em 0 ms"
+    },
+    {
+      "id": "SEC-14",
+      "ctrl": "Rascunho/dados temporarios limpos ao sair, trocar de conta e expirar a sessao",
+      "where": "src/web/app.js, src/web/draft.js, src/identity.js (TTL)",
+      "method": "Teste unitario + Chromium real (mesma aba, 2 identidades; revogacao no servidor)",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados; Chromium: 3/3"
+    },
+    {
+      "id": "SEC-15",
+      "ctrl": "CSP, anti-framing, nosniff, referrer, permissions, HSTS (so HTTPS) e CORS por origem",
+      "where": "src/server.js (SECURITY_HEADERS, baseHeaders)",
+      "method": "Cabecalhos em todas as respostas (inclusive erros); CORS sem curinga; HSTS condicional",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados; Chromium: PASS"
+    },
+    {
+      "id": "SEC-16",
+      "ctrl": "Respostas publicas curtas com ID de ocorrencia, sem stack/caminho/token/prompt",
+      "where": "src/server.js (fail), src/engine.js (_restricted)",
+      "method": "Falha interna forcada com sentinelas; HTTP e console do navegador inspecionados",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados; Chromium: PASS"
+    },
+    {
+      "id": "SEC-17",
+      "ctrl": "Dependencias fixadas, build reproduzivel com manifesto e identificador",
+      "where": "package-lock.json, src/server.js (buildInfo)",
+      "method": "Lockfile v3 sem dependencias; sem scripts de instalacao; hashes dos ativos reproduziveis",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-18",
+      "ctrl": "Varredura de segredos na arvore e no historico git (redigida)",
+      "where": "scripts/scan-secrets.mjs",
+      "method": "Detector com 6 padroes; autoteste com valor sintetico; valor nunca impresso",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-19",
+      "ctrl": "Configuracao separada para Sandbox, Testing e Staging; segredos so por nome",
+      "where": "config/*.json, src/envconfig.js, .env.example",
+      "method": "Home/porta/origens distintos; sem valores secretos; producao inexistente",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-20",
+      "ctrl": "Limites no servidor antes de operacao cara (teto org/projeto, concorrencia, tokens)",
+      "where": "src/engine.js (_reserve, _claim), src/provider.js (BudgetGuard)",
+      "method": "Chamada bloqueada ANTES do provedor; concorrencia por organizacao",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-21",
+      "ctrl": "Repeticao/retomada nao duplica acao, artefato nem consumo",
+      "where": "src/engine.js (usage_ledger, recover), src/pipeline.js",
+      "method": "Mesma solicitacao; mesma chave de reserva; queda apos a chamada ao modelo",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-22",
+      "ctrl": "Backup verificavel e restauracao em ambiente isolado (dados, vinculos, permissoes, estado)",
+      "where": "src/backup.js",
+      "method": "Manifesto SHA-256; integrity_check; contagens iguais; backup adulterado e destino nao vazio recusados",
+      "state": "PASS",
+      "ev": "2/2 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-23",
+      "ctrl": "Restauracao nao reativa revogacoes nem reinicia jobs sem reconciliacao",
+      "where": "src/backup.js, src/identity.js (ledger), src/engine.js (reconcileRestore)",
+      "method": "Revogacao pos-backup reaplicada; sessoes encerradas; jobs retidos ate reconciliacao com MFA",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-24",
+      "ctrl": "Auditoria (quem iniciou/autorizou/bloqueou/revogou/retomou) e alertas",
+      "where": "src/audit.js, src/engine.js (_assert, _fail)",
+      "method": "Eventos de allow/deny, sequencia de negacoes, falhas de MFA, mudancas de privilegio",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-25",
+      "ctrl": "Login: erro uniforme, limite por usuario e por origem",
+      "where": "src/server.js (/api/login), src/identity.js",
+      "method": "Mesma resposta p/ usuario inexistente; 429 apos tentativas; variar usuario nao burla",
+      "state": "PASS",
+      "ev": "1/1 teste(s) automatizados"
+    },
+    {
+      "id": "SEC-26",
+      "ctrl": "Chamada com modelo/provedor REAL e seu consumo contabilizado",
+      "where": "src/provider.js (adaptador real inexistente)",
+      "method": "-",
+      "state": "PENDENTE",
+      "ev": "Nenhum provedor autorizado/gratuito foi definido. Todo o fluxo usou o adaptador SIMULADO. Falta: Decisao do proprietario sobre o provedor + chave por secret store; ambiente com runtime autorizado."
+    },
+    {
+      "id": "SEC-27",
+      "ctrl": "MFA de administracao no provedor de identidade do AMBIENTE ALVO",
+      "where": "src/identity.js (identidade local do piloto)",
+      "method": "-",
+      "state": "PENDENTE",
+      "ev": "O TDC oficial tem Identity Core proprio; aqui ha TOTP local. Falta: Identity Core/IdP do TDC com MFA habilitado (Staging)."
+    },
+    {
+      "id": "SEC-28",
+      "ctrl": "HSTS, CSP e cache efetivos atras de CDN/proxy TLS reais",
+      "where": "src/server.js",
+      "method": "-",
+      "state": "PENDENTE",
+      "ev": "Cabecalhos provados no servidor; HSTS so e emitido com TDC_HTTPS=1 e o TLS real nao existe aqui. Falta: Staging com TLS/proxy do TDC."
+    },
+    {
+      "id": "SEC-29",
+      "ctrl": "RLS/grants de banco e ACL/TTL de storage gerenciado",
+      "where": "n/a",
+      "method": "-",
+      "state": "PENDENTE",
+      "ev": "Nao ha Supabase/Postgres nem bucket neste incremento. Falta: Banco e storage reais do TDC (Staging) com migrations."
+    },
+    {
+      "id": "SEC-30",
+      "ctrl": "Revisao de dependencias/CI/deploy/historico do repositorio OFICIAL do TDC",
+      "where": "n/a",
+      "method": "-",
+      "state": "PENDENTE",
+      "ev": "O repositorio executavel do TDC nao foi acessivel; so este incremento foi examinado (0 dependencias, historico de 1+ commits). Falta: Acesso ao repositorio oficial + ferramenta dedicada (gitleaks/trufflehog) e CI."
+    },
+    {
+      "id": "SEC-31",
+      "ctrl": "Janela residual de chamadas ja EM ANDAMENTO no provedor externo apos revogacao/suspensao",
+      "where": "src/engine.js",
+      "method": "-",
+      "state": "PENDENTE",
+      "ev": "Abort local interrompe a espera; o custo da requisicao ja enviada ao provedor externo nao e recuperavel. Revogar usuario NAO interrompe jobs (so suspensao/cancelamento). Falta: Medicao com provedor real."
+    }
+  ],
+  "diag": {
+    "suspensao_agente_interrompe_chamada_em_ms": "1",
+    "cancelamento_interrompe_chamada_em_ms": "0",
+    "revogacao_sessao_efetiva_em_ms": "2",
+    "restore_rpo_ms": "41",
+    "matriz_linhas": "33"
+  }
+}
