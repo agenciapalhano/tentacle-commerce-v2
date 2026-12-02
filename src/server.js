@@ -115,6 +115,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         return res.end(fs.readFileSync(path.join(WEB, file)));
       }
       if (req.method === 'GET' && p === '/api/build') return send(req, res, 200, build);
+      if (req.method === 'GET' && p === '/healthz') { db.prepare('SELECT 1').get(); return send(req, res, 200, { ok: true }); } // sem detalhes internos
 
       // Link temporario: emitido so por autorizacao vigente, TTL curto, revalidado a cada uso.
       let m = /^\/d\/([0-9a-f]{64})$/.exec(p);

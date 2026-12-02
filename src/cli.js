@@ -11,9 +11,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { Engine } from './engine.js';
-import { handlers } from './pipeline.js';
+import { handlers as pilotHandlers } from './pipeline.js';
+import { teamHandlers } from './team/flow.js';
+import { TEAM_SCRIPTS } from './simulated/team-scripts.js';
+import { OpenRouterProvider } from './providers/openrouter.js';
+import { runWorker } from './worker.js';
 import { SimulatedProvider } from './provider.js';
 import { SCRIPTS, SYNTHETIC_BRIEFING } from './simulated/scripts.js';
+const handlers = { ...pilotHandlers, ...teamHandlers };
 import { boardProjection } from './state.js';
 import { createServer } from './server.js';
 import { createUser, setLedger } from './identity.js';
@@ -34,12 +39,30 @@ const cmd = args[0];
 const flag = (n) => args.includes(n);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 
+function makeProvider() {
+  const which = opt('--provider', 'simulated');
+  if (which === 'openrouter') {
+    // Chamadas reais exigem autorizacao EXPLICITA do operador; so modelos gratuitos verificados (sem fallback pago).
+    const model = opt('--model', process.env.TDC_OPENROUTER_MODEL ?? 'google/gemma-4-31b-it:free');
+    return new OpenRouterProvider({ defaultModel: model, apiKey: process.env.OPENROUTER_API_KEY ?? (process.env.TDC_KEY_PROXY_PLACEHOLDER ? 'proxy-injected' : undefined) });
+  }
+  const p = new SimulatedProvider({ scripts: { ...SCRIPTS, ...TEAM_SCRIPTS } });
+  if (process.env.TDC_SIM_HANG_ROLE) p.addFault({ role: process.env.TDC_SIM_HANG_ROLE, type: 'hang', times: 1 }); // SOMENTE para testes de recuperacao
+  return p;
+}
+
 function boot() {
   const db = openDb(path.join(home, 'pilot.db'));
   setLedger(db, path.join(home, 'revocations.jsonl')); // ledger de revogacoes FORA do banco (sobrevive a restauracoes)
-  const provider = new SimulatedProvider({ scripts: SCRIPTS });
-  const engine = new Engine({ db, provider, handlers, workRoot: path.join(home, 'work'), skeletonDir: path.join(root, 'fixtures/target-skeleton'), harnessPath: path.join(root, 'scripts/acceptance-harness.mjs') });
-  if (flag('--grant-pilot')) engine.grantPilot(OWNER, { orgId: OWNER.orgId, projects: ['PRJ-LOCAL'] }); // ato do operador local no terminal
+  const provider = makeProvider();
+  const num = (v, d) => (v ? Number(v) : d);
+  const engine = new Engine({
+    db, provider, handlers, workRoot: path.join(home, 'work'), skeletonDir: path.join(root, 'fixtures/target-skeleton'), harnessPath: path.join(root, 'scripts/acceptance-harness.mjs'),
+    limits: { leaseMs: num(process.env.TDC_LEASE_MS, 30_000), maxTokensPerCall: 30_000, maxTokensPerSession: 400_000 },
+    realProviderAuthorized: flag('--authorize-real-provider'),
+  });
+  // ato do operador local no terminal (grant dos perfis candidatos)
+  if (flag('--grant-pilot')) engine.grantPilot(OWNER, { orgId: OWNER.orgId, projects: ['PRJ-LOCAL'] });
   return { db, engine };
 }
 
@@ -77,6 +100,13 @@ async function main() {
     console.log(`passos executados: ${n}`);
   } else if (cmd === 'board') {
     print(boardProjection(db, args[1]));
+  } else if (cmd === 'worker') {
+    const code = await runWorker({ engine, pollMs: Number(process.env.TDC_POLL_MS ?? 500), log: (m) => console.log(`[worker ${process.pid}] ${m}`) });
+    process.exit(code);
+  } else if (cmd === 'team:create') {
+    const item = opt('--item') ? JSON.parse(fs.readFileSync(path.resolve(opt('--item')), 'utf8')) : { id: 'BL-SYN-1', capability: 'TDC-CAP-01-05', title: 'Encaminhar projeto sintetico ao ambiente escolhido', as_is: 'ausente', briefing: SYNTHETIC_BRIEFING };
+    const r = engine.createSession({ principal: MEMBER, projectId: 'PRJ-LOCAL', title: item.title, briefing: item.briefing, targetEnv: opt('--env', 'sandbox'), idempotencyKey: opt('--key', `team-${item.id}-${opt('--env', 'sandbox')}`), flow: 'team', backlogItem: item });
+    console.log(JSON.stringify(r));
   } else if (cmd === 'user:add') {
     const id = opt('--id'); const org = opt('--org', 'org-local'); const roles = opt('--roles', 'member').split(','); const projects = opt('--projects', 'PRJ-LOCAL').split(',');
     const password = crypto.randomBytes(12).toString('base64url');
@@ -85,24 +115,36 @@ async function main() {
   } else if (cmd === 'totp') {
     console.log(totpAt(args[1], Date.now())); // utilitario de teste local com segredos SINTETICOS
   } else if (cmd === 'backup') {
-    const r = createBackup(db, { workRoot: path.join(home, 'work'), outDir: path.resolve(args[1] ?? path.join(home, 'backups', String(Date.now()))) });
+    const outDir = path.resolve(args[1] ?? path.join(home, 'backups', String(Date.now())));
+    const r = createBackup(db, { workRoot: path.join(home, 'work'), outDir });
+    const keep = Number(opt('--keep', '0'));
+    if (keep > 0) { // retencao: remove so backups ANTIGOS irmaos, com manifesto, na mesma pasta pai
+      const parent = path.dirname(outDir);
+      const old = fs.readdirSync(parent).map((n) => path.join(parent, n)).filter((d) => fs.existsSync(path.join(d, 'manifest.json'))).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs).slice(keep);
+      for (const d of old) fs.rmSync(d, { recursive: true });
+      r.pruned = old.length;
+    }
     console.log(JSON.stringify(r, null, 1));
   } else if (cmd === 'restore') {
     const r = restoreBackup({ backupDir: path.resolve(args[1]), targetDir: path.resolve(args[2]), ledgerFile: path.join(home, 'revocations.jsonl') });
     console.log(JSON.stringify(r, null, 1));
+  } else if (cmd === 'grant') {
+    // ATO EXPLICITO do operador: autoriza os perfis candidatos a rodar para uma organizacao/projetos (dados sinteticos).
+    const projects = opt('--projects', 'PRJ-LOCAL').split(',');
+    engine.grantPilot({ ...OWNER, orgId: opt('--org', OWNER.orgId) }, { orgId: opt('--org', OWNER.orgId), projects });
+    console.log(`grant registrado: org=${opt('--org', OWNER.orgId)} projetos=${projects.join(',')}`);
   } else if (cmd === 'serve') {
-    if (!flag('--grant-pilot')) return console.error('Recusado: passe --grant-pilot para autorizar os perfis candidatos neste piloto (dados sinteticos).');
     const port = Number(opt('--port', '8787'));
     const origins = (process.env.TDC_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean);
-    const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1' });
+    const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1', background: !flag('--no-inline-worker') });
     server.listen(port, '127.0.0.1', () => {
       console.log(`Sala de Trabalho (piloto privado) em http://127.0.0.1:${port}`);
       console.log('Crie usuarios com: node src/cli.js user:add --id <id> --roles owner|member --projects PRJ-LOCAL');
     });
     return; // mantem o processo vivo
   } else {
-    console.log('Comandos: demo | serve | board <sessao> | approve <tarefa> | run   (use --grant-pilot)');
+    console.log('Comandos: demo | serve [--no-inline-worker] | worker | team:create | board <sessao> | approve <tarefa> | run | grant | user:add | backup [--keep N] | restore');
   }
 }
 
-main().then(() => { if (cmd !== 'serve') process.exit(0); }).catch((e) => { console.error(`Erro: ${e.message}`); process.exit(1); });
+main().then(() => { if (cmd !== 'serve' && cmd !== 'worker') process.exit(0); }).catch((e) => { console.error(`Erro: ${e.message}`); process.exit(1); });
