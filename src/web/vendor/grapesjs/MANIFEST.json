@@ -1,0 +1,12 @@
+{
+  "name": "grapesjs",
+  "version": "0.23.9",
+  "license": "BSD-3-Clause",
+  "source": "npm pack grapesjs@0.23.9 (registro oficial do npm)",
+  "files": {
+    "grapes.min.js": { "sha256_original": "559073c5114f8eb0f8cb788e64b2a204492eb6ecd3b720e3539341f3b2f2d7b9", "sha256_vendored": "c98fa40d409c1630f1471438c1b2fa59e1087e7251c74b49c2af75f42c3bf049", "modificacao": "removida a ultima linha (comentario sourceMappingURL), para nao publicar source map" },
+    "grapes.min.css": { "sha256": "fb55e939b3349c280d68c0617dc87e56baa3eab55ea56a1855db9f5efcc7268d", "modificacao": "nenhuma" }
+  },
+  "uso": "construtor visual do Site Studio e do Commerce Studio; copia local, nada e carregado de CDN em tempo de execucao",
+  "configuracao_obrigatoria": "grapesjs.init({ cssIcons: '' }) para nao buscar Font Awesome na internet"
+}

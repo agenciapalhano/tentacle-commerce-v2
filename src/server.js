@@ -21,6 +21,7 @@ import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, 
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
+import { createBuild, listBuilds, saveVersion, buildState, getVersion, activateVersion, rollbackBuild, BUILD_KINDS, PLATFORMS } from './builder.js';
 import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -29,7 +30,7 @@ const MAX_BODY = 64 * 1024;
 export const LINK_TTL_MS = 60 * 1000;
 
 export const SECURITY_HEADERS = Object.freeze({
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
@@ -39,7 +40,12 @@ export const SECURITY_HEADERS = Object.freeze({
 export const HSTS = 'max-age=31536000; includeSubDomains';
 
 // Unica lista de arquivos estaticos publicos. Nao ha source maps nem rotas de arquivo arbitrarias.
-const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/draft.js': ['draft.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
+const JS = 'text/javascript; charset=utf-8';
+// Editor visual: documento proprio, CSP propria (estilos inline sao necessarios ao editor; script continua somente 'self'; sem rede).
+export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
+  '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
 const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
 const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
@@ -124,8 +130,8 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         return res.end();
       }
       if (req.method === 'GET' && STATIC[p]) {
-        const [file, type] = STATIC[p];
-        res.writeHead(200, { ...baseHeaders(req), 'Content-Type': type });
+        const [file, type, extra = {}] = STATIC[p];
+        res.writeHead(200, { ...baseHeaders(req), ...extra, 'Content-Type': type });
         return res.end(fs.readFileSync(path.join(WEB, file)));
       }
       if (req.method === 'GET' && p === '/api/build') return send(req, res, 200, build);
@@ -204,6 +210,18 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && m) return send(req, res, 200, getIntegration(engine, principal, m[1]));
       m = /^\/api\/integrations\/([\w]+)\/(activate|disable)$/.exec(p);
       if (req.method === 'POST' && m) { const out = setIntegrationStatus(engine, principal, m[1], m[2] === 'activate' ? 'active' : 'disabled'); return send(req, res, 200, out); }
+      // ---- Estudios de construcao (Site Studio / Commerce Studio construtor): paginas versionadas, higienizadas, com MFA para ativar ----
+      if (req.method === 'GET' && p === '/api/builds') return send(req, res, 200, { kinds: BUILD_KINDS, platforms: PLATFORMS, items: listBuilds(engine, principal, url.searchParams.get('kind') || null) });
+      if (req.method === 'POST' && p === '/api/builds') { const b = await readBody(req); return send(req, res, 201, createBuild(engine, principal, { kind: b.kind, name: b.name, platform: b.platform, storeId: b.storeId ?? null })); }
+      m = /^\/api\/builds\/([\w]+)(?:\/(versions|activate|rollback))?(?:\/(\d+))?$/.exec(p);
+      if (m) {
+        const [, bid, area, ver] = m;
+        if (!area && req.method === 'GET') return send(req, res, 200, buildState(engine, principal, bid));
+        if (area === 'versions' && !ver && req.method === 'POST') { const b = await readBody(req, 700_000); return send(req, res, 201, saveVersion(engine, principal, bid, { name: b.name, html: b.html, css: b.css, seo: b.seo })); }
+        if (area === 'versions' && ver && req.method === 'GET') return send(req, res, 200, getVersion(engine, principal, bid, ver));
+        if (area === 'activate' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, activateVersion(engine, principal, bid, b.version)); }
+        if (area === 'rollback' && req.method === 'POST') return send(req, res, 200, rollbackBuild(engine, principal, bid));
+      }
       // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
       if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
       if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency })); }

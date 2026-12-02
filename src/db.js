@@ -187,6 +187,11 @@ CREATE TABLE IF NOT EXISTS payment_events(
   store_id TEXT NOT NULL, event_id TEXT NOT NULL, order_id TEXT NOT NULL, kind TEXT NOT NULL, applied INTEGER NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY(store_id, event_id));
 CREATE TABLE IF NOT EXISTS theme_versions(
   store_id TEXT NOT NULL REFERENCES stores(id), version INTEGER NOT NULL, name TEXT NOT NULL, data TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(store_id, version));
+CREATE TABLE IF NOT EXISTS builds(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('site','store')), name TEXT NOT NULL, platform TEXT NOT NULL, store_id TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS build_versions(
+  build_id TEXT NOT NULL REFERENCES builds(id), version INTEGER NOT NULL, name TEXT NOT NULL, data TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(build_id, version));
+CREATE TABLE IF NOT EXISTS build_active(build_id TEXT PRIMARY KEY REFERENCES builds(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS theme_active(store_id TEXT PRIMARY KEY REFERENCES stores(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
 `;
 

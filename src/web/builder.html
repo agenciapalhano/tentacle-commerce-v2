@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor visual</title>
+  <link rel="stylesheet" href="/vendor/grapesjs/grapes.min.css">
+  <link rel="stylesheet" href="/builder.css">
+</head>
+<body>
+  <div class="bar" role="toolbar" aria-label="Ferramentas do editor">
+    <span id="title" class="ttl">Editor visual</span>
+    <button data-dev="Desktop" class="on">Computador</button>
+    <button data-dev="Tablet">Tablet</button>
+    <button data-dev="Mobile">Celular</button>
+    <span class="sp"></span>
+    <button id="undo">Desfazer</button>
+    <button id="redo">Refazer</button>
+    <button id="seo-toggle">SEO</button>
+    <button id="save" class="primary">Salvar versão</button>
+  </div>
+  <div class="work">
+    <aside class="side" aria-label="Blocos"><h2>Blocos</h2><div id="blocks"></div></aside>
+    <main id="gjs" aria-label="Área de edição"></main>
+    <aside class="side right" aria-label="Propriedades">
+      <div id="seo" hidden>
+        <h2>SEO da página</h2>
+        <label for="seo-title">Título</label><input id="seo-title" maxlength="120">
+        <label for="seo-desc">Descrição</label><textarea id="seo-desc" maxlength="320" rows="4"></textarea>
+        <p id="seo-msg" class="note" role="status"></p>
+      </div>
+      <h2>Elemento</h2><div id="traits"></div><div id="styles"></div>
+      <h2>Camadas</h2><div id="layers"></div>
+    </aside>
+  </div>
+  <script src="/vendor/grapesjs/grapes.min.js"></script>
+  <script src="/builder.js"></script>
+</body>
+</html>
