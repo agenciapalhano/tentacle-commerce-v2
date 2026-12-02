@@ -24,10 +24,20 @@
       <main id="main" class="main" tabindex="-1">
         <section id="login" class="panel narrow">
           <h1>Entrar</h1>
-          <label for="token">Credencial de acesso</label>
-          <input id="token" type="password" autocomplete="off">
+          <label for="user">Usuário</label>
+          <input id="user" type="text" autocomplete="username">
+          <label for="password">Senha</label>
+          <input id="password" type="password" autocomplete="current-password">
           <div class="actions"><button id="login-btn" class="btn primary">Entrar</button></div>
           <p id="login-error" class="error" role="alert"></p>
+        </section>
+        <section id="mfa" class="panel narrow" hidden>
+          <h2>Verificação em duas etapas</h2>
+          <p class="muted">Esta ação administrativa exige o código do seu aplicativo autenticador.</p>
+          <label for="mfa-code">Código de 6 dígitos</label>
+          <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          <div class="actions"><button id="mfa-cancel" class="btn">Cancelar</button><button id="mfa-ok" class="btn primary">Confirmar</button></div>
+          <p id="mfa-error" class="error" role="alert"></p>
         </section>
         <section id="workspace" hidden>
           <div id="view"></div>

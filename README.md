@@ -6,6 +6,18 @@
 > pronto para ser acoplado ao repositório oficial. O "Painel Geral" usado no teste é um **esqueleto sintético**
 > (`fixtures/target-skeleton`). Não publicar, não fazer deploy, não usar dados reais.
 
+## Segurança e homologação privada
+Ver `docs/MATRIZ-SEGURANCA.md` (gerada dos resultados reais), `docs/CONTRATO-PUBLICO.md` e `docs/MODELO-DE-AMEACAS.md`.
+```
+npm test                                   # suite [SEC-nn] + pipeline (adaptador SIMULADO)
+node scripts/mutation-check.mjs            # quebra cada controle e exige suite vermelha
+NODE_PATH=$(npm root -g) node scripts/browser-security-check.mjs   # Chromium real
+node scripts/scan-secrets.mjs .            # segredos: arvore + historico (nunca imprime valores)
+node scripts/security-matrix.mjs           # regenera a matriz
+node src/cli.js user:add --id ana --roles owner --projects PRJ-LOCAL   # senha + segredo TOTP exibidos uma vez
+node src/cli.js backup [dir]  |  node src/cli.js restore <backup> <destino-vazio>
+```
+
 ## O que faz
 Briefing por texto → estado estratégico (fatos, requisitos, restrições, decisões, pendências, critérios) →
 7 tarefas com responsáveis: Requisitos (Analista) → Proposta (Arquiteto) → **gate humano** → Implementação

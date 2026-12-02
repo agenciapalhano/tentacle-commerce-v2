@@ -1,15 +1,25 @@
-// API HTTP + painel estatico. Autorizacao de servidor em toda rota; erros publicos sem diagnostico interno.
+// API HTTP + painel estatico. Principal, papeis e escopo vem do BANCO a cada requisicao (sessao revogavel);
+// nada sensivel e decidido no cliente. Erros publicos sao curtos, com ID de ocorrencia.
+//
+// CONTRATO PUBLICO DO CLIENTE (o que o navegador pode receber): dados da sessao do usuario (estado, tarefas,
+// responsavel, status, erro publico, evidencia por nome/hash), e descricao publica do profissional
+// (id, versao, status). NUNCA: prompts mestres, missao/limites internos, regras de orquestracao, segredos,
+// configuracao de provedor, diagnostico interno. Ver docs/CONTRATO-PUBLICO.md.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { authorize, assertAllowed } from './authz.js';
+import { authorize } from './authz.js';
 import { boardProjection } from './state.js';
-import { newId } from './db.js';
+import { newId, sha256 } from './db.js';
+import { authenticate, login, revokeSession, verifyMfa } from './identity.js';
+import { audit, evaluateAlerts, listAudit } from './audit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, 'web');
 const MAX_BODY = 64 * 1024;
+export const LINK_TTL_MS = 60 * 1000;
 
 export const SECURITY_HEADERS = Object.freeze({
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
@@ -19,25 +29,39 @@ export const SECURITY_HEADERS = Object.freeze({
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cache-Control': 'no-store',
 });
+export const HSTS = 'max-age=31536000; includeSubDomains';
 
+// Unica lista de arquivos estaticos publicos. Nao ha source maps nem rotas de arquivo arbitrarias.
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/draft.js': ['draft.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422 };
-const MESSAGE = { BAD_REQUEST: 'Requisicao invalida.', UNAUTHENTICATED: 'Autenticacao necessaria.', FORBIDDEN: 'Acao nao autorizada.', NOT_FOUND: 'Recurso nao encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', INTERNAL: 'Erro interno. Informe o numero do incidente ao suporte.' };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429 };
+const MESSAGE = { BAD_REQUEST: 'Requisicao invalida.', UNAUTHENTICATED: 'Autenticacao necessaria.', FORBIDDEN: 'Acao nao autorizada.', MFA_REQUIRED: 'Verificacao em duas etapas necessaria.', NOT_FOUND: 'Recurso nao encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', INTERNAL: 'Erro interno. Informe o numero do incidente ao suporte.' };
 
-export function createServer({ engine, tokens, background = true }) {
+export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
+  const assets = {};
+  for (const [, [file]] of Object.entries(STATIC)) assets[file] = sha256(fs.readFileSync(path.join(WEB, file)));
+  return { buildId, assets };
+}
+
+export function createServer({ engine, background = true, allowedOrigins = [], https = false, loginLimit = { max: 5, windowMs: 60_000 } }) {
+  const db = engine.db;
   let running = null;
-  const kick = () => {
-    if (running) return;
-    running = engine.runUntilIdle().catch(() => {}).finally(() => { running = null; });
-  };
+  const kick = () => { if (running) return; running = engine.runUntilIdle().catch(() => {}).finally(() => { running = null; }); };
+  const attempts = new Map();
+  const build = buildInfo();
 
-  const send = (res, status, body, extra = {}) => {
-    const data = typeof body === 'string' ? body : JSON.stringify(body);
-    res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'application/json; charset=utf-8', ...extra });
-    res.end(data);
+  const baseHeaders = (req) => {
+    const h = { ...SECURITY_HEADERS };
+    if (https) h['Strict-Transport-Security'] = HSTS;
+    const origin = req.headers.origin;
+    if (origin && allowedOrigins.includes(origin)) { h['Access-Control-Allow-Origin'] = origin; h.Vary = 'Origin'; }
+    return h;
   };
-  const fail = (res, code, corr, incidentId) => send(res, STATUS[code] ?? 500, { error: { code, message: MESSAGE[code] ?? MESSAGE.INTERNAL, correlation_id: corr, ...(incidentId ? { incident_id: incidentId } : {}) } });
+  const send = (req, res, status, body, extra = {}) => {
+    res.writeHead(status, { ...baseHeaders(req), 'Content-Type': 'application/json; charset=utf-8', ...extra });
+    res.end(typeof body === 'string' ? body : JSON.stringify(body));
+  };
+  const fail = (req, res, code, corr, incidentId) => send(req, res, STATUS[code] ?? 500, { error: { code, message: MESSAGE[code] ?? MESSAGE.INTERNAL, correlation_id: corr, ...(incidentId ? { incident_id: incidentId } : {}) } });
 
   const readBody = (req) => new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
@@ -48,22 +72,30 @@ export function createServer({ engine, tokens, background = true }) {
 
   const principalOf = (req) => {
     const m = /^Bearer (.+)$/.exec(req.headers.authorization ?? '');
-    return m ? tokens.get(m[1]) ?? null : null;
+    return m ? authenticate(db, m[1], engine.now()) : null;
   };
-
-  // Recurso de outra organizacao e tratado como inexistente (sem enumeracao).
+  // Recurso de outra organizacao/projeto e tratado como inexistente (sem enumeracao).
+  const scoped = (principal, action, resource) => {
+    const a = authorize(principal, action, resource, { now: engine.now(), enforceMfa: engine.enforceMfa });
+    if (a.allowed) return;
+    if (a.reason === 'CROSS_ORG' || a.reason === 'PROJECT_NOT_IN_SCOPE') { audit(db, { actor: principal.id, orgId: principal.orgId, action, resource: 'fora-do-escopo', decision: 'deny', reason: a.reason, now: engine.now() }); throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' }); }
+    throw Object.assign(new Error(a.reason), { code: a.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : 'FORBIDDEN' });
+  };
   const sessionFor = (principal, id, action = 'session.read') => {
     const s = engine.getSession(id);
     if (!s) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
-    const a = authorize(principal, action, { orgId: s.org_id, projectId: s.project_id });
-    if (!a.allowed) throw Object.assign(new Error(a.reason), { code: a.reason === 'CROSS_ORG' || a.reason === 'PROJECT_NOT_IN_SCOPE' ? 'NOT_FOUND' : 'FORBIDDEN' });
+    scoped(principal, action, { orgId: s.org_id, projectId: s.project_id });
     return s;
   };
-  const taskFor = (principal, taskId, action) => {
-    const t = engine.getTask(taskId);
-    if (!t) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
-    sessionFor(principal, t.session_id, 'session.read');
-    return t;
+  const artifactFor = (principal, id, action = 'artifact.read') => {
+    const a = db.prepare('SELECT a.*, s.org_id, s.project_id FROM artifacts a JOIN sessions s ON s.id=a.session_id WHERE a.id=?').get(id);
+    if (!a) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
+    scoped(principal, action, { orgId: a.org_id, projectId: a.project_id });
+    return a;
+  };
+  const sendFile = (req, res, a) => {
+    res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${a.name.replace(/[^\w.\-]/g, '_')}"` });
+    res.end(a.content);
   };
 
   const handle = async (req, res) => {
@@ -71,63 +103,123 @@ export function createServer({ engine, tokens, background = true }) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const p = url.pathname;
+
+      if (req.method === 'OPTIONS') { // CORS: somente origens explicitamente permitidas; nunca "*"
+        const ok = req.headers.origin && allowedOrigins.includes(req.headers.origin);
+        res.writeHead(ok ? 204 : 403, { ...baseHeaders(req), ...(ok ? { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, Idempotency-Key', 'Access-Control-Max-Age': '600' } : {}) });
+        return res.end();
+      }
       if (req.method === 'GET' && STATIC[p]) {
         const [file, type] = STATIC[p];
-        res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': type });
+        res.writeHead(200, { ...baseHeaders(req), 'Content-Type': type });
         return res.end(fs.readFileSync(path.join(WEB, file)));
       }
-      if (!p.startsWith('/api/')) return fail(res, 'NOT_FOUND', corr);
-      const principal = principalOf(req);
-      if (!principal) return fail(res, 'UNAUTHENTICATED', corr);
+      if (req.method === 'GET' && p === '/api/build') return send(req, res, 200, build);
 
-      if (req.method === 'GET' && p === '/api/me') return send(res, 200, { id: principal.id, orgId: principal.orgId, roles: principal.roles, kind: principal.kind, synthetic: Boolean(principal.synthetic) });
+      // Link temporario: emitido so por autorizacao vigente, TTL curto, revalidado a cada uso.
+      let m = /^\/d\/([0-9a-f]{64})$/.exec(p);
+      if (req.method === 'GET' && m) {
+        const now = engine.now();
+        const l = db.prepare('SELECT * FROM links WHERE id=?').get(sha256(m[1]));
+        const s = l && db.prepare('SELECT * FROM auth_sessions WHERE id=?').get(l.auth_session);
+        const u = l && db.prepare('SELECT * FROM users WHERE id=?').get(l.user_id);
+        if (!l || l.revoked_at || now >= l.expires_at || !s || s.revoked_at || now >= s.expires_at || !u || u.disabled) {
+          audit(db, { actor: l?.user_id ?? 'desconhecido', action: 'artifact.download', decision: 'deny', reason: 'LINK_INVALID', now });
+          return fail(req, res, 'NOT_FOUND', corr);
+        }
+        const principal = { id: u.id, kind: u.kind, orgId: u.org_id, roles: JSON.parse(u.roles), projects: JSON.parse(u.projects), sessionId: s.id, mfaAt: s.mfa_at };
+        const a = artifactFor(principal, l.artifact_id);
+        audit(db, { actor: u.id, orgId: u.org_id, action: 'artifact.download', resource: a.id, decision: 'allow', now });
+        return sendFile(req, res, a);
+      }
+
+      if (req.method === 'POST' && p === '/api/login') {
+        const b = await readBody(req);
+        const key = `${req.socket.remoteAddress}|${String(b.userId).slice(0, 80)}`;
+        const now = engine.now(); const rec = attempts.get(key) ?? { n: 0, from: now };
+        if (now - rec.from > loginLimit.windowMs) { rec.n = 0; rec.from = now; }
+        const ipKey = `ip|${req.socket.remoteAddress}`; const ip = attempts.get(ipKey) ?? { n: 0, from: now };
+        if (now - ip.from > loginLimit.windowMs) { ip.n = 0; ip.from = now; }
+        if (rec.n >= loginLimit.max || ip.n >= loginLimit.max * 5) { audit(db, { actor: String(b.userId).slice(0, 80), action: 'login', decision: 'deny', reason: 'RATE_LIMITED', now }); return fail(req, res, 'RATE_LIMITED', corr); }
+        const out = login(db, { userId: b.userId, password: b.password, now });
+        if (!out) { rec.n += 1; ip.n += 1; attempts.set(key, rec); attempts.set(ipKey, ip); return fail(req, res, 'UNAUTHENTICATED', corr); }
+        attempts.delete(key);
+        return send(req, res, 200, out);
+      }
+
+      if (!p.startsWith('/api/')) return fail(req, res, 'NOT_FOUND', corr);
+      const principal = principalOf(req);
+      if (!principal) return fail(req, res, 'UNAUTHENTICATED', corr);
+
+      if (req.method === 'GET' && p === '/api/me') return send(req, res, 200, { id: principal.id, orgId: principal.orgId, roles: principal.roles, kind: principal.kind, synthetic: principal.synthetic, mfaVerified: principal.mfaAt != null });
+      if (req.method === 'POST' && p === '/api/logout') { revokeSession(db, principal.sessionId, principal.id, engine.now()); return send(req, res, 200, { ok: true }); }
+      if (req.method === 'POST' && p === '/api/mfa') { const b = await readBody(req); return verifyMfa(db, principal, b.code, engine.now()) ? send(req, res, 200, { ok: true }) : fail(req, res, 'UNAUTHENTICATED', corr); }
 
       if (req.method === 'GET' && p === '/api/sessions') {
-        const rows = engine.db.prepare('SELECT id,project_id,title,target_env,provider_kind,created_at FROM sessions WHERE org_id=? ORDER BY created_at DESC').all(principal.orgId);
-        return send(res, 200, rows.filter((r) => authorize(principal, 'session.read', { orgId: principal.orgId, projectId: r.project_id }).allowed));
+        const rows = db.prepare('SELECT id,project_id,title,target_env,provider_kind,created_at FROM sessions WHERE org_id=? ORDER BY created_at DESC').all(principal.orgId);
+        return send(req, res, 200, rows.filter((r) => authorize(principal, 'session.read', { orgId: principal.orgId, projectId: r.project_id }).allowed));
       }
-
       if (req.method === 'POST' && p === '/api/sessions') {
         const b = await readBody(req);
-        const out = engine.createSession({ principal, projectId: String(b.projectId ?? ''), title: typeof b.title === 'string' ? b.title.slice(0, 120) : 'Sessao', briefing: b.briefing, targetEnv: b.targetEnv, idempotencyKey: req.headers['idempotency-key'] });
+        const out = engine.createSession({ principal, projectId: String(b.projectId ?? ''), title: typeof b.title === 'string' ? b.title.slice(0, 120) : 'Sessao', briefing: b.briefing, targetEnv: b.targetEnv, idempotencyKey: req.headers['idempotency-key'], attachments: b.attachments ?? [] });
         if (background) kick();
-        return send(res, out.replayed ? 200 : 201, { ...out, correlation_id: corr });
+        return send(req, res, out.replayed ? 200 : 201, { ...out, correlation_id: corr });
       }
 
-      let m = /^\/api\/sessions\/([\w]+)$/.exec(p);
-      if (req.method === 'GET' && m) { sessionFor(principal, m[1]); return send(res, 200, boardProjection(engine.db, m[1])); }
-
+      m = /^\/api\/sessions\/([\w]+)$/.exec(p);
+      if (req.method === 'GET' && m) { sessionFor(principal, m[1]); return send(req, res, 200, boardProjection(db, m[1])); }
       m = /^\/api\/sessions\/([\w]+)\/run$/.exec(p);
-      if (req.method === 'POST' && m) {
-        const s = sessionFor(principal, m[1]);
-        assertAllowed(principal, 'engine.run', { orgId: s.org_id, projectId: s.project_id });
-        if (background) kick();
-        return send(res, 202, { accepted: true, correlation_id: corr });
-      }
-
+      if (req.method === 'POST' && m) { sessionFor(principal, m[1], 'engine.run'); if (background) kick(); return send(req, res, 202, { accepted: true, correlation_id: corr }); }
       m = /^\/api\/sessions\/([\w]+)\/cancel$/.exec(p);
-      if (req.method === 'POST' && m) { sessionFor(principal, m[1]); engine.cancelSession(principal, m[1]); return send(res, 202, { accepted: true, correlation_id: corr }); }
+      if (req.method === 'POST' && m) { sessionFor(principal, m[1]); engine.cancelSession(principal, m[1]); return send(req, res, 202, { accepted: true, correlation_id: corr }); }
 
       m = /^\/api\/tasks\/([\w:-]+)\/(approve|reject|reopen)$/.exec(p);
       if (req.method === 'POST' && m) {
-        taskFor(principal, m[1]);
+        const t = engine.getTask(m[1]);
+        if (!t) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
+        sessionFor(principal, t.session_id);
         const b = await readBody(req);
-        const note = typeof b.note === 'string' ? b.note.slice(0, 500) : undefined;
-        engine[m[2]](principal, m[1], { note });
+        engine[m[2]](principal, m[1], { note: typeof b.note === 'string' ? b.note.slice(0, 500) : undefined });
         if (background) kick();
-        return send(res, 200, { ok: true, correlation_id: corr });
+        return send(req, res, 200, { ok: true, correlation_id: corr });
       }
 
-      m = /^\/api\/diagnostics\/([\w]+)$/.exec(p);
-      if (req.method === 'GET' && m) {
-        const d = engine.getDiagnostic(principal, m[1]);
-        return d ? send(res, 200, d) : fail(res, 'NOT_FOUND', corr);
+      m = /^\/api\/artifacts\/([\w]+)$/.exec(p);
+      if (req.method === 'GET' && m) return sendFile(req, res, artifactFor(principal, m[1]));
+      m = /^\/api\/artifacts\/([\w]+)\/link$/.exec(p);
+      if (req.method === 'POST' && m) {
+        const a = artifactFor(principal, m[1], 'artifact.link');
+        const token = crypto.randomBytes(32).toString('hex'); const now = engine.now();
+        db.prepare('INSERT INTO links(id,artifact_id,user_id,auth_session,issued_at,expires_at) VALUES (?,?,?,?,?,?)').run(sha256(token), a.id, principal.id, principal.sessionId, now, now + LINK_TTL_MS);
+        audit(db, { actor: principal.id, orgId: principal.orgId, action: 'artifact.link', resource: a.id, decision: 'allow', now });
+        return send(req, res, 201, { url: `/d/${token}`, expiresAt: now + LINK_TTL_MS });
       }
-      return fail(res, 'NOT_FOUND', corr);
+
+      // ---- administracao (papel owner + MFA recente, validados no servidor) ----
+      if (req.method === 'POST' && (p === '/api/admin/suspend' || p === '/api/admin/resume')) {
+        const b = await readBody(req);
+        const out = p.endsWith('suspend') ? engine.suspend(principal, { scope: b.scope, target: b.target ?? principal.orgId }) : { lifted: engine.resume(principal, { scope: b.scope, target: b.target ?? principal.orgId }) };
+        if (background && p.endsWith('resume')) kick();
+        return send(req, res, 200, out);
+      }
+      m = /^\/api\/admin\/users\/([\w:.\- ()]+)\/revoke$/.exec(p);
+      if (req.method === 'POST' && m) return send(req, res, 200, engine.revokeUser(principal, decodeURIComponent(m[1])));
+      m = /^\/api\/admin\/auth-sessions\/([0-9a-f]{64})\/revoke$/.exec(p);
+      if (req.method === 'POST' && m) return send(req, res, 200, engine.revokeAuthSession(principal, m[1]));
+      if (req.method === 'POST' && p === '/api/admin/budget') { const b = await readBody(req); engine.setBudget(principal, { projectId: String(b.projectId), tokenCeiling: b.tokenCeiling }); return send(req, res, 200, { ok: true }); }
+      if (req.method === 'POST' && p === '/api/admin/reconcile') { const b = await readBody(req); const n = engine.reconcileRestore(principal, { action: b.action }); if (background) kick(); return send(req, res, 200, { reconciled: n }); }
+      if (req.method === 'GET' && (p === '/api/audit' || p === '/api/alerts')) {
+        engine._assert(principal, 'audit.read', { orgId: principal.orgId });
+        return send(req, res, 200, p === '/api/audit' ? listAudit(db, principal.orgId) : evaluateAlerts(db, principal.orgId, { now: engine.now() }));
+      }
+      m = /^\/api\/diagnostics\/([\w]+)$/.exec(p);
+      if (req.method === 'GET' && m) { const d = engine.getDiagnostic(principal, m[1]); return d ? send(req, res, 200, d) : fail(req, res, 'NOT_FOUND', corr); }
+      return fail(req, res, 'NOT_FOUND', corr);
     } catch (e) {
-      if (STATUS[e.code]) return fail(res, e.code, corr);
-      const incident = engine._restricted(`HTTP ${req.method} ${req.url} :: ${e.stack ?? e.message}`);
-      return fail(res, 'INTERNAL', corr, incident);
+      const code = e.code === 'FORBIDDEN' && e.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : e.code;
+      if (STATUS[code]) return fail(req, res, code, corr);
+      const incident = engine._restricted(`HTTP ${req.method} ${String(req.url).slice(0, 200)} :: ${e.stack ?? e.message}`);
+      return fail(req, res, 'INTERNAL', corr, incident);
     }
   };
 

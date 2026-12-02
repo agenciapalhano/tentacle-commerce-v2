@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { newId, nowIso, sha256, tx } from './db.js';
 import { ENVIRONMENTS, mergeLimits } from './config.js';
-import { assertAllowed, authorizeTool } from './authz.js';
+import { authorize, authorizeTool } from './authz.js';
+import { audit } from './audit.js';
+import { ledgerAppend, revokeUser as idRevokeUser, revokeSession as idRevokeSession } from './identity.js';
 import { PROFILES, buildRequest } from './profiles.js';
 import { BudgetGuard, BudgetBlocked, ProviderError, estimateTokens } from './provider.js';
 import { SCHEMAS, validate } from './schemas.js';
@@ -19,6 +21,7 @@ export class TaskError extends Error {
   }
 }
 export class Cancelled extends Error { constructor() { super('cancelled'); this.code = 'CANCELLED'; } }
+export class Suspended extends Error { constructor() { super('suspended'); this.code = 'SUSPENDED'; } }
 // Usada em testes para simular queda do processo (nao e capturada como erro de tarefa).
 export class SimulatedCrash extends Error { constructor(point) { super(`simulated_crash:${point}`); this.point = point; } }
 
@@ -35,7 +38,7 @@ export const TASK_TEMPLATE = Object.freeze([
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 
 export class Engine {
-  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now } = {}) {
+  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true } = {}) {
     this.db = db;
     this.provider = provider;
     this.handlers = handlers;
@@ -45,7 +48,17 @@ export class Engine {
     this.limits = mergeLimits(limits);
     this.hooks = hooks;
     this.now = now;
+    this.enforceMfa = enforceMfa;
+    this.running = new Map(); // taskId -> AbortController (interrupcao imediata de chamadas em andamento)
     this.guard = new BudgetGuard({ maxTokensPerCall: this.limits.maxTokensPerCall, maxTokensPerSession: this.limits.maxTokensPerSession });
+  }
+
+  // ---------- autorizacao + auditoria ----------
+  _assert(principal, action, resource) {
+    const r = authorize(principal, action, resource, { now: this.now(), enforceMfa: this.enforceMfa });
+    const admin = !['session.read', 'artifact.read', 'artifact.link', 'session.create'].includes(action);
+    if (!r.allowed || admin) audit(this.db, { actor: principal?.id ?? 'anonimo', orgId: principal?.orgId ?? resource?.orgId, action, resource: resource?.projectId ?? null, decision: r.allowed ? 'allow' : 'deny', reason: r.reason, now: this.now() });
+    if (!r.allowed) { const e = new Error(`forbidden:${r.reason}`); e.code = 'FORBIDDEN'; e.reason = r.reason; throw e; }
   }
 
   // ---------- logging ----------
@@ -59,13 +72,13 @@ export class Engine {
     return incidentId;
   }
   getDiagnostic(principal, incidentId) {
-    assertAllowed(principal, 'diagnostic.read', { orgId: principal.orgId });
+    this._assert(principal, 'diagnostic.read', { orgId: principal.orgId });
     return this.db.prepare('SELECT incident_id,at,detail FROM restricted_log WHERE incident_id=?').get(incidentId) ?? null;
   }
 
   // ---------- grants (decisao explicita do proprietario) ----------
   grantPilot(principal, { orgId, projects }) {
-    assertAllowed(principal, 'pilot.grant', { orgId }); // somente owner humano da organizacao
+    this._assert(principal, 'pilot.grant', { orgId }); // somente owner humano da organizacao
     if (principal.kind !== 'human') { const e = new Error('human_required'); e.code = 'FORBIDDEN'; throw e; }
     this.db.prepare('INSERT OR REPLACE INTO pilot_grants(org_id,projects,granted_by,at) VALUES (?,?,?,?)')
       .run(orgId, JSON.stringify(projects), principal.id, nowIso());
@@ -77,13 +90,14 @@ export class Engine {
   }
 
   // ---------- sessoes ----------
-  createSession({ principal, projectId, title, briefing, targetEnv, idempotencyKey, scenario = {} }) {
-    assertAllowed(principal, 'session.create', { orgId: principal.orgId, projectId });
+  createSession({ principal, projectId, title, briefing, targetEnv, idempotencyKey, scenario = {}, attachments = [] }) {
+    this._assert(principal, 'session.create', { orgId: principal.orgId, projectId });
     if (typeof idempotencyKey !== 'string' || !idempotencyKey) throw Object.assign(new Error('idempotency_key_required'), { code: 'BAD_REQUEST' });
     if (typeof briefing !== 'string' || !briefing.trim() || briefing.length > this.limits.maxBriefingChars) throw Object.assign(new Error('briefing_invalid'), { code: 'BAD_REQUEST' });
     if (!ENVIRONMENTS.includes(targetEnv)) throw Object.assign(new Error('env_invalid'), { code: 'BAD_REQUEST' });
     if (TASK_TEMPLATE.length > this.limits.maxTasksPerSession) throw Object.assign(new Error('too_many_tasks'), { code: 'LIMIT_EXCEEDED' });
 
+    const atts = this._validateAttachments(attachments);
     const existing = this.db.prepare('SELECT id,briefing,target_env FROM sessions WHERE org_id=? AND idem_key=?').get(principal.orgId, idempotencyKey);
     if (existing) {
       if (existing.briefing !== briefing || existing.target_env !== targetEnv) throw Object.assign(new Error('idempotency_conflict'), { code: 'CONFLICT' });
@@ -93,6 +107,7 @@ export class Engine {
     tx(this.db, () => {
       this.db.prepare('INSERT INTO sessions(id,org_id,project_id,title,briefing,target_env,scenario,created_by,idem_key,created_at,provider_name,provider_kind) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
         .run(sessionId, principal.orgId, projectId, title ?? 'Sessao', briefing, targetEnv, JSON.stringify(scenario), principal.id, idempotencyKey, nowIso(), this.provider.name, this.provider.kind);
+      for (const a of atts) this.db.prepare('INSERT INTO attachments(id,session_id,name,mime,size,sha256,content,created_at) VALUES (?,?,?,?,?,?,?,?)').run(newId('att'), sessionId, a.name, a.mime, a.size, a.sha, a.text, nowIso());
       TASK_TEMPLATE.forEach((t, i) => {
         const id = `${sessionId}:${t.key}`;
         const status = t.deps.length ? 'pending' : 'ready';
@@ -104,6 +119,20 @@ export class Engine {
     });
     this._ops('session_created', { orgId: principal.orgId, sessionId });
     return { sessionId, replayed: false };
+  }
+
+  _validateAttachments(list) {
+    const bad = (m) => Object.assign(new Error(m), { code: 'BAD_REQUEST' });
+    if (!Array.isArray(list) || list.length > this.limits.maxAttachments) throw bad('attachments_invalid');
+    return list.map((a) => {
+      const mime = String(a?.mime ?? '');
+      if (!['text/plain', 'text/markdown'].includes(mime)) throw bad('attachment_type_not_allowed');
+      const text = String(a?.text ?? '');
+      const size = Buffer.byteLength(text);
+      if (size === 0 || size > this.limits.maxAttachmentBytes || /\u0000/.test(text)) throw bad('attachment_size_or_content_invalid');
+      const name = String(a?.name ?? 'anexo').replace(/[^\w.\- ]/g, '_').slice(0, 80) || 'anexo';
+      return { name, mime, size, text, sha: sha256(text) };
+    });
   }
 
   getSession(id) { return this.db.prepare('SELECT * FROM sessions WHERE id=?').get(id); }
@@ -126,7 +155,7 @@ export class Engine {
     const task = this.getTask(taskId);
     if (!task) throw Object.assign(new Error('not_found'), { code: 'NOT_FOUND' });
     const session = this.getSession(task.session_id);
-    assertAllowed(principal, action, { orgId: session.org_id, projectId: session.project_id });
+    this._assert(principal, action, { orgId: session.org_id, projectId: session.project_id, critical: action === 'task.approve' && task.key === 'gate-entrega' });
     return { task, session };
   }
 
@@ -158,11 +187,11 @@ export class Engine {
   cancelSession(principal, sessionId) {
     const session = this.getSession(sessionId);
     if (!session) throw Object.assign(new Error('not_found'), { code: 'NOT_FOUND' });
-    assertAllowed(principal, 'task.cancel', { orgId: session.org_id, projectId: session.project_id });
+    this._assert(principal, 'task.cancel', { orgId: session.org_id, projectId: session.project_id });
     tx(this.db, () => {
       for (const t of this.db.prepare('SELECT * FROM tasks WHERE session_id=?').all(sessionId)) {
         if (TERMINAL.has(t.status)) continue;
-        if (t.status === 'running') this.db.prepare('UPDATE tasks SET cancel_requested=1 WHERE id=?').run(t.id);
+        if (t.status === 'running') { this.db.prepare('UPDATE tasks SET cancel_requested=1 WHERE id=?').run(t.id); this.running.get(t.id)?.abort(); }
         else this._setStatus(t, 'cancelled', principal.id, 'cancelamento aceito', { cancel_requested: 1 });
       }
     });
@@ -192,6 +221,67 @@ export class Engine {
     this._ops('reopened', { orgId: session.org_id, sessionId: session.id, taskId });
   }
 
+  // ---------- contencao: suspensao por agente, organizacao ou sessao ----------
+  _suspended(orgId, role, sessionId) {
+    return Boolean(this.db.prepare("SELECT 1 FROM suspensions WHERE org_id=? AND lifted_at_ms IS NULL AND ((scope='org') OR (scope='agent' AND target=?) OR (scope='session' AND target=?))").get(orgId, role ?? '', sessionId ?? ''));
+  }
+  suspend(principal, { scope, target }) {
+    this._assert(principal, scope === 'org' ? 'org.suspend' : 'agent.suspend', { orgId: principal.orgId });
+    if (!['agent', 'org', 'session'].includes(scope)) throw Object.assign(new Error('scope'), { code: 'BAD_REQUEST' });
+    const at = this.now();
+    this.db.prepare('INSERT INTO suspensions(scope,target,org_id,by,at_ms) VALUES (?,?,?,?,?)').run(scope, String(target), principal.orgId, principal.id, at);
+    ledgerAppend(this.db, { type: 'suspension', scope, target: String(target), orgId: principal.orgId, by: principal.id });
+    // interrompe agora as chamadas em andamento do escopo suspenso
+    for (const t of this.db.prepare("SELECT t.id,t.owner,t.session_id,s.org_id FROM tasks t JOIN sessions s ON s.id=t.session_id WHERE t.status='running' AND s.org_id=?").all(principal.orgId)) {
+      if (this._suspended(t.org_id, t.owner, t.session_id)) this.running.get(t.id)?.abort();
+    }
+    return { effectiveAtMs: at };
+  }
+  resume(principal, { scope, target }) {
+    this._assert(principal, scope === 'org' ? 'org.resume' : 'agent.resume', { orgId: principal.orgId });
+    const r = this.db.prepare('UPDATE suspensions SET lifted_at_ms=?, lifted_by=? WHERE org_id=? AND scope=? AND target=? AND lifted_at_ms IS NULL').run(this.now(), principal.id, principal.orgId, scope, String(target));
+    return r.changes;
+  }
+  setBudget(principal, { projectId, tokenCeiling }) {
+    this._assert(principal, 'budget.set', { orgId: principal.orgId });
+    if (!Number.isInteger(tokenCeiling) || tokenCeiling < 0) throw Object.assign(new Error('ceiling'), { code: 'BAD_REQUEST' });
+    this.db.prepare('INSERT OR REPLACE INTO budgets(org_id,project_id,token_ceiling) VALUES (?,?,?)').run(principal.orgId, projectId, tokenCeiling);
+  }
+  // Apos restauracao nada reinicia sozinho: o operador (MFA) reconcilia tarefa a tarefa.
+  reconcileRestore(principal, { action }) {
+    this._assert(principal, 'restore.reconcile', { orgId: principal.orgId });
+    if (!['resume', 'cancel'].includes(action)) throw Object.assign(new Error('action'), { code: 'BAD_REQUEST' });
+    let n = 0;
+    for (const t of this.db.prepare("SELECT t.* FROM tasks t JOIN sessions s ON s.id=t.session_id WHERE t.error_code='RESTORE_RECONCILIATION_REQUIRED' AND t.status='blocked' AND s.org_id=?").all(principal.orgId)) {
+      if (action === 'resume') this._setStatus(t, 'ready', principal.id, 'reconciliado apos restauracao: retomar', { error_code: null, error_public: null, lease_until: null });
+      else this._setStatus(t, 'cancelled', principal.id, 'reconciliado apos restauracao: cancelar', { error_code: null, error_public: null });
+      n += 1;
+    }
+    this.db.prepare("INSERT OR REPLACE INTO meta(k,v) VALUES ('restore_pending','0')").run();
+    return n;
+  }
+  _restorePending() { return this.db.prepare("SELECT v FROM meta WHERE k='restore_pending'").get()?.v === '1'; }
+
+  // ---------- revogacao de credenciais (efeito imediato na proxima requisicao) ----------
+  revokeUser(principal, userId) {
+    this._assert(principal, 'user.revoke', { orgId: principal.orgId });
+    const u = this.db.prepare('SELECT org_id FROM users WHERE id=?').get(userId);
+    if (!u || u.org_id !== principal.orgId) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
+    const at = this.now();
+    idRevokeUser(this.db, userId, principal.id, at);
+    // Jobs em andamento NAO sao interrompidos pela revogacao do usuario (rodam como agentes sob o grant da
+    // organizacao); para interromper use suspensao (agente/org/sessao) ou cancelamento. Janela documentada.
+    return { effectiveAtMs: at };
+  }
+  revokeAuthSession(principal, authSessionId) {
+    this._assert(principal, 'session.revoke', { orgId: principal.orgId });
+    const row = this.db.prepare('SELECT u.org_id FROM auth_sessions a JOIN users u ON u.id=a.user_id WHERE a.id=?').get(authSessionId);
+    if (!row || row.org_id !== principal.orgId) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
+    const at = this.now();
+    idRevokeSession(this.db, authSessionId, principal.id, at);
+    return { effectiveAtMs: at };
+  }
+
   // ---------- recuperacao e agendamento ----------
   recover() {
     const t = this.now();
@@ -201,6 +291,8 @@ export class Engine {
       } else {
         this._setStatus(row, 'ready', 'engine', 'lease expirado; retomada apos interrupcao', { lease_until: null });
       }
+      // chamada interrompida: consumo desconhecido -> conta o valor reservado (conservador), sem duplicar
+      this.db.prepare("UPDATE usage_ledger SET status='estimated', confirmed=reserved WHERE task_id=? AND status='reserved'").run(row.id);
       this._ops('lease_expired', { sessionId: row.session_id, taskId: row.id });
     }
   }
@@ -208,6 +300,7 @@ export class Engine {
   _promote() {
     const rows = this.db.prepare("SELECT * FROM tasks WHERE status IN ('pending','blocked','ready') ORDER BY session_id, seq").all();
     for (const t of rows) {
+      if (t.status === 'blocked' && t.error_code === 'RESTORE_RECONCILIATION_REQUIRED') continue; // so o operador (MFA) decide, tarefa a tarefa
       if (t.cancel_requested && t.status !== 'ready') { this._setStatus(t, 'cancelled', 'engine', 'cancelamento aceito'); continue; }
       if (t.status === 'ready') {
         if (t.kind === 'gate') this._setStatus(t, 'awaiting_approval', 'engine', 'aguardando decisao de uma pessoa');
@@ -225,9 +318,12 @@ export class Engine {
   }
 
   _claim() {
+    if (this._restorePending()) return null; // restauracao exige reconciliacao humana antes de qualquer job
     if (this.db.prepare("SELECT COUNT(*) c FROM tasks WHERE status='running'").get().c >= this.limits.maxRunningJobs) return null;
     const nowMs = this.now();
-    const t = this.db.prepare("SELECT * FROM tasks WHERE status='ready' AND kind!='gate' AND cancel_requested=0 AND (lease_until IS NULL OR lease_until<=?) ORDER BY created_at, seq LIMIT 1").get(nowMs);
+    const candidates = this.db.prepare("SELECT t.*, s.org_id AS org FROM tasks t JOIN sessions s ON s.id=t.session_id WHERE t.status='ready' AND t.kind!='gate' AND t.cancel_requested=0 AND (t.lease_until IS NULL OR t.lease_until<=?) ORDER BY t.created_at, t.seq").all(nowMs);
+    const t = candidates.find((c) => !this._suspended(c.org, c.owner, c.session_id)
+      && this.db.prepare("SELECT COUNT(*) n FROM tasks x JOIN sessions y ON y.id=x.session_id WHERE x.status='running' AND y.org_id=?").get(c.org).n < this.limits.maxRunningPerOrg);
     if (!t) return null;
     const used = this.db.prepare('SELECT COALESCE(SUM(attempt),0) s FROM tasks WHERE session_id=?').get(t.session_id).s;
     if (used >= this.limits.maxTotalAttemptsPerSession) {
@@ -270,7 +366,8 @@ export class Engine {
     const ws = this.workspace(session.id);
     const profile = PROFILES[task.owner] ?? null;
     const taskInfo = { id: task.id, key: task.key, orgId: session.org_id, projectId: session.project_id, attempt: task.attempt };
-    const checkCancel = () => { if (this.getTask(task.id).cancel_requested) throw new Cancelled(); };
+    const checkCancel = () => { if (this.getTask(task.id).cancel_requested) throw new Cancelled(); if (this._suspended(session.org_id, task.owner, session.id)) throw new Suspended(); };
+    let callSeq = 0;
     const putArtifact = (kind, name, content) => {
       const text = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
       const hash = sha256(text);
@@ -292,12 +389,22 @@ export class Engine {
       reopenCount: () => this.db.prepare("SELECT COUNT(*) c FROM transitions WHERE task_id=? AND note LIKE 'reopen%'").get(task.id).c,
       recordDelivery: (key, manifestSha) => this.db.prepare('INSERT OR IGNORE INTO deliveries(delivery_key,session_id,task_id,manifest_sha256,created_at) VALUES (?,?,?,?,?)').run(key, session.id, task.id, manifestSha, nowIso()).changes === 1,
       deliveryExists: (key) => Boolean(this.db.prepare('SELECT 1 FROM deliveries WHERE delivery_key=?').get(key)),
-      model: (role, input) => this._model({ role, input, task, taskInfo, session, ac, corr, checkCancel }),
+      model: (role, input) => this._model({ role, input, task, taskInfo, session, ac, corr, checkCancel, nextSeq: () => (callSeq += 1) }),
     };
     return ctx;
   }
 
-  async _model({ role, input, task, taskInfo, session, ac, corr, checkCancel }) {
+  _reserve(key, session, task, est) {
+    tx(this.db, () => {
+      if (this.db.prepare('SELECT 1 FROM usage_ledger WHERE key=?').get(key)) return; // mesma chamada: nao reserva/contabiliza de novo
+      const ceiling = this.db.prepare('SELECT token_ceiling c FROM budgets WHERE org_id=? AND project_id=?').get(session.org_id, session.project_id)?.c ?? this.limits.orgProjectTokenCeiling;
+      const used = this.db.prepare("SELECT COALESCE(SUM(CASE WHEN status='reserved' THEN reserved ELSE confirmed END),0) u FROM usage_ledger WHERE org_id=? AND project_id=? AND status!='released'").get(session.org_id, session.project_id).u;
+      if (used + est > ceiling) throw new BudgetBlocked('ORG_PROJECT_CEILING');
+      this.db.prepare('INSERT INTO usage_ledger(key,org_id,project_id,session_id,task_id,reserved,status,at_ms) VALUES (?,?,?,?,?,?,?,?)').run(key, session.org_id, session.project_id, session.id, task.id, est, 'reserved', this.now());
+    });
+  }
+
+  async _model({ role, input, task, taskInfo, session, ac, corr, checkCancel, nextSeq }) {
     checkCancel();
     const profile = PROFILES[role];
     const grant = this._grant(session.org_id);
@@ -308,11 +415,18 @@ export class Engine {
       .run(task.id, task.attempt, this.provider.name, this.provider.kind, this.provider.modelVersion, profile.promptVersion, usage?.in ?? 0, usage?.out ?? 0, outcome, errorCode ?? null, nowIso());
 
     const call = async (req) => {
-      this.guard.check(this.provider, estimateTokens(req.system + req.user), used());
+      checkCancel();
+      const estIn = estimateTokens(req.system + req.user);
+      this.guard.check(this.provider, estIn, used());
+      const key = `${task.id}:${task.attempt}:${nextSeq()}`;
+      this._reserve(key, session, task, estIn + this.limits.reserveOutputTokens); // teto por organizacao/projeto, idempotente
       try {
         const res = await this.provider.complete(req, { signal: ac.signal });
+        await this.hooks.afterSideEffect?.('model:after_call', taskInfo);
+        this.db.prepare("UPDATE usage_ledger SET status='confirmed', confirmed=? WHERE key=? AND status='reserved'").run(res.usage.in + res.usage.out, key);
         return res;
       } catch (e) {
+        if (!(e instanceof SimulatedCrash)) this.db.prepare("UPDATE usage_ledger SET status='released', confirmed=0 WHERE key=? AND status='reserved'").run(key);
         record('error', null, e.code ?? 'ERR');
         if (e instanceof BudgetBlocked) throw e;
         if (e instanceof ProviderError) throw new TaskError('PROVIDER_ERROR', 'Falha do provedor de IA. Nova tentativa sera feita se houver saldo de tentativas.', { retryable: true, detail: e.message });
@@ -355,6 +469,7 @@ export class Engine {
     try {
       if (!handler) throw new TaskError('NO_HANDLER', 'Tarefa sem executor.', { retryable: false });
       fs.mkdirSync(ctx.ws.root, { recursive: true });
+      this.running.set(task.id, ac);
       const hp = handler(ctx);
       hp.catch(() => {});
       const result = await Promise.race([
@@ -362,6 +477,7 @@ export class Engine {
         new Promise((_, rej) => { timer = setTimeout(() => { ac.abort(); rej(new TaskError('TIMEOUT', 'Tempo limite da tarefa excedido.', { retryable: true })); }, this.limits.taskTimeoutMs); }),
       ]);
       clearTimeout(timer);
+      this.running.delete(task.id);
       const fresh = this.getTask(task.id);
       if (fresh.cancel_requested) {
         this._setStatus(fresh, 'cancelled', 'engine', 'cancelado durante a execucao; resultado descartado', { lease_until: null });
@@ -372,6 +488,7 @@ export class Engine {
       this._ops('task_done', { orgId: session.org_id, sessionId: session.id, taskId: task.id, corr });
     } catch (e) {
       clearTimeout(timer);
+      this.running.delete(task.id);
       if (e instanceof SimulatedCrash) throw e;
       this._fail(task, session, e, corr);
     }
@@ -384,12 +501,20 @@ export class Engine {
       this._ops('cancelled', { orgId: session.org_id, sessionId: session.id, taskId: task.id, corr });
       return;
     }
+    if (e instanceof Suspended || this._suspended(session.org_id, task.owner, session.id)) {
+      // suspensao nao consome tentativa; o job volta a "ready" e so e reivindicado apos a retomada
+      this._setStatus(fresh, 'ready', 'engine', 'suspenso: aguardando retomada pelo operador', { attempt: Math.max(0, fresh.attempt - 1), lease_until: null });
+      audit(this.db, { actor: PROFILES[task.owner]?.agentId ?? 'engine', orgId: session.org_id, action: 'task.run', resource: task.id, decision: 'deny', reason: 'SUSPENDED', corr, now: this.now() });
+      this._ops('suspended', { orgId: session.org_id, sessionId: session.id, taskId: task.id, corr });
+      return;
+    }
     let code; let msg; let retryable = false; let detail = e.stack ?? e.message;
     if (e instanceof TaskError) { code = e.code; msg = e.publicMessage; retryable = e.retryable; detail = `${e.detail ?? ''}\n${e.stack}`; }
     else if (e instanceof ToolDenied) { code = 'PERMISSION_DENIED'; msg = 'Ferramenta ou caminho nao autorizado para este profissional. Nada foi executado.'; detail = `${e.tool}:${e.reason}`; }
     else if (e instanceof BudgetBlocked) { code = 'BUDGET_BLOCKED'; msg = 'Chamada bloqueada: sem orcamento ou autorizacao para este provedor/limite.'; detail = e.reason; }
     else if (e?.code === 'FORBIDDEN') { code = 'FORBIDDEN'; msg = 'Acao nao autorizada.'; }
     else { code = 'INTERNAL'; msg = 'Erro interno. Informe o numero do incidente ao suporte.'; }
+    if (['PERMISSION_DENIED', 'BUDGET_BLOCKED', 'FORBIDDEN'].includes(code)) audit(this.db, { actor: PROFILES[task.owner]?.agentId ?? 'engine', orgId: session.org_id, action: e instanceof ToolDenied ? `tool.${e.tool}` : 'task.run', resource: task.id, decision: 'deny', reason: e.reason ?? code, corr, now: this.now() });
     const incidentId = this._restricted(`${code} task=${task.id} attempt=${task.attempt} :: ${detail}`);
     const canRetry = retryable && fresh.attempt < fresh.max_attempts;
     const delay = this.limits.retryDelayMs * 2 ** Math.max(0, fresh.attempt - 1);

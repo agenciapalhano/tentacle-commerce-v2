@@ -1,0 +1,16 @@
+{
+  "environment": "testing",
+  "home": ".tdc-pilot/testing",
+  "port": 8788,
+  "allowedOrigins": [
+    "http://127.0.0.1:8788"
+  ],
+  "https": false,
+  "ceilings": {
+    "orgProjectTokenCeiling": 100000
+  },
+  "secretEnv": [
+    "TDC_AI_PROVIDER_KEY"
+  ],
+  "note": "Somente NOMES de variaveis de segredo. Os valores vem do secret store/ambiente do servidor e nunca deste arquivo."
+}

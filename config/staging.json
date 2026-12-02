@@ -1,0 +1,16 @@
+{
+  "environment": "staging",
+  "home": ".tdc-pilot/staging",
+  "port": 8789,
+  "allowedOrigins": [
+    "https://staging.tdc.invalid"
+  ],
+  "https": true,
+  "ceilings": {
+    "orgProjectTokenCeiling": 200000
+  },
+  "secretEnv": [
+    "TDC_AI_PROVIDER_KEY"
+  ],
+  "note": "Somente NOMES de variaveis de segredo. Os valores vem do secret store/ambiente do servidor e nunca deste arquivo."
+}

@@ -14,11 +14,25 @@ const ACTION_ROLES = Object.freeze({
   'task.reopen': ['owner', 'approver'],
   'diagnostic.read': ['owner'],
   'pilot.grant': ['owner'],
+  'agent.suspend': ['owner'],
+  'agent.resume': ['owner'],
+  'org.suspend': ['owner'],
+  'org.resume': ['owner'],
+  'user.revoke': ['owner'],
+  'session.revoke': ['owner'],
+  'budget.set': ['owner'],
+  'audit.read': ['owner'],
+  'restore.reconcile': ['owner'],
+  'artifact.read': ['owner', 'member', 'viewer', 'approver'],
+  'artifact.link': ['owner', 'member', 'viewer', 'approver'],
 });
 
-const HUMAN_ONLY = new Set(['task.approve', 'task.reject', 'pilot.grant']);
+const HUMAN_ONLY = new Set(['task.approve', 'task.reject', 'pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile']);
+// Administracao e promocao de ambiente exigem MFA recente (TOTP) alem do papel.
+const MFA_ACTIONS = new Set(['pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile']);
+export const MFA_FRESH_MS = 10 * 60 * 1000;
 
-export function authorize(principal, action, resource) {
+export function authorize(principal, action, resource, { now = Date.now(), enforceMfa = true } = {}) {
   const deny = (reason) => ({ allowed: false, reason });
   if (!principal || typeof principal !== 'object') return deny('NO_PRINCIPAL');
   const roles = ACTION_ROLES[action];
@@ -30,6 +44,9 @@ export function authorize(principal, action, resource) {
     return deny('PROJECT_NOT_IN_SCOPE');
   }
   if (!Array.isArray(principal.roles) || !principal.roles.some((r) => roles.includes(r))) return deny('ROLE_MISSING');
+  if (enforceMfa && (MFA_ACTIONS.has(action) || resource.critical === true)) {
+    if (principal.mfaAt == null || now - principal.mfaAt > MFA_FRESH_MS) return deny('MFA_REQUIRED');
+  }
   return { allowed: true, reason: 'OK' };
 }
 

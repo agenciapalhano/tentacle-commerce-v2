@@ -69,6 +69,48 @@ CREATE TABLE IF NOT EXISTS pilot_grants(
 CREATE TABLE IF NOT EXISTS deliveries(
   delivery_key TEXT PRIMARY KEY, session_id TEXT NOT NULL, task_id TEXT NOT NULL,
   manifest_sha256 TEXT NOT NULL, created_at TEXT NOT NULL);
+
+-- ===== Identidade, sessoes, auditoria, contencao, orcamento (hardening) =====
+CREATE TABLE IF NOT EXISTS users(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('human','service')),
+  roles TEXT NOT NULL, projects TEXT NOT NULL, pw_hash TEXT NOT NULL, totp_secret TEXT,
+  totp_last INTEGER NOT NULL DEFAULT 0, disabled INTEGER NOT NULL DEFAULT 0,
+  synthetic INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+
+-- id = sha256 do token (o token em claro nunca e gravado)
+CREATE TABLE IF NOT EXISTS auth_sessions(
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), created_at INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL, expires_at INTEGER NOT NULL, idle_ttl INTEGER NOT NULL,
+  mfa_at INTEGER, revoked_at INTEGER, revoked_by TEXT);
+
+CREATE TABLE IF NOT EXISTS audit_events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, at_ms INTEGER NOT NULL, correlation_id TEXT,
+  actor TEXT NOT NULL, org_id TEXT, action TEXT NOT NULL, resource TEXT,
+  decision TEXT NOT NULL CHECK(decision IN ('allow','deny','info')), reason TEXT);
+
+CREATE TABLE IF NOT EXISTS suspensions(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, scope TEXT NOT NULL CHECK(scope IN ('agent','org','session')),
+  target TEXT NOT NULL, org_id TEXT NOT NULL, by TEXT NOT NULL, at_ms INTEGER NOT NULL,
+  lifted_at_ms INTEGER, lifted_by TEXT);
+
+CREATE TABLE IF NOT EXISTS budgets(
+  org_id TEXT NOT NULL, project_id TEXT NOT NULL, token_ceiling INTEGER NOT NULL, PRIMARY KEY(org_id, project_id));
+
+-- Reserva/contabilizacao IDEMPOTENTE: a chave identifica a chamada (tarefa:tentativa:sequencia).
+CREATE TABLE IF NOT EXISTS usage_ledger(
+  key TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, session_id TEXT NOT NULL, task_id TEXT NOT NULL,
+  reserved INTEGER NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK(status IN ('reserved','confirmed','estimated','released')), at_ms INTEGER NOT NULL);
+
+CREATE TABLE IF NOT EXISTS links(
+  id TEXT PRIMARY KEY, artifact_id TEXT NOT NULL, user_id TEXT NOT NULL, auth_session TEXT NOT NULL,
+  issued_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER);
+
+CREATE TABLE IF NOT EXISTS attachments(
+  id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), name TEXT NOT NULL, mime TEXT NOT NULL,
+  size INTEGER NOT NULL, sha256 TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 `;
 
 export function openDb(file = ':memory:') {

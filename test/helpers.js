@@ -14,9 +14,9 @@ export const HARNESS = path.join(root, 'scripts/acceptance-harness.mjs');
 export { SYNTHETIC_BRIEFING };
 
 // Principals SINTETICOS (marcados): jamais representam consentimento real do proprietario.
-export const OWNER_A = { id: 'human:owner-a (teste sintetico)', kind: 'human', orgId: 'org-a', roles: ['owner'], projects: '*', synthetic: true };
+export const OWNER_A = { id: 'human:owner-a (teste sintetico)', kind: 'human', orgId: 'org-a', roles: ['owner'], projects: '*', synthetic: true, mfaAt: Date.now() };
 export const MEMBER_A = { id: 'human:member-a (teste sintetico)', kind: 'human', orgId: 'org-a', roles: ['member'], projects: ['PRJ-A'], synthetic: true };
-export const OWNER_B = { id: 'human:owner-b (teste sintetico)', kind: 'human', orgId: 'org-b', roles: ['owner'], projects: '*', synthetic: true };
+export const OWNER_B = { id: 'human:owner-b (teste sintetico)', kind: 'human', orgId: 'org-b', roles: ['owner'], projects: '*', synthetic: true, mfaAt: Date.now() };
 export const AGENT_PRINCIPAL = { id: 'agent:backend-engineer@0.1.0-pilot', kind: 'agent', orgId: 'org-a', roles: ['owner'], projects: '*' };
 
 export function makeEnv({ dbFile = ':memory:', workRoot, limits, hooks, provider, now } = {}) {

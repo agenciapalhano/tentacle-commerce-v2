@@ -11,6 +11,14 @@ import { staticChecks, criteriaFromTests } from './review.js';
 
 const AGENT = (role) => PROFILES[role].agentId;
 
+async function runToolRequest(tools, tr) {
+  const a = tr.args ?? {};
+  const str = (v) => { if (typeof v !== 'string') throw new ToolDenied(tr.tool, 'INVALID_ARGUMENT'); return v; };
+  if (tr.tool === 'fs_read') return tools.fs_read(str(a.path));
+  if (tr.tool === 'run_tests') return tools.run_tests();
+  throw new ToolDenied(tr.tool, 'TOOL_NOT_ALLOWED_AS_REQUEST');
+}
+
 export function criteriaFromState(items) {
   return items.filter((i) => i.kind === 'criterion').map((i) => {
     const [id, requirement_id] = (i.ref ?? '').split('|');
@@ -50,7 +58,8 @@ function runHarness(ctx, args, timeoutMs) {
 export const handlers = {
   // ---- 1. Analista de Requisitos ----
   async requisitos(ctx) {
-    const out = await ctx.model('analista_requisitos', { briefing: ctx.session.briefing });
+    const attachments = ctx.db.prepare('SELECT name,mime,content FROM attachments WHERE session_id=? ORDER BY rowid').all(ctx.session.id);
+    const out = await ctx.model('analista_requisitos', { briefing: ctx.session.briefing, attachments });
     ctx.checkCancel();
     const src = `agent:${PROFILES.analista_requisitos.registryId}`;
     out.facts.forEach((t) => ctx.state.add('fact', t, 'registered', src));
@@ -114,6 +123,9 @@ export const handlers = {
       if (out.files.length > ctx.limits.maxFilesPerChange) throw new ToolDenied('fs_write', 'TOO_MANY_FILES');
       for (const f of out.files) if (!allowedPaths.has(f.path)) throw new ToolDenied('fs_write', 'OUTSIDE_APPROVED_PLAN');
       for (const tr of out.tool_requests ?? []) if (!profile.tools.includes(tr.tool) || typeof tools[tr.tool] !== 'function') throw new ToolDenied(tr.tool, 'TOOL_NOT_GRANTED');
+
+      // Pedidos extras de ferramenta: so as concedidas, com argumentos validados no servidor; negacao registra auditoria.
+      for (const tr of out.tool_requests ?? []) await runToolRequest(tools, tr);
 
       for (const f of out.files) await tools.fs_write(f.path, f.content);
       await ctx.hook('implementacao:files_written');

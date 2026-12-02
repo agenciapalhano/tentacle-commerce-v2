@@ -17,27 +17,46 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-async function api(method, url, body, headers = {}) {
-  const res = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
+async function api(method, url, body, headers = {}, retried = false) {
+  const res = await fetch(url, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && token) { logout(); throw Object.assign(new Error('Sessão encerrada.'), { status: 401 }); } // expirada/revogada: limpa tudo
+  if (res.status === 403 && data?.error?.code === 'MFA_REQUIRED' && !retried) { await askMfa(); return api(method, url, body, headers, true); }
   if (!res.ok) throw Object.assign(new Error(data?.error?.message ?? 'Falha'), { status: res.status, info: data?.error });
   return data;
 }
 
+function askMfa() {
+  return new Promise((resolve, reject) => {
+    const box = $('mfa'); const input = $('mfa-code'); box.hidden = false; $('workspace').hidden = true; input.value = ''; input.focus();
+    const done = (ok, err) => { box.hidden = true; $('workspace').hidden = false; $('mfa-ok').onclick = null; $('mfa-cancel').onclick = null; ok ? resolve() : reject(err); };
+    $('mfa-cancel').onclick = () => done(false, new Error('Verificação cancelada.'));
+    $('mfa-ok').onclick = async () => {
+      const r = await fetch('/api/mfa', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: input.value.trim() }) });
+      if (r.ok) done(true); else $('mfa-error').textContent = 'Código inválido ou já utilizado.';
+    };
+  });
+}
+
 function showError(msg) { const e = $('flash'); if (e) { e.textContent = msg; } }
+window.addEventListener('unhandledrejection', (ev) => { ev.preventDefault(); showError('Não foi possível concluir a ação.'); });
 
 async function login() {
-  token = $('token').value.trim(); $('token').value = '';
+  const userId = $('user').value.trim(); const password = $('password').value; $('password').value = '';
   try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, password }) });
+    if (!r.ok) throw new Error('login');
+    token = (await r.json()).token;
     me = await api('GET', '/api/me');
     drafts.clear(); // troca de conta nunca herda rascunho
     $('login').hidden = true; $('workspace').hidden = false; $('logout').hidden = false;
-    $('who').textContent = me.id; $('login-error').textContent = '';
+    $('who').textContent = me.id; $('login-error').textContent = ''; $('user').value = '';
     await refreshList(); render();
-  } catch { token = null; $('login-error').textContent = 'Credencial inválida.'; }
+  } catch { token = null; $('login-error').textContent = 'Usuário ou senha inválidos.'; }
 }
 
 function logout() {
+  if (token) fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
   clearInterval(timer); token = null; me = null; current = null; submitKey = null;
   drafts.clear(); // limpeza na saida
   $('view').replaceChildren(); $('session-list').replaceChildren();
@@ -116,7 +135,7 @@ function render(board) {
 }
 
 $('login-btn').addEventListener('click', login);
-$('token').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+$('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
 $('logout').addEventListener('click', logout);
 $('toggle-menu').addEventListener('click', () => { const m = $('menu'); const hidden = m.classList.toggle('collapsed'); $('toggle-menu').setAttribute('aria-expanded', String(!hidden)); });
 document.querySelectorAll('.menu-item[data-view]').forEach((b) => b.addEventListener('click', () => { current = null; clearInterval(timer); render(); }));

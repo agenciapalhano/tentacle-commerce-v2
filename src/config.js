@@ -13,6 +13,11 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxFileBytes: 64 * 1024,
   maxFilesPerChange: 8,
   testTimeoutMs: 15000,
+  maxRunningPerOrg: 1,
+  orgProjectTokenCeiling: 200000,
+  reserveOutputTokens: 500,
+  maxAttachments: 3,
+  maxAttachmentBytes: 32 * 1024,
 });
 
 // Ambientes distintos do piloto. Producao NAO existe neste incremento.

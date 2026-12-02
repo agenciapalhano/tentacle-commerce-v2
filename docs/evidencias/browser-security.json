@@ -1,0 +1,52 @@
+{
+  "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
+  "provider": "simulado",
+  "geradoEm": "2026-12-02T16:43:29.126Z",
+  "checks": [
+    {
+      "id": "cabecalhos-no-navegador",
+      "pass": true,
+      "detail": "CSP, nosniff, referrer e no-store presentes na resposta real"
+    },
+    {
+      "id": "rascunho-salvo-com-expiracao",
+      "pass": true,
+      "detail": "rascunho existe enquanto a conta A usa a aba"
+    },
+    {
+      "id": "logout-limpa-rascunho-e-tela",
+      "pass": true,
+      "detail": "sessionStorage vazio e DOM sem o texto da conta A"
+    },
+    {
+      "id": "troca-de-conta-sem-vazamento",
+      "pass": true,
+      "detail": "conta B nao ve rascunho nem sessao da conta A"
+    },
+    {
+      "id": "sessao-revogada-limpa-a-interface",
+      "pass": true,
+      "detail": "a proxima chamada recebeu 401 e a interface limpou os dados de trabalho"
+    },
+    {
+      "id": "mfa-codigo-invalido-recusado",
+      "pass": true,
+      "detail": "codigo errado nao libera a acao"
+    },
+    {
+      "id": "mfa-libera-aprovacao-da-entrega",
+      "pass": true,
+      "detail": "7/7 tarefas concluidas apos MFA valido"
+    },
+    {
+      "id": "erro-500-sem-vazamento-no-console-e-tela",
+      "pass": true,
+      "detail": "5 mensagens de console inspecionadas"
+    },
+    {
+      "id": "sem-violacao-de-csp-nem-erro-de-pagina",
+      "pass": true,
+      "detail": "console sem violacao de CSP; sem pageerror"
+    }
+  ]
+}

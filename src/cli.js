@@ -16,12 +16,16 @@ import { SimulatedProvider } from './provider.js';
 import { SCRIPTS, SYNTHETIC_BRIEFING } from './simulated/scripts.js';
 import { boardProjection } from './state.js';
 import { createServer } from './server.js';
+import { createUser, setLedger } from './identity.js';
+import { createBackup, restoreBackup } from './backup.js';
+import { totpAt } from './totp.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const home = path.resolve(process.env.TDC_PILOT_HOME ?? '.tdc-pilot');
 fs.mkdirSync(home, { recursive: true });
 
-const OWNER = { id: 'human:operador-local', kind: 'human', orgId: 'org-local', roles: ['owner'], projects: '*' };
+// CLI = administracao local de emergencia: a confianca e o acesso ao host (o MFA do painel nao se aplica aqui).
+const OWNER = { id: 'human:operador-local', kind: 'human', orgId: 'org-local', roles: ['owner'], projects: '*', mfaAt: Date.now() };
 const MEMBER = { id: 'human:membro-local', kind: 'human', orgId: 'org-local', roles: ['member'], projects: ['PRJ-LOCAL'] };
 const SYNTHETIC_OWNER = { ...OWNER, id: 'human:aprovador-sintetico (teste)', synthetic: true };
 
@@ -32,9 +36,10 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 
 function boot() {
   const db = openDb(path.join(home, 'pilot.db'));
+  setLedger(db, path.join(home, 'revocations.jsonl')); // ledger de revogacoes FORA do banco (sobrevive a restauracoes)
   const provider = new SimulatedProvider({ scripts: SCRIPTS });
   const engine = new Engine({ db, provider, handlers, workRoot: path.join(home, 'work'), skeletonDir: path.join(root, 'fixtures/target-skeleton'), harnessPath: path.join(root, 'scripts/acceptance-harness.mjs') });
-  if (flag('--grant-pilot')) engine.grantPilot(OWNER, { orgId: OWNER.orgId, projects: ['PRJ-LOCAL'] });
+  if (flag('--grant-pilot')) engine.grantPilot(OWNER, { orgId: OWNER.orgId, projects: ['PRJ-LOCAL'] }); // ato do operador local no terminal
   return { db, engine };
 }
 
@@ -72,19 +77,27 @@ async function main() {
     console.log(`passos executados: ${n}`);
   } else if (cmd === 'board') {
     print(boardProjection(db, args[1]));
+  } else if (cmd === 'user:add') {
+    const id = opt('--id'); const org = opt('--org', 'org-local'); const roles = opt('--roles', 'member').split(','); const projects = opt('--projects', 'PRJ-LOCAL').split(',');
+    const password = crypto.randomBytes(12).toString('base64url');
+    const u = createUser(db, { id, orgId: org, roles, projects, password, synthetic: flag('--synthetic') });
+    console.log(`Usuario ${u.id} criado.\nSenha (exibida uma unica vez): ${password}\nSegredo TOTP (cadastre no autenticador; exibido uma unica vez): ${u.totpSecret}`);
+  } else if (cmd === 'totp') {
+    console.log(totpAt(args[1], Date.now())); // utilitario de teste local com segredos SINTETICOS
+  } else if (cmd === 'backup') {
+    const r = createBackup(db, { workRoot: path.join(home, 'work'), outDir: path.resolve(args[1] ?? path.join(home, 'backups', String(Date.now()))) });
+    console.log(JSON.stringify(r, null, 1));
+  } else if (cmd === 'restore') {
+    const r = restoreBackup({ backupDir: path.resolve(args[1]), targetDir: path.resolve(args[2]), ledgerFile: path.join(home, 'revocations.jsonl') });
+    console.log(JSON.stringify(r, null, 1));
   } else if (cmd === 'serve') {
     if (!flag('--grant-pilot')) return console.error('Recusado: passe --grant-pilot para autorizar os perfis candidatos neste piloto (dados sinteticos).');
-    const tokens = new Map();
-    const t1 = crypto.randomBytes(24).toString('hex'); const t2 = crypto.randomBytes(24).toString('hex');
-    const syn = flag('--synthetic-principals'); // atores marcados como sinteticos de teste (nao sao o proprietario real)
-    const mark = (p) => (syn ? { ...p, id: `${p.id} (teste sintetico)`, synthetic: true } : p);
-    tokens.set(t1, mark(OWNER)); tokens.set(t2, mark(MEMBER));
     const port = Number(opt('--port', '8787'));
-    const server = createServer({ engine, tokens });
+    const origins = (process.env.TDC_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean);
+    const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1' });
     server.listen(port, '127.0.0.1', () => {
       console.log(`Sala de Trabalho (piloto privado) em http://127.0.0.1:${port}`);
-      console.log(`Credencial do proprietario (aprova decisoes): ${t1}`);
-      console.log(`Credencial de membro (cria sessoes):          ${t2}`);
+      console.log('Crie usuarios com: node src/cli.js user:add --id <id> --roles owner|member --projects PRJ-LOCAL');
     });
     return; // mantem o processo vivo
   } else {

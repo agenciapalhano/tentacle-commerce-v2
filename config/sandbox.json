@@ -1,0 +1,10 @@
+{
+  "environment": "sandbox",
+  "home": ".tdc-pilot/sandbox",
+  "port": 8787,
+  "allowedOrigins": ["http://127.0.0.1:8787"],
+  "https": false,
+  "ceilings": { "orgProjectTokenCeiling": 200000 },
+  "secretEnv": ["TDC_AI_PROVIDER_KEY"],
+  "note": "Somente NOMES de variaveis de segredo. Os valores vem do secret store/ambiente do servidor e nunca deste arquivo."
+}

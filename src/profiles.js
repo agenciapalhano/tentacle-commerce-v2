@@ -38,7 +38,7 @@ export const PROFILES = Object.freeze({
     tools: ['put_artifact'],
     promptVersion: 'req-p1',
     rolePrompt: 'Voce e Requirements Engineer. Extraia fatos, requisitos atomicos (RQ-n), restricoes, decisoes ja declaradas e pendencias. Para cada requisito produza ao menos um criterio verificavel (AC-n) com referencia ao requisito. Nao transforme pendencia em decisao.',
-    contextKeys: ['briefing'],
+    contextKeys: ['briefing', 'attachments'],
   },
   arquiteto: {
     role: 'arquiteto',
