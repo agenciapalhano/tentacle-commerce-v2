@@ -1,0 +1,43 @@
+/* Referencia visual TDC-DESIGN-V01: tema claro, 18px, menu lateral recolhivel, botoes proporcionais ao conteudo. */
+:root { --bg:#fff; --surface:#f6f7f9; --border:#dfe3e8; --text:#1c2430; --muted:#5b6675; --accent:#1d4ed8; --accent-text:#fff; --danger:#b42318; --ok:#067647; --warn:#b54708; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161c; --surface:#1a2029; --border:#2b3440; --text:#e8ecf2; --muted:#9aa7b8; --accent:#6ea0ff; --accent-text:#0b1220; --danger:#ff8a80; --ok:#5fd3a0; --warn:#f5b45c; } }
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+.app { display: flex; flex-direction: column; height: 100vh; }
+.top { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.brand { display: flex; flex-direction: column; line-height: 1.2; }
+.spacer { flex: 1; }
+.body { display: flex; flex: 1; min-height: 0; }
+.menu { width: 28%; max-width: 340px; min-width: 220px; border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; background: var(--surface); }
+.menu.collapsed { display: none; }
+.menu-item { display: block; width: 100%; text-align: left; min-height: 44px; padding: 8px 12px; margin-bottom: 4px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font-size: 1rem; cursor: pointer; }
+.menu-item.sub { font-size: .94rem; padding-left: 20px; }
+.menu-item:hover, .menu-item.active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.main { flex: 1; overflow-y: auto; padding: 16px 24px; }
+.narrow { max-width: 420px; margin: 8vh auto; }
+h1 { font-size: 1.9rem; margin: .2em 0; }
+h2 { font-size: 1.4rem; margin: .2em 0 .5em; }
+h3 { font-size: 1.05rem; margin: .8em 0 .3em; }
+.muted { color: var(--muted); font-size: .9rem; margin: .2em 0; }
+.error { color: var(--danger); font-size: .95rem; margin: .3em 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .menu { position: absolute; z-index: 2; height: calc(100% - 60px); } }
+.task, .state { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; background: var(--bg); }
+.state { background: var(--surface); }
+.task-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.task-head h3 { margin: 0; }
+.chip { padding: 2px 10px; border-radius: 999px; font-size: .8rem; border: 1px solid var(--border); white-space: nowrap; }
+.chip.st-done { color: var(--ok); } .chip.st-failed, .chip.st-blocked { color: var(--danger); } .chip.st-awaiting_approval, .chip.st-running { color: var(--warn); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; cursor: pointer; width: auto; }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn:focus-visible, .menu-item:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.composer { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--border); padding: 12px 0 4px; margin-top: 16px; }
+.composer textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); resize: vertical; }
+.composer .row { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+input, select { font: inherit; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); }
+#token { width: 100%; margin: 6px 0 12px; }
+ul { padding-left: 1.2em; margin: .3em 0; } li { margin: .15em 0; font-size: .95rem; }
+details summary { cursor: pointer; font-size: .95rem; }

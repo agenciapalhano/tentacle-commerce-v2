@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sala de Trabalho</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="top">
+      <button id="toggle-menu" class="btn ghost" aria-label="Recolher ou expandir o menu" aria-expanded="true">☰</button>
+      <div class="brand"><strong>Sala de Trabalho</strong><span class="muted">Tentacle Development Center</span></div>
+      <div class="spacer"></div>
+      <span id="who" class="muted"></span>
+      <button id="logout" class="btn ghost" hidden>Sair</button>
+    </header>
+    <div class="body">
+      <nav id="menu" class="menu" aria-label="Menu principal">
+        <button class="menu-item active" data-view="sessions">Sessões</button>
+        <button class="menu-item" data-view="approvals">Aprovações</button>
+        <div id="session-list" class="session-list"></div>
+      </nav>
+      <main id="main" class="main" tabindex="-1">
+        <section id="login" class="panel narrow">
+          <h1>Entrar</h1>
+          <label for="token">Credencial de acesso</label>
+          <input id="token" type="password" autocomplete="off">
+          <div class="actions"><button id="login-btn" class="btn primary">Entrar</button></div>
+          <p id="login-error" class="error" role="alert"></p>
+        </section>
+        <section id="workspace" hidden>
+          <div id="view"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

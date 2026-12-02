@@ -1,0 +1,7 @@
+{
+  "name": "tdc-target-skeleton",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ESQUELETO SINTETICO que representa o Painel Geral para o piloto. NAO e o Painel Geral oficial do TDC."
+}

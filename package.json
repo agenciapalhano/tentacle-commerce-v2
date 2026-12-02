@@ -1,0 +1,15 @@
+{
+  "name": "tdc-sala-pilot",
+  "version": "0.1.0-pilot",
+  "private": true,
+  "description": "Incremento isolado e PRIVADO do piloto Sala de Trabalho do Tentacle Development Center. NAO e a base oficial do TDC.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "demo": "node --disable-warning=ExperimentalWarning src/cli.js demo",
+    "serve": "node --disable-warning=ExperimentalWarning src/cli.js serve"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
