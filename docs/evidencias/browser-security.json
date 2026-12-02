@@ -1,12 +1,17 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T16:43:29.126Z",
+  "geradoEm": "2026-12-02T18:27:32.062Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
       "pass": true,
-      "detail": "CSP, nosniff, referrer e no-store presentes na resposta real"
+      "detail": "CSP, nosniff, referrer e no-store na resposta real"
+    },
+    {
+      "id": "teclado-foco-em-entrar",
+      "pass": true,
+      "detail": "a ordem de foco segue o formulario"
     },
     {
       "id": "rascunho-salvo-com-expiracao",
@@ -21,22 +26,92 @@
     {
       "id": "troca-de-conta-sem-vazamento",
       "pass": true,
-      "detail": "conta B nao ve rascunho nem sessao da conta A"
+      "detail": "conta B (outra organizacao) nao herda rascunho"
+    },
+    {
+      "id": "painel-geral-abre-com-indicadores",
+      "pass": true,
+      "detail": "7 indicadores calculados e 3 racks (Sandbox, Testing, Staging)"
+    },
+    {
+      "id": "estado-do-servidor-visivel",
+      "pass": true,
+      "detail": "LED de saude do servidor acende a partir de /healthz"
+    },
+    {
+      "id": "registro-cria-item-com-tipo-distinto",
+      "pass": true,
+      "detail": "item registrado como Módulo (tipo distinto de Projeto)"
+    },
+    {
+      "id": "promocao-acende-so-o-rack-escolhido",
+      "pass": true,
+      "detail": "racks (sandbox, testing, staging) = [1,0,0]"
+    },
+    {
+      "id": "promocao-repetida-nao-duplica",
+      "pass": true,
+      "detail": "Já estava neste ambiente: nada foi alterado."
+    },
+    {
+      "id": "dados-reais-bloqueados-na-promocao",
+      "pass": true,
+      "detail": "Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração."
+    },
+    {
+      "id": "mfa-codigo-invalido-recusado",
+      "pass": true,
+      "detail": "codigo errado nao libera a promocao a Staging"
+    },
+    {
+      "id": "mfa-libera-promocao-a-staging",
+      "pass": true,
+      "detail": "racks = [1,0,1] (Testing seguiu vazio)"
+    },
+    {
+      "id": "equipe-percorre-ate-o-gate-humano",
+      "pass": true,
+      "detail": "11 tarefas na cadeia; a promocao espera uma pessoa"
+    },
+    {
+      "id": "fila-de-aprovacoes-lista-o-gate",
+      "pass": true,
+      "detail": "o gate critico aparece com o aviso de MFA"
+    },
+    {
+      "id": "aprovacao-humana-conclui-a-entrega",
+      "pass": true,
+      "detail": "11/11 tarefas concluidas apos a aprovacao por pessoa"
+    },
+    {
+      "id": "equipe-mostra-estado-honesto",
+      "pass": true,
+      "detail": "Backend aparece como executado com modelo SIMULADO, nunca como real"
+    },
+    {
+      "id": "suspensao-de-agente-pelo-painel",
+      "pass": true,
+      "detail": "a suspensao aparece no estado do profissional"
+    },
+    {
+      "id": "auditoria-mostra-promocoes-e-negacoes",
+      "pass": true,
+      "detail": "eventos permitidos e negados aparecem com LED e texto"
+    },
+    {
+      "id": "celular-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "excesso horizontal: 0px em 390px "
+    },
+    {
+      "id": "controles-visiveis-tem-nome-acessivel",
+      "pass": true,
+      "detail": "0 controle(s) sem nome acessivel"
     },
     {
       "id": "sessao-revogada-limpa-a-interface",
       "pass": true,
       "detail": "a proxima chamada recebeu 401 e a interface limpou os dados de trabalho"
-    },
-    {
-      "id": "mfa-codigo-invalido-recusado",
-      "pass": true,
-      "detail": "codigo errado nao libera a acao"
-    },
-    {
-      "id": "mfa-libera-aprovacao-da-entrega",
-      "pass": true,
-      "detail": "7/7 tarefas concluidas apos MFA valido"
     },
     {
       "id": "erro-500-sem-vazamento-no-console-e-tela",

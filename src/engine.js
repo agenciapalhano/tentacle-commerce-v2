@@ -38,16 +38,16 @@ export const TASK_TEMPLATE = Object.freeze([
 // Fluxo da EQUIPE (Documento 19): Proprietario -> Supervisor -> Requisitos -> Arquitetura -> Backend || Frontend
 // -> Infra -> Seguranca || QA -> (Correcao) -> Homologacao. Atividades sem dependencia entre si ficam paralelas no grafo.
 export const TEAM_TEMPLATE = Object.freeze([
-  { key: 't-planejamento', title: 'Supervisor: plano e atribuicoes', kind: 'agent', owner: 'supervisor', deps: [] },
-  { key: 't-requisitos', title: 'Briefing e Requisitos: backlog executavel', kind: 'agent', owner: 'briefing_requisitos', deps: ['t-planejamento'] },
-  { key: 't-arquitetura', title: 'Arquitetura e Integracoes: contratos', kind: 'agent', owner: 'arquitetura', deps: ['t-requisitos'] },
-  { key: 't-backend', title: 'Backend e Orquestracao', kind: 'agent', owner: 'backend', deps: ['t-arquitetura'] },
+  { key: 't-planejamento', title: 'Supervisor: plano e atribuições', kind: 'agent', owner: 'supervisor', deps: [] },
+  { key: 't-requisitos', title: 'Briefing e Requisitos: backlog executável', kind: 'agent', owner: 'briefing_requisitos', deps: ['t-planejamento'] },
+  { key: 't-arquitetura', title: 'Arquitetura e Integrações: contratos', kind: 'agent', owner: 'arquitetura', deps: ['t-requisitos'] },
+  { key: 't-backend', title: 'Backend e Orquestração', kind: 'agent', owner: 'backend', deps: ['t-arquitetura'] },
   { key: 't-frontend', title: 'Frontend', kind: 'agent', owner: 'frontend', deps: ['t-arquitetura'] },
   { key: 't-infra', title: 'Infraestrutura e DevOps', kind: 'agent', owner: 'infra', deps: ['t-backend', 't-frontend'] },
-  { key: 't-seguranca', title: 'Seguranca: revisao independente', kind: 'agent', owner: 'seguranca', deps: ['t-infra'] },
-  { key: 't-qa', title: 'QA: homologacao funcional', kind: 'agent', owner: 'qa', deps: ['t-infra'] },
-  { key: 't-homologacao', title: 'Supervisor: decisao de homologacao', kind: 'agent', owner: 'supervisor', deps: ['t-seguranca', 't-qa'] },
-  { key: 't-gate', title: 'Aprovacao do proprietario (promocao ao ambiente)', kind: 'gate', owner: 'proprietario', deps: ['t-homologacao'] },
+  { key: 't-seguranca', title: 'Segurança: revisão independente', kind: 'agent', owner: 'seguranca', deps: ['t-infra'] },
+  { key: 't-qa', title: 'QA: homologação funcional', kind: 'agent', owner: 'qa', deps: ['t-infra'] },
+  { key: 't-homologacao', title: 'Supervisor: decisão de homologação', kind: 'agent', owner: 'supervisor', deps: ['t-seguranca', 't-qa'] },
+  { key: 't-gate', title: 'Aprovação do proprietário (promoção ao ambiente)', kind: 'gate', owner: 'proprietario', deps: ['t-homologacao'] },
   { key: 't-entrega', title: 'Entrega ao ambiente escolhido', kind: 'system', owner: 'sistema-entrega', deps: ['t-gate'] },
 ]);
 export const MAX_CORRECTIONS = 2;

@@ -15,6 +15,8 @@ import { boardProjection } from './state.js';
 import { newId, sha256 } from './db.js';
 import { authenticate, login, revokeSession, verifyMfa } from './identity.js';
 import { audit, evaluateAlerts, listAudit } from './audit.js';
+import { createProject, listProjects, getProject, promote, environments } from './registry.js';
+import { overview, team, approvals } from './overview.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, 'web');
@@ -34,13 +36,20 @@ export const HSTS = 'max-age=31536000; includeSubDomains';
 // Unica lista de arquivos estaticos publicos. Nao ha source maps nem rotas de arquivo arbitrarias.
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/draft.js': ['draft.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429 };
-const MESSAGE = { BAD_REQUEST: 'Requisicao invalida.', UNAUTHENTICATED: 'Autenticacao necessaria.', FORBIDDEN: 'Acao nao autorizada.', MFA_REQUIRED: 'Verificacao em duas etapas necessaria.', NOT_FOUND: 'Recurso nao encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', INTERNAL: 'Erro interno. Informe o numero do incidente ao suporte.' };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409 };
+const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
   for (const [, [file]] of Object.entries(STATIC)) assets[file] = sha256(fs.readFileSync(path.join(WEB, file)));
   return { buildId, assets };
+}
+
+// Fluxo da equipe pedido pelo cliente: item de backlog validado (tamanho/tipo); o cenario de simulacao NUNCA vem do cliente.
+function teamFlow(b) {
+  if (b.flow !== 'team') return {};
+  const it = b.backlogItem ?? {}; const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  return { flow: 'team', backlogItem: { id: str(it.id, 40) || 'BL-USR', capability: str(it.capability, 40), title: str(it.title, 120) || 'Item', as_is: ['funcional', 'parcial', 'ausente', 'nao_verificado'].includes(it.as_is) ? it.as_is : 'nao_verificado', briefing: str(it.briefing, 8000) } };
 }
 
 export function createServer({ engine, background = true, allowedOrigins = [], https = false, loginLimit = { max: 5, windowMs: 60_000 } }) {
@@ -162,10 +171,22 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       }
       if (req.method === 'POST' && p === '/api/sessions') {
         const b = await readBody(req);
-        const out = engine.createSession({ principal, projectId: String(b.projectId ?? ''), title: typeof b.title === 'string' ? b.title.slice(0, 120) : 'Sessao', briefing: b.briefing, targetEnv: b.targetEnv, idempotencyKey: req.headers['idempotency-key'], attachments: b.attachments ?? [] });
+        const out = engine.createSession({ principal, projectId: String(b.projectId ?? ''), title: typeof b.title === 'string' ? b.title.slice(0, 120) : 'Sessao', briefing: b.briefing, targetEnv: b.targetEnv, idempotencyKey: req.headers['idempotency-key'], attachments: b.attachments ?? [], ...teamFlow(b) });
         if (background) kick();
         return send(req, res, out.replayed ? 200 : 201, { ...out, correlation_id: corr });
       }
+
+      // ---- Painel Geral: registro de projetos, ambientes, visao geral, equipe, aprovacoes ----
+      if (req.method === 'GET' && p === '/api/overview') { engine._assert(principal, 'overview.read', { orgId: principal.orgId }); return send(req, res, 200, overview(engine, principal)); }
+      if (req.method === 'GET' && p === '/api/team') { engine._assert(principal, 'overview.read', { orgId: principal.orgId }); return send(req, res, 200, team(engine, principal)); }
+      if (req.method === 'GET' && p === '/api/approvals') { engine._assert(principal, 'overview.read', { orgId: principal.orgId }); return send(req, res, 200, approvals(engine, principal)); }
+      if (req.method === 'GET' && p === '/api/environments') return send(req, res, 200, environments(engine, principal));
+      if (req.method === 'GET' && p === '/api/projects') return send(req, res, 200, listProjects(engine, principal));
+      if (req.method === 'POST' && p === '/api/projects') { const b = await readBody(req); return send(req, res, 201, createProject(engine, principal, { name: b.name, kind: b.kind, origin: typeof b.origin === 'string' ? b.origin : undefined, synthetic: b.synthetic !== false })); }
+      m = /^\/api\/projects\/([\w]+)$/.exec(p);
+      if (req.method === 'GET' && m) return send(req, res, 200, getProject(engine, principal, m[1]));
+      m = /^\/api\/projects\/([\w]+)\/promote$/.exec(p);
+      if (req.method === 'POST' && m) { const b = await readBody(req); const out = promote(engine, principal, { projectId: m[1], environment: b.environment, version: b.version ?? 'v1', operationId: req.headers['idempotency-key'] }); return send(req, res, out.replayed ? 200 : 201, out); }
 
       m = /^\/api\/sessions\/([\w]+)$/.exec(p);
       if (req.method === 'GET' && m) { sessionFor(principal, m[1]); return send(req, res, 200, boardProjection(db, m[1])); }

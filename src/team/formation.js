@@ -23,7 +23,7 @@ export const FORMATION = Object.freeze({
     deliverable: 'backlog com referencia, as-is, destino, estados de UI e criterios observaveis', nextOwner: 'arquitetura',
   },
   arquitetura: {
-    label: 'Arquiteto de Software e Integracoes', registry: ['AG-03-02'], source: 'dossie AD05-A01 (Software Architect) lido',
+    label: 'Arquiteto de Software e Integrações', registry: ['AG-03-02'], source: 'dossie AD05-A01 (Software Architect) lido',
     mission: 'Definir componentes, interfaces e contratos reutilizando o patrimonio comprovado, sem criar mecanismo novo quando houver solucao existente.',
     competencies: ['DDD e modularidade', 'ADR', 'evolucao de contratos', 'integracao, eventos, autenticacao e falhas'],
     deliverable: 'contratos versionados, decisoes e criterios de teste', nextOwner: 'backend',
@@ -35,7 +35,7 @@ export const FORMATION = Object.freeze({
     deliverable: 'componentes, codigo versionado, testes e evidencias de navegacao', nextOwner: 'infra',
   },
   backend: {
-    label: 'Desenvolvedor Backend e Orquestracao', registry: ['AG-05-01'], source: 'dossie AD05-A01 (Backend Engineer) lido',
+    label: 'Desenvolvedor Backend e Orquestração', registry: ['AG-05-01'], source: 'dossie AD05-A01 (Backend Engineer) lido',
     mission: 'Implementar regras de negocio e servicos persistentes com isolamento por organizacao, idempotencia e testes negativos.',
     competencies: ['modelagem de dominio e transacoes', 'autorizacao por objeto', 'idempotencia e tratamento de falhas', 'observabilidade'],
     deliverable: 'servico funcional, migracoes, testes negativos e contrato atualizado', nextOwner: 'infra',
@@ -47,13 +47,13 @@ export const FORMATION = Object.freeze({
     deliverable: 'ambiente reproduzivel, runbook e evidencia de recuperacao', nextOwner: 'seguranca',
   },
   seguranca: {
-    label: 'Engenheiro de Seguranca', registry: ['AG-09-03', 'AG-09-04'], source: 'Documento 19 (dossies de origem NAO lidos nesta execucao)',
+    label: 'Engenheiro de Segurança', registry: ['AG-09-03', 'AG-09-04'], source: 'Documento 19 (dossies de origem NAO lidos nesta execucao)',
     mission: 'Revisar defensivamente, de forma independente de quem implementou: escopos, segredos, administracao, sessoes e ferramentas dos agentes.',
     competencies: ['modelagem de ameacas', 'defesa em profundidade e menor privilegio', 'revisao segura de codigo', 'evidencia PASS/FALHOU/PENDENTE'],
     deliverable: 'parecer independente com evidencia por achado', nextOwner: 'supervisor',
   },
   qa: {
-    label: 'Analista de QA e Homologacao', registry: ['AG-12-01', 'AG-12-03'], source: 'dossie AD05-A04 3/3 (QA Engineer) lido; AG-12-03 NAO lido',
+    label: 'Analista de QA e Homologação', registry: ['AG-12-01', 'AG-12-03'], source: 'dossie AD05-A04 3/3 (QA Engineer) lido; AG-12-03 NAO lido',
     mission: 'Demonstrar o comportamento observado: nao certificar telas com mock nem acoes sem efeito; registrar prova reproduzivel.',
     competencies: ['planejamento de casos e matriz de aceite', 'testes exploratorios e de regressao', 'automacao de navegacao', 'registro de defeitos e reteste'],
     deliverable: 'decisao independente com caso, comando, ambiente, commit e evidencia', nextOwner: 'supervisor',

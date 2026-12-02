@@ -23,6 +23,10 @@ const ACTION_ROLES = Object.freeze({
   'budget.set': ['owner'],
   'audit.read': ['owner'],
   'restore.reconcile': ['owner'],
+  'project.create': ['owner', 'member'],
+  'project.read': ['owner', 'member', 'viewer', 'approver'],
+  'project.promote': ['owner', 'approver'],
+  'overview.read': ['owner', 'member', 'viewer', 'approver'],
   'artifact.read': ['owner', 'member', 'viewer', 'approver'],
   'artifact.link': ['owner', 'member', 'viewer', 'approver'],
 });

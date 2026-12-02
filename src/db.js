@@ -112,6 +112,22 @@ CREATE TABLE IF NOT EXISTS attachments(
 
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 
+-- Project Registry (TDC-CAP-01-05): projetos, modulos, ferramentas, plugins, integracoes e tecnologias proprias sao tipos DISTINTOS.
+CREATE TABLE IF NOT EXISTS projects(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('project','module','tool','plugin','integration','own_technology')),
+  origin TEXT NOT NULL DEFAULT 'criado no TDC', synthetic INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(org_id, name));
+-- Ambientes INDEPENDENTES: uma linha por (projeto, ambiente).
+CREATE TABLE IF NOT EXISTS placements(
+  project_id TEXT NOT NULL REFERENCES projects(id), environment TEXT NOT NULL CHECK(environment IN ('sandbox','testing','staging')),
+  version TEXT NOT NULL, promoted_by TEXT NOT NULL, promoted_at TEXT NOT NULL, operation_id TEXT NOT NULL,
+  PRIMARY KEY(project_id, environment));
+CREATE TABLE IF NOT EXISTS promotions(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, operation_id TEXT NOT NULL, org_id TEXT NOT NULL, project_id TEXT NOT NULL,
+  environment TEXT NOT NULL, version TEXT NOT NULL, actor TEXT NOT NULL, at TEXT NOT NULL, result TEXT NOT NULL,
+  UNIQUE(org_id, operation_id));
+
 -- Memoria de trabalho PERSISTENTE, isolada por organizacao + projeto + papel (nao vaza entre projetos).
 CREATE TABLE IF NOT EXISTS memory(
   id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, project_id TEXT NOT NULL, role TEXT NOT NULL,

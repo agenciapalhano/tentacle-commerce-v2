@@ -1,4 +1,5 @@
 // Verificacao em Chromium real (dados sinteticos, ambiente privado local). Evidencia: docs/evidencias/browser-security.json
+// Cobre seguranca (rascunho, troca de conta, revogacao, MFA, erro 500) E a jornada funcional do Painel Geral.
 // Uso: NODE_PATH=$(npm root -g) node scripts/browser-security-check.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -12,79 +13,134 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'docs/evidencias');
-const checks = []; const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
+const checks = [];
+const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
 
-const a = await bootApi({ serverOpts: { background: true } });
+const a = await bootApi({ serverOpts: { background: true }, envOpts: { limits: { maxTokensPerCall: 30000, maxTokensPerSession: 400000 } } });
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 });
+const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2, colorScheme: 'dark' });
 const page = await ctx.newPage();
 const consoleMsgs = []; const pageErrors = [];
 page.on('console', (m) => consoleMsgs.push(`${m.type()}: ${m.text()}`));
 page.on('pageerror', (e) => pageErrors.push(e.message));
 
-const login = async (user) => { await page.fill('#user', user); await page.fill('#password', a.pw); await page.click('#login-btn'); await page.waitForSelector('#briefing'); };
+const login = async (user) => { await page.fill('#user', user); await page.fill('#password', a.pw); await page.click('#login-btn'); await page.waitForSelector('#workspace:not([hidden])'); };
+const nav = async (label) => { await page.locator('.menu .mi.sub', { hasText: label }).first().click(); };
 const draft = () => page.evaluate(() => sessionStorage.getItem('tdc.draft'));
-const storageDump = () => page.evaluate(() => JSON.stringify({ s: { ...sessionStorage }, l: { ...localStorage } }));
-try {
-  const resp = await page.goto(`${a.base}/`);
-  const h = resp.headers();
-  ok('cabecalhos-no-navegador', h['content-security-policy']?.includes("frame-ancestors 'none'") && h['x-content-type-options'] === 'nosniff' && h['referrer-policy'] === 'no-referrer' && h['cache-control'] === 'no-store', 'CSP, nosniff, referrer e no-store presentes na resposta real');
-  await page.screenshot({ path: path.join(out, 'sec-ui-1-login.png') });
+const text = () => page.locator('body').innerText();
+const shot = (name, full = false) => page.screenshot({ path: path.join(out, name), fullPage: full });
+const flashText = () => page.locator('#flash').innerText();
 
-  // --- Identidade A: cria sessao e deixa um rascunho
+try {
+  const resp = await page.goto(`${a.base}/`); const h = resp.headers();
+  ok('cabecalhos-no-navegador', h['content-security-policy']?.includes("frame-ancestors 'none'") && h['x-content-type-options'] === 'nosniff' && h['referrer-policy'] === 'no-referrer' && h['cache-control'] === 'no-store', 'CSP, nosniff, referrer e no-store na resposta real');
+  await shot('painel-1-login.png');
+  // teclado: Tab sai da senha para o botao Entrar
+  await page.focus('#password'); await page.keyboard.press('Tab');
+  ok('teclado-foco-em-entrar', (await page.evaluate(() => document.activeElement.id)) === 'login-btn', 'a ordem de foco segue o formulario');
+
+  // --- seguranca: rascunho e troca de conta na MESMA aba
   await login('member-a');
-  await page.fill('#briefing', SYNTHETIC_BRIEFING.split('\n').slice(0, 2).join('\n')); // so para ter conteudo
-  await page.click('text=Enviar briefing');
-  await page.waitForSelector('.task');
+  await nav('Novo trabalho');
   await page.fill('#briefing', 'RASCUNHO-SINTETICO-DA-CONTA-A');
   ok('rascunho-salvo-com-expiracao', (await draft())?.includes('RASCUNHO-SINTETICO-DA-CONTA-A'), 'rascunho existe enquanto a conta A usa a aba');
-  const titleA = await page.locator('.page-head h1').innerText();
-  await page.click('#logout');
-  await page.waitForSelector('#login:not([hidden])');
-  const afterLogout = await storageDump();
-  ok('logout-limpa-rascunho-e-tela', (await draft()) === null && !afterLogout.includes('RASCUNHO') && !(await page.content()).includes('RASCUNHO-SINTETICO'), 'sessionStorage vazio e DOM sem o texto da conta A');
-
-  // --- Identidade B (outra organizacao) na MESMA aba, sem recarregar
-  await login('member-b');
-  const textB = await page.locator('body').innerText();
-  ok('troca-de-conta-sem-vazamento', !textB.includes('RASCUNHO') && !textB.includes(titleA) && (await page.inputValue('#briefing')) === '' && !(await storageDump()).includes('RASCUNHO'), 'conta B nao ve rascunho nem sessao da conta A');
+  await page.click('#logout'); await page.waitForSelector('#login:not([hidden])');
+  ok('logout-limpa-rascunho-e-tela', (await draft()) === null && !(await page.content()).includes('RASCUNHO-SINTETICO'), 'sessionStorage vazio e DOM sem o texto da conta A');
+  await login('member-b'); await nav('Novo trabalho');
+  ok('troca-de-conta-sem-vazamento', (await page.inputValue('#briefing')) === '' && !(await text()).includes('RASCUNHO') && !(await page.evaluate(() => JSON.stringify({ ...sessionStorage }))).includes('RASCUNHO'), 'conta B (outra organizacao) nao herda rascunho');
   await page.click('#logout'); await page.waitForSelector('#login:not([hidden])');
 
-  // --- Expiracao/revogacao no servidor com a interface ainda aberta
+  // --- jornada funcional como proprietario
   await login('owner-a');
-  await page.fill('#project', 'PRJ-A'); await page.fill('#briefing', SYNTHETIC_BRIEFING); await page.selectOption('#env', 'testing');
+  ok('painel-geral-abre-com-indicadores', (await text()).includes('Painel Geral') && (await page.locator('.gauge').count()) === 7 && (await page.locator('.rack').count()) === 3, '7 indicadores calculados e 3 racks (Sandbox, Testing, Staging)');
+  await page.waitForFunction(() => document.getElementById('health')?.classList.contains('led-ok'));
+  ok('estado-do-servidor-visivel', true, 'LED de saude do servidor acende a partir de /healthz');
+  await shot('painel-2-visao-geral-escuro.png', true);
+
+  await nav('Registro');
+  await page.fill('#pj-name', 'Loja de teste'); await page.selectOption('#pj-kind', 'module'); await page.click('text=Registrar');
+  await page.waitForSelector('.row:has-text("Loja de teste")');
+  ok('registro-cria-item-com-tipo-distinto', (await text()).includes('Módulo'), 'item registrado como Módulo (tipo distinto de Projeto)');
+  await page.fill('#pj-name', 'Dados do cliente'); await page.check('#pj-real'); await page.click('text=Registrar'); await page.waitForSelector('.row:has-text("Dados do cliente")');
+
+  await nav('Ambientes');
+  await page.waitForSelector('#pm-project');
+  await page.selectOption('#pm-project', { label: 'Loja de teste (Módulo)' }); await page.selectOption('#pm-env', 'sandbox'); await page.getByRole('button', { name: 'Promover', exact: true }).click();
+  await page.waitForSelector('.rack:has-text("Sandbox") .slot:has-text("Loja de teste")');
+  const racks = async () => page.evaluate(() => [...document.querySelectorAll('.rack')].map((r) => r.querySelectorAll('.slot:not(.empty)').length));
+  ok('promocao-acende-so-o-rack-escolhido', JSON.stringify(await racks()) === '[1,0,0]', `racks (sandbox, testing, staging) = ${JSON.stringify(await racks())}`);
+  await page.getByRole('button', { name: 'Promover', exact: true }).click(); await page.waitForFunction(() => document.getElementById('flash').textContent.includes('Já estava'));
+  ok('promocao-repetida-nao-duplica', JSON.stringify(await racks()) === '[1,0,0]', await flashText());
+  await page.selectOption('#pm-project', { label: 'Dados do cliente (Projeto)' }); await page.getByRole('button', { name: 'Promover', exact: true }).click();
+  await page.waitForFunction(() => document.getElementById('flash').textContent.length > 0);
+  ok('dados-reais-bloqueados-na-promocao', /bloqueados até a homologação/.test(await flashText()) && JSON.stringify(await racks()) === '[1,0,0]', await flashText());
+  await page.selectOption('#pm-project', { label: 'Loja de teste (Módulo)' }); await page.selectOption('#pm-env', 'staging'); await page.getByRole('button', { name: 'Promover', exact: true }).click();
+  await page.waitForSelector('#mfa:not([hidden])', { timeout: 5000 });
+  await shot('painel-3-mfa-exigido-para-staging.png');
+  a.clock.t += 31_000; await page.fill('#mfa-code', '000000'); await page.click('#mfa-ok');
+  await page.waitForFunction(() => document.querySelector('#mfa-error')?.textContent.length > 0);
+  ok('mfa-codigo-invalido-recusado', true, 'codigo errado nao libera a promocao a Staging');
+  await page.fill('#mfa-code', totpAt(a.users['owner-a'].totpSecret, a.clock.t)); await page.click('#mfa-ok');
+  await page.waitForSelector('.rack:has-text("Staging") .slot:has-text("Loja de teste")');
+  ok('mfa-libera-promocao-a-staging', JSON.stringify(await racks()) === '[1,0,1]', `racks = ${JSON.stringify(await racks())} (Testing seguiu vazio)`);
+  await shot('painel-4-ambientes-racks.png', true);
+
+  // trabalho da equipe de 8 agentes
+  await nav('Novo trabalho');
+  await page.fill('#title', 'Encaminhar projeto sintetico'); await page.fill('#briefing', SYNTHETIC_BRIEFING); await page.selectOption('#env', 'testing');
   await page.click('text=Enviar briefing');
-  await page.getByRole('button', { name: 'Aprovar' }).first().waitFor({ timeout: 15000 });
-  await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');
-  a.db.prepare("UPDATE auth_sessions SET revoked_at=? WHERE user_id='owner-a'").run(Date.now()); // revogacao pelo servidor
-  await page.waitForSelector('#login:not([hidden])', { timeout: 6000 });
+  await page.waitForSelector('.steps .step', { timeout: 10000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('.row')].some((r) => r.textContent.includes('Aprovação do proprietário') && r.textContent.includes('Aguardando você')), null, { timeout: 40000 });
+  ok('equipe-percorre-ate-o-gate-humano', (await page.locator('.steps .step').count()) === 11, '11 tarefas na cadeia; a promocao espera uma pessoa');
+  await shot('painel-5-work-center-gate.png', true);
+  await nav('Fila de decisões');
+  await page.waitForSelector('h1:has-text("Aprovações")'); await page.waitForSelector('.row:has-text("Aguardando você")');
+  ok('fila-de-aprovacoes-lista-o-gate', (await text()).includes('Pede confirmação em duas etapas'), 'o gate critico aparece com o aviso de MFA');
+  await page.getByRole('button', { name: 'Aprovar' }).first().click();
+  await page.waitForFunction(() => !document.body.innerText.includes('Aguardando você'), null, { timeout: 15000 });
+  await nav('Trabalhos'); await page.locator('text=Abrir').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('.row .led-ok').length >= 11, null, { timeout: 40000 });
+  ok('aprovacao-humana-conclui-a-entrega', true, '11/11 tarefas concluidas apos a aprovacao por pessoa');
+
+  await nav('Profissionais');
+  await page.waitForSelector('.trail .node');
+  await page.locator('.trail .node', { hasText: 'Desenvolvedor Backend' }).click();
+  await page.waitForSelector('.panel h2:has-text("Backend")');
+  const teamText = await text();
+  ok('equipe-mostra-estado-honesto', /AG-05-01/.test(teamText) && /SIMULADO/.test(teamText) && !/executado com modelo real/.test(teamText), 'Backend aparece como executado com modelo SIMULADO, nunca como real');
+  await shot('painel-6-equipe.png', true);
+  await page.click('text=Suspender este profissional'); await page.waitForSelector('text=Retomar este profissional');
+  ok('suspensao-de-agente-pelo-painel', (await text()).includes('Suspenso pelo operador'), 'a suspensao aparece no estado do profissional');
+  await page.click('text=Retomar este profissional'); await page.waitForSelector('text=Suspender este profissional');
+  await nav('Auditoria e alertas'); await page.waitForSelector('.row:has-text("project.promote")');
+  ok('auditoria-mostra-promocoes-e-negacoes', /negado/.test(await text()) && /permitido/.test(await text()), 'eventos permitidos e negados aparecem com LED e texto');
+
+  // tema claro e responsividade
+  await nav('Visão geral'); await page.click('#theme'); await page.waitForSelector('.rack');
+  await shot('painel-7-visao-geral-claro.png', true);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const culprits = overflow > 1 ? await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent !== null).slice(0, 4).map((e) => `${e.tagName}.${e.className || e.id}`).join(',')) : '';
+  ok('celular-sem-rolagem-horizontal', overflow <= 1, `excesso horizontal: ${overflow}px em 390px ${culprits}`);
+  await shot('painel-8-celular.png', true);
+  await page.setViewportSize({ width: 1360, height: 900 });
+  const unnamed = await page.evaluate(() => [...document.querySelectorAll('button, input, select, textarea')].filter((el) => !el.hidden && el.offsetParent !== null).filter((el) => !(el.innerText?.trim() || el.getAttribute('aria-label') || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest('label'))).length);
+  ok('controles-visiveis-tem-nome-acessivel', unnamed === 0, `${unnamed} controle(s) sem nome acessivel`);
+
+  // revogacao pelo servidor com a interface aberta
+  await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');
+  a.db.prepare("UPDATE auth_sessions SET revoked_at=? WHERE user_id='owner-a'").run(Date.now());
+  await nav('Trabalhos').catch(() => {});
+  await page.waitForSelector('#login:not([hidden])', { timeout: 8000 });
   ok('sessao-revogada-limpa-a-interface', (await draft()) === null && !(await page.content()).includes('RASCUNHO-ANTES'), 'a proxima chamada recebeu 401 e a interface limpou os dados de trabalho');
 
-  // --- MFA na promocao de ambiente (aprovar a entrega)
-  await login('owner-a');
-  await page.locator('.menu-item.sub').first().click();
-  await page.getByRole('button', { name: 'Aprovar' }).first().waitFor({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Aprovar' }).first().click();                // proposta (sem MFA)
-  await page.waitForFunction(() => [...document.querySelectorAll('.task')].some((t) => t.textContent.includes('Aprovacao da entrega') && t.textContent.includes('Aguardando pessoa')), null, { timeout: 20000 });
-  await page.getByRole('button', { name: 'Aprovar' }).first().click();                // entrega (exige MFA)
-  await page.waitForSelector('#mfa:not([hidden])', { timeout: 5000 });
-  await page.screenshot({ path: path.join(out, 'sec-ui-2-mfa-exigido.png') });
-  a.clock.t += 31_000;
-  await page.fill('#mfa-code', '000000'); await page.click('#mfa-ok');
-  await page.waitForFunction(() => document.querySelector('#mfa-error')?.textContent.length > 0);
-  ok('mfa-codigo-invalido-recusado', true, 'codigo errado nao libera a acao');
-  await page.fill('#mfa-code', totpAt(a.users['owner-a'].totpSecret, a.clock.t)); await page.click('#mfa-ok');
-  await page.waitForFunction(() => document.querySelectorAll('.chip.st-done').length === 7, null, { timeout: 20000 });
-  ok('mfa-libera-aprovacao-da-entrega', true, '7/7 tarefas concluidas apos MFA valido');
-  await page.screenshot({ path: path.join(out, 'sec-ui-3-entregue-apos-mfa.png') });
-
-  // --- Falha interna no servidor: o console e a tela mostram so mensagem curta
-  a.engine.getSession = () => { throw new Error('SEGREDO-INTERNO /srv/tdc/src/engine.js:77 token=abc'); };
-  await page.waitForTimeout(2600); // proximos polls recebem 500
-  const leaked = [...consoleMsgs, ...pageErrors, await page.locator('body').innerText()].filter((m) => /SEGREDO-INTERNO|\/srv\/|engine\.js|token=|stack/i.test(m));
+  // falha interna: console e tela sem vazamento
+  await login('member-a'); a.engine.getSession = () => { throw new Error('SEGREDO-INTERNO /srv/tdc/src/engine.js:77 token=abc'); };
+  await nav('Trabalhos'); await page.waitForTimeout(800);
+  const leaked = [...consoleMsgs, ...pageErrors, await text()].filter((m) => /SEGREDO-INTERNO|\/srv\/|engine\.js|token=|stack/i.test(m));
   ok('erro-500-sem-vazamento-no-console-e-tela', leaked.length === 0, `${consoleMsgs.length} mensagens de console inspecionadas`);
   ok('sem-violacao-de-csp-nem-erro-de-pagina', !consoleMsgs.some((m) => /Content Security Policy|Refused to/i.test(m)) && pageErrors.length === 0, 'console sem violacao de CSP; sem pageerror');
-} catch (e) { ok('execucao-sem-excecao', false, e.message.slice(0, 200)); }
+} catch (e) { ok('execucao-sem-excecao', false, e.message.slice(0, 240)); }
 await browser.close(); await a.close();
 fs.writeFileSync(path.join(out, 'browser-security.json'), JSON.stringify({ ambiente: 'Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos', provider: 'simulado', geradoEm: new Date().toISOString(), checks }, null, 2));
 process.exit(checks.every((c) => c.pass) ? 0 : 1);

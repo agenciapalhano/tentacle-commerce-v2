@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sala de Trabalho</title>
+  <meta name="color-scheme" content="dark light">
+  <title>Tentacle Development Center</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div id="app" class="app">
-    <header class="top">
-      <button id="toggle-menu" class="btn ghost" aria-label="Recolher ou expandir o menu" aria-expanded="true">☰</button>
-      <div class="brand"><strong>Sala de Trabalho</strong><span class="muted">Tentacle Development Center</span></div>
+    <header class="rail">
+      <button id="toggle-menu" class="btn quiet icon" aria-label="Recolher ou expandir o menu" aria-expanded="true">Menu</button>
+      <div class="brand"><strong>Tentacle Development Center</strong></div>
       <div class="spacer"></div>
+      <span id="health" class="led led-idle" role="img" aria-label="Estado do servidor desconhecido"></span>
+      <button id="theme" class="btn quiet" aria-label="Alternar tema claro e escuro">Tema</button>
       <span id="who" class="muted"></span>
-      <button id="logout" class="btn ghost" hidden>Sair</button>
+      <button id="logout" class="btn quiet" hidden>Sair</button>
     </header>
     <div class="body">
-      <nav id="menu" class="menu" aria-label="Menu principal">
-        <button class="menu-item active" data-view="sessions">Sessões</button>
-        <button class="menu-item" data-view="approvals">Aprovações</button>
-        <div id="session-list" class="session-list"></div>
-      </nav>
+      <nav id="menu" class="menu" aria-label="Menu principal" hidden></nav>
       <main id="main" class="main" tabindex="-1">
-        <section id="login" class="panel narrow">
-          <h1>Entrar</h1>
+        <section id="login" class="gate">
+          <h1>Entrar no Development Center</h1>
+          <p class="muted">Acesso privado. Use o usuário criado pelo operador.</p>
           <label for="user">Usuário</label>
           <input id="user" type="text" autocomplete="username">
           <label for="password">Senha</label>
@@ -31,15 +31,16 @@
           <div class="actions"><button id="login-btn" class="btn primary">Entrar</button></div>
           <p id="login-error" class="error" role="alert"></p>
         </section>
-        <section id="mfa" class="panel narrow" hidden>
-          <h2>Verificação em duas etapas</h2>
-          <p class="muted">Esta ação administrativa exige o código do seu aplicativo autenticador.</p>
-          <label for="mfa-code">Código de 6 dígitos</label>
+        <section id="mfa" class="gate" hidden>
+          <h2>Confirme sua identidade</h2>
+          <p class="muted">Esta ação é administrativa ou muda um ambiente. Digite o código de 6 dígitos do aplicativo autenticador.</p>
+          <label for="mfa-code">Código</label>
           <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
           <div class="actions"><button id="mfa-cancel" class="btn">Cancelar</button><button id="mfa-ok" class="btn primary">Confirmar</button></div>
           <p id="mfa-error" class="error" role="alert"></p>
         </section>
         <section id="workspace" hidden>
+          <p id="flash" class="flash" role="status"></p>
           <div id="view"></div>
         </section>
       </main>

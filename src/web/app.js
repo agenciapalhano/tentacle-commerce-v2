@@ -1,142 +1,254 @@
-// Painel da Sala de Trabalho. Renderizacao SOMENTE por nos de texto (sem interpolar HTML):
-// briefing, saidas de modelo e erros sao dados nao confiaveis.
+// Painel do Tentacle Development Center. Renderizacao SOMENTE por nos de texto (sem interpolar HTML):
+// briefing, saidas de modelo, nomes e erros sao dados nao confiaveis. Toda decisao sensivel e validada no servidor.
 import { createDraftStore } from '/draft.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
-let token = null; let me = null; let current = null; let timer = null; let submitKey = null;
+const S = { token: null, me: null, view: 'overview', sessionId: null, agent: null, timer: null, submitKey: null };
 
-const LABEL = { pending: 'Aguardando dependência', ready: 'Pronta', running: 'Em execução', awaiting_approval: 'Aguardando pessoa', done: 'Concluída', failed: 'Falhou', blocked: 'Bloqueada', cancelled: 'Cancelada' };
-const KIND = { fact: 'Fatos', requirement: 'Requisitos', constraint: 'Restrições', decision: 'Decisões', pending: 'Pendências', criterion: 'Critérios verificáveis' };
-const DECISION_LABEL = { proposed: 'proposta', approved: 'aprovada por pessoa', declared_in_briefing: 'declarada no briefing', open: 'em aberto', registered: 'registrado', verified: 'verificado' };
+const TASK = {
+  done: ['ok', 'Concluída'], running: ['run', 'Em execução'], awaiting_approval: ['warn', 'Aguardando você'], failed: ['bad', 'Falhou'],
+  blocked: ['bad', 'Bloqueada'], cancelled: ['idle', 'Cancelada'], ready: ['idle', 'Pronta'], pending: ['idle', 'Aguardando etapa anterior'],
+};
+const KINDS = { project: 'Projeto', module: 'Módulo', tool: 'Ferramenta', plugin: 'Plugin', integration: 'Integração', own_technology: 'Tecnologia própria' };
+const ENVS = { sandbox: 'Sandbox', testing: 'Testing', staging: 'Staging' };
+const KIND_STATE = { fact: 'Fatos', requirement: 'Requisitos', constraint: 'Restrições', decision: 'Decisões', pending: 'Pendências', criterion: 'Critérios verificáveis' };
+const DEC = { proposed: 'proposta', approved: 'aprovada por pessoa', declared_in_briefing: 'declarada no briefing', open: 'em aberto', registered: 'registrado', verified: 'verificado' };
+
+const MENU = [
+  { g: 'Gestão', items: [
+    { t: 'Painel Geral', cap: 'TDC-CAP-07-01', subs: [['overview', 'Visão geral'], ['envs', 'Ambientes']] },
+    { t: 'Aprovações', subs: [['approvals', 'Fila de decisões']] },
+    { t: 'Segurança', cap: 'TDC-CAP-07-04', subs: [['security', 'Auditoria e alertas']] }] },
+  { g: 'Desenvolvimento', items: [
+    { t: 'Projetos e módulos', cap: 'TDC-CAP-01-05', subs: [['projects', 'Registro']] },
+    { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] }] },
+  { g: 'Profissionais', items: [
+    { t: 'Equipe de agentes', cap: 'TDC-CAP-03-01', subs: [['team', 'Profissionais'], ['skills', 'Skills e ferramentas']] }] },
+];
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) { if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v); }
-  for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
   return el;
 }
+const led = (kind, label) => h('span', { class: 'state' }, h('span', { class: `led led-${kind}`, 'aria-hidden': 'true' }), label);
+const time = (iso) => { try { return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch { return ''; } };
+const taskState = (s) => led(...(TASK[s] ?? ['idle', s]));
+const flash = (msg) => { const e = $('flash'); if (e) e.textContent = msg ?? ''; };
 
 async function api(method, url, body, headers = {}, retried = false) {
-  const res = await fetch(url, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(url, { method, headers: { ...(S.token ? { Authorization: `Bearer ${S.token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && token) { logout(); throw Object.assign(new Error('Sessão encerrada.'), { status: 401 }); } // expirada/revogada: limpa tudo
+  if (res.status === 401 && S.token) { logout(); throw Object.assign(new Error('Sessão encerrada.'), { status: 401 }); } // expirada/revogada: limpa tudo
   if (res.status === 403 && data?.error?.code === 'MFA_REQUIRED' && !retried) { await askMfa(); return api(method, url, body, headers, true); }
   if (!res.ok) throw Object.assign(new Error(data?.error?.message ?? 'Falha'), { status: res.status, info: data?.error });
   return data;
 }
-
 function askMfa() {
   return new Promise((resolve, reject) => {
     const box = $('mfa'); const input = $('mfa-code'); box.hidden = false; $('workspace').hidden = true; input.value = ''; input.focus();
-    const done = (ok, err) => { box.hidden = true; $('workspace').hidden = false; $('mfa-ok').onclick = null; $('mfa-cancel').onclick = null; ok ? resolve() : reject(err); };
+    const done = (ok, err) => { box.hidden = true; $('workspace').hidden = false; $('mfa-ok').onclick = null; $('mfa-cancel').onclick = null; if (ok) resolve(); else reject(err); };
     $('mfa-cancel').onclick = () => done(false, new Error('Verificação cancelada.'));
     $('mfa-ok').onclick = async () => {
-      const r = await fetch('/api/mfa', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: input.value.trim() }) });
+      const r = await fetch('/api/mfa', { method: 'POST', headers: { Authorization: `Bearer ${S.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: input.value.trim() }) });
       if (r.ok) done(true); else $('mfa-error').textContent = 'Código inválido ou já utilizado.';
     };
   });
 }
+const act = async (fn) => { try { flash(''); await fn(); await refresh(); } catch (e) { flash(e.message); } };
 
-function showError(msg) { const e = $('flash'); if (e) { e.textContent = msg; } }
-window.addEventListener('unhandledrejection', (ev) => { ev.preventDefault(); showError('Não foi possível concluir a ação.'); });
-
+// ---------- sessao ----------
 async function login() {
   const userId = $('user').value.trim(); const password = $('password').value; $('password').value = '';
   try {
     const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, password }) });
     if (!r.ok) throw new Error('login');
-    token = (await r.json()).token;
-    me = await api('GET', '/api/me');
-    drafts.clear(); // troca de conta nunca herda rascunho
-    $('login').hidden = true; $('workspace').hidden = false; $('logout').hidden = false;
-    $('who').textContent = me.id; $('login-error').textContent = ''; $('user').value = '';
-    await refreshList(); render();
-  } catch { token = null; $('login-error').textContent = 'Usuário ou senha inválidos.'; }
+    S.token = (await r.json()).token; S.me = await api('GET', '/api/me');
+    drafts.clear(); // troca de conta
+    $('login').hidden = true; $('workspace').hidden = false; $('logout').hidden = false; $('menu').hidden = false;
+    $('who').textContent = S.me.id; $('login-error').textContent = ''; $('user').value = '';
+    if (matchMedia('(max-width: 960px)').matches) { $('menu').classList.add('collapsed'); $('toggle-menu').setAttribute('aria-expanded', 'false'); } // celular: menu recolhido
+    S.view = 'overview'; drawMenu(); go('overview');
+  } catch { S.token = null; $('login-error').textContent = 'Usuário ou senha inválidos.'; }
 }
-
 function logout() {
-  if (token) fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
-  clearInterval(timer); token = null; me = null; current = null; submitKey = null;
+  if (S.token) fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${S.token}` } }).catch(() => {});
+  clearInterval(S.timer); Object.assign(S, { token: null, me: null, sessionId: null, agent: null, submitKey: null });
   drafts.clear(); // limpeza na saida
-  $('view').replaceChildren(); $('session-list').replaceChildren();
-  $('workspace').hidden = true; $('login').hidden = false; $('logout').hidden = true; $('who').textContent = '';
+  $('view').replaceChildren(); $('menu').replaceChildren(); $('menu').hidden = true;
+  $('workspace').hidden = true; $('mfa').hidden = true; $('login').hidden = false; $('logout').hidden = true; $('who').textContent = ''; flash('');
 }
 
-async function refreshList() {
+// ---------- navegacao ----------
+function go(view, extra = {}) { S.view = view; Object.assign(S, extra); drawMenu(); refresh(); clearInterval(S.timer); if (['overview', 'envs', 'approvals', 'work', 'team'].includes(view)) S.timer = setInterval(refresh, 3000); }
+function drawMenu() {
+  $('menu').replaceChildren(...MENU.map((g) => h('div', { class: 'group' }, h('div', { class: 'gname' }, g.g),
+    g.items.map((it) => [h('div', { class: 'mi', 'aria-hidden': 'true' }, it.t), it.subs.map(([id, label]) => h('button', { class: `mi sub${S.view === id ? ' on' : ''}`, title: it.cap ?? '', onclick: () => go(id, { sessionId: id === 'work' ? null : S.sessionId }) }, label))]))));
+}
+
+// ---------- visoes ----------
+function wall(envs) {
+  return h('div', { class: 'wall' }, envs.map((e) => h('section', { class: 'rack', 'aria-label': `Ambiente ${ENVS[e.environment]}` },
+    h('header', {}, h('h3', {}, ENVS[e.environment]), h('span', { class: 'muted' }, `${e.items.length} em operação`)),
+    h('ul', {}, [...e.items.map((i) => h('li', { class: 'slot' }, h('span', { class: 'led led-ok', 'aria-hidden': 'true' }), h('span', { class: 'name' }, i.name), h('span', { class: 'mono' }, i.version))),
+      ...Array.from({ length: Math.max(0, 4 - e.items.length) }, () => h('li', { class: 'slot empty', 'aria-label': 'compartimento livre' }))]))));
+}
+const gauge = (n, label, extra = '') => h('div', { class: `gauge ${extra}` }, h('b', {}, String(n)), h('span', {}, label));
+
+async function vOverview() {
+  const [ov, hz] = await Promise.all([api('GET', '/api/overview'), fetch('/healthz').then((r) => r.ok).catch(() => false)]);
+  $('health').className = `led ${hz ? 'led-ok' : 'led-bad'}`; $('health').setAttribute('aria-label', hz ? 'Servidor saudável' : 'Servidor sem resposta');
+  const i = ov.indicators;
+  return [
+    h('h1', {}, 'Painel Geral'),
+    h('p', { class: 'lead' }, i.awaitingApproval ? `${i.awaitingApproval} decisão(ões) esperam por você.` : 'Nenhuma decisão pendente.'),
+    h('div', { class: 'strip' }, gauge(i.projects, 'itens no registro'), gauge(i.tasksActive, 'tarefas em andamento'),
+      gauge(i.awaitingApproval, 'aguardando aprovação', i.awaitingApproval ? 'alert' : ''), gauge(i.failedOrBlocked, 'com falha ou bloqueio', i.failedOrBlocked ? 'alert' : ''),
+      gauge(i.tokensUsed, 'tokens contabilizados'), gauge(i.simulatedCalls, 'chamadas de modelo simulado'), gauge(i.realModelCalls, 'chamadas de modelo real')),
+    h('h2', {}, 'Ambientes'), wall(ov.environments),
+    h('h2', {}, 'Atividade recente'),
+    ov.recent.length ? h('div', { class: 'rows' }, ov.recent.map((r) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(r.at)), taskState(r.to_status), h('span', { class: 'grow' }, r.key, h('small', {}, r.note ?? '')), h('span', { class: 'muted' }, r.actor))))
+      : h('p', { class: 'muted' }, 'Ainda não há atividade. Crie um trabalho em Work Center para começar.'),
+    ov.errorsByCode.length ? [h('h2', {}, 'Falhas por tipo'), h('div', { class: 'rows' }, ov.errorsByCode.map((e) => h('div', { class: 'row' }, led('bad', e.code), h('span', { class: 'muted' }, `${e.c} ocorrência(s)`))))] : null,
+  ];
+}
+
+async function promoteForm(projects) {
+  S.pm ??= {}; // as escolhas sobrevivem as atualizacoes automaticas da tela
+  const keep = (el, k) => { el.addEventListener('change', () => { S.pm[k] = el.value; }); if (S.pm[k] && [...el.options ?? []].some((o) => o.value === S.pm[k])) el.value = S.pm[k]; return el; };
+  const proj = keep(h('select', { id: 'pm-project', 'aria-label': 'Projeto' }, projects.map((p) => h('option', { value: p.id }, `${p.name} (${KINDS[p.kind]})`))), 'project');
+  const env = keep(h('select', { id: 'pm-env', 'aria-label': 'Ambiente de destino' }, Object.entries(ENVS).map(([v, l]) => h('option', { value: v }, l))), 'env');
+  const ver = h('input', { id: 'pm-version', type: 'text', value: S.pm.version ?? 'v1', 'aria-label': 'Versão' }); ver.addEventListener('input', () => { S.pm.version = ver.value; });
+  return h('div', { class: 'inline' }, h('label', {}, 'Projeto', proj), h('label', {}, 'Ambiente', env), h('label', {}, 'Versão', ver),
+    h('button', { class: 'btn primary', onclick: () => act(async () => { const r = await api('POST', `/api/projects/${proj.value}/promote`, { environment: env.value, version: ver.value }, { 'Idempotency-Key': crypto.randomUUID() }); flash(r.replayed ? 'Já estava neste ambiente: nada foi alterado.' : `Promovido para ${ENVS[env.value]}.`); }) }, 'Promover'));
+}
+async function vEnvs() {
+  const [envs, projects] = await Promise.all([api('GET', '/api/environments'), api('GET', '/api/projects')]);
+  return [h('h1', {}, 'Ambientes'), h('p', { class: 'lead' }, 'Sandbox, Testing e Staging são independentes: promover para um não altera os outros. Staging pede confirmação em duas etapas.'), wall(envs),
+    projects.length ? [h('h2', {}, 'Promover um projeto'), await promoteForm(projects)] : h('p', { class: 'muted' }, 'Cadastre um projeto em Projetos e módulos para poder promovê-lo.')];
+}
+
+async function vProjects() {
+  const projects = await api('GET', '/api/projects');
+  const name = h('input', { id: 'pj-name', type: 'text', maxlength: '80', 'aria-label': 'Nome' });
+  const kind = h('select', { id: 'pj-kind', 'aria-label': 'Tipo' }, Object.entries(KINDS).map(([v, l]) => h('option', { value: v }, l)));
+  const real = h('input', { id: 'pj-real', type: 'checkbox' });
+  return [h('h1', {}, 'Projetos e módulos'), h('p', { class: 'lead' }, 'Projetos, módulos, ferramentas, plugins, integrações e tecnologias próprias são registros distintos.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Nome', name), h('label', {}, 'Tipo', kind), h('label', { class: 'check' }, real, 'Contém dados reais (promoção fica bloqueada até a homologação)'),
+      h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', '/api/projects', { name: name.value, kind: kind.value, synthetic: !real.checked }); name.value = ''; flash('Registrado.'); }) }, 'Registrar')),
+    h('h2', {}, 'Registro'),
+    projects.length ? h('div', { class: 'rows' }, projects.map((p) => h('div', { class: 'row' }, h('span', { class: 'grow' }, p.name, h('small', {}, `${KINDS[p.kind]}${p.synthetic ? '' : ' com dados reais'}`)),
+      Object.entries(ENVS).map(([e, l]) => h('span', { class: 'state' }, h('span', { class: `led ${p.placements[e] ? 'led-ok' : 'led-idle'}`, 'aria-hidden': 'true' }), p.placements[e] ? `${l} ${p.placements[e].version}` : `${l} vazio`))))) : h('p', { class: 'muted' }, 'Nenhum item registrado ainda.')];
+}
+
+async function vWorkList() {
   const list = await api('GET', '/api/sessions');
-  $('session-list').replaceChildren(...list.map((s) => h('button', { class: `menu-item sub${current === s.id ? ' active' : ''}`, onclick: () => open(s.id) }, s.title, h('small', { class: 'muted' }, ` · ${s.target_env}`))));
+  return [h('h1', {}, 'Work Center'), h('p', { class: 'lead' }, 'Cada trabalho percorre a equipe, com evidências e decisões visíveis.'),
+    h('div', { class: 'actions' }, h('button', { class: 'btn primary', onclick: () => go('new') }, 'Novo trabalho')),
+    list.length ? h('div', { class: 'rows' }, list.map((s) => h('div', { class: 'row' }, h('span', { class: 'grow' }, s.title, h('small', {}, `${s.project_id}, destino ${ENVS[s.target_env] ?? s.target_env}`)), h('button', { class: 'btn small', onclick: () => go('work', { sessionId: s.id }) }, 'Abrir'))))
+      : h('p', { class: 'muted' }, 'Nenhum trabalho ainda. Envie um briefing em Novo trabalho.')];
 }
 
-async function open(id) { current = id; clearInterval(timer); await refreshBoard(); timer = setInterval(refreshBoard, 2000); await refreshList(); }
-
-async function refreshBoard() {
-  if (!current) return;
-  try { const board = await api('GET', `/api/sessions/${current}`); render(board); } catch (e) { if (e.status === 401) logout(); }
+function taskRow(t) {
+  const acts = [];
+  if (t.kind === 'gate' && t.status === 'awaiting_approval') acts.push(h('button', { class: 'btn primary small', onclick: () => act(() => api('POST', `/api/tasks/${t.id}/approve`, {})) }, 'Aprovar'), h('button', { class: 'btn small', onclick: () => act(() => api('POST', `/api/tasks/${t.id}/reject`, {})) }, 'Rejeitar'));
+  if (['failed', 'blocked', 'cancelled'].includes(t.status) || (t.status === 'done' && t.kind === 'agent')) acts.push(h('button', { class: 'btn small', onclick: () => act(() => api('POST', `/api/tasks/${t.id}/reopen`, {})) }, 'Reabrir'));
+  return h('div', { class: 'row' }, taskState(t.status),
+    h('span', { class: 'grow' }, t.title, h('small', {}, `${t.owner}${t.agent ? `, ${t.agent.registry} v${t.agent.version}` : ''}, tentativa ${t.attempt} de ${t.maxAttempts}`),
+      t.error ? h('small', { class: 'error', role: 'alert' }, `${t.error.code}: ${t.error.message}${t.error.incidentId ? ` (incidente ${t.error.incidentId})` : ''}`) : null,
+      t.evidence.length ? h('details', {}, h('summary', {}, `Evidências (${t.evidence.length})`), h('ul', {}, t.evidence.map((a) => h('li', {}, `${a.kind}: ${a.name} `, h('span', { class: 'mono' }, a.sha256.slice(0, 12)))))) : null,
+      t.approvals.map((a) => h('small', {}, `${a.decision === 'approve' ? 'Aprovado' : 'Rejeitado'} por ${a.actor}${a.synthetic ? ' (ator sintético de teste)' : ''}`))),
+    acts);
+}
+async function vWorkDetail() {
+  const b = await api('GET', `/api/sessions/${S.sessionId}`); const s = b.session;
+  const state = b.state;
+  return [h('button', { class: 'btn quiet', onclick: () => go('work') }, 'Voltar aos trabalhos'), h('h1', {}, s.title),
+    h('p', { class: 'lead' }, `Projeto ${s.project_id}, destino ${ENVS[s.target_env]}. Provedor de IA: ${s.provider_kind === 'simulated' ? 'simulado (determinístico, não é um modelo real)' : s.provider_kind}.`),
+    h('div', { class: 'steps', 'aria-label': 'Etapas do trabalho' }, b.tasks.map((t) => h('span', { class: 'step', title: t.title }, led(...(TASK[t.status] ?? ['idle', ''])), t.key.replace(/^t-/, '')))),
+    h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => act(() => api('POST', `/api/sessions/${s.id}/cancel`, {})) }, 'Cancelar trabalho'), h('button', { class: 'btn', onclick: () => act(() => api('POST', `/api/sessions/${s.id}/run`, {})) }, 'Retomar execução')),
+    h('div', { class: 'cols' }, h('section', {}, h('h2', {}, 'Tarefas'), h('div', { class: 'rows' }, b.tasks.map(taskRow))),
+      h('aside', { 'aria-label': 'Estado do trabalho' }, h('h2', {}, 'Estado do trabalho'), Object.entries({ facts: 'fact', requirements: 'requirement', constraints: 'constraint', decisions: 'decision', pendencies: 'pending', criteria: 'criterion' }).map(([k, kind]) =>
+        h('div', { class: 'panel' }, h('h3', {}, KIND_STATE[kind]), state[k].length ? h('ul', {}, state[k].map((i) => h('li', {}, i.text, h('small', { class: 'muted' }, ` (${DEC[i.status] ?? i.status})`)))) : h('p', { class: 'muted' }, 'Nada registrado.')))))];
+}
+async function vNew() {
+  const ta = h('textarea', { id: 'briefing', rows: '7', 'aria-label': 'Briefing', placeholder: 'Descreva o trabalho. Use linhas como Fato:, Requisito:, Restrição:, Decisão: e Pendência:.' });
+  ta.value = drafts.load(S.me.id);
+  ta.addEventListener('input', () => { S.submitKey ??= crypto.randomUUID(); drafts.save(S.me.id, ta.value); });
+  const flow = h('select', { id: 'flow', 'aria-label': 'Fluxo' }, h('option', { value: 'team' }, 'Equipe de 8 agentes'), h('option', { value: 'pilot' }, 'Piloto de 4 papéis'));
+  const project = h('input', { id: 'project', type: 'text', value: 'PRJ-A', 'aria-label': 'Projeto' });
+  const env = h('select', { id: 'env', 'aria-label': 'Ambiente de destino' }, Object.entries(ENVS).map(([v, l]) => h('option', { value: v }, l)));
+  const title = h('input', { id: 'title', type: 'text', maxlength: '120', 'aria-label': 'Título do item', placeholder: 'Título do item de backlog' });
+  return [h('h1', {}, 'Novo trabalho'), h('p', { class: 'lead' }, 'O briefing é enviado uma vez. A equipe lê o que já está documentado e só chama você nas decisões críticas.'),
+    h('div', { class: 'form' }, h('label', {}, 'Título do item', title), ta, h('div', { class: 'inline' }, h('label', {}, 'Fluxo', flow), h('label', {}, 'Projeto', project), h('label', {}, 'Ambiente de destino', env),
+      h('button', { class: 'btn primary', onclick: () => act(async () => {
+        const key = (S.submitKey ??= crypto.randomUUID());
+        const text = ta.value;
+        const body = { briefing: text, projectId: project.value, targetEnv: env.value, title: title.value || text.split('\n')[0].slice(0, 60), flow: flow.value, backlogItem: { id: 'BL-USR', title: title.value || 'Item', briefing: text, as_is: 'nao_verificado' } };
+        const out = await api('POST', '/api/sessions', body, { 'Idempotency-Key': key });
+        drafts.clear(); S.submitKey = null; go('work', { sessionId: out.sessionId });
+      }) }, 'Enviar briefing')))];
 }
 
-function taskCard(t) {
-  const actions = [];
-  if (t.kind === 'gate' && t.status === 'awaiting_approval') {
-    actions.push(h('button', { class: 'btn primary', onclick: () => act(`/api/tasks/${t.id}/approve`) }, 'Aprovar'));
-    actions.push(h('button', { class: 'btn', onclick: () => act(`/api/tasks/${t.id}/reject`) }, 'Rejeitar'));
-  }
-  if (['failed', 'blocked', 'cancelled'].includes(t.status) || (t.status === 'done' && t.kind === 'agent')) actions.push(h('button', { class: 'btn', onclick: () => act(`/api/tasks/${t.id}/reopen`) }, 'Reabrir'));
-  return h('article', { class: `task st-${t.status}` },
-    h('div', { class: 'task-head' }, h('h3', {}, t.title), h('span', { class: `chip st-${t.status}` }, LABEL[t.status] ?? t.status)),
-    h('p', { class: 'muted' }, `Responsável: ${t.owner}`, t.agent ? ` · ${t.agent.registry} v${t.agent.version} (candidato, não homologado)` : '', ` · tentativa ${t.attempt}/${t.maxAttempts}`),
-    t.deps.length ? h('p', { class: 'muted' }, `Depende de: ${t.deps.join(', ')}`) : null,
-    t.error ? h('p', { class: 'error', role: 'alert' }, `${t.error.code}: ${t.error.message}`, t.error.incidentId ? ` (incidente ${t.error.incidentId})` : '') : null,
-    t.evidence.length ? h('details', {}, h('summary', {}, `Evidências (${t.evidence.length})`), h('ul', {}, t.evidence.map((a) => h('li', {}, `${a.kind} · ${a.name} · sha256 ${a.sha256.slice(0, 12)}`)))) : null,
-    t.approvals.length ? h('ul', { class: 'approvals' }, t.approvals.map((a) => h('li', {}, `${a.decision === 'approve' ? 'Aprovado' : 'Rejeitado'} por ${a.actor}${a.synthetic ? ' [ator sintético de teste]' : ''}`))) : null,
-    actions.length ? h('div', { class: 'actions' }, actions) : null);
+async function vTeam() {
+  const team = await api('GET', '/api/team'); S.agent ??= team[0].role; const a = team.find((x) => x.role === S.agent) ?? team[0];
+  const isOwner = S.me.roles.includes('owner');
+  return [h('h1', {}, 'Equipe de agentes'), h('p', { class: 'lead' }, 'Oito profissionais configurados. “Configurado” só vira “executado” com evidência registrada, e modelo simulado nunca é contado como modelo real.'),
+    h('div', { class: 'cols2' }, h('ol', { class: 'trail', 'aria-label': 'Ordem de passagem da equipe' }, team.map((t) => h('li', {}, h('button', { class: `node${t.role === a.role ? ' on' : ''}`, onclick: () => { S.agent = t.role; refresh(); } }, h('span', { class: `led led-${t.suspended ? 'warn' : t.evidence.realCalls ? 'ok' : t.evidence.tasksDone ? 'run' : 'idle'}`, 'aria-hidden': 'true' }), t.label)))),
+        h('div', { class: 'panel' }, h('h2', {}, a.label),
+      h('dl', { class: 'kv' }, h('dt', {}, 'Registro'), h('dd', {}, `${a.registry}, versão ${a.version}`), h('dt', {}, 'Estado'), h('dd', {}, a.suspended ? 'Suspenso pelo operador' : a.status),
+        h('dt', {}, 'Evidência'), h('dd', {}, `${a.evidence.tasksDone} tarefa(s) concluída(s), ${a.evidence.simulatedCalls} chamada(s) simulada(s), ${a.evidence.realCalls} chamada(s) real(is)`),
+        h('dt', {}, 'Formação'), h('dd', {}, a.formationSource), h('dt', {}, 'Ferramentas'), h('dd', {}, a.tools.join(', ')), h('dt', {}, 'Escreve arquivos'), h('dd', {}, a.writable ? 'Sim, só nos caminhos do papel' : 'Não'),
+        h('dt', {}, 'Skills'), h('dd', {}, a.skills.length ? a.skills.map((s) => `${s.name} (${s.state})`).join(', ') : 'Nenhuma selecionada')),
+      isOwner ? h('div', { class: 'actions' }, a.suspended ? h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/admin/resume', { scope: 'agent', target: a.role })) }, 'Retomar este profissional')
+        : h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/admin/suspend', { scope: 'agent', target: a.role })) }, 'Suspender este profissional')) : null))];
+}
+async function vSkills() {
+  const team = await api('GET', '/api/team'); const map = new Map();
+  for (const t of team) for (const s of t.skills) { const e = map.get(s.name) ?? { ...s, roles: [] }; e.roles.push(t.label); map.set(s.name, e); }
+  return [h('h1', {}, 'Skills e ferramentas'), h('p', { class: 'lead' }, 'Catalogada, verificada, instalada, carregada e comprovada são estados diferentes. Só “comprovada” foi usada numa entrega.'),
+    h('div', { class: 'rows' }, [...map.values()].map((s) => h('div', { class: 'row' }, led(s.state === 'comprovada' ? 'ok' : s.state === 'carregada' ? 'run' : 'idle', s.state), h('span', { class: 'grow' }, s.name, h('small', {}, s.roles.join(', '))))))];
 }
 
-function statePanel(state) {
-  const groups = [['fact', state.facts], ['requirement', state.requirements], ['constraint', state.constraints], ['decision', state.decisions], ['pending', state.pendencies], ['criterion', state.criteria]];
-  return h('aside', { class: 'state', 'aria-label': 'Estado da sessão' }, h('h2', {}, 'Estado da sessão'),
-    groups.map(([k, items]) => h('section', {}, h('h3', {}, KIND[k]), items.length ? h('ul', {}, items.map((i) => h('li', {}, i.text, h('small', { class: 'muted' }, ` — ${DECISION_LABEL[i.status] ?? i.status}`)))) : h('p', { class: 'muted' }, 'Nada registrado.'))));
+async function vApprovals() {
+  const list = await api('GET', '/api/approvals');
+  return [h('h1', {}, 'Aprovações'), h('p', { class: 'lead' }, 'Somente pessoas decidem. Agentes não aprovam o próprio trabalho.'),
+    list.length ? h('div', { class: 'rows' }, list.map((a) => h('div', { class: 'row' }, led('warn', 'Aguardando você'), h('span', { class: 'grow' }, a.title, h('small', {}, `${a.session}, projeto ${a.project}, destino ${ENVS[a.targetEnv]}${a.critical ? '. Pede confirmação em duas etapas.' : ''}`)),
+      h('button', { class: 'btn small', onclick: () => go('work', { sessionId: a.sessionId }) }, 'Ver evidências'),
+      h('button', { class: 'btn primary small', onclick: () => act(() => api('POST', `/api/tasks/${a.taskId}/approve`, {})) }, 'Aprovar'),
+      h('button', { class: 'btn small', onclick: () => act(() => api('POST', `/api/tasks/${a.taskId}/reject`, {})) }, 'Rejeitar')))) : h('p', { class: 'muted' }, 'Nada esperando por você agora.')];
+}
+async function vSecurity() {
+  if (!S.me.roles.includes('owner')) return [h('h1', {}, 'Segurança'), h('p', { class: 'muted' }, 'A auditoria e os alertas são visíveis só para o proprietário da organização.')];
+  const [log, alerts] = await Promise.all([api('GET', '/api/audit'), api('GET', '/api/alerts')]);
+  return [h('h1', {}, 'Auditoria e alertas'), h('h2', {}, 'Alertas'),
+    alerts.length ? h('div', { class: 'rows' }, alerts.map((a) => h('div', { class: 'row' }, led('warn', a.rule), h('span', { class: 'muted' }, a.actor ?? a.project ?? '')))) : h('p', { class: 'muted' }, 'Nenhum alerta nos últimos minutos.'),
+    h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-function composer() {
-  const ta = h('textarea', { id: 'briefing', rows: 5, 'aria-label': 'Briefing', placeholder: 'O que vamos desenvolver hoje? Descreva o briefing (Fato:, Requisito:, Restrição:, Decisão:, Pendência:).' });
-  ta.value = drafts.load(me.id);
-  ta.addEventListener('input', () => { submitKey ??= crypto.randomUUID(); drafts.save(me.id, ta.value); });
-  const project = h('input', { id: 'project', value: 'PRJ-A', 'aria-label': 'Projeto' });
-  const env = h('select', { id: 'env', 'aria-label': 'Ambiente de destino' }, ['sandbox', 'testing', 'staging'].map((e) => h('option', { value: e }, e)));
-  const send = h('button', { class: 'btn primary', onclick: async () => {
-    try {
-      const key = (submitKey ??= crypto.randomUUID());
-      const out = await api('POST', '/api/sessions', { briefing: ta.value, projectId: project.value, targetEnv: env.value, title: ta.value.split('\n')[0].slice(0, 60) }, { 'Idempotency-Key': key });
-      drafts.clear(); submitKey = null; ta.value = ''; await refreshList(); await open(out.sessionId);
-    } catch (e) { showError(e.message); }
-  } }, 'Enviar briefing');
-  return h('footer', { class: 'composer' }, ta, h('div', { class: 'row' }, h('label', {}, 'Projeto ', project), h('label', {}, 'Destino ', env), h('span', { class: 'spacer' }), send));
+const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity };
+async function refresh() {
+  if (!S.token) return;
+  try {
+    const busy = document.activeElement && ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName) && $('view').contains(document.activeElement);
+    if (busy && S.timer) return; // nao interrompe quem esta digitando
+    const nodes = await VIEWS[S.view]();
+    $('view').replaceChildren(...[nodes].flat(Infinity).filter(Boolean));
+  } catch (e) { if (e.status !== 401) flash(e.message); }
 }
 
-async function act(url) { try { await api('POST', url, {}); await refreshBoard(); } catch (e) { showError(e.message); } }
-
-function render(board) {
-  const view = $('view');
-  const parts = [h('p', { id: 'flash', class: 'error', role: 'alert' })];
-  if (!board) parts.push(h('h1', {}, 'O que vamos desenvolver hoje?'), h('p', { class: 'muted' }, 'Envie um briefing abaixo ou escolha uma sessão no menu.'));
-  else {
-    const s = board.session;
-    parts.push(h('div', { class: 'page-head' }, h('h1', {}, s.title),
-      h('p', { class: 'muted' }, `Projeto ${s.project_id} · destino ${s.target_env} · adaptador de IA: ${s.provider_kind === 'simulated' ? 'simulado (determinístico)' : s.provider_kind}`),
-      h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => act(`/api/sessions/${s.id}/cancel`) }, 'Cancelar sessão'), h('button', { class: 'btn', onclick: () => act(`/api/sessions/${s.id}/run`) }, 'Retomar execução'))),
-      h('div', { class: 'grid' }, h('section', { class: 'tasks', 'aria-label': 'Tarefas' }, board.tasks.map(taskCard)), statePanel(board.state)));
-  }
-  parts.push(composer());
-  const flash = $('flash')?.textContent; const ta = $('briefing'); const keep = ta?.value; const focused = document.activeElement === ta;
-  view.replaceChildren(...parts);
-  if (keep) { $('briefing').value = keep; if (focused) $('briefing').focus(); }
-  if (flash) $('flash').textContent = flash;
-}
-
+window.addEventListener('unhandledrejection', (ev) => { ev.preventDefault(); flash('Não foi possível concluir a ação.'); });
 $('login-btn').addEventListener('click', login);
 $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
 $('logout').addEventListener('click', logout);
-$('toggle-menu').addEventListener('click', () => { const m = $('menu'); const hidden = m.classList.toggle('collapsed'); $('toggle-menu').setAttribute('aria-expanded', String(!hidden)); });
-document.querySelectorAll('.menu-item[data-view]').forEach((b) => b.addEventListener('click', () => { current = null; clearInterval(timer); render(); }));
-window.addEventListener('pagehide', () => { /* nada a persistir alem do rascunho minimo */ });
+$('toggle-menu').addEventListener('click', () => { const m = $('menu'); const off = m.classList.toggle('collapsed'); $('toggle-menu').setAttribute('aria-expanded', String(!off)); });
+$('theme').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const next = cur === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = next; try { sessionStorage.setItem('tdc.theme', next); } catch { /* sem armazenamento */ }
+});
+try { const t = sessionStorage.getItem('tdc.theme'); if (t) document.documentElement.dataset.theme = t; } catch { /* sem armazenamento */ }

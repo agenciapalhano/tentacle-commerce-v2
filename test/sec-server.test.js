@@ -201,7 +201,7 @@ test('[SEC-14] cliente: sem innerHTML/scripts inline; rascunho minimo, vinculado
   const app = fs.readFileSync(new URL('app.js', webDir), 'utf8'); const html = fs.readFileSync(new URL('index.html', webDir), 'utf8');
   assert.doesNotMatch(app, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|localStorage/);
   assert.doesNotMatch(html, /\son\w+=|<script(?![^>]*\bsrc=)/i);
-  assert.match(app, /res\.status === 401 && token\) \{ logout\(\)/, '401 (expirada/revogada) aciona logout e limpeza');
+  assert.match(app, /res\.status === 401 && S\.token\) \{ logout\(\)/, '401 (expirada/revogada) aciona logout e limpeza');
   assert.match(app, /drafts\.clear\(\);\s*\/\/ limpeza na saida/);
   assert.match(app, /drafts\.clear\(\);\s*\/\/ troca de conta/);
   const mem = new Map(); const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
