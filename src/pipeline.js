@@ -27,7 +27,7 @@ export function criteriaFromState(items) {
 }
 const textsOf = (items, kind) => items.filter((i) => i.kind === kind).map((i) => i.text);
 
-async function ensureCheckout(ctx) {
+export async function ensureCheckout(ctx) {
   const dir = ctx.ws.checkout;
   if (!fs.existsSync(dir)) fs.cpSync(ctx.skeletonDir, dir, { recursive: true });
   if (!fs.existsSync(path.join(dir, '.git'))) await git(dir, ['init', '-q', '-b', 'main']);
@@ -39,7 +39,7 @@ async function ensureCheckout(ctx) {
   return (await git(dir, ['rev-list', '--max-parents=0', 'HEAD'])).stdout.trim().split('\n')[0];
 }
 
-function runHarness(ctx, args, timeoutMs) {
+export function runHarness(ctx, args, timeoutMs) {
   return new Promise((resolve) => {
     fs.mkdirSync(ctx.ws.destination, { recursive: true });
     const child = spawn(process.execPath, [

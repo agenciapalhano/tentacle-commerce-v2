@@ -111,6 +111,12 @@ CREATE TABLE IF NOT EXISTS attachments(
   size INTEGER NOT NULL, sha256 TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL);
 
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+
+-- Memoria de trabalho PERSISTENTE, isolada por organizacao + projeto + papel (nao vaza entre projetos).
+CREATE TABLE IF NOT EXISTS memory(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, project_id TEXT NOT NULL, role TEXT NOT NULL,
+  kind TEXT NOT NULL, content TEXT NOT NULL, task_id TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS memory_task ON memory(task_id, kind);
 `;
 
 export function openDb(file = ':memory:') {
@@ -118,6 +124,9 @@ export function openDb(file = ':memory:') {
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
+  const cols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
+  if (!cols.includes('flow')) db.exec("ALTER TABLE sessions ADD COLUMN flow TEXT NOT NULL DEFAULT 'pilot'");
+  if (!cols.includes('backlog_item')) db.exec("ALTER TABLE sessions ADD COLUMN backlog_item TEXT NOT NULL DEFAULT '{}'");
   return db;
 }
 

@@ -35,6 +35,22 @@ export const TASK_TEMPLATE = Object.freeze([
   { key: 'entrega', title: 'Entrega ao ambiente escolhido', kind: 'system', owner: 'sistema-entrega', deps: ['gate-entrega'] },
 ]);
 
+// Fluxo da EQUIPE (Documento 19): Proprietario -> Supervisor -> Requisitos -> Arquitetura -> Backend || Frontend
+// -> Infra -> Seguranca || QA -> (Correcao) -> Homologacao. Atividades sem dependencia entre si ficam paralelas no grafo.
+export const TEAM_TEMPLATE = Object.freeze([
+  { key: 't-planejamento', title: 'Supervisor: plano e atribuicoes', kind: 'agent', owner: 'supervisor', deps: [] },
+  { key: 't-requisitos', title: 'Briefing e Requisitos: backlog executavel', kind: 'agent', owner: 'briefing_requisitos', deps: ['t-planejamento'] },
+  { key: 't-arquitetura', title: 'Arquitetura e Integracoes: contratos', kind: 'agent', owner: 'arquitetura', deps: ['t-requisitos'] },
+  { key: 't-backend', title: 'Backend e Orquestracao', kind: 'agent', owner: 'backend', deps: ['t-arquitetura'] },
+  { key: 't-frontend', title: 'Frontend', kind: 'agent', owner: 'frontend', deps: ['t-arquitetura'] },
+  { key: 't-infra', title: 'Infraestrutura e DevOps', kind: 'agent', owner: 'infra', deps: ['t-backend', 't-frontend'] },
+  { key: 't-seguranca', title: 'Seguranca: revisao independente', kind: 'agent', owner: 'seguranca', deps: ['t-infra'] },
+  { key: 't-qa', title: 'QA: homologacao funcional', kind: 'agent', owner: 'qa', deps: ['t-infra'] },
+  { key: 't-homologacao', title: 'Supervisor: decisao de homologacao', kind: 'agent', owner: 'supervisor', deps: ['t-seguranca', 't-qa'] },
+  { key: 't-gate', title: 'Aprovacao do proprietario (promocao ao ambiente)', kind: 'gate', owner: 'proprietario', deps: ['t-homologacao'] },
+  { key: 't-entrega', title: 'Entrega ao ambiente escolhido', kind: 'system', owner: 'sistema-entrega', deps: ['t-gate'] },
+]);
+export const MAX_CORRECTIONS = 2;
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 
 export class Engine {
@@ -90,12 +106,14 @@ export class Engine {
   }
 
   // ---------- sessoes ----------
-  createSession({ principal, projectId, title, briefing, targetEnv, idempotencyKey, scenario = {}, attachments = [] }) {
+  createSession({ principal, projectId, title, briefing, targetEnv, idempotencyKey, scenario = {}, attachments = [], flow = 'pilot', backlogItem = {} }) {
+    if (!['pilot', 'team'].includes(flow)) throw Object.assign(new Error('flow_invalid'), { code: 'BAD_REQUEST' });
+    const template = flow === 'team' ? TEAM_TEMPLATE : TASK_TEMPLATE;
     this._assert(principal, 'session.create', { orgId: principal.orgId, projectId });
     if (typeof idempotencyKey !== 'string' || !idempotencyKey) throw Object.assign(new Error('idempotency_key_required'), { code: 'BAD_REQUEST' });
     if (typeof briefing !== 'string' || !briefing.trim() || briefing.length > this.limits.maxBriefingChars) throw Object.assign(new Error('briefing_invalid'), { code: 'BAD_REQUEST' });
     if (!ENVIRONMENTS.includes(targetEnv)) throw Object.assign(new Error('env_invalid'), { code: 'BAD_REQUEST' });
-    if (TASK_TEMPLATE.length > this.limits.maxTasksPerSession) throw Object.assign(new Error('too_many_tasks'), { code: 'LIMIT_EXCEEDED' });
+    if (template.length > this.limits.maxTasksPerSession) throw Object.assign(new Error('too_many_tasks'), { code: 'LIMIT_EXCEEDED' });
 
     const atts = this._validateAttachments(attachments);
     const existing = this.db.prepare('SELECT id,briefing,target_env FROM sessions WHERE org_id=? AND idem_key=?').get(principal.orgId, idempotencyKey);
@@ -105,10 +123,10 @@ export class Engine {
     }
     const sessionId = newId('ses');
     tx(this.db, () => {
-      this.db.prepare('INSERT INTO sessions(id,org_id,project_id,title,briefing,target_env,scenario,created_by,idem_key,created_at,provider_name,provider_kind) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-        .run(sessionId, principal.orgId, projectId, title ?? 'Sessao', briefing, targetEnv, JSON.stringify(scenario), principal.id, idempotencyKey, nowIso(), this.provider.name, this.provider.kind);
+      this.db.prepare('INSERT INTO sessions(id,org_id,project_id,title,briefing,target_env,scenario,created_by,idem_key,created_at,provider_name,provider_kind,flow,backlog_item) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(sessionId, principal.orgId, projectId, title ?? 'Sessao', briefing, targetEnv, JSON.stringify(scenario), principal.id, idempotencyKey, nowIso(), this.provider.name, this.provider.kind, flow, JSON.stringify(backlogItem));
       for (const a of atts) this.db.prepare('INSERT INTO attachments(id,session_id,name,mime,size,sha256,content,created_at) VALUES (?,?,?,?,?,?,?,?)').run(newId('att'), sessionId, a.name, a.mime, a.size, a.sha, a.text, nowIso());
-      TASK_TEMPLATE.forEach((t, i) => {
+      template.forEach((t, i) => {
         const id = `${sessionId}:${t.key}`;
         const status = t.deps.length ? 'pending' : 'ready';
         this.db.prepare('INSERT INTO tasks(id,session_id,key,seq,title,kind,owner,status,max_attempts,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
@@ -155,7 +173,7 @@ export class Engine {
     const task = this.getTask(taskId);
     if (!task) throw Object.assign(new Error('not_found'), { code: 'NOT_FOUND' });
     const session = this.getSession(task.session_id);
-    this._assert(principal, action, { orgId: session.org_id, projectId: session.project_id, critical: action === 'task.approve' && task.key === 'gate-entrega' });
+    this._assert(principal, action, { orgId: session.org_id, projectId: session.project_id, critical: action === 'task.approve' && ['gate-entrega', 't-gate'].includes(task.key) });
     return { task, session };
   }
 
@@ -166,7 +184,7 @@ export class Engine {
       this.db.prepare('INSERT INTO approvals(task_id,decision,actor,synthetic,at,note) VALUES (?,?,?,?,?,?)')
         .run(task.id, 'approve', principal.id, principal.synthetic ? 1 : 0, nowIso(), note ?? null);
       this._setStatus(task, 'done', principal.id, 'aprovado por pessoa');
-      if (task.key === 'gate-proposta') {
+      if (['gate-proposta', 't-gate'].includes(task.key)) {
         for (const it of listState(this.db, session.id)) if (it.kind === 'decision' && it.status === 'proposed') setItemStatus(this.db, it.id, 'approved', principal.id);
       }
     });
@@ -203,22 +221,47 @@ export class Engine {
     const { task, session } = this._gateContext(principal, taskId, 'task.reopen');
     if (this.db.prepare("SELECT 1 FROM tasks WHERE session_id=? AND status='running'").get(session.id)) throw Object.assign(new Error('session_running'), { code: 'CONFLICT' });
     if (!['failed', 'blocked', 'cancelled', 'done'].includes(task.status)) throw Object.assign(new Error('not_reopenable'), { code: 'CONFLICT' });
-    tx(this.db, () => {
-      const q = [task.id]; const seen = new Set([task.id]);
-      while (q.length) {
-        const cur = q.shift();
-        for (const d of this.db.prepare('SELECT task_id FROM task_deps WHERE dep_id=?').all(cur)) if (!seen.has(d.task_id)) { seen.add(d.task_id); q.push(d.task_id); }
+    tx(this.db, () => this._reopenCascade(task, principal.id, note));
+    this._ops('reopened', { orgId: session.org_id, sessionId: session.id, taskId });
+  }
+
+  // Reabre a tarefa e devolve os dependentes a "pending" (usado pela pessoa e pelo Supervisor).
+  _reopenCascade(task, actor, note) {
+    const q = [task.id]; const seen = new Set([task.id]);
+    while (q.length) {
+      const cur = q.shift();
+      for (const d of this.db.prepare('SELECT task_id FROM task_deps WHERE dep_id=?').all(cur)) if (!seen.has(d.task_id)) { seen.add(d.task_id); q.push(d.task_id); }
+    }
+    for (const id of seen) {
+      const t = this.getTask(id);
+      if (id === task.id) {
+        this._setStatus(t, 'ready', actor, `reopen: ${note ?? ''}`.trim(), { error_code: null, error_public: null, incident_id: null, cancel_requested: 0, max_attempts: t.attempt + this.limits.maxAttemptsPerTask, lease_until: null });
+      } else if (t.status !== 'pending') {
+        this._setStatus(t, 'pending', actor, 'dependencia reaberta', { error_code: null, error_public: null, incident_id: null, cancel_requested: 0, lease_until: null });
       }
-      for (const id of seen) {
-        const t = this.getTask(id);
-        if (id === task.id) {
-          this._setStatus(t, 'ready', principal.id, `reopen: ${note ?? ''}`.trim(), { error_code: null, error_public: null, incident_id: null, cancel_requested: 0, max_attempts: t.attempt + this.limits.maxAttemptsPerTask, lease_until: null });
-        } else if (t.status !== 'pending') {
-          this._setStatus(t, 'pending', principal.id, 'dependencia reaberta', { error_code: null, error_public: null, incident_id: null, cancel_requested: 0, lease_until: null });
-        }
+    }
+  }
+
+  // LACO DE CORRECAO DO SUPERVISOR: Seguranca/QA reprovam -> o Supervisor devolve ao responsavel (limitado).
+  _supervisorCorrect(failedTask, session) {
+    const reviews = ['t-seguranca', 't-qa'].map((k) => this.db.prepare("SELECT content FROM artifacts WHERE task_id=? AND kind='review' ORDER BY rowid DESC LIMIT 1").get(`${session.id}:${k}`)).filter(Boolean).map((r) => JSON.parse(r.content));
+    const owners = new Set(); const reasons = [];
+    for (const r of reviews) for (const f of r.findings ?? []) if (['blocker', 'major'].includes(f.severity)) { owners.add(f.owner_role); reasons.push(`${f.owner_role}: ${f.text}`); }
+    const done = this.db.prepare("SELECT COUNT(*) c FROM transitions tr JOIN tasks t ON t.id=tr.task_id WHERE t.session_id=? AND tr.note LIKE '%correcao-supervisor%'").get(session.id).c;
+    const actor = PROFILES.supervisor.agentId;
+    if (!owners.size || done >= MAX_CORRECTIONS) {
+      addStateItem(this.db, { sessionId: session.id, kind: 'pending', text: 'Correcoes automaticas esgotadas: decisao do proprietario necessaria', status: 'open', source: actor });
+      audit(this.db, { actor, orgId: session.org_id, action: 'supervisor.escalate', resource: failedTask.id, decision: 'info', reason: 'CORRECTIONS_EXHAUSTED', now: this.now() });
+      return false;
+    }
+    tx(this.db, () => {
+      for (const role of owners) {
+        const t = this.getTask(`${session.id}:t-${role === 'briefing_requisitos' ? 'requisitos' : role}`);
+        if (t) this._reopenCascade(t, actor, `correcao-supervisor: ${reasons.filter((x) => x.startsWith(role)).join(' | ').slice(0, 300)}`);
       }
     });
-    this._ops('reopened', { orgId: session.org_id, sessionId: session.id, taskId });
+    audit(this.db, { actor, orgId: session.org_id, action: 'supervisor.correction', resource: failedTask.id, decision: 'allow', reason: [...owners].join(','), now: this.now() });
+    return true;
   }
 
   // ---------- contencao: suspensao por agente, organizacao ou sessao ----------
@@ -442,6 +485,7 @@ export class Engine {
 
     const req = buildRequest(profile, task, input);
     if (schemaKey) req.schemaKey = schemaKey;
+    req.meta = { taskId: task.id, agentId: profile.agentId, env: session.target_env };
     if (this.provider.kind === 'simulated') req.simulationHints = JSON.parse(session.scenario);
     let res = await call(req);
     let p = parse(res.text);
@@ -515,12 +559,13 @@ export class Engine {
     else if (e instanceof BudgetBlocked) { code = 'BUDGET_BLOCKED'; msg = 'Chamada bloqueada: sem orcamento ou autorizacao para este provedor/limite.'; detail = e.reason; }
     else if (e?.code === 'FORBIDDEN') { code = 'FORBIDDEN'; msg = 'Acao nao autorizada.'; }
     else { code = 'INTERNAL'; msg = 'Erro interno. Informe o numero do incidente ao suporte.'; }
-    if (['PERMISSION_DENIED', 'BUDGET_BLOCKED', 'FORBIDDEN'].includes(code)) audit(this.db, { actor: PROFILES[task.owner]?.agentId ?? 'engine', orgId: session.org_id, action: e instanceof ToolDenied ? `tool.${e.tool}` : 'task.run', resource: task.id, decision: 'deny', reason: e.reason ?? code, corr, now: this.now() });
+    if (['PERMISSION_DENIED', 'BUDGET_BLOCKED', 'FORBIDDEN', 'SECRET_IN_OUTPUT'].includes(code)) audit(this.db, { actor: PROFILES[task.owner]?.agentId ?? 'engine', orgId: session.org_id, action: e instanceof ToolDenied ? `tool.${e.tool}` : 'task.run', resource: task.id, decision: 'deny', reason: e.reason ?? code, corr, now: this.now() });
     const incidentId = this._restricted(`${code} task=${task.id} attempt=${task.attempt} :: ${detail}`);
     const canRetry = retryable && fresh.attempt < fresh.max_attempts;
     const delay = this.limits.retryDelayMs * 2 ** Math.max(0, fresh.attempt - 1);
     if (canRetry) this._setStatus(fresh, 'ready', 'engine', `retry apos ${code}`, { error_code: code, error_public: msg, incident_id: incidentId, lease_until: delay ? this.now() + delay : null });
     else this._setStatus(fresh, 'failed', 'engine', `falha: ${code}`, { error_code: code, error_public: msg, incident_id: incidentId, lease_until: null });
     this._ops('task_error', { orgId: session.org_id, sessionId: session.id, taskId: task.id, code, corr });
+    if (session.flow === 'team' && ['t-seguranca', 't-qa'].includes(task.key) && code === 'REVIEW_CHANGES_REQUESTED') this._supervisorCorrect(task, session);
   }
 }

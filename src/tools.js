@@ -105,7 +105,7 @@ export function makeTools({ profile, grant, task, limits, checkoutRoot, tmpDir, 
     async git_commit(message, trailer) {
       gate('git_commit');
       await git(checkoutRoot, ['add', '-A']);
-      const r = await git(checkoutRoot, ['-c', `user.name=${profile.agentId}`, '-c', 'user.email=agent@tdc.invalid', 'commit', '-q', '-m', `${message}\n\n${trailer}`]);
+      const r = await git(checkoutRoot, ['-c', `user.name=${profile.agentId}`, '-c', 'user.email=agent@tdc.invalid', 'commit', '-q', '--allow-empty', '-m', `${message}\n\n${trailer}`]);
       if (r.code !== 0) throw new Error(`git commit falhou: ${r.stderr}`);
       return (await git(checkoutRoot, ['rev-parse', 'HEAD'])).stdout.trim();
     },
