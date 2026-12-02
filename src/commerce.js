@@ -5,6 +5,7 @@
 import { newId, nowIso } from './db.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
+import { PLANS, planOf, requireQuota, entitlementsOf } from './entitlements.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const SKU = /^[A-Za-z0-9][A-Za-z0-9._\-]{0,39}$/;
@@ -18,20 +19,22 @@ const store = (engine, principal, id, action) => {
   return s;
 };
 
-export function createStore(engine, principal, { name, environment = 'sandbox', currency = 'BRL' }) {
+export function createStore(engine, principal, { name, environment = 'sandbox', currency = 'BRL', plan = 'free', master = false }) {
   engine._assert(principal, 'commerce.write', { orgId: principal.orgId });
+  if (master) engine._assert(principal, 'studio.master', { orgId: principal.orgId });
+  if (!PLANS.includes(plan)) throw bad('BAD_REQUEST', 'plano');
   if (!ENVIRONMENTS.includes(environment)) throw bad('BAD_REQUEST', 'ambiente');
   if (!/^[A-Z]{3}$/.test(currency)) throw bad('BAD_REQUEST', 'currency');
   const id = newId('sto');
-  try { engine.db.prepare('INSERT INTO stores(id,org_id,name,environment,currency,created_by,created_at) VALUES (?,?,?,?,?,?,?)').run(id, principal.orgId, txt(name, 80, 'name'), environment, currency, principal.id, nowIso()); } catch (e) { if (e.code === 'BAD_REQUEST') throw e; throw bad('CONFLICT', 'loja ja existe'); }
+  try { engine.db.prepare('INSERT INTO stores(id,org_id,name,environment,currency,plan,master,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, txt(name, 80, 'name'), environment, currency, plan, master ? 1 : 0, principal.id, nowIso()); } catch (e) { if (e.code === 'BAD_REQUEST') throw e; throw bad('CONFLICT', 'loja ja existe'); }
   audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: 'commerce.store.create', resource: id, decision: 'allow', now: engine.now() });
-  return { id, name: name.trim(), environment, currency };
+  return { id, name: name.trim(), environment, currency, plan: master ? null : plan, master: Boolean(master) };
 }
 export function listStores(engine, principal) {
   engine._assert(principal, 'commerce.read', { orgId: principal.orgId });
   const db = engine.db;
   return db.prepare('SELECT * FROM stores WHERE org_id=? ORDER BY created_at DESC, id').all(principal.orgId).map((s) => ({
-    id: s.id, name: s.name, environment: s.environment, currency: s.currency,
+    id: s.id, name: s.name, environment: s.environment, currency: s.currency, plan: s.master ? null : planOf(s), master: Boolean(s.master),
     products: db.prepare('SELECT COUNT(*) c FROM products WHERE store_id=?').get(s.id).c, orders: db.prepare('SELECT COUNT(*) c FROM orders WHERE store_id=?').get(s.id).c,
     paidCents: db.prepare("SELECT COALESCE(SUM(total_cents),0) c FROM orders WHERE store_id=? AND status='paid'").get(s.id).c,
     lowStock: db.prepare('SELECT COUNT(*) c FROM variants WHERE store_id=? AND stock<=2').get(s.id).c,
@@ -50,12 +53,13 @@ function normProduct(b) {
 const shapeP = (db, p) => ({ id: p.id, sku: p.sku, title: p.title, description: p.description, seoTitle: p.seo_title, category: p.category, priceCents: p.price_cents, status: p.status, aiDraft: p.ai_draft ? JSON.parse(p.ai_draft) : null,
   variants: db.prepare('SELECT sku, option, price_cents priceCents, stock FROM variants WHERE product_id=? ORDER BY id').all(p.id) });
 
-function writeProduct(db, s, n, { allowUpdate }) {
+function writeProduct(db, s, n, { allowUpdate, engine, principal }) {
   const cur = db.prepare('SELECT * FROM products WHERE store_id=? AND sku=?').get(s.id, n.sku);
   if (cur && !allowUpdate) throw bad('CONFLICT', 'SKU ja existe nesta loja');
   for (const v of n.variants) { const o = db.prepare('SELECT product_id FROM variants WHERE store_id=? AND sku=?').get(s.id, v.sku); if (o && (!cur || o.product_id !== cur.id)) throw bad('CONFLICT', `SKU de variante ${v.sku} ja existe`); }
   const at = nowIso();
   if (!cur) {
+    requireQuota(engine, principal, s, 'products', db.prepare('SELECT COUNT(*) c FROM products WHERE store_id=?').get(s.id).c);
     const id = newId('prd');
     db.prepare('INSERT INTO products(id,store_id,sku,title,description,seo_title,category,price_cents,status,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(id, s.id, n.sku, n.title, n.description, n.seoTitle, n.category, n.priceCents, n.status, at);
     for (const v of n.variants) db.prepare('INSERT INTO variants(product_id,store_id,sku,option,price_cents,stock) VALUES (?,?,?,?,?,?)').run(id, s.id, v.sku, v.option, v.priceCents, v.stock);
@@ -74,13 +78,13 @@ function writeProduct(db, s, n, { allowUpdate }) {
 
 export function createProduct(engine, principal, storeId, body) {
   const s = store(engine, principal, storeId, 'commerce.write'); const n = normProduct(body ?? {});
-  const r = writeProduct(engine.db, s, n, { allowUpdate: false });
+  const r = writeProduct(engine.db, s, n, { allowUpdate: false, engine, principal });
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.product.create', resource: `${s.id}/${n.sku}`, decision: 'allow', now: engine.now() });
   return getProduct(engine, principal, storeId, r.id);
 }
 export function updateProduct(engine, principal, storeId, productId, body) {
   const s = store(engine, principal, storeId, 'commerce.write'); const cur = engine.db.prepare('SELECT sku FROM products WHERE id=? AND store_id=?').get(productId, s.id); if (!cur) throw bad('NOT_FOUND');
-  const n = normProduct({ ...body, sku: cur.sku }); writeProduct(engine.db, s, n, { allowUpdate: true });
+  const n = normProduct({ ...body, sku: cur.sku }); writeProduct(engine.db, s, n, { allowUpdate: true, engine, principal });
   return getProduct(engine, principal, storeId, productId);
 }
 export function getProduct(engine, principal, storeId, productId) {
@@ -99,8 +103,8 @@ export function importProducts(engine, principal, storeId, rows) {
   if (!Array.isArray(rows) || !rows.length || rows.length > 500) throw bad('BAD_REQUEST', 'rows');
   const out = []; const tally = { created: 0, updated: 0, unchanged: 0, error: 0 };
   rows.forEach((row, i) => {
-    try { const r = writeProduct(engine.db, s, normProduct(row ?? {}), { allowUpdate: true }); out.push({ line: i + 1, sku: row.sku, result: r.result }); tally[r.result] += 1; }
-    catch (e) { out.push({ line: i + 1, sku: typeof row?.sku === 'string' ? row.sku : null, result: 'error', error: e.code === 'BAD_REQUEST' ? `campo invalido: ${e.message}` : e.message }); tally.error += 1; }
+    try { const r = writeProduct(engine.db, s, normProduct(row ?? {}), { allowUpdate: true, engine, principal }); out.push({ line: i + 1, sku: row.sku, result: r.result }); tally[r.result] += 1; }
+    catch (e) { out.push({ line: i + 1, sku: typeof row?.sku === 'string' ? row.sku : null, result: 'error', error: e.code === 'BAD_REQUEST' ? `campo invalido: ${e.message}` : (e.code === 'QUOTA_EXCEEDED' ? 'limite do plano atingido' : e.message) }); tally.error += 1; }
   });
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.import', resource: s.id, decision: 'allow', reason: JSON.stringify(tally), now: engine.now() });
   return { tally, rows: out };
@@ -149,6 +153,7 @@ export function createOrder(engine, principal, storeId, { items }, idemKey) {
     const v = engine.db.prepare('SELECT sku, price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, it.sku); if (!v) throw bad('NOT_FOUND', `sku ${it.sku}`);
     total += v.price_cents * qty; return { sku: v.sku, qty, unitCents: v.price_cents }; // preco congelado no pedido
   });
+  requireQuota(engine, principal, s, 'ordersPerMonth', engine.db.prepare("SELECT COUNT(*) c FROM orders WHERE store_id=? AND substr(created_at,1,7)=substr(?,1,7)").get(s.id, nowIso()).c);
   const id = newId('ord'); const at = nowIso();
   engine.db.prepare("INSERT INTO orders(id,store_id,idem_key,status,total_cents,items,created_by,created_at,updated_at) VALUES (?,?,?, 'pending',?,?,?,?,?)").run(id, s.id, idemKey, total, JSON.stringify(lines), principal.id, at, at);
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.order.create', resource: id, decision: 'allow', now: engine.now() });
@@ -219,3 +224,14 @@ export function rollbackTheme(engine, principal, storeId) {
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.theme.rollback', resource: `${s.id}@v${a.version}->v${a.previous}`, decision: 'allow', now: engine.now() });
   return { ...themeState(engine, principal, storeId), rolledBackFrom: a.version };
 }
+
+// Plano da loja: decisao interna de configuracao (nao altera cobranca). Mudanca = acao critica do dono com MFA.
+export function setStorePlan(engine, principal, storeId, plan) {
+  const s = store(engine, principal, storeId, 'commerce.read'); engine._assert(principal, 'commerce.plan', { orgId: s.org_id, critical: true });
+  if (s.master) throw bad('BAD_REQUEST', 'projeto Master nao tem plano comercial');
+  if (!PLANS.includes(plan)) throw bad('BAD_REQUEST', 'plano');
+  engine.db.prepare('UPDATE stores SET plan=? WHERE id=?').run(plan, s.id);
+  audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.plan.set', resource: s.id, decision: 'allow', reason: `${planOf(s)}->${plan}`, now: engine.now() });
+  return entitlementsOf({ ...s, plan });
+}
+export function storeEntitlements(engine, principal, storeId) { return entitlementsOf(store(engine, principal, storeId, 'commerce.read')); }

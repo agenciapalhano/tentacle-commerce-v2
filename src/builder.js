@@ -3,6 +3,7 @@
 // com ativacao protegida por MFA e rollback. Nao publica em dominio publico: "ativa" a versao dentro do ambiente de teste do TDC.
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
+import { requireCap } from './entitlements.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 export const BUILD_KINDS = Object.freeze(['site', 'store']);
@@ -99,8 +100,13 @@ export function listBuilds(engine, principal, kind) {
   const rows = engine.db.prepare('SELECT b.*, a.version active FROM builds b LEFT JOIN build_active a ON a.build_id=b.id WHERE b.org_id=? ORDER BY b.created_at DESC, b.id').all(principal.orgId);
   return rows.filter((r) => !kind || r.kind === kind).map((r) => ({ ...shape(r), active: r.active ?? null, versions: engine.db.prepare('SELECT COUNT(*) c FROM build_versions WHERE build_id=?').get(r.id).c }));
 }
-export function saveVersion(engine, principal, id, { name, html, css = '', seo = {} }) {
+export function saveVersion(engine, principal, id, { name, html, css = '', seo = {}, mode = 'visual' }) {
   const b = build(engine, principal, id, 'build.write');
+  if (!['visual', 'code'].includes(mode)) throw bad('BAD_REQUEST', 'mode');
+  if (b.store_id) { // projeto ligado a uma loja: o plano da loja decide o que pode ser feito (no servidor)
+    const st = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(b.store_id);
+    requireCap(engine, principal, st, mode === 'code' ? 'code.html' : 'visual.basic');
+  }
   if (typeof html !== 'string' || html.length > MAX_HTML * 2 || typeof css !== 'string' || css.length > MAX_CSS * 2) throw bad('BAD_REQUEST', 'conteudo');
   if (typeof name !== 'string' || !name.trim() || name.length > 80) throw bad('BAD_REQUEST', 'name');
   const s = { title: String(seo.title ?? '').slice(0, 120), description: String(seo.description ?? '').slice(0, 320) };

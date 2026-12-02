@@ -192,6 +192,14 @@ CREATE TABLE IF NOT EXISTS builds(
 CREATE TABLE IF NOT EXISTS build_versions(
   build_id TEXT NOT NULL REFERENCES builds(id), version INTEGER NOT NULL, name TEXT NOT NULL, data TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(build_id, version));
 CREATE TABLE IF NOT EXISTS build_active(build_id TEXT PRIMARY KEY REFERENCES builds(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS studio_themes(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('own','instance')), parent_id TEXT, store_id TEXT, name TEXT NOT NULL, platform TEXT NOT NULL, segment TEXT NOT NULL DEFAULT '',
+  visual_status TEXT NOT NULL DEFAULT 'proposta' CHECK(visual_status IN ('proposta','aprovado','reprovado')), tech_status TEXT NOT NULL DEFAULT 'nao_homologado' CHECK(tech_status IN ('nao_homologado','homologado_local','reprovado')),
+  license_ref TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(org_id, name));
+CREATE TABLE IF NOT EXISTS studio_theme_versions(
+  theme_id TEXT NOT NULL REFERENCES studio_themes(id), version INTEGER NOT NULL, data TEXT NOT NULL, hash TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(theme_id, version));
+CREATE TABLE IF NOT EXISTS conversion_jobs(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, theme_id TEXT NOT NULL, version INTEGER NOT NULL, target TEXT NOT NULL, report TEXT NOT NULL, exportable INTEGER NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS theme_active(store_id TEXT PRIMARY KEY REFERENCES stores(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
 `;
 
@@ -203,6 +211,9 @@ export function openDb(file = ':memory:') {
   const cols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!cols.includes('flow')) db.exec("ALTER TABLE sessions ADD COLUMN flow TEXT NOT NULL DEFAULT 'pilot'");
   if (!cols.includes('backlog_item')) db.exec("ALTER TABLE sessions ADD COLUMN backlog_item TEXT NOT NULL DEFAULT '{}'");
+  const sc = db.prepare('PRAGMA table_info(stores)').all().map((c) => c.name);
+  if (!sc.includes('plan')) db.exec("ALTER TABLE stores ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'");
+  if (!sc.includes('master')) db.exec('ALTER TABLE stores ADD COLUMN master INTEGER NOT NULL DEFAULT 0');
   return db;
 }
 

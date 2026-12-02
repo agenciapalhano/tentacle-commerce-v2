@@ -1,0 +1,1200 @@
+{
+ "references": [
+  {
+   "reference_id": "CAT-001",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Loja oficial de layouts",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/",
+   "note": "Catálogo oficial com demonstrações",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-002",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Zenit Flex",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/zenit-flex",
+   "note": "Tema parceiro premium; seções flexíveis, vídeo e animações",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-003",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Flex",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/flex",
+   "note": "Vitrines e personalização de home",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-004",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Minimal",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/minimal",
+   "note": "Direção editorial apoiada em imagens",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-005",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Silent",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/zen",
+   "note": "Espaçamento e minimalismo",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-006",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Idea",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/idea",
+   "note": "Exemplos de roupas e casa",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-007",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Focus",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/gardener",
+   "note": "Destaque de marca",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-008",
+   "kind": "catalogo",
+   "platforms": [
+    "nuvemshop"
+   ],
+   "name": "Nuvemshop — Trend",
+   "url": "https://www.nuvemshop.com.br/loja-layouts-nuvem/style",
+   "note": "Moda e alimentos",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-009",
+   "kind": "catalogo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Loja Integrada — Loja oficial",
+   "url": "https://lojaintegrada.com.br/loja-temas/",
+   "note": "Parceiros oficiais; links de temas e demos",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-010",
+   "kind": "catalogo",
+   "platforms": [
+    "loja-integrada",
+    "tray",
+    "bagy"
+   ],
+   "name": "Samá Themes",
+   "url": "https://samathemes.com.br/catalogo-temas",
+   "note": "198 registros, três plataformas, 21 segmentos (número dinâmico)",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-011",
+   "kind": "catalogo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Groomb",
+   "url": "https://groomb.com.br/temas/?_sft_plataforma=loja-integrada",
+   "note": "Temas de parceiros e configuração visual",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-012",
+   "kind": "catalogo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Loja Integrada — temas por plano",
+   "url": "https://ajuda.lojaintegrada.com.br/pt-BR/articles/9889128-temas-gratis-por-planos-pagos",
+   "note": "Lista oficial; gratuidade condicionada a plano",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-013",
+   "kind": "catalogo",
+   "platforms": [
+    "tray"
+   ],
+   "name": "Tray — Loja oficial",
+   "url": "https://temas.tray.com.br/",
+   "note": "Mais de 100 opções anunciadas",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-014",
+   "kind": "catalogo",
+   "platforms": [
+    "tray"
+   ],
+   "name": "YesDev",
+   "url": "https://yesdev.com.br/temas-tray",
+   "note": "Yes Seasons e Yes Pro; moda, joias, farma, eletrônicos, autopeças",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-015",
+   "kind": "catalogo",
+   "platforms": [
+    "bagy"
+   ],
+   "name": "Bagy — Loja oficial",
+   "url": "https://temas.bagy.com.br/categorias/temas",
+   "note": "120 registros anunciados; previews",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-016",
+   "kind": "catalogo",
+   "platforms": [
+    "integre-shop"
+   ],
+   "name": "Integre Shop — Temas e demo",
+   "url": "https://integreerp.com/shop",
+   "note": "20 temas anunciados; demo Woman",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-017",
+   "kind": "catalogo",
+   "platforms": [
+    "cartpanda"
+   ],
+   "name": "Cartpanda — Demo pública",
+   "url": "https://demonstracao-cartx.mycartpanda.com/",
+   "note": "Referência funcional; qualidade estética a aprovar",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-018",
+   "kind": "catalogo",
+   "platforms": [
+    "vtex"
+   ],
+   "name": "VTEX — Demo Center",
+   "url": "https://www.vtex.com/en-us/resources/demo-center/",
+   "note": "Demonstrações empresariais; não é tema importável",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-019",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "The4 Ecomus",
+   "url": "https://themes.the4.co/ecomus/",
+   "note": "Demos modernas",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-020",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "The4 Kalles",
+   "url": "https://themes.the4.co/kalles-5/",
+   "note": "50+ demos anunciadas (multipurpose)",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-021",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Maestrooo",
+   "url": "https://themes.shopify.com/designers/maestrooo",
+   "note": "Prestige, Impact, Focal, Warehouse; direção editorial premium",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-022",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "FoxEcom Minimog",
+   "url": "https://foxecom.com/products/minimog-shopify-theme",
+   "note": "Biblioteca de demos",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-023",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Sabino Vision",
+   "url": "https://sabinovision.com/",
+   "note": "Agência brasileira; lojas demonstrativas próprias",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-024",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "HaloThemes",
+   "url": "https://halothemes.net/pages/showcases",
+   "note": "Showcases; distinguir clientes e demos",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-025",
+   "kind": "catalogo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Mile High Nova",
+   "url": "https://themes.shopify.com/themes/nova/presets/nova",
+   "note": "Presets premium; identidade \"Nova Pay\" não confirmada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-026",
+   "kind": "catalogo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Rey Theme",
+   "url": "https://reytheme.com/design/",
+   "note": "18 demos não Starter; direção editorial diferenciada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-027",
+   "kind": "catalogo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "8theme XStore",
+   "url": "https://www.8theme.com/",
+   "note": "150+ demos anunciadas; builders de produto, header, carrinho",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-028",
+   "kind": "catalogo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "XTemos WoodMart",
+   "url": "https://xtemos.com/",
+   "note": "100+ demos anunciadas; seções reutilizáveis",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-029",
+   "kind": "catalogo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Flatsome",
+   "url": "https://demos.flatsome.com/",
+   "note": "Demos de loja e elementos; separar sites institucionais",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-030",
+   "kind": "catalogo",
+   "platforms": [
+    "prestashop"
+   ],
+   "name": "IQIT Warehouse",
+   "url": "https://iqit-commerce.com/theme-selector/",
+   "note": "Acesso retornou desafio de navegador; não contornar",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-031",
+   "kind": "catalogo",
+   "platforms": [
+    "prestashop"
+   ],
+   "name": "LeoTheme",
+   "url": "https://www.leotheme.com/prestashop/themes.html",
+   "note": "300+ temas anunciados; não equivale a 300 demos verificadas",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-032",
+   "kind": "catalogo",
+   "platforms": [
+    "magento"
+   ],
+   "name": "Porto",
+   "url": "https://www.portotheme.com/magento/porto_landing/",
+   "note": "30+ demos anunciadas",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-033",
+   "kind": "catalogo",
+   "platforms": [
+    "magento"
+   ],
+   "name": "Claue",
+   "url": "https://shop.magesolution.com/claue-clean-minimal-magento-2-1-theme-166.html",
+   "note": "20+ layouts de home anunciados",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-034",
+   "kind": "catalogo",
+   "platforms": [
+    "magento"
+   ],
+   "name": "Hyvä",
+   "url": "https://demo.hyva.io/",
+   "note": "Demo técnica de tema e checkout",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-035",
+   "kind": "catalogo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "BigCommerce Theme Store",
+   "url": "https://www.bigcommerce.com/theme-store/",
+   "note": "Catálogo oficial Stencil",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-036",
+   "kind": "catalogo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "PapaThemes",
+   "url": "https://papathemes.com/bigcommerce-themes/",
+   "note": "45+ temas anunciados",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-037",
+   "kind": "catalogo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "Ember",
+   "url": "https://papathemes.com/ember-bigcommerce-theme/",
+   "note": "Três layouts distintos, modo escuro, lookbook",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-038",
+   "kind": "catalogo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "eShopping",
+   "url": "https://bc-eshopping-docs.papathemes.com/",
+   "note": "Quatro configurações; B2B, autopeças, eletrônicos",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-039",
+   "kind": "catalogo",
+   "platforms": [
+    "wix"
+   ],
+   "name": "Wix Studio — templates e-commerce",
+   "url": "https://www.wix.com/studio/templates/ecommerce",
+   "note": "Referência visual; sem compatibilidade de código",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-040",
+   "kind": "catalogo",
+   "platforms": [
+    "webflow"
+   ],
+   "name": "Webflow — cloneables e-commerce",
+   "url": "https://webflow.com/made-in-webflow/webflowecommerce?cloneable=true",
+   "note": "Verificar licença e recursos individualmente",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-041",
+   "kind": "catalogo",
+   "platforms": [
+    "framer"
+   ],
+   "name": "Framer — marketplace e-commerce",
+   "url": "https://www.framer.com/marketplace/templates/categories/ecommerce/",
+   "note": "Verificar se é loja completa ou landing",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "CAT-042",
+   "kind": "catalogo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "ThemesTested",
+   "url": "https://themestested.com/bigcommerce",
+   "note": "Fonte secundária; não é auditoria própria",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-001",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Rey Warsaw — Cosméticos",
+   "url": "https://demos.reytheme.com/warsaw/",
+   "note": "Aberta; storefront localizado",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-002",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Rey Paris — Joias",
+   "url": "https://demos.reytheme.com/paris/",
+   "note": "Aberta",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-003",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Rey Oslo — Moda",
+   "url": "https://demos.reytheme.com/oslo/",
+   "note": "Aberta",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-004",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Rey Frankfurt — Móveis e decoração",
+   "url": "https://demos.reytheme.com/frankfurt/",
+   "note": "Aberta",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-005",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "XStore Perfume — Perfumaria",
+   "url": "https://xstore.8theme.com/elementor3/perfume/",
+   "note": "Aberta",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-006",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "XStore Minimal Tech — Eletrônicos",
+   "url": "https://xstore.8theme.com/elementor3/minimal-tech/",
+   "note": "Aberta",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-007",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "WoodMart Marketplace",
+   "url": "https://woodmart.xtemos.com/marketplace2/",
+   "note": "URL divulgada no blog oficial XTemos",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-008",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Flatsome Mega Shop",
+   "url": "https://demos.flatsome.com/demos/shop-demos/mega-shop/",
+   "note": "Demo indexada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-009",
+   "kind": "demo",
+   "platforms": [
+    "woocommerce"
+   ],
+   "name": "Flatsome Classic Shop",
+   "url": "https://demos.flatsome.com/demos/shop-demos/classic-shop/",
+   "note": "Demo indexada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-010",
+   "kind": "demo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "Ember Fashion — Moda",
+   "url": "https://ember-fashion-demo.mybigcommerce.com/",
+   "note": "Aberta; editorial com modo escuro",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-011",
+   "kind": "demo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "Ember Home — Decoração",
+   "url": "https://ember-home-demo.mybigcommerce.com/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-012",
+   "kind": "demo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "Ember Food — Alimentos",
+   "url": "https://ember-food-demo.mybigcommerce.com/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-013",
+   "kind": "demo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "eShopping Industrial — B2B",
+   "url": "https://eshopping-industrial-demo.mybigcommerce.com/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-014",
+   "kind": "demo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "eShopping AutoParts — Autopeças",
+   "url": "https://eshopping-autoparts-demo.mybigcommerce.com/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-015",
+   "kind": "demo",
+   "platforms": [
+    "bigcommerce"
+   ],
+   "name": "eShopping Electronics — Eletrônicos",
+   "url": "https://eshopping-electronics-demo.mybigcommerce.com/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-016",
+   "kind": "demo",
+   "platforms": [
+    "tray",
+    "bagy",
+    "loja-integrada"
+   ],
+   "name": "Match Ultra Skincare — Beleza",
+   "url": "https://demo-matchultra-skincare.commercesuite.com.br/",
+   "note": "Link oficial; deduplicar entre plataformas",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-017",
+   "kind": "demo",
+   "platforms": [
+    "tray",
+    "bagy",
+    "loja-integrada"
+   ],
+   "name": "Match Ultra Joias — Joias",
+   "url": "https://demo-matchultra-joias-e-semijoias.commercesuite.com.br/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-018",
+   "kind": "demo",
+   "platforms": [
+    "tray",
+    "bagy",
+    "loja-integrada"
+   ],
+   "name": "Match Ultra Moda — Moda",
+   "url": "https://demo-matchultra-moda-e-acessorios.commercesuite.com.br/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-019",
+   "kind": "demo",
+   "platforms": [
+    "tray",
+    "bagy",
+    "loja-integrada"
+   ],
+   "name": "Match Turbo Magazine — Eletrônicos",
+   "url": "https://demo-matchturbo-magazine.commercesuite.com.br/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-020",
+   "kind": "demo",
+   "platforms": [
+    "tray",
+    "bagy",
+    "loja-integrada"
+   ],
+   "name": "Match Turbo Aromaterapia — Bem-estar",
+   "url": "https://demo-matchturbo-aromaterapia.commercesuite.com.br/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-021",
+   "kind": "demo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Loja Pro Joias",
+   "url": "https://demo-lojapro-joias.lojaintegrada.com.br/",
+   "note": "Referência R04 reconfirmada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-022",
+   "kind": "demo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Loja Pro Beleza — Cosméticos",
+   "url": "https://demo-lojapro-beleza-e-cosmeticos.lojaintegrada.com.br/",
+   "note": "Referência R04 reconfirmada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-023",
+   "kind": "demo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Loja Pro Moda",
+   "url": "https://demo-lojapro-moda-e-acessorios.lojaintegrada.com.br/",
+   "note": "Referência R04 reconfirmada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-024",
+   "kind": "demo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Super Loja Social Men — Moda masculina",
+   "url": "https://demo-superloja-social-men.lojaintegrada.com.br/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-025",
+   "kind": "demo",
+   "platforms": [
+    "loja-integrada"
+   ],
+   "name": "Super Loja Calçados",
+   "url": "https://demo-superloja-calcados.lojaintegrada.com.br/",
+   "note": "Link oficial",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-026",
+   "kind": "demo",
+   "platforms": [
+    "integre-shop"
+   ],
+   "name": "Integre Woman — Moda feminina",
+   "url": "https://demo-integre-woman.lojas.integreerp.com/",
+   "note": "Link oficial de demo",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-027",
+   "kind": "demo",
+   "platforms": [
+    "magento"
+   ],
+   "name": "Hyvä Demo — Multiprodutos",
+   "url": "https://demo.hyva.io/",
+   "note": "Demo técnica indexada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-028",
+   "kind": "demo",
+   "platforms": [
+    "magento"
+   ],
+   "name": "Hyvä Two Step — Checkout",
+   "url": "https://demo.hyva.io/twostep/",
+   "note": "Variante do mesmo ambiente",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-029",
+   "kind": "demo",
+   "platforms": [
+    "cartpanda"
+   ],
+   "name": "Cartpanda Demo — Multiprodutos",
+   "url": "https://demonstracao-cartx.mycartpanda.com/",
+   "note": "Demo indexada",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-030",
+   "kind": "demo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Sabino Masculina — Moda masculina",
+   "url": "https://demomasculina.myshopify.com/",
+   "note": "R04; acesso não revalidado",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-031",
+   "kind": "demo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Sabino Bela Chic — Beleza",
+   "url": "https://demobelachic.myshopify.com/",
+   "note": "R04; acesso não revalidado",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-032",
+   "kind": "demo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Sabino Vale Shop — Departamentos",
+   "url": "https://demovisionvaleshop.myshopify.com/",
+   "note": "R04; acesso não revalidado",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  },
+  {
+   "reference_id": "DEMO-033",
+   "kind": "demo",
+   "platforms": [
+    "shopify"
+   ],
+   "name": "Sabino Churras — Churrasco",
+   "url": "https://demochurras.myshopify.com/",
+   "note": "R04; acesso não revalidado",
+   "evidence_state": "catalogado",
+   "rights_state": "referencia_apenas",
+   "status": "catalogado",
+   "source": "R05 (inventario nominal; URL oficial listada, nao renderizada nem testada)"
+  }
+ ],
+ "externalThemes": [
+  {
+   "theme_id": "vercel-commerce",
+   "name": "Vercel Commerce",
+   "class": "A",
+   "platform": "storefront-next",
+   "origin_url": "https://github.com/vercel/commerce",
+   "license_spdx_or_terms": "MIT (declarado pelo repositorio)",
+   "restrictions": "Starter Next.js ligado a Shopify; revisar assets e dependencias; nao e tema importavel",
+   "cross_platform": "a_confirmar",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "medusa-b2b-starter",
+   "name": "Medusa B2B Starter",
+   "class": "A",
+   "platform": "storefront-next",
+   "origin_url": "https://github.com/medusajs/b2b-starter",
+   "license_spdx_or_terms": "MIT (declarado)",
+   "restrictions": "Referencia de fluxos B2B; revisar assets e dependencias",
+   "cross_platform": "a_confirmar",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "spree-storefront",
+   "name": "Spree Storefront",
+   "class": "A",
+   "platform": "storefront-next",
+   "origin_url": "https://github.com/spree/storefront",
+   "license_spdx_or_terms": "MIT (declarado)",
+   "restrictions": "Usar componentes apos revisao; nao substitui o Commerce",
+   "cross_platform": "a_confirmar",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "shopify-dawn",
+   "name": "Shopify Dawn",
+   "class": "B",
+   "platform": "shopify",
+   "origin_url": "https://github.com/Shopify/dawn/blob/main/LICENSE.md",
+   "license_spdx_or_terms": "Licenca Shopify (limitada a integracao com Shopify)",
+   "restrictions": "Exportacao para outra plataforma BLOQUEADA sem autorizacao adicional; nao usar como fixture de conversao interplataforma",
+   "cross_platform": "bloqueado",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "woocommerce-storefront",
+   "name": "WooCommerce Storefront",
+   "class": "B",
+   "platform": "woocommerce",
+   "origin_url": "https://github.com/woocommerce/storefront",
+   "license_spdx_or_terms": "GPL-3.0-or-later (composer.json)",
+   "restrictions": "Obrigacoes de distribuicao GPL; nao presumir incorporacao fechada",
+   "cross_platform": "condicionado_gpl",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "nuvemshop-base-theme",
+   "name": "Nuvemshop base-theme",
+   "class": "B",
+   "platform": "nuvemshop",
+   "origin_url": "https://github.com/TiendaNube/base-theme",
+   "license_spdx_or_terms": "a confirmar",
+   "restrictions": "Referencia historica (ate 2019); licenca e adequacao ao fork moderno a confirmar",
+   "cross_platform": "a_confirmar",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "prestashop-classic",
+   "name": "PrestaShop classic-theme",
+   "class": "C",
+   "platform": "prestashop",
+   "origin_url": "https://github.com/PrestaShop/classic-theme",
+   "license_spdx_or_terms": "pendente",
+   "restrictions": "Licenca por versao pendente",
+   "cross_platform": "pendente",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "bigcommerce-cornerstone",
+   "name": "BigCommerce Cornerstone",
+   "class": "C",
+   "platform": "bigcommerce",
+   "origin_url": "https://github.com/bigcommerce/cornerstone",
+   "license_spdx_or_terms": "pendente",
+   "restrictions": "Licenca pendente",
+   "cross_platform": "pendente",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "magento-blank-luma",
+   "name": "Magento Blank / Luma",
+   "class": "C",
+   "platform": "magento",
+   "origin_url": "https://developer.adobe.com/commerce/",
+   "license_spdx_or_terms": "pendente",
+   "restrictions": "Versao e licenca pendentes",
+   "cross_platform": "pendente",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "shopify-horizon",
+   "name": "Shopify Horizon",
+   "class": "C",
+   "platform": "shopify",
+   "origin_url": "https://themes.shopify.com/",
+   "license_spdx_or_terms": "pendente",
+   "restrictions": "Licenca pendente",
+   "cross_platform": "pendente",
+   "validation_status": "catalogado"
+  },
+  {
+   "theme_id": "atelier-ambar",
+   "name": "Atelier Âmbar",
+   "class": "REPROVADO",
+   "platform": "shopify",
+   "origin_url": "drive:1JMZiynyy44rOGCnQ2ypNKeFcDsOQkK70",
+   "license_spdx_or_terms": "autoral interno",
+   "restrictions": "REPROVADO expressamente pelo proprietario (R04). Nao usar como referencia, tema-base ou proposta comercial.",
+   "cross_platform": "n/a",
+   "validation_status": "reprovado"
+  },
+  {
+   "theme_id": "nocturne-cobre",
+   "name": "Nocturne Cobre",
+   "class": "REPROVADO",
+   "platform": "shopify",
+   "origin_url": "drive:1nQDN8Q_ifnd7O_HaXFoF1lxzNgaJ5UM5",
+   "license_spdx_or_terms": "autoral interno",
+   "restrictions": "REPROVADO expressamente pelo proprietario (R04). Nao usar como referencia, tema-base ou proposta comercial.",
+   "cross_platform": "n/a",
+   "validation_status": "reprovado"
+  }
+ ]
+}

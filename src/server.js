@@ -18,10 +18,11 @@ import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
 import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, runtimeLogs, rollbackRuntime } from './runtime.js';
-import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
+import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
 import { createBuild, listBuilds, saveVersion, buildState, getVersion, activateVersion, rollbackBuild, BUILD_KINDS, PLATFORMS } from './builder.js';
+import { externalCatalog, adaptersInfo, componentRegistry, createTheme, listThemes, getTheme, saveThemeVersion, previewTheme, setVisualStatus, instantiateTheme, convertTheme, listConversions, PLATFORM_IDS } from './themes.js';
 import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -47,8 +48,8 @@ const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['a
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
   '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
-const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
+const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
@@ -101,6 +102,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
     if (a.reason === 'CROSS_ORG' || a.reason === 'PROJECT_NOT_IN_SCOPE') { audit(db, { actor: principal.id, orgId: principal.orgId, action, resource: 'fora-do-escopo', decision: 'deny', reason: a.reason, now: engine.now() }); throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' }); }
     throw Object.assign(new Error(a.reason), { code: a.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : 'FORBIDDEN' });
   };
+  const authorizeRead = (principal) => scoped(principal, 'build.read', { orgId: principal.orgId });
   const sessionFor = (principal, id, action = 'session.read') => {
     const s = engine.getSession(id);
     if (!s) throw Object.assign(new Error('nf'), { code: 'NOT_FOUND' });
@@ -210,6 +212,23 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && m) return send(req, res, 200, getIntegration(engine, principal, m[1]));
       m = /^\/api\/integrations\/([\w]+)\/(activate|disable)$/.exec(p);
       if (req.method === 'POST' && m) { const out = setIntegrationStatus(engine, principal, m[1], m[2] === 'activate' ? 'active' : 'disabled'); return send(req, res, 200, out); }
+      // ---- Theme Library / Converter (catalogo de referencias, temas proprios, compatibilidade e relatorio de conversao) ----
+      if (req.method === 'GET' && p === '/api/studio/catalog') { authorizeRead(principal); return send(req, res, 200, externalCatalog({ platform: url.searchParams.get('platform') || undefined, q: url.searchParams.get('q') || undefined, kind: url.searchParams.get('kind') || undefined })); }
+      if (req.method === 'GET' && p === '/api/studio/adapters') { authorizeRead(principal); return send(req, res, 200, adaptersInfo()); }
+      if (req.method === 'GET' && p === '/api/studio/components') { authorizeRead(principal); return send(req, res, 200, { components: componentRegistry() }); }
+      if (req.method === 'GET' && p === '/api/studio/themes') return send(req, res, 200, { platforms: PLATFORM_IDS, items: listThemes(engine, principal) });
+      if (req.method === 'POST' && p === '/api/studio/themes') { const b = await readBody(req, 500_000); return send(req, res, 201, createTheme(engine, principal, { name: b.name, platform: b.platform, segment: b.segment, theme: b.theme ?? null, licenseRef: b.licenseRef })); }
+      m = /^\/api\/studio\/themes\/([\w]+)(?:\/(versions|preview|visual|instantiate|convert|conversions))?$/.exec(p);
+      if (m) {
+        const [, tid, area] = m;
+        if (!area && req.method === 'GET') return send(req, res, 200, getTheme(engine, principal, tid));
+        if (area === 'versions' && req.method === 'POST') { const b = await readBody(req, 500_000); return send(req, res, 201, saveThemeVersion(engine, principal, tid, b.theme)); }
+        if (area === 'preview' && req.method === 'POST') { const b = await readBody(req, 200_000); return send(req, res, 200, previewTheme(engine, principal, tid, b.route ?? '/', b.data)); }
+        if (area === 'visual' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, setVisualStatus(engine, principal, tid, b.status)); }
+        if (area === 'instantiate' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, instantiateTheme(engine, principal, tid, { storeId: b.storeId, name: b.name, brand: b.brand })); }
+        if (area === 'convert' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, convertTheme(engine, principal, tid, b.target)); }
+        if (area === 'conversions' && req.method === 'GET') return send(req, res, 200, listConversions(engine, principal, tid));
+      }
       // ---- Estudios de construcao (Site Studio / Commerce Studio construtor): paginas versionadas, higienizadas, com MFA para ativar ----
       if (req.method === 'GET' && p === '/api/builds') return send(req, res, 200, { kinds: BUILD_KINDS, platforms: PLATFORMS, items: listBuilds(engine, principal, url.searchParams.get('kind') || null) });
       if (req.method === 'POST' && p === '/api/builds') { const b = await readBody(req); return send(req, res, 201, createBuild(engine, principal, { kind: b.kind, name: b.name, platform: b.platform, storeId: b.storeId ?? null })); }
@@ -217,15 +236,15 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (m) {
         const [, bid, area, ver] = m;
         if (!area && req.method === 'GET') return send(req, res, 200, buildState(engine, principal, bid));
-        if (area === 'versions' && !ver && req.method === 'POST') { const b = await readBody(req, 700_000); return send(req, res, 201, saveVersion(engine, principal, bid, { name: b.name, html: b.html, css: b.css, seo: b.seo })); }
+        if (area === 'versions' && !ver && req.method === 'POST') { const b = await readBody(req, 700_000); return send(req, res, 201, saveVersion(engine, principal, bid, { name: b.name, html: b.html, css: b.css, seo: b.seo, mode: b.mode })); }
         if (area === 'versions' && ver && req.method === 'GET') return send(req, res, 200, getVersion(engine, principal, bid, ver));
         if (area === 'activate' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, activateVersion(engine, principal, bid, b.version)); }
         if (area === 'rollback' && req.method === 'POST') return send(req, res, 200, rollbackBuild(engine, principal, bid));
       }
       // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
       if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
-      if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency })); }
-      m = /^\/api\/stores\/([\w]+)\/(products|orders|stock|theme)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
+      if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency, plan: b.plan, master: b.master === true })); }
+      m = /^\/api\/stores\/([\w]+)\/(products|orders|stock|theme|plan|entitlements)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
       if (m) {
         const [, sid, area, a1, a2, a3] = m;
         if (area === 'products') {
@@ -234,7 +253,9 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
           else if (!a2) { if (req.method === 'GET') return send(req, res, 200, getProduct(engine, principal, sid, a1)); if (req.method === 'PUT') return send(req, res, 200, updateProduct(engine, principal, sid, a1, await readBody(req))); }
           else if (a2 === 'ai-draft' && !a3 && req.method === 'POST') return send(req, res, 200, proposeAiDraft(engine, principal, sid, a1, await readBody(req)));
           else if (a2 === 'ai-draft' && a3 === 'review' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, reviewAiDraft(engine, principal, sid, a1, b.decision)); }
-        } else if (area === 'stock' && !a1 && req.method === 'POST') { const b = await readBody(req); const out = adjustStock(engine, principal, sid, { sku: b.sku, delta: b.delta, eventId: req.headers['idempotency-key'] ?? b.eventId, reason: b.reason }); return send(req, res, out.replayed ? 200 : 201, out); }
+        } else if (area === 'entitlements' && !a1 && req.method === 'GET') return send(req, res, 200, storeEntitlements(engine, principal, sid));
+        else if (area === 'plan' && !a1 && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, setStorePlan(engine, principal, sid, b.plan)); }
+        else if (area === 'stock' && !a1 && req.method === 'POST') { const b = await readBody(req); const out = adjustStock(engine, principal, sid, { sku: b.sku, delta: b.delta, eventId: req.headers['idempotency-key'] ?? b.eventId, reason: b.reason }); return send(req, res, out.replayed ? 200 : 201, out); }
         else if (area === 'orders') {
           if (!a1) { if (req.method === 'GET') return send(req, res, 200, listOrders(engine, principal, sid)); if (req.method === 'POST') { const b = await readBody(req); const out = createOrder(engine, principal, sid, { items: b.items }, req.headers['idempotency-key']); return send(req, res, out.replayed ? 200 : 201, out); } }
           else if (a2 === 'payment-events' && req.method === 'POST') { const b = await readBody(req); const out = paymentEvent(engine, principal, sid, a1, { eventId: req.headers['idempotency-key'] ?? b.eventId, kind: b.kind }); return send(req, res, out.replayed ? 200 : 201, out); }

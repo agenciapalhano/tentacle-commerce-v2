@@ -1,0 +1,365 @@
+{
+ "operations": [
+  "importTheme",
+  "detectFamily",
+  "readThemeFiles",
+  "exportTheme",
+  "validateTheme",
+  "preview",
+  "createDraft",
+  "publish",
+  "catalogRead",
+  "catalogWrite",
+  "orderRead",
+  "stockRead",
+  "stockWrite",
+  "cart",
+  "checkout",
+  "payment",
+  "shipping",
+  "appExtensions",
+  "webhooks",
+  "domain",
+  "locale"
+ ],
+ "states": [
+  "SUPPORTED_DOCUMENTED",
+  "LOCAL_TESTED",
+  "SANDBOX_TESTED",
+  "REQUIRES_PERMISSION",
+  "REQUIRES_PAID_PLAN",
+  "UNSUPPORTED",
+  "UNKNOWN",
+  "BLOCKED_LICENSE"
+ ],
+ "adapters": [
+  {
+   "id": "AD-01",
+   "platform": "shopify",
+   "formats": [
+    "Liquid",
+    "HTML",
+    "CSS",
+    "JS",
+    "JSON"
+   ],
+   "officialDocs": [
+    "https://shopify.dev/docs/api/admin-graphql/latest/mutations/themeFilesUpsert"
+   ],
+   "notes": "themeFilesUpsert e themeCreate exigem write_themes e isencao Shopify: nao prometer push automatico; gerar ZIP local autorizado e relatorio.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "SUPPORTED_DOCUMENTED",
+    "exportTheme": "SUPPORTED_DOCUMENTED",
+    "validateTheme": "SUPPORTED_DOCUMENTED",
+    "preview": "UNKNOWN",
+    "createDraft": "REQUIRES_PERMISSION",
+    "publish": "REQUIRES_PERMISSION",
+    "catalogRead": "SUPPORTED_DOCUMENTED",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "REQUIRES_PERMISSION",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "SUPPORTED_DOCUMENTED",
+    "webhooks": "SUPPORTED_DOCUMENTED",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5 (documentacao oficial; nenhuma chamada executada)"
+  },
+  {
+   "id": "AD-02",
+   "platform": "nuvemshop",
+   "formats": [
+    "Twig (classico)",
+    "Seccionavel (CLI @tiendanube/cli)"
+   ],
+   "officialDocs": [
+    "https://nuvemshop.dev/themes/developer-tools/cli/overview"
+   ],
+   "notes": "Dois subadaptadores: tema classico (Twig/FTP so se habilitado) e seccionavel (CLI: fork, validate, pull/push/watch). Pasta custom/ e ignorada no push atual do CLI. Custos e acesso por conta: nao assumir gratis.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "SUPPORTED_DOCUMENTED",
+    "exportTheme": "SUPPORTED_DOCUMENTED",
+    "validateTheme": "SUPPORTED_DOCUMENTED",
+    "preview": "UNKNOWN",
+    "createDraft": "REQUIRES_PERMISSION",
+    "publish": "UNKNOWN",
+    "catalogRead": "SUPPORTED_DOCUMENTED",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "UNKNOWN",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "SUPPORTED_DOCUMENTED",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-03",
+   "platform": "loja-integrada",
+   "formats": [
+    "Personalizacao permitida (HTML/CSS/JS por campo)"
+   ],
+   "officialDocs": [
+    "https://api-docs.lojaintegrada.com.br/"
+   ],
+   "notes": "Sem FTP/arquivos. Tema comprado nao concede fonte. Entrega possivel: patch de CSS/HTML/JS autorizado ou instrucoes; NAO prometer tema completo exportavel. Plano pago pode ser necessario.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "UNSUPPORTED",
+    "exportTheme": "UNSUPPORTED",
+    "validateTheme": "UNKNOWN",
+    "preview": "UNKNOWN",
+    "createDraft": "UNKNOWN",
+    "publish": "UNKNOWN",
+    "catalogRead": "SUPPORTED_DOCUMENTED",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "SUPPORTED_DOCUMENTED",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "UNKNOWN",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "UNKNOWN",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-04",
+   "platform": "woocommerce",
+   "formats": [
+    "PHP classico",
+    "Block themes (theme.json)"
+   ],
+   "officialDocs": [
+    "https://developer.woocommerce.com/docs/apis/"
+   ],
+   "notes": "REST e Store API; checkout aceita expected_total. Gerar ZIP de tema/child theme em WP local quando autorizado; nao inserir PHP arbitrario de terceiros; cumprir GPL.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "SUPPORTED_DOCUMENTED",
+    "exportTheme": "SUPPORTED_DOCUMENTED",
+    "validateTheme": "SUPPORTED_DOCUMENTED",
+    "preview": "UNKNOWN",
+    "createDraft": "UNKNOWN",
+    "publish": "UNKNOWN",
+    "catalogRead": "SUPPORTED_DOCUMENTED",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "SUPPORTED_DOCUMENTED",
+    "checkout": "SUPPORTED_DOCUMENTED",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "SUPPORTED_DOCUMENTED",
+    "webhooks": "SUPPORTED_DOCUMENTED",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-05",
+   "platform": "cartpanda",
+   "formats": [
+    "Nao confirmado"
+   ],
+   "officialDocs": [
+    "https://help.cartpanda.com/hc/cartpanda/articles/1793200523-personalize-seu-checkout"
+   ],
+   "notes": "Documentacao confirma personalizacao de checkout e \"editar codigo\". Formato de tema, acesso a arquivos, API de tema e exportacao NAO confirmados: conversao completa bloqueada ate contrato oficial.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "UNKNOWN",
+    "exportTheme": "UNSUPPORTED",
+    "validateTheme": "UNKNOWN",
+    "preview": "UNKNOWN",
+    "createDraft": "UNKNOWN",
+    "publish": "UNKNOWN",
+    "catalogRead": "UNKNOWN",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "SUPPORTED_DOCUMENTED",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "UNKNOWN",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-06",
+   "platform": "magento",
+   "formats": [
+    "PHTML",
+    "XML (layout)",
+    "LESS"
+   ],
+   "officialDocs": [
+    "https://developer.adobe.com/commerce/"
+   ],
+   "notes": "Versao e licenca do tema pendentes.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "UNKNOWN",
+    "exportTheme": "UNKNOWN",
+    "validateTheme": "UNKNOWN",
+    "preview": "UNKNOWN",
+    "createDraft": "UNKNOWN",
+    "publish": "UNKNOWN",
+    "catalogRead": "UNKNOWN",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "UNKNOWN",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "UNKNOWN",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-07",
+   "platform": "prestashop",
+   "formats": [
+    "Smarty",
+    "PHP",
+    "hooks"
+   ],
+   "officialDocs": [
+    "https://devdocs.prestashop-project.org/"
+   ],
+   "notes": "Formato, Webservice e licenca por versao pendentes.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "UNKNOWN",
+    "exportTheme": "UNKNOWN",
+    "validateTheme": "UNKNOWN",
+    "preview": "UNKNOWN",
+    "createDraft": "UNKNOWN",
+    "publish": "UNKNOWN",
+    "catalogRead": "UNKNOWN",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "UNKNOWN",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "UNKNOWN",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-08",
+   "platform": "bigcommerce",
+   "formats": [
+    "Stencil",
+    "Handlebars",
+    "SCSS"
+   ],
+   "officialDocs": [
+    "https://developer.bigcommerce.com/"
+   ],
+   "notes": "Autenticacao, pacote e APIs de tema a validar.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "UNKNOWN",
+    "exportTheme": "UNKNOWN",
+    "validateTheme": "UNKNOWN",
+    "preview": "UNKNOWN",
+    "createDraft": "UNKNOWN",
+    "publish": "UNKNOWN",
+    "catalogRead": "UNKNOWN",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "UNKNOWN",
+    "stockWrite": "UNKNOWN",
+    "cart": "UNKNOWN",
+    "checkout": "UNKNOWN",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "UNKNOWN",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "R03 secao 5"
+  },
+  {
+   "id": "AD-09",
+   "platform": "tentacle",
+   "formats": [
+    "Schema canonico JSON",
+    "React/TypeScript (alvo futuro)"
+   ],
+   "officialDocs": [
+    "src/theme-schema.js"
+   ],
+   "notes": "Primeiro alvo privado. Salvar/ler/validar/prever/exportar o schema canonico foram testados LOCALMENTE; nenhuma escrita em loja externa.",
+   "capabilities": {
+    "importTheme": "UNKNOWN",
+    "detectFamily": "UNKNOWN",
+    "readThemeFiles": "LOCAL_TESTED",
+    "exportTheme": "LOCAL_TESTED",
+    "validateTheme": "LOCAL_TESTED",
+    "preview": "LOCAL_TESTED",
+    "createDraft": "LOCAL_TESTED",
+    "publish": "UNKNOWN",
+    "catalogRead": "LOCAL_TESTED",
+    "catalogWrite": "UNKNOWN",
+    "orderRead": "UNKNOWN",
+    "stockRead": "LOCAL_TESTED",
+    "stockWrite": "UNKNOWN",
+    "cart": "LOCAL_TESTED",
+    "checkout": "SANDBOX_SIMULADO",
+    "payment": "UNKNOWN",
+    "shipping": "UNKNOWN",
+    "appExtensions": "UNKNOWN",
+    "webhooks": "UNKNOWN",
+    "domain": "UNKNOWN",
+    "locale": "UNKNOWN"
+   },
+   "capabilitySource": "Implementado neste repositorio"
+  }
+ ]
+}

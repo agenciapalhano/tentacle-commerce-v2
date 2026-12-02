@@ -44,6 +44,8 @@ const ACTION_ROLES = Object.freeze({
   'commerce.write': ['owner', 'member'],
   'commerce.refund': ['owner', 'approver'],
   'commerce.publish': ['owner', 'approver'],
+  'studio.master': ['owner', 'member'],
+  'commerce.plan': ['owner'],
   'build.read': ['owner', 'member', 'viewer', 'approver'],
   'build.write': ['owner', 'member'],
   'build.publish': ['owner', 'approver'],
