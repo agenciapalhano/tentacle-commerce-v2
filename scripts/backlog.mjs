@@ -1,0 +1,87 @@
+// Backlog do TDC: as 94 capacidades do TDC-MAP-01 / Caderno 18 classificadas AS-IS pelo codigo existente.
+// Estados: funcional | parcial | ausente | nao_verificado. "parcial" exige evidencia em arquivo REAL do repositorio (conferida por teste).
+// Nenhuma capacidade esta "funcional": nenhuma foi homologada com modelo real nem em ambiente de servidor.
+// Uso: node scripts/backlog.mjs  (regenera backlog/capabilities.json e docs/BACKLOG-TDC.md)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FAMILIES = {
+  '01': 'Core', '02': 'Desenvolvimento', '03': 'Profissionais', '04': 'Integrações', '05': 'Infraestrutura',
+  '06': 'Custódia e conhecimento', '07': 'Gestão e qualidade', '08': 'Criação', '09': 'Sites e comércio', '10': 'Marketing',
+};
+const A = 'ausente'; const P = 'parcial';
+// [id, nome, estado, evidencia (arquivo), proximo incremento, prioridade]
+const ROWS = [
+  ['01-01', 'Identity Core', P, 'src/identity.js', 'SSO/OIDC, convite e recuperação de senha, passkeys', 'P1'],
+  ['01-02', 'Security Core', P, 'src/authz.js', 'ABAC, políticas versionadas e simuladas, aprovação de exceções', 'P1'],
+  ['01-03', 'Privacy & Compliance', A, '', 'inventário de tratamento, retenção, direitos dos titulares (LGPD)', 'P2'],
+  ['01-04', 'Organization Registry', A, '', 'cadastro e gestão de organizações (hoje só existe org_id como atributo)', 'P1'],
+  ['01-05', 'Project Registry', P, 'src/registry.js', 'importação, vínculo com repositório/Drive, Product Tree', 'P1'],
+  ['01-06', 'Product Tree', A, '', 'árvore canônica produto→módulo→recurso', 'P2'],
+  ['01-07', 'Design System', P, 'src/web/style.css', 'catálogo de componentes e tokens documentados; originais aprovados ainda não anexados', 'P2'],
+  ['01-08', 'Event Engine', P, 'src/audit.js', 'barramento de eventos com consumidores e confirmação de entrega', 'P1'],
+  ['01-09', 'Audit Engine', P, 'src/audit.js', 'relatórios, exportação e política de retenção', 'P2'],
+  ['02-01', 'AI Workspace', A, '', 'conversa ampla com texto/voz/anexos e ferramentas autorizadas', 'P2'],
+  ['02-02', 'Code Workspace', P, 'src/pipeline.js', 'editor, terminal, abas Conversa/Código/Prévia/Arquivos/Alterações', 'P1'],
+  ['02-03', 'Manual Development Studio', A, '', '', 'P3'], ['02-04', 'Project Factory', A, '', 'criação guiada de projeto com repositório privado', 'P2'],
+  ['02-05', 'System Builder', A, '', '', 'P3'], ['02-06', 'Panel Studio', A, '', '', 'P3'], ['02-07', 'Module Studio', A, '', '', 'P3'],
+  ['02-08', 'Plugin Studio', A, '', '', 'P3'], ['02-09', 'Chat Studio', A, '', '', 'P3'], ['02-10', 'API Studio', A, '', '', 'P3'],
+  ['02-11', 'Database Studio', A, '', '', 'P3'], ['02-12', 'Automation Studio', A, '', '', 'P3'], ['02-13', 'Workflow Studio', A, '', 'editor visual sobre o grafo de tarefas já existente', 'P3'],
+  ['03-01', 'Agent Factory', P, 'src/team/formation.js', 'criar/importar/clonar profissionais; formação por projeto na interface', 'P1'],
+  ['03-02', 'Skill Center', P, 'src/team/skills.js', 'instalação, distribuição e teste de skills; Impeccable pendente de decisão', 'P2'],
+  ['03-03', 'Training Center', A, '', 'avaliação prática e registro de competência', 'P2'],
+  ['03-04', 'Team Assignment', P, 'src/team/flow.js', 'seleção por competência e equipes permanentes', 'P1'],
+  ['03-05', 'Supervision Center', P, 'src/overview.js', 'modos manual/supervisionado/autonomia controlada', 'P1'],
+  ['03-06', 'Evaluation Center', A, '', 'avaliação de desempenho e certificação interna', 'P3'],
+  ['03-07', 'Work Center', P, 'src/engine.js', 'agenda, estimativas, capacidade e checkpoints na interface', 'P1'],
+  ['03-08', 'AI Orchestrator', P, 'src/providers/openrouter.js', 'chamada real comprovada (credencial recusada pelo provedor), roteamento por tarefa', 'P1'],
+  ['04-01', 'Integration Center', A, '', 'fichas de conectores, autenticação oficial do parceiro e ativação por escopo', 'P1'],
+  ['04-02', 'Connector Builder', A, '', '', 'P3'], ['04-03', 'API Center', A, '', 'contrato OpenAPI da API própria e documentação interativa', 'P2'],
+  ['04-04', 'API Gateway', A, '', '', 'P3'], ['04-05', 'Credential Engine', A, '', 'cofre e rotação de credenciais por escopo (hoje só variáveis de ambiente/proxy)', 'P1'],
+  ['04-06', 'MCP Gateway', A, '', '', 'P3'], ['04-07', 'Technology Center', A, '', 'catálogo de tecnologias com licença, versão e compatibilidade', 'P2'],
+  ['04-08', 'Biblioteca universal', A, '', '', 'P3'], ['04-09', 'Marketplace privado', A, '', '', 'P3'],
+  ['05-01', 'Infrastructure Center', A, '', 'painel de infraestrutura (configuração preparada em deploy/, não aplicada)', 'P1'],
+  ['05-02', 'Hosting Center', A, '', '', 'P3'], ['05-03', 'Storage Center', A, '', 'destinos de armazenamento, cotas e backup remoto', 'P2'],
+  ['05-04', 'Data Center', A, '', '', 'P3'], ['05-05', 'Terminal Center', A, '', 'terminal remoto interativo', 'P2'],
+  ['05-06', 'Cloud Terminal Engine', P, 'src/tools.js', 'sessões interativas, reconexão e cancelamento por API', 'P2'],
+  ['05-07', 'Domain Center', A, '', 'domínio/subdomínio, DNS e TLS (depende de autorização)', 'P1'], ['05-08', 'Mail Center', A, '', '', 'P3'],
+  ['05-09', 'Migration Center', A, '', '', 'P3'], ['05-10', 'Backup & Recovery', P, 'src/backup.js', 'painel, destino remoto e restauração agendada', 'P1'],
+  ['05-11', 'Auto Deploy', A, '', 'aplicar deploy/ no servidor com preflight e rollback (depende de autorização)', 'P1'],
+  ['05-12', 'AI FinOps', P, 'src/overview.js', 'orçamentos por organização/projeto na interface e alertas', 'P2'],
+  ['06-01', 'Drive Manager', A, '', 'custódia de entregas no Drive pelo produto (hoje feita fora dele)', 'P2'],
+  ['06-02', 'Repository Center', A, '', 'repositório privado por projeto, criação e vínculo', 'P1'],
+  ['06-03', 'Version Center', P, 'src/team/flow.js', 'versões oficial/homologada/candidata e rollback', 'P2'],
+  ['06-04', 'Document Center', A, '', '', 'P3'], ['06-05', 'Recall AI', P, 'src/team/flow.js', 'recuperação de conhecimento além da memória por papel', 'P2'],
+  ['06-06', 'Prompt Center', P, 'src/team/projectpack.js', 'versionamento e edição com aprovação na interface', 'P2'], ['06-07', 'Intranet', A, '', '', 'P3'],
+  ['07-01', 'Painel central', P, 'src/overview.js', 'filtros por projeto/departamento, gráficos e cronograma', 'P1'],
+  ['07-02', 'Painel executivo', A, '', 'cronograma, estimativas por capacidade e previsão dinâmica', 'P2'],
+  ['07-03', 'Architecture Center', A, '', '', 'P3'], ['07-04', 'Security Center', P, 'src/audit.js', 'vulnerabilidades, incidentes e políticas na interface', 'P1'],
+  ['07-05', 'Sandbox', P, 'src/registry.js', 'ambiente executável real (hoje só registro e promoção)', 'P1'],
+  ['07-06', 'Staging', P, 'src/registry.js', 'ambiente executável real com MFA e rollback', 'P1'],
+  ['07-07', 'Testing Center', A, '', 'matriz por tela/ação/ambiente e execução registrada', 'P1'], ['07-08', 'Publish Center', A, '', '', 'P2'],
+  ...['Design & Creative Factory', 'Brand Studio', 'Graphic Studio', 'UI/UX Studio', 'Image Studio', 'Web Design', 'Video Studio', 'Motion Studio', '3D Studio', 'Audio Studio', 'Social Design', 'Presentation Studio', 'Campaign Studio', 'Template Studio', 'Prototype Studio'].map((n, i) => [`08-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
+  ...['Site Studio', 'Commerce Studio', 'Checkout Studio', 'Theme Studio', 'Store Builder', 'Commerce App Store'].map((n, i) => [`09-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
+  ...['Marketing Factory', 'Brand Center', 'Creative Studio', 'Analytics', 'SEO e conteúdo', 'CRM e relacionamento', 'Mídia e publicidade'].map((n, i) => [`10-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
+];
+
+export const CAPABILITIES = ROWS.map(([id, name, state, evidence, next, priority]) => ({ id: `TDC-CAP-${id}`, family: FAMILIES[id.slice(0, 2)], name, as_is: state, evidence, next_increment: next, priority }));
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+  fs.mkdirSync(path.join(root, 'backlog'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'backlog/capabilities.json'), JSON.stringify(CAPABILITIES, null, 2));
+  const count = (f) => CAPABILITIES.filter(f).length;
+  const lines = [
+    '# Backlog do TDC: estado as-is das 94 capacidades', '',
+    'Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.', '',
+    `**Totais:** ${CAPABILITIES.length} capacidades · ${count((c) => c.as_is === 'funcional')} funcionais · ${count((c) => c.as_is === 'parcial')} parciais · ${count((c) => c.as_is === 'ausente')} ausentes · ${count((c) => c.as_is === 'nao_verificado')} não verificadas.`, '',
+    ...Object.values(FAMILIES).flatMap((fam) => {
+      const rows = CAPABILITIES.filter((c) => c.family === fam);
+      return [`## ${fam} (${rows.filter((r) => r.as_is === 'parcial').length} de ${rows.length} com alguma implementação)`, '', '| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |', '|---|---|---|---|---|---|', ...rows.map((r) => `| ${r.id} | ${r.name} | ${r.as_is} | ${r.evidence ? `\`${r.evidence}\`` : '-'} | ${r.next_increment || '-'} | ${r.priority} |`), ''];
+    }),
+    '## Critério de prioridade', '', 'P1 = fundação e jornada real até ambiente; P2 = depende da fundação; P3 = estúdios e módulos de criação, importação e marketing (só após a plataforma operar). O proprietário decide a ordem de importação de projetos e produtos; nada foi pré-cadastrado.', '',
+  ];
+  fs.writeFileSync(path.join(root, 'docs/BACKLOG-TDC.md'), lines.join('\n'));
+  console.log(lines.slice(4, 5)[0]);
+}

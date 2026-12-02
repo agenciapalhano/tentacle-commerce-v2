@@ -1,0 +1,848 @@
+[
+  {
+    "id": "TDC-CAP-01-01",
+    "family": "Core",
+    "name": "Identity Core",
+    "as_is": "parcial",
+    "evidence": "src/identity.js",
+    "next_increment": "SSO/OIDC, convite e recuperação de senha, passkeys",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-01-02",
+    "family": "Core",
+    "name": "Security Core",
+    "as_is": "parcial",
+    "evidence": "src/authz.js",
+    "next_increment": "ABAC, políticas versionadas e simuladas, aprovação de exceções",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-01-03",
+    "family": "Core",
+    "name": "Privacy & Compliance",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "inventário de tratamento, retenção, direitos dos titulares (LGPD)",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-01-04",
+    "family": "Core",
+    "name": "Organization Registry",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "cadastro e gestão de organizações (hoje só existe org_id como atributo)",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-01-05",
+    "family": "Core",
+    "name": "Project Registry",
+    "as_is": "parcial",
+    "evidence": "src/registry.js",
+    "next_increment": "importação, vínculo com repositório/Drive, Product Tree",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-01-06",
+    "family": "Core",
+    "name": "Product Tree",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "árvore canônica produto→módulo→recurso",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-01-07",
+    "family": "Core",
+    "name": "Design System",
+    "as_is": "parcial",
+    "evidence": "src/web/style.css",
+    "next_increment": "catálogo de componentes e tokens documentados; originais aprovados ainda não anexados",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-01-08",
+    "family": "Core",
+    "name": "Event Engine",
+    "as_is": "parcial",
+    "evidence": "src/audit.js",
+    "next_increment": "barramento de eventos com consumidores e confirmação de entrega",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-01-09",
+    "family": "Core",
+    "name": "Audit Engine",
+    "as_is": "parcial",
+    "evidence": "src/audit.js",
+    "next_increment": "relatórios, exportação e política de retenção",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-02-01",
+    "family": "Desenvolvimento",
+    "name": "AI Workspace",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "conversa ampla com texto/voz/anexos e ferramentas autorizadas",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-02-02",
+    "family": "Desenvolvimento",
+    "name": "Code Workspace",
+    "as_is": "parcial",
+    "evidence": "src/pipeline.js",
+    "next_increment": "editor, terminal, abas Conversa/Código/Prévia/Arquivos/Alterações",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-02-03",
+    "family": "Desenvolvimento",
+    "name": "Manual Development Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-04",
+    "family": "Desenvolvimento",
+    "name": "Project Factory",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "criação guiada de projeto com repositório privado",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-02-05",
+    "family": "Desenvolvimento",
+    "name": "System Builder",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-06",
+    "family": "Desenvolvimento",
+    "name": "Panel Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-07",
+    "family": "Desenvolvimento",
+    "name": "Module Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-08",
+    "family": "Desenvolvimento",
+    "name": "Plugin Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-09",
+    "family": "Desenvolvimento",
+    "name": "Chat Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-10",
+    "family": "Desenvolvimento",
+    "name": "API Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-11",
+    "family": "Desenvolvimento",
+    "name": "Database Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-12",
+    "family": "Desenvolvimento",
+    "name": "Automation Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-02-13",
+    "family": "Desenvolvimento",
+    "name": "Workflow Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "editor visual sobre o grafo de tarefas já existente",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-03-01",
+    "family": "Profissionais",
+    "name": "Agent Factory",
+    "as_is": "parcial",
+    "evidence": "src/team/formation.js",
+    "next_increment": "criar/importar/clonar profissionais; formação por projeto na interface",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-03-02",
+    "family": "Profissionais",
+    "name": "Skill Center",
+    "as_is": "parcial",
+    "evidence": "src/team/skills.js",
+    "next_increment": "instalação, distribuição e teste de skills; Impeccable pendente de decisão",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-03-03",
+    "family": "Profissionais",
+    "name": "Training Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "avaliação prática e registro de competência",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-03-04",
+    "family": "Profissionais",
+    "name": "Team Assignment",
+    "as_is": "parcial",
+    "evidence": "src/team/flow.js",
+    "next_increment": "seleção por competência e equipes permanentes",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-03-05",
+    "family": "Profissionais",
+    "name": "Supervision Center",
+    "as_is": "parcial",
+    "evidence": "src/overview.js",
+    "next_increment": "modos manual/supervisionado/autonomia controlada",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-03-06",
+    "family": "Profissionais",
+    "name": "Evaluation Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "avaliação de desempenho e certificação interna",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-03-07",
+    "family": "Profissionais",
+    "name": "Work Center",
+    "as_is": "parcial",
+    "evidence": "src/engine.js",
+    "next_increment": "agenda, estimativas, capacidade e checkpoints na interface",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-03-08",
+    "family": "Profissionais",
+    "name": "AI Orchestrator",
+    "as_is": "parcial",
+    "evidence": "src/providers/openrouter.js",
+    "next_increment": "chamada real comprovada (credencial recusada pelo provedor), roteamento por tarefa",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-04-01",
+    "family": "Integrações",
+    "name": "Integration Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "fichas de conectores, autenticação oficial do parceiro e ativação por escopo",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-04-02",
+    "family": "Integrações",
+    "name": "Connector Builder",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-04-03",
+    "family": "Integrações",
+    "name": "API Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "contrato OpenAPI da API própria e documentação interativa",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-04-04",
+    "family": "Integrações",
+    "name": "API Gateway",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-04-05",
+    "family": "Integrações",
+    "name": "Credential Engine",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "cofre e rotação de credenciais por escopo (hoje só variáveis de ambiente/proxy)",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-04-06",
+    "family": "Integrações",
+    "name": "MCP Gateway",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-04-07",
+    "family": "Integrações",
+    "name": "Technology Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "catálogo de tecnologias com licença, versão e compatibilidade",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-04-08",
+    "family": "Integrações",
+    "name": "Biblioteca universal",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-04-09",
+    "family": "Integrações",
+    "name": "Marketplace privado",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-05-01",
+    "family": "Infraestrutura",
+    "name": "Infrastructure Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "painel de infraestrutura (configuração preparada em deploy/, não aplicada)",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-05-02",
+    "family": "Infraestrutura",
+    "name": "Hosting Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-05-03",
+    "family": "Infraestrutura",
+    "name": "Storage Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "destinos de armazenamento, cotas e backup remoto",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-05-04",
+    "family": "Infraestrutura",
+    "name": "Data Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-05-05",
+    "family": "Infraestrutura",
+    "name": "Terminal Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "terminal remoto interativo",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-05-06",
+    "family": "Infraestrutura",
+    "name": "Cloud Terminal Engine",
+    "as_is": "parcial",
+    "evidence": "src/tools.js",
+    "next_increment": "sessões interativas, reconexão e cancelamento por API",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-05-07",
+    "family": "Infraestrutura",
+    "name": "Domain Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "domínio/subdomínio, DNS e TLS (depende de autorização)",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-05-08",
+    "family": "Infraestrutura",
+    "name": "Mail Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-05-09",
+    "family": "Infraestrutura",
+    "name": "Migration Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-05-10",
+    "family": "Infraestrutura",
+    "name": "Backup & Recovery",
+    "as_is": "parcial",
+    "evidence": "src/backup.js",
+    "next_increment": "painel, destino remoto e restauração agendada",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-05-11",
+    "family": "Infraestrutura",
+    "name": "Auto Deploy",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "aplicar deploy/ no servidor com preflight e rollback (depende de autorização)",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-05-12",
+    "family": "Infraestrutura",
+    "name": "AI FinOps",
+    "as_is": "parcial",
+    "evidence": "src/overview.js",
+    "next_increment": "orçamentos por organização/projeto na interface e alertas",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-06-01",
+    "family": "Custódia e conhecimento",
+    "name": "Drive Manager",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "custódia de entregas no Drive pelo produto (hoje feita fora dele)",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-06-02",
+    "family": "Custódia e conhecimento",
+    "name": "Repository Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "repositório privado por projeto, criação e vínculo",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-06-03",
+    "family": "Custódia e conhecimento",
+    "name": "Version Center",
+    "as_is": "parcial",
+    "evidence": "src/team/flow.js",
+    "next_increment": "versões oficial/homologada/candidata e rollback",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-06-04",
+    "family": "Custódia e conhecimento",
+    "name": "Document Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-06-05",
+    "family": "Custódia e conhecimento",
+    "name": "Recall AI",
+    "as_is": "parcial",
+    "evidence": "src/team/flow.js",
+    "next_increment": "recuperação de conhecimento além da memória por papel",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-06-06",
+    "family": "Custódia e conhecimento",
+    "name": "Prompt Center",
+    "as_is": "parcial",
+    "evidence": "src/team/projectpack.js",
+    "next_increment": "versionamento e edição com aprovação na interface",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-06-07",
+    "family": "Custódia e conhecimento",
+    "name": "Intranet",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-07-01",
+    "family": "Gestão e qualidade",
+    "name": "Painel central",
+    "as_is": "parcial",
+    "evidence": "src/overview.js",
+    "next_increment": "filtros por projeto/departamento, gráficos e cronograma",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-07-02",
+    "family": "Gestão e qualidade",
+    "name": "Painel executivo",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "cronograma, estimativas por capacidade e previsão dinâmica",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-07-03",
+    "family": "Gestão e qualidade",
+    "name": "Architecture Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-07-04",
+    "family": "Gestão e qualidade",
+    "name": "Security Center",
+    "as_is": "parcial",
+    "evidence": "src/audit.js",
+    "next_increment": "vulnerabilidades, incidentes e políticas na interface",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-07-05",
+    "family": "Gestão e qualidade",
+    "name": "Sandbox",
+    "as_is": "parcial",
+    "evidence": "src/registry.js",
+    "next_increment": "ambiente executável real (hoje só registro e promoção)",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-07-06",
+    "family": "Gestão e qualidade",
+    "name": "Staging",
+    "as_is": "parcial",
+    "evidence": "src/registry.js",
+    "next_increment": "ambiente executável real com MFA e rollback",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-07-07",
+    "family": "Gestão e qualidade",
+    "name": "Testing Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "matriz por tela/ação/ambiente e execução registrada",
+    "priority": "P1"
+  },
+  {
+    "id": "TDC-CAP-07-08",
+    "family": "Gestão e qualidade",
+    "name": "Publish Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P2"
+  },
+  {
+    "id": "TDC-CAP-08-01",
+    "family": "Criação",
+    "name": "Design & Creative Factory",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-02",
+    "family": "Criação",
+    "name": "Brand Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-03",
+    "family": "Criação",
+    "name": "Graphic Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-04",
+    "family": "Criação",
+    "name": "UI/UX Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-05",
+    "family": "Criação",
+    "name": "Image Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-06",
+    "family": "Criação",
+    "name": "Web Design",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-07",
+    "family": "Criação",
+    "name": "Video Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-08",
+    "family": "Criação",
+    "name": "Motion Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-09",
+    "family": "Criação",
+    "name": "3D Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-10",
+    "family": "Criação",
+    "name": "Audio Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-11",
+    "family": "Criação",
+    "name": "Social Design",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-12",
+    "family": "Criação",
+    "name": "Presentation Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-13",
+    "family": "Criação",
+    "name": "Campaign Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-14",
+    "family": "Criação",
+    "name": "Template Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-08-15",
+    "family": "Criação",
+    "name": "Prototype Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-09-01",
+    "family": "Sites e comércio",
+    "name": "Site Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-09-02",
+    "family": "Sites e comércio",
+    "name": "Commerce Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-09-03",
+    "family": "Sites e comércio",
+    "name": "Checkout Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-09-04",
+    "family": "Sites e comércio",
+    "name": "Theme Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-09-05",
+    "family": "Sites e comércio",
+    "name": "Store Builder",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-09-06",
+    "family": "Sites e comércio",
+    "name": "Commerce App Store",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-01",
+    "family": "Marketing",
+    "name": "Marketing Factory",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-02",
+    "family": "Marketing",
+    "name": "Brand Center",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-03",
+    "family": "Marketing",
+    "name": "Creative Studio",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-04",
+    "family": "Marketing",
+    "name": "Analytics",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-05",
+    "family": "Marketing",
+    "name": "SEO e conteúdo",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-06",
+    "family": "Marketing",
+    "name": "CRM e relacionamento",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  },
+  {
+    "id": "TDC-CAP-10-07",
+    "family": "Marketing",
+    "name": "Mídia e publicidade",
+    "as_is": "ausente",
+    "evidence": "",
+    "next_increment": "",
+    "priority": "P3"
+  }
+]

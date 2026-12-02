@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-02T18:16:37.827Z",
+  "geradoEm": "2026-12-02T18:30:29.850Z",
   "provider": "openrouter",
   "kind": "real",
   "modelo": "google/gemma-4-31b-it:free",
   "custo": "zero (modelo gratuito verificado no catalogo)",
-  "latenciaMs": 602,
+  "latenciaMs": 678,
   "resultado": "FALHOU",
   "erro": "PROVIDER_AUTH: credencial recusada pelo provedor"
 }

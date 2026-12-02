@@ -1,0 +1,153 @@
+# Backlog do TDC: estado as-is das 94 capacidades
+
+Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
+
+**Totais:** 94 capacidades · 0 funcionais · 23 parciais · 71 ausentes · 0 não verificadas.
+
+## Marketing (0 de 7 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-10-01 | Marketing Factory | ausente | - | - | P3 |
+| TDC-CAP-10-02 | Brand Center | ausente | - | - | P3 |
+| TDC-CAP-10-03 | Creative Studio | ausente | - | - | P3 |
+| TDC-CAP-10-04 | Analytics | ausente | - | - | P3 |
+| TDC-CAP-10-05 | SEO e conteúdo | ausente | - | - | P3 |
+| TDC-CAP-10-06 | CRM e relacionamento | ausente | - | - | P3 |
+| TDC-CAP-10-07 | Mídia e publicidade | ausente | - | - | P3 |
+
+## Core (6 de 9 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-01-01 | Identity Core | parcial | `src/identity.js` | SSO/OIDC, convite e recuperação de senha, passkeys | P1 |
+| TDC-CAP-01-02 | Security Core | parcial | `src/authz.js` | ABAC, políticas versionadas e simuladas, aprovação de exceções | P1 |
+| TDC-CAP-01-03 | Privacy & Compliance | ausente | - | inventário de tratamento, retenção, direitos dos titulares (LGPD) | P2 |
+| TDC-CAP-01-04 | Organization Registry | ausente | - | cadastro e gestão de organizações (hoje só existe org_id como atributo) | P1 |
+| TDC-CAP-01-05 | Project Registry | parcial | `src/registry.js` | importação, vínculo com repositório/Drive, Product Tree | P1 |
+| TDC-CAP-01-06 | Product Tree | ausente | - | árvore canônica produto→módulo→recurso | P2 |
+| TDC-CAP-01-07 | Design System | parcial | `src/web/style.css` | catálogo de componentes e tokens documentados; originais aprovados ainda não anexados | P2 |
+| TDC-CAP-01-08 | Event Engine | parcial | `src/audit.js` | barramento de eventos com consumidores e confirmação de entrega | P1 |
+| TDC-CAP-01-09 | Audit Engine | parcial | `src/audit.js` | relatórios, exportação e política de retenção | P2 |
+
+## Desenvolvimento (1 de 13 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-02-01 | AI Workspace | ausente | - | conversa ampla com texto/voz/anexos e ferramentas autorizadas | P2 |
+| TDC-CAP-02-02 | Code Workspace | parcial | `src/pipeline.js` | editor, terminal, abas Conversa/Código/Prévia/Arquivos/Alterações | P1 |
+| TDC-CAP-02-03 | Manual Development Studio | ausente | - | - | P3 |
+| TDC-CAP-02-04 | Project Factory | ausente | - | criação guiada de projeto com repositório privado | P2 |
+| TDC-CAP-02-05 | System Builder | ausente | - | - | P3 |
+| TDC-CAP-02-06 | Panel Studio | ausente | - | - | P3 |
+| TDC-CAP-02-07 | Module Studio | ausente | - | - | P3 |
+| TDC-CAP-02-08 | Plugin Studio | ausente | - | - | P3 |
+| TDC-CAP-02-09 | Chat Studio | ausente | - | - | P3 |
+| TDC-CAP-02-10 | API Studio | ausente | - | - | P3 |
+| TDC-CAP-02-11 | Database Studio | ausente | - | - | P3 |
+| TDC-CAP-02-12 | Automation Studio | ausente | - | - | P3 |
+| TDC-CAP-02-13 | Workflow Studio | ausente | - | editor visual sobre o grafo de tarefas já existente | P3 |
+
+## Profissionais (6 de 8 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-03-01 | Agent Factory | parcial | `src/team/formation.js` | criar/importar/clonar profissionais; formação por projeto na interface | P1 |
+| TDC-CAP-03-02 | Skill Center | parcial | `src/team/skills.js` | instalação, distribuição e teste de skills; Impeccable pendente de decisão | P2 |
+| TDC-CAP-03-03 | Training Center | ausente | - | avaliação prática e registro de competência | P2 |
+| TDC-CAP-03-04 | Team Assignment | parcial | `src/team/flow.js` | seleção por competência e equipes permanentes | P1 |
+| TDC-CAP-03-05 | Supervision Center | parcial | `src/overview.js` | modos manual/supervisionado/autonomia controlada | P1 |
+| TDC-CAP-03-06 | Evaluation Center | ausente | - | avaliação de desempenho e certificação interna | P3 |
+| TDC-CAP-03-07 | Work Center | parcial | `src/engine.js` | agenda, estimativas, capacidade e checkpoints na interface | P1 |
+| TDC-CAP-03-08 | AI Orchestrator | parcial | `src/providers/openrouter.js` | chamada real comprovada (credencial recusada pelo provedor), roteamento por tarefa | P1 |
+
+## Integrações (0 de 9 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-04-01 | Integration Center | ausente | - | fichas de conectores, autenticação oficial do parceiro e ativação por escopo | P1 |
+| TDC-CAP-04-02 | Connector Builder | ausente | - | - | P3 |
+| TDC-CAP-04-03 | API Center | ausente | - | contrato OpenAPI da API própria e documentação interativa | P2 |
+| TDC-CAP-04-04 | API Gateway | ausente | - | - | P3 |
+| TDC-CAP-04-05 | Credential Engine | ausente | - | cofre e rotação de credenciais por escopo (hoje só variáveis de ambiente/proxy) | P1 |
+| TDC-CAP-04-06 | MCP Gateway | ausente | - | - | P3 |
+| TDC-CAP-04-07 | Technology Center | ausente | - | catálogo de tecnologias com licença, versão e compatibilidade | P2 |
+| TDC-CAP-04-08 | Biblioteca universal | ausente | - | - | P3 |
+| TDC-CAP-04-09 | Marketplace privado | ausente | - | - | P3 |
+
+## Infraestrutura (3 de 12 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-05-01 | Infrastructure Center | ausente | - | painel de infraestrutura (configuração preparada em deploy/, não aplicada) | P1 |
+| TDC-CAP-05-02 | Hosting Center | ausente | - | - | P3 |
+| TDC-CAP-05-03 | Storage Center | ausente | - | destinos de armazenamento, cotas e backup remoto | P2 |
+| TDC-CAP-05-04 | Data Center | ausente | - | - | P3 |
+| TDC-CAP-05-05 | Terminal Center | ausente | - | terminal remoto interativo | P2 |
+| TDC-CAP-05-06 | Cloud Terminal Engine | parcial | `src/tools.js` | sessões interativas, reconexão e cancelamento por API | P2 |
+| TDC-CAP-05-07 | Domain Center | ausente | - | domínio/subdomínio, DNS e TLS (depende de autorização) | P1 |
+| TDC-CAP-05-08 | Mail Center | ausente | - | - | P3 |
+| TDC-CAP-05-09 | Migration Center | ausente | - | - | P3 |
+| TDC-CAP-05-10 | Backup & Recovery | parcial | `src/backup.js` | painel, destino remoto e restauração agendada | P1 |
+| TDC-CAP-05-11 | Auto Deploy | ausente | - | aplicar deploy/ no servidor com preflight e rollback (depende de autorização) | P1 |
+| TDC-CAP-05-12 | AI FinOps | parcial | `src/overview.js` | orçamentos por organização/projeto na interface e alertas | P2 |
+
+## Custódia e conhecimento (3 de 7 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-06-01 | Drive Manager | ausente | - | custódia de entregas no Drive pelo produto (hoje feita fora dele) | P2 |
+| TDC-CAP-06-02 | Repository Center | ausente | - | repositório privado por projeto, criação e vínculo | P1 |
+| TDC-CAP-06-03 | Version Center | parcial | `src/team/flow.js` | versões oficial/homologada/candidata e rollback | P2 |
+| TDC-CAP-06-04 | Document Center | ausente | - | - | P3 |
+| TDC-CAP-06-05 | Recall AI | parcial | `src/team/flow.js` | recuperação de conhecimento além da memória por papel | P2 |
+| TDC-CAP-06-06 | Prompt Center | parcial | `src/team/projectpack.js` | versionamento e edição com aprovação na interface | P2 |
+| TDC-CAP-06-07 | Intranet | ausente | - | - | P3 |
+
+## Gestão e qualidade (4 de 8 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-07-01 | Painel central | parcial | `src/overview.js` | filtros por projeto/departamento, gráficos e cronograma | P1 |
+| TDC-CAP-07-02 | Painel executivo | ausente | - | cronograma, estimativas por capacidade e previsão dinâmica | P2 |
+| TDC-CAP-07-03 | Architecture Center | ausente | - | - | P3 |
+| TDC-CAP-07-04 | Security Center | parcial | `src/audit.js` | vulnerabilidades, incidentes e políticas na interface | P1 |
+| TDC-CAP-07-05 | Sandbox | parcial | `src/registry.js` | ambiente executável real (hoje só registro e promoção) | P1 |
+| TDC-CAP-07-06 | Staging | parcial | `src/registry.js` | ambiente executável real com MFA e rollback | P1 |
+| TDC-CAP-07-07 | Testing Center | ausente | - | matriz por tela/ação/ambiente e execução registrada | P1 |
+| TDC-CAP-07-08 | Publish Center | ausente | - | - | P2 |
+
+## Criação (0 de 15 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-08-01 | Design & Creative Factory | ausente | - | - | P3 |
+| TDC-CAP-08-02 | Brand Studio | ausente | - | - | P3 |
+| TDC-CAP-08-03 | Graphic Studio | ausente | - | - | P3 |
+| TDC-CAP-08-04 | UI/UX Studio | ausente | - | - | P3 |
+| TDC-CAP-08-05 | Image Studio | ausente | - | - | P3 |
+| TDC-CAP-08-06 | Web Design | ausente | - | - | P3 |
+| TDC-CAP-08-07 | Video Studio | ausente | - | - | P3 |
+| TDC-CAP-08-08 | Motion Studio | ausente | - | - | P3 |
+| TDC-CAP-08-09 | 3D Studio | ausente | - | - | P3 |
+| TDC-CAP-08-10 | Audio Studio | ausente | - | - | P3 |
+| TDC-CAP-08-11 | Social Design | ausente | - | - | P3 |
+| TDC-CAP-08-12 | Presentation Studio | ausente | - | - | P3 |
+| TDC-CAP-08-13 | Campaign Studio | ausente | - | - | P3 |
+| TDC-CAP-08-14 | Template Studio | ausente | - | - | P3 |
+| TDC-CAP-08-15 | Prototype Studio | ausente | - | - | P3 |
+
+## Sites e comércio (0 de 6 com alguma implementação)
+
+| ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
+|---|---|---|---|---|---|
+| TDC-CAP-09-01 | Site Studio | ausente | - | - | P3 |
+| TDC-CAP-09-02 | Commerce Studio | ausente | - | - | P3 |
+| TDC-CAP-09-03 | Checkout Studio | ausente | - | - | P3 |
+| TDC-CAP-09-04 | Theme Studio | ausente | - | - | P3 |
+| TDC-CAP-09-05 | Store Builder | ausente | - | - | P3 |
+| TDC-CAP-09-06 | Commerce App Store | ausente | - | - | P3 |
+
+## Critério de prioridade
+
+P1 = fundação e jornada real até ambiente; P2 = depende da fundação; P3 = estúdios e módulos de criação, importação e marketing (só após a plataforma operar). O proprietário decide a ordem de importação de projetos e produtos; nada foi pré-cadastrado.
