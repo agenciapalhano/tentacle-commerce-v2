@@ -28,7 +28,7 @@ export function validateDeploy() {
   ok('retencao de backup pelo CLI (sem remocao em shell no compose)', /--keep 14/.test(compose) && !/rm -/.test(compose));
   const envs = fs.readdirSync(path.join(root, 'deploy/env')).filter((f) => f.endsWith('.env.example'));
   ok('3 arquivos de ambiente de exemplo', envs.length === 3, envs.join(','));
-  const bad = envs.filter((f) => read(`deploy/env/${f}`).split('\n').filter((l) => /^[A-Z_]+=/.test(l)).some((l) => !/^(OPENROUTER_API_KEY|TDC_BUILD_ID)=$|^TDC_LEASE_MS=\d+$/.test(l)));
+  const bad = envs.filter((f) => read(`deploy/env/${f}`).split('\n').filter((l) => /^[A-Z_]+=/.test(l)).some((l) => !/^(OPENROUTER_API_KEY|TDC_BUILD_ID|TDC_VAULT_KEY)=$|^TDC_LEASE_MS=\d+$/.test(l)));
   ok('exemplos inertes (segredos vazios)', bad.length === 0, bad.join(','));
   ok('sem segredos em nenhum arquivo de deploy', [compose, docker, read('deploy/README.md'), ...envs.map((f) => read(`deploy/env/${f}`))].every((t) => scanText(t).length === 0));
   return checks;
