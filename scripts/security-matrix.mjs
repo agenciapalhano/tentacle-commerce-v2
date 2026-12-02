@@ -55,7 +55,7 @@ if (!process.argv.includes('--no-run')) {
 }
 const tap = fs.readFileSync('/tmp/security-matrix-tap.txt', 'utf8');
 const results = [...tap.matchAll(/^(not ok|ok) \d+ - (.+)$/gm)].map((m) => ({ pass: m[1] === 'ok', name: m[2] }));
-const diag = Object.fromEntries([...tap.matchAll(/^# \\?# ([a-z_]+)=(\S+)/gm)].map((m) => [m[1], m[2]]));
+const diag = Object.fromEntries([...tap.matchAll(/^# \\?# (.+)$/gm)].flatMap((l) => [...l[1].matchAll(/([a-z_]+)=(\S+)/g)].map((m) => [m[1], m[2]])));
 const browser = fs.existsSync(path.join(root, 'docs/evidencias/browser-security.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'docs/evidencias/browser-security.json'), 'utf8')) : null;
 
 const rows = CONTROLS.map(([id, ctrl, where, method]) => {
