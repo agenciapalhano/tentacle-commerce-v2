@@ -19,7 +19,12 @@ const MENU = [
   { g: 'Gestão', items: [
     { t: 'Painel Geral', cap: 'TDC-CAP-07-01', subs: [['overview', 'Visão geral'], ['envs', 'Ambientes']] },
     { t: 'Aprovações', subs: [['approvals', 'Fila de decisões']] },
-    { t: 'Segurança', cap: 'TDC-CAP-07-04', subs: [['security', 'Auditoria e alertas']] }] },
+    { t: 'Segurança', cap: 'TDC-CAP-07-04', subs: [['security', 'Auditoria e alertas']] },
+    { t: 'Organização', cap: 'TDC-CAP-01-04', subs: [['org', 'Dados da organização']] }] },
+  { g: 'Integrações e custódia', items: [
+    { t: 'Integration Center', cap: 'TDC-CAP-04-01', subs: [['integrations', 'Conexões']] },
+    { t: 'Credential Engine', cap: 'TDC-CAP-04-05', subs: [['vault', 'Cofre de credenciais']] },
+    { t: 'Repository Center', cap: 'TDC-CAP-06-02', subs: [['repos', 'Repositórios privados']] }] },
   { g: 'Desenvolvimento', items: [
     { t: 'Projetos e módulos', cap: 'TDC-CAP-01-05', subs: [['projects', 'Registro']] },
     { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] }] },
@@ -146,6 +151,51 @@ async function vProjects() {
       Object.entries(ENVS).map(([e, l]) => h('span', { class: 'state' }, h('span', { class: `led ${p.placements[e] ? 'led-ok' : 'led-idle'}`, 'aria-hidden': 'true' }), p.placements[e] ? `${l} ${p.placements[e].version}` : `${l} vazio`))))) : h('p', { class: 'muted' }, 'Nenhum item registrado ainda.')];
 }
 
+
+// ---------- organizacao, cofre, repositorios, integracoes ----------
+const WHEN = (iso) => { try { return new Date(iso).toLocaleString('pt-BR'); } catch { return ''; } };
+async function vOrg() {
+  const o = await api('GET', '/api/org'); const name = h('input', { id: 'org-name', type: 'text', maxlength: '80', value: o.name, 'aria-label': 'Nome da organização' });
+  return [h('h1', {}, 'Organização'), h('p', { class: 'lead' }, 'Você enxerga apenas a sua organização. Cada organização tem usuários, projetos, repositórios e integrações separados.'),
+    h('dl', { class: 'kv panel' }, h('dt', {}, 'Identificador'), h('dd', {}, o.id), h('dt', {}, 'Usuários'), h('dd', {}, o.counts.users), h('dt', {}, 'Projetos'), h('dd', {}, o.counts.projects), h('dt', {}, 'Repositórios'), h('dd', {}, o.counts.repositories), h('dt', {}, 'Integrações'), h('dd', {}, o.counts.integrations)),
+    h('div', { class: 'inline' }, h('label', {}, 'Nome de exibição', name), h('button', { class: 'btn primary', onclick: () => act(async () => { await api('PATCH', '/api/org', { name: name.value }); flash('Nome atualizado.'); }) }, 'Salvar nome'))];
+}
+async function vVault() {
+  const v = await api('GET', '/api/credentials'); const nm = h('input', { id: 'cr-name', type: 'text', maxlength: '60', placeholder: 'openrouter.key', 'aria-label': 'Nome da credencial' });
+  const val = h('input', { id: 'cr-value', type: 'password', autocomplete: 'off', 'aria-label': 'Valor da credencial' });
+  return [h('h1', {}, 'Cofre de credenciais'), h('p', { class: 'lead' }, 'O valor é cifrado no servidor e nunca é exibido de volta. Cadastrar de novo o mesmo nome faz a rotação: a versão anterior deixa de valer.'),
+    v.vaultConfigured ? null : h('p', { class: 'error' }, 'O cofre não está configurado neste ambiente: defina a chave-mestra TDC_VAULT_KEY (gere com "node src/cli.js vault:key") e reinicie.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Nome', nm), h('label', {}, 'Valor', val),
+      h('button', { class: 'btn primary', disabled: !v.vaultConfigured, onclick: () => act(async () => { const value = val.value; val.value = ''; await api('PUT', '/api/credentials', { name: nm.value, value }); nm.value = ''; flash('Credencial guardada no cofre.'); }) }, 'Guardar no cofre')),
+    h('h2', {}, 'Credenciais cadastradas'),
+    v.items.length ? h('div', { class: 'rows' }, v.items.map((c) => h('div', { class: 'row' }, h('span', { class: 'grow' }, c.name, h('small', {}, `versão ${c.version}, atualizada em ${WHEN(c.updatedAt)}`)), led(c.active ? 'ok' : 'idle', c.active ? 'Ativa' : 'Revogada'),
+      c.active ? h('button', { class: 'btn small', onclick: () => act(async () => { await api('DELETE', `/api/credentials/${encodeURIComponent(c.name)}`); flash('Credencial revogada.'); }) }, 'Revogar') : null))) : h('p', { class: 'muted' }, 'Nenhuma credencial cadastrada.')];
+}
+async function vRepos() {
+  const [list, projects] = await Promise.all([api('GET', '/api/repositories'), api('GET', '/api/projects')]);
+  const url = h('input', { id: 'rp-url', type: 'text', placeholder: 'https://github.com/organizacao/repositorio', 'aria-label': 'Endereço do repositório' });
+  const proj = h('select', { id: 'rp-proj', 'aria-label': 'Projeto vinculado' }, h('option', { value: '' }, 'Sem projeto'), projects.map((p) => h('option', { value: p.id }, p.name)));
+  return [h('h1', {}, 'Repositórios privados'), h('p', { class: 'lead' }, 'Só repositórios privados do GitHub ou GitLab. O painel registra e vincula; não clona nem publica nada.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Endereço', url), h('label', {}, 'Projeto', proj),
+      h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', '/api/repositories', { url: url.value, visibility: 'private', projectId: proj.value || undefined }); url.value = ''; flash('Repositório registrado.'); }) }, 'Registrar repositório privado')),
+    h('h2', {}, 'Registrados'), list.length ? h('div', { class: 'rows' }, list.map((r) => h('div', { class: 'row' }, h('span', { class: 'grow' }, r.name, h('small', {}, r.url)), led('ok', 'Privado')))) : h('p', { class: 'muted' }, 'Nenhum repositório registrado.')];
+}
+const INT_KIND = { ai_provider: 'Provedor de IA', repository: 'Repositório', storage: 'Armazenamento', notification: 'Notificação', custom: 'Personalizada' };
+async function vIntegrations() {
+  const r = await api('GET', '/api/integrations');
+  const nm = h('input', { id: 'in-name', type: 'text', maxlength: '60', placeholder: 'openrouter', 'aria-label': 'Nome da integração' });
+  const kind = h('select', { id: 'in-kind', 'aria-label': 'Tipo' }, r.kinds.map((k) => h('option', { value: k }, INT_KIND[k] ?? k)));
+  const scopes = h('input', { id: 'in-scopes', type: 'text', placeholder: 'chat, models:read', 'aria-label': 'Escopos' });
+  const cred = h('input', { id: 'in-cred', type: 'text', placeholder: 'openrouter.key', 'aria-label': 'Nome da credencial no cofre' });
+  const st = (i) => (i.status === 'active' ? ['ok', 'Ativa'] : i.status === 'disabled' ? ['idle', 'Desativada'] : ['warn', 'Pendente']);
+  return [h('h1', {}, 'Integration Center'), h('p', { class: 'lead' }, 'Ativar uma conexão exige credencial pronta no cofre e confirmação em duas etapas. Nada é chamado enquanto estiver pendente ou desativada.'),
+    h('div', { class: 'inline' }, h('label', {}, 'Nome', nm), h('label', {}, 'Tipo', kind), h('label', {}, 'Escopos', scopes), h('label', {}, 'Credencial', cred),
+      h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', '/api/integrations', { name: nm.value, kind: kind.value, scopes: scopes.value.split(',').map((x) => x.trim()).filter(Boolean), credential: cred.value.trim() || null }); nm.value = ''; flash('Integração cadastrada como pendente.'); }) }, 'Cadastrar')),
+    h('h2', {}, 'Conexões'),
+    r.items.length ? h('div', { class: 'rows' }, r.items.map((i) => h('div', { class: 'row' }, h('span', { class: 'grow' }, i.name, h('small', {}, `${INT_KIND[i.kind] ?? i.kind}${i.scopes.length ? `, escopos: ${i.scopes.join(', ')}` : ''}${i.credential ? `, credencial ${i.credential} ${i.credentialReady ? 'pronta' : 'ausente'}` : ''}`)), led(...st(i)),
+      i.status === 'active' ? h('button', { class: 'btn small', onclick: () => act(() => api('POST', `/api/integrations/${i.id}/disable`, {})) }, 'Desativar') : h('button', { class: 'btn primary small', onclick: () => act(async () => { await api('POST', `/api/integrations/${i.id}/activate`, {}); flash('Integração ativada.'); }) }, 'Ativar')))) : h('p', { class: 'muted' }, 'Nenhuma integração cadastrada.')];
+}
+
 async function vWorkList() {
   const list = await api('GET', '/api/sessions');
   return [h('h1', {}, 'Work Center'), h('p', { class: 'lead' }, 'Cada trabalho percorre a equipe, com evidências e decisões visíveis.'),
@@ -231,7 +281,7 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity };
+const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations };
 async function refresh() {
   if (!S.token) return;
   try {

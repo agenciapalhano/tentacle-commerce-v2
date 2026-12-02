@@ -54,8 +54,9 @@ export const MAX_CORRECTIONS = 2;
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 
 export class Engine {
-  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false } = {}) {
+  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false, vaultKey = null } = {}) {
     this.db = db;
+    this.vaultKey = vaultKey; // chave-mestra do cofre (somente memoria; nunca persistida nem registrada)
     this.provider = provider;
     this.handlers = handlers;
     this.workRoot = workRoot;
@@ -485,7 +486,7 @@ export class Engine {
 
     const req = buildRequest(profile, task, input);
     if (schemaKey) req.schemaKey = schemaKey;
-    req.meta = { taskId: task.id, agentId: profile.agentId, env: session.target_env };
+    req.meta = { taskId: task.id, agentId: profile.agentId, env: session.target_env, orgId: session.org_id };
     if (this.provider.kind === 'simulated') req.simulationHints = JSON.parse(session.scenario);
     let res = await call(req);
     let p = parse(res.text);

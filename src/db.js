@@ -133,6 +133,21 @@ CREATE TABLE IF NOT EXISTS memory(
   id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, project_id TEXT NOT NULL, role TEXT NOT NULL,
   kind TEXT NOT NULL, content TEXT NOT NULL, task_id TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS memory_task ON memory(task_id, kind);
+
+-- Organization Registry (01-04), Credential Engine (04-05), Repository Center (06-02), Integration Center (04-01).
+CREATE TABLE IF NOT EXISTS orgs(id TEXT PRIMARY KEY, name TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+-- O valor do segredo existe SOMENTE cifrado (AES-256-GCM); nenhuma rota devolve o valor.
+CREATE TABLE IF NOT EXISTS credentials(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, name TEXT NOT NULL, version INTEGER NOT NULL,
+  iv TEXT NOT NULL, tag TEXT NOT NULL, ct TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, revoked_at TEXT,
+  UNIQUE(org_id, name, version));
+CREATE TABLE IF NOT EXISTS repositories(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT, name TEXT NOT NULL, url TEXT NOT NULL,
+  visibility TEXT NOT NULL CHECK(visibility IN ('private')), created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(org_id, url));
+CREATE TABLE IF NOT EXISTS integrations(
+  id TEXT PRIMARY KEY, org_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, scopes TEXT NOT NULL, credential_name TEXT,
+  status TEXT NOT NULL CHECK(status IN ('pending','active','disabled')), created_by TEXT NOT NULL, created_at TEXT NOT NULL, changed_at TEXT NOT NULL,
+  UNIQUE(org_id, name));
 `;
 
 export function openDb(file = ':memory:') {

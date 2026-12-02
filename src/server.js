@@ -17,6 +17,8 @@ import { authenticate, login, revokeSession, verifyMfa } from './identity.js';
 import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
+import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
+import { getOrg, renameOrg, registerRepo, listRepos, createIntegration, getIntegration, listIntegrations, setIntegrationStatus, INTEGRATION_KINDS } from './center.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, 'web');
@@ -36,8 +38,8 @@ export const HSTS = 'max-age=31536000; includeSubDomains';
 // Unica lista de arquivos estaticos publicos. Nao ha source maps nem rotas de arquivo arbitrarias.
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/draft.js': ['draft.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409 };
-const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409 };
+const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
@@ -183,6 +185,22 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && p === '/api/environments') return send(req, res, 200, environments(engine, principal));
       if (req.method === 'GET' && p === '/api/projects') return send(req, res, 200, listProjects(engine, principal));
       if (req.method === 'POST' && p === '/api/projects') { const b = await readBody(req); return send(req, res, 201, createProject(engine, principal, { name: b.name, kind: b.kind, origin: typeof b.origin === 'string' ? b.origin : undefined, synthetic: b.synthetic !== false })); }
+
+      // ---- Organizacao, cofre, repositorios e integracoes (o valor de um segredo nunca volta por aqui) ----
+      if (req.method === 'GET' && p === '/api/org') return send(req, res, 200, getOrg(engine, principal));
+      if (req.method === 'PATCH' && p === '/api/org') { const b = await readBody(req); return send(req, res, 200, renameOrg(engine, principal, b.name)); }
+      if (req.method === 'GET' && p === '/api/credentials') return send(req, res, 200, { vaultConfigured: vaultConfigured(engine), items: listCredentials(engine, principal) });
+      if (req.method === 'PUT' && p === '/api/credentials') { const b = await readBody(req); return send(req, res, 201, putCredential(engine, principal, { name: b.name, value: b.value })); }
+      m = /^\/api\/credentials\/([\w.-]{2,60})$/.exec(p);
+      if (req.method === 'DELETE' && m) return send(req, res, 200, revokeCredential(engine, principal, m[1]));
+      if (req.method === 'GET' && p === '/api/repositories') return send(req, res, 200, listRepos(engine, principal));
+      if (req.method === 'POST' && p === '/api/repositories') { const b = await readBody(req); return send(req, res, 201, registerRepo(engine, principal, { url: b.url, visibility: b.visibility, projectId: b.projectId })); }
+      if (req.method === 'GET' && p === '/api/integrations') return send(req, res, 200, { kinds: INTEGRATION_KINDS, items: listIntegrations(engine, principal) });
+      if (req.method === 'POST' && p === '/api/integrations') { const b = await readBody(req); return send(req, res, 201, createIntegration(engine, principal, { name: b.name, kind: b.kind, scopes: b.scopes, credential: b.credential ?? null })); }
+      m = /^\/api\/integrations\/([\w]+)$/.exec(p);
+      if (req.method === 'GET' && m) return send(req, res, 200, getIntegration(engine, principal, m[1]));
+      m = /^\/api\/integrations\/([\w]+)\/(activate|disable)$/.exec(p);
+      if (req.method === 'POST' && m) { const out = setIntegrationStatus(engine, principal, m[1], m[2] === 'activate' ? 'active' : 'disabled'); return send(req, res, 200, out); }
       m = /^\/api\/projects\/([\w]+)$/.exec(p);
       if (req.method === 'GET' && m) return send(req, res, 200, getProject(engine, principal, m[1]));
       m = /^\/api\/projects\/([\w]+)\/promote$/.exec(p);

@@ -24,6 +24,9 @@ import { createServer } from './server.js';
 import { createUser, setLedger } from './identity.js';
 import { createBackup, restoreBackup } from './backup.js';
 import { totpAt } from './totp.js';
+import { registerOrg } from './center.js';
+import { useCredential } from './vault.js';
+const vaultRef = { engine: null }; // preenchido depois que o Engine existe (a chave do cofre so e lida na hora da chamada)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const home = path.resolve(process.env.TDC_PILOT_HOME ?? '.tdc-pilot');
@@ -44,7 +47,7 @@ function makeProvider() {
   if (which === 'openrouter') {
     // Chamadas reais exigem autorizacao EXPLICITA do operador; so modelos gratuitos verificados (sem fallback pago).
     const model = opt('--model', process.env.TDC_OPENROUTER_MODEL ?? 'google/gemma-4-31b-it:free');
-    return new OpenRouterProvider({ defaultModel: model, apiKey: process.env.OPENROUTER_API_KEY ?? (process.env.TDC_KEY_PROXY_PLACEHOLDER ? 'proxy-injected' : undefined) });
+    return new OpenRouterProvider({ defaultModel: model, keyResolver: (rq) => { try { return rq.meta?.orgId && vaultRef.engine ? useCredential(vaultRef.engine, rq.meta.orgId, 'openrouter.key', 'chamada ao provedor') : undefined; } catch { return undefined; } }, apiKey: process.env.OPENROUTER_API_KEY ?? (process.env.TDC_KEY_PROXY_PLACEHOLDER ? 'proxy-injected' : undefined) });
   }
   const p = new SimulatedProvider({ scripts: { ...SCRIPTS, ...TEAM_SCRIPTS } });
   if (process.env.TDC_SIM_HANG_ROLE) p.addFault({ role: process.env.TDC_SIM_HANG_ROLE, type: 'hang', times: 1 }); // SOMENTE para testes de recuperacao
@@ -58,9 +61,11 @@ function boot() {
   const num = (v, d) => (v ? Number(v) : d);
   const engine = new Engine({
     db, provider, handlers, workRoot: path.join(home, 'work'), skeletonDir: path.join(root, 'fixtures/target-skeleton'), harnessPath: path.join(root, 'scripts/acceptance-harness.mjs'),
+    vaultKey: process.env.TDC_VAULT_KEY ?? null,
     limits: { leaseMs: num(process.env.TDC_LEASE_MS, 30_000), maxTokensPerCall: 30_000, maxTokensPerSession: 400_000 },
     realProviderAuthorized: flag('--authorize-real-provider'),
   });
+  vaultRef.engine = engine;
   // ato do operador local no terminal (grant dos perfis candidatos)
   if (flag('--grant-pilot')) engine.grantPilot(OWNER, { orgId: OWNER.orgId, projects: ['PRJ-LOCAL'] });
   return { db, engine };
@@ -112,6 +117,11 @@ async function main() {
     const password = crypto.randomBytes(12).toString('base64url');
     const u = createUser(db, { id, orgId: org, roles, projects, password, synthetic: flag('--synthetic') });
     console.log(`Usuario ${u.id} criado.\nSenha (exibida uma unica vez): ${password}\nSegredo TOTP (cadastre no autenticador; exibido uma unica vez): ${u.totpSecret}`);
+  } else if (cmd === 'org:add') {
+    registerOrg(db, { id: opt('--id'), name: opt('--name', opt('--id')) });
+    console.log(`Organizacao ${opt('--id')} registrada.`);
+  } else if (cmd === 'vault:key') {
+    console.log(crypto.randomBytes(32).toString('base64')); // gere uma vez e guarde FORA do repositorio (TDC_VAULT_KEY); perde-la torna os segredos ilegiveis
   } else if (cmd === 'totp') {
     console.log(totpAt(args[1], Date.now())); // utilitario de teste local com segredos SINTETICOS
   } else if (cmd === 'backup') {
@@ -143,7 +153,7 @@ async function main() {
     });
     return; // mantem o processo vivo
   } else {
-    console.log('Comandos: demo | serve [--no-inline-worker] | worker | team:create | board <sessao> | approve <tarefa> | run | grant | user:add | backup [--keep N] | restore');
+    console.log('Comandos: demo | serve [--no-inline-worker] | worker | team:create | board <sessao> | approve <tarefa> | run | grant | user:add | org:add | vault:key | backup [--keep N] | restore');
   }
 }
 

@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 23 parciais · 71 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 27 parciais · 67 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -16,14 +16,14 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-10-06 | CRM e relacionamento | ausente | - | - | P3 |
 | TDC-CAP-10-07 | Mídia e publicidade | ausente | - | - | P3 |
 
-## Core (6 de 9 com alguma implementação)
+## Core (7 de 9 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-01-01 | Identity Core | parcial | `src/identity.js` | SSO/OIDC, convite e recuperação de senha, passkeys | P1 |
 | TDC-CAP-01-02 | Security Core | parcial | `src/authz.js` | ABAC, políticas versionadas e simuladas, aprovação de exceções | P1 |
 | TDC-CAP-01-03 | Privacy & Compliance | ausente | - | inventário de tratamento, retenção, direitos dos titulares (LGPD) | P2 |
-| TDC-CAP-01-04 | Organization Registry | ausente | - | cadastro e gestão de organizações (hoje só existe org_id como atributo) | P1 |
+| TDC-CAP-01-04 | Organization Registry | parcial | `src/center.js` | convites, papéis por projeto, suspensão/retomada pela interface | P1 |
 | TDC-CAP-01-05 | Project Registry | parcial | `src/registry.js` | importação, vínculo com repositório/Drive, Product Tree | P1 |
 | TDC-CAP-01-06 | Product Tree | ausente | - | árvore canônica produto→módulo→recurso | P2 |
 | TDC-CAP-01-07 | Design System | parcial | `src/web/style.css` | catálogo de componentes e tokens documentados; originais aprovados ainda não anexados | P2 |
@@ -59,17 +59,17 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-03-05 | Supervision Center | parcial | `src/overview.js` | modos manual/supervisionado/autonomia controlada | P1 |
 | TDC-CAP-03-06 | Evaluation Center | ausente | - | avaliação de desempenho e certificação interna | P3 |
 | TDC-CAP-03-07 | Work Center | parcial | `src/engine.js` | agenda, estimativas, capacidade e checkpoints na interface | P1 |
-| TDC-CAP-03-08 | AI Orchestrator | parcial | `src/providers/openrouter.js` | chamada real comprovada (credencial recusada pelo provedor), roteamento por tarefa | P1 |
+| TDC-CAP-03-08 | AI Orchestrator | parcial | `src/providers/openrouter.js` | chave lida do cofre por organização; chamada real ainda não comprovada (credencial recusada pelo provedor); roteamento por tarefa | P1 |
 
-## Integrações (0 de 9 com alguma implementação)
+## Integrações (2 de 9 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-04-01 | Integration Center | ausente | - | fichas de conectores, autenticação oficial do parceiro e ativação por escopo | P1 |
+| TDC-CAP-04-01 | Integration Center | parcial | `src/center.js` | conectores reais (OAuth do parceiro), teste de conexão e fichas por parceiro | P1 |
 | TDC-CAP-04-02 | Connector Builder | ausente | - | - | P3 |
 | TDC-CAP-04-03 | API Center | ausente | - | contrato OpenAPI da API própria e documentação interativa | P2 |
 | TDC-CAP-04-04 | API Gateway | ausente | - | - | P3 |
-| TDC-CAP-04-05 | Credential Engine | ausente | - | cofre e rotação de credenciais por escopo (hoje só variáveis de ambiente/proxy) | P1 |
+| TDC-CAP-04-05 | Credential Engine | parcial | `src/vault.js` | chave-mestra em KMS/HSM, rotação agendada, expiração e escopo por projeto | P1 |
 | TDC-CAP-04-06 | MCP Gateway | ausente | - | - | P3 |
 | TDC-CAP-04-07 | Technology Center | ausente | - | catálogo de tecnologias com licença, versão e compatibilidade | P2 |
 | TDC-CAP-04-08 | Biblioteca universal | ausente | - | - | P3 |
@@ -92,12 +92,12 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-05-11 | Auto Deploy | ausente | - | aplicar deploy/ no servidor com preflight e rollback (depende de autorização) | P1 |
 | TDC-CAP-05-12 | AI FinOps | parcial | `src/overview.js` | orçamentos por organização/projeto na interface e alertas | P2 |
 
-## Custódia e conhecimento (3 de 7 com alguma implementação)
+## Custódia e conhecimento (4 de 7 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-06-01 | Drive Manager | ausente | - | custódia de entregas no Drive pelo produto (hoje feita fora dele) | P2 |
-| TDC-CAP-06-02 | Repository Center | ausente | - | repositório privado por projeto, criação e vínculo | P1 |
+| TDC-CAP-06-02 | Repository Center | parcial | `src/center.js` | criação/clonagem por conector autorizado, branches e commits vinculados a versões | P1 |
 | TDC-CAP-06-03 | Version Center | parcial | `src/team/flow.js` | versões oficial/homologada/candidata e rollback | P2 |
 | TDC-CAP-06-04 | Document Center | ausente | - | - | P3 |
 | TDC-CAP-06-05 | Recall AI | parcial | `src/team/flow.js` | recuperação de conhecimento além da memória por papel | P2 |

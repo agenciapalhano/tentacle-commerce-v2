@@ -30,9 +30,9 @@
     "id": "TDC-CAP-01-04",
     "family": "Core",
     "name": "Organization Registry",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "cadastro e gestão de organizações (hoje só existe org_id como atributo)",
+    "as_is": "parcial",
+    "evidence": "src/center.js",
+    "next_increment": "convites, papéis por projeto, suspensão/retomada pela interface",
     "priority": "P1"
   },
   {
@@ -266,16 +266,16 @@
     "name": "AI Orchestrator",
     "as_is": "parcial",
     "evidence": "src/providers/openrouter.js",
-    "next_increment": "chamada real comprovada (credencial recusada pelo provedor), roteamento por tarefa",
+    "next_increment": "chave lida do cofre por organização; chamada real ainda não comprovada (credencial recusada pelo provedor); roteamento por tarefa",
     "priority": "P1"
   },
   {
     "id": "TDC-CAP-04-01",
     "family": "Integrações",
     "name": "Integration Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "fichas de conectores, autenticação oficial do parceiro e ativação por escopo",
+    "as_is": "parcial",
+    "evidence": "src/center.js",
+    "next_increment": "conectores reais (OAuth do parceiro), teste de conexão e fichas por parceiro",
     "priority": "P1"
   },
   {
@@ -309,9 +309,9 @@
     "id": "TDC-CAP-04-05",
     "family": "Integrações",
     "name": "Credential Engine",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "cofre e rotação de credenciais por escopo (hoje só variáveis de ambiente/proxy)",
+    "as_is": "parcial",
+    "evidence": "src/vault.js",
+    "next_increment": "chave-mestra em KMS/HSM, rotação agendada, expiração e escopo por projeto",
     "priority": "P1"
   },
   {
@@ -471,9 +471,9 @@
     "id": "TDC-CAP-06-02",
     "family": "Custódia e conhecimento",
     "name": "Repository Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "repositório privado por projeto, criação e vínculo",
+    "as_is": "parcial",
+    "evidence": "src/center.js",
+    "next_increment": "criação/clonagem por conector autorizado, branches e commits vinculados a versões",
     "priority": "P1"
   },
   {

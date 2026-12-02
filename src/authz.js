@@ -26,14 +26,22 @@ const ACTION_ROLES = Object.freeze({
   'project.create': ['owner', 'member'],
   'project.read': ['owner', 'member', 'viewer', 'approver'],
   'project.promote': ['owner', 'approver'],
+  'org.read': ['owner', 'member', 'viewer', 'approver'],
+  'org.update': ['owner'],
+  'credential.write': ['owner'],
+  'credential.read': ['owner', 'approver'],
+  'repo.read': ['owner', 'member', 'viewer', 'approver'],
+  'repo.register': ['owner', 'member'],
+  'integration.read': ['owner', 'member', 'viewer', 'approver'],
+  'integration.manage': ['owner'],
   'overview.read': ['owner', 'member', 'viewer', 'approver'],
   'artifact.read': ['owner', 'member', 'viewer', 'approver'],
   'artifact.link': ['owner', 'member', 'viewer', 'approver'],
 });
 
-const HUMAN_ONLY = new Set(['task.approve', 'task.reject', 'pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile']);
+const HUMAN_ONLY = new Set(['task.approve', 'task.reject', 'pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile', 'credential.write', 'integration.manage', 'org.update']);
 // Administracao e promocao de ambiente exigem MFA recente (TOTP) alem do papel.
-const MFA_ACTIONS = new Set(['pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile']);
+const MFA_ACTIONS = new Set(['pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile', 'credential.write', 'integration.manage', 'org.update']);
 export const MFA_FRESH_MS = 10 * 60 * 1000;
 
 export function authorize(principal, action, resource, { now = Date.now(), enforceMfa = true } = {}) {

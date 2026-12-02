@@ -127,6 +127,28 @@ try {
   const unnamed = await page.evaluate(() => [...document.querySelectorAll('button, input, select, textarea')].filter((el) => !el.hidden && el.offsetParent !== null).filter((el) => !(el.innerText?.trim() || el.getAttribute('aria-label') || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest('label'))).length);
   ok('controles-visiveis-tem-nome-acessivel', unnamed === 0, `${unnamed} controle(s) sem nome acessivel`);
 
+  // --- cofre, repositorios, integracoes e organizacao (comportamento real, valor do segredo nunca na tela)
+  a.engine.vaultKey = (await import('node:crypto')).randomBytes(32).toString('base64');
+  const SEGREDO = ['SEGREDO', 'SINTETICO', 'DO', 'NAVEGADOR', '0001'].join('-');
+  const mfaIfAsked = async () => { await page.waitForTimeout(400); if (await page.locator('#mfa:not([hidden])').count()) { a.clock.t += 31_000; await page.fill('#mfa-code', totpAt(a.users['owner-a'].totpSecret, a.clock.t)); await page.click('#mfa-ok'); } };
+  await nav('Cofre de credenciais');
+  await page.fill('#cr-name', 'openrouter.key'); await page.fill('#cr-value', SEGREDO); await page.getByRole('button', { name: 'Guardar no cofre' }).click(); await mfaIfAsked();
+  await page.locator('.row', { hasText: 'openrouter.key' }).waitFor();
+  ok('cofre-guarda-e-nao-exibe-o-valor', !(await page.content()).includes(SEGREDO) && (await text()).includes('openrouter.key') && (await page.inputValue('#cr-value')) === '', 'valor limpo do campo e ausente da pagina; lista mostra so metadados');
+  await shot('painel-9-cofre.png');
+  await nav('Repositórios privados');
+  await page.fill('#rp-url', 'https://github.com/agenciapalhano/tentacle-digital.git'); await page.getByRole('button', { name: 'Registrar repositório privado' }).click();
+  await page.locator('.row', { hasText: 'agenciapalhano/tentacle-digital' }).waitFor();
+  await page.fill('#rp-url', 'http://evil.example/x/y'); await page.getByRole('button', { name: 'Registrar repositório privado' }).click(); await page.waitForTimeout(500);
+  ok('repositorio-privado-registrado-e-url-invalida-recusada', (await text()).includes('agenciapalhano/tentacle-digital') && a.db.prepare('SELECT COUNT(*) c FROM repositories').get().c === 1, 'so a URL valida entrou');
+  await nav('Conexões');
+  await page.fill('#in-name', 'openrouter'); await page.fill('#in-scopes', 'chat, models:read'); await page.fill('#in-cred', 'openrouter.key'); await page.getByRole('button', { name: 'Cadastrar' }).click();
+  await page.locator('.row', { hasText: 'Pendente' }).waitFor();
+  await page.getByRole('button', { name: 'Ativar' }).click(); await mfaIfAsked(); await page.locator('.row', { hasText: 'openrouter' }).getByText('Ativa', { exact: true }).waitFor();
+  ok('integracao-ativada-com-credencial-pronta', a.db.prepare("SELECT status FROM integrations WHERE name='openrouter'").get().status === 'active', 'pendente -> ativa apos MFA e credencial no cofre');
+  await shot('painel-10-integracoes.png');
+  await nav('Dados da organização'); await page.locator('h1', { hasText: 'Organização' }).waitFor(); ok('organizacao-mostra-contagens-reais', (await text()).includes('org-a') && (await text()).includes('Repositórios'), 'dados da propria organizacao');
+
   // revogacao pelo servidor com a interface aberta
   await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');
   a.db.prepare("UPDATE auth_sessions SET revoked_at=? WHERE user_id='owner-a'").run(Date.now());

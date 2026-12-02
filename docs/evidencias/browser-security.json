@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T18:27:32.062Z",
+  "geradoEm": "2026-12-02T21:52:47.354Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -109,6 +109,26 @@
       "detail": "0 controle(s) sem nome acessivel"
     },
     {
+      "id": "cofre-guarda-e-nao-exibe-o-valor",
+      "pass": true,
+      "detail": "valor limpo do campo e ausente da pagina; lista mostra so metadados"
+    },
+    {
+      "id": "repositorio-privado-registrado-e-url-invalida-recusada",
+      "pass": true,
+      "detail": "so a URL valida entrou"
+    },
+    {
+      "id": "integracao-ativada-com-credencial-pronta",
+      "pass": true,
+      "detail": "pendente -> ativa apos MFA e credencial no cofre"
+    },
+    {
+      "id": "organizacao-mostra-contagens-reais",
+      "pass": true,
+      "detail": "dados da propria organizacao"
+    },
+    {
       "id": "sessao-revogada-limpa-a-interface",
       "pass": true,
       "detail": "a proxima chamada recebeu 401 e a interface limpou os dados de trabalho"
@@ -116,7 +136,7 @@
     {
       "id": "erro-500-sem-vazamento-no-console-e-tela",
       "pass": true,
-      "detail": "5 mensagens de console inspecionadas"
+      "detail": "6 mensagens de console inspecionadas"
     },
     {
       "id": "sem-violacao-de-csp-nem-erro-de-pagina",
