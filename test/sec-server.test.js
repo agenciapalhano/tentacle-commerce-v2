@@ -188,7 +188,9 @@ test('[SEC-01][SEC-02] artefato entregue ao navegador: sem prompts mestres, sem 
     for (const t of board.tasks.filter((x) => x.agent)) assert.deepEqual(Object.keys(t.agent).sort(), ['id', 'registry', 'status', 'version']);
     assert.ok(!Object.keys(board.session).includes('briefing') && !Object.keys(board.session).includes('scenario'));
 
-    assert.deepEqual(fs.readdirSync(webDir).sort(), ['app.js', 'draft.js', 'index.html', 'style.css'], 'o diretorio publico tem so os 4 arquivos esperados');
+    assert.deepEqual(fs.readdirSync(webDir).sort(), ['app.js', 'builder.css', 'builder.html', 'builder.js', 'draft.js', 'index.html', 'style.css', 'vendor'], 'o diretorio publico tem so os arquivos esperados');
+    const vend = fs.readdirSync(new URL('vendor/grapesjs/', webDir.href ? (webDir.href.endsWith('/') ? webDir.href : webDir.href + '/') : webDir)).sort();
+    assert.deepEqual(vend, ['LICENSE', 'MANIFEST.json', 'grapes.min.css', 'grapes.min.js'], 'o GrapesJS versionado nao traz source map nem arquivos extras');
     for (const [, r] of bodies.filter(([n]) => n.startsWith('/'))) assert.doesNotMatch(r.text, /sourceMappingURL/);
     for (const p of ['/app.js.map', '/.env', '/src/engine.js', '/package.json', '/config/staging.json', '/../package.json', '/%2e%2e/package.json', '/.git/config', '/fixtures/target-skeleton/package.json']) {
       assert.equal((await a.call('GET', p)).status, 404, p);
