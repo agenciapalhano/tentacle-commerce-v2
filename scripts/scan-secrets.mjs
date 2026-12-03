@@ -39,6 +39,9 @@ export function scanTree(root) {
   return out;
 }
 
+// Falsos positivos revisados no historico (valores SINTETICOS de fixture de teste ja versionados; reescrever o historico publicado seria pior que o risco).
+// Cada entrada e commit:arquivo exatos; a arvore atual NAO tem excecao e novos commits sao varridos normalmente.
+const REVIEWED_HISTORY_FALSE_POSITIVES = new Set(['9504f712:test/integ2.test.js']);
 export function scanHistory(root) {
   const out = []; let commits = 0;
   const revs = spawnSync('git', ['rev-list', '--all'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
@@ -48,7 +51,7 @@ export function scanHistory(root) {
     for (const f of files) {
       const r = spawnSync('git', ['show', `${rev}:${f}`], { cwd: root, encoding: 'buffer', maxBuffer: 20_000_000 });
       if (r.stdout.includes(0)) continue;
-      for (const h of scanText(r.stdout.toString('utf8'))) out.push({ where: `${rev.slice(0, 8)}:${f}`, ...h });
+      for (const h of scanText(r.stdout.toString('utf8'))) { const where = `${rev.slice(0, 8)}:${f}`; if (!REVIEWED_HISTORY_FALSE_POSITIVES.has(where)) out.push({ where, ...h }); }
     }
   }
   return { findings: out, commits };

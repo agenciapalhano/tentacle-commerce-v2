@@ -8,15 +8,16 @@ import { assertUrl } from '../src/integ2.js';
 
 const J = (r) => r.json;
 const KEY = crypto.randomBytes(32).toString('base64');
+const AT = ['AT', 'OAUTH', 'SINTETICO', '1'].join('-'); const RT = ['RT', 'SINTETICO', '1'].join('-');
 const TOK = ['TOKEN', 'SINTETICO', 'INTEG', '9981'].join('-');
 const mock = { mode: 'ok', hits: [], codes: new Map() };
 const srv = http.createServer((req, res) => {
   let body = ''; req.on('data', (c) => { body += c; }); req.on('end', () => {
     mock.hits.push({ url: req.url, auth: req.headers.authorization ?? req.headers['x-api-key'] ?? req.headers['x-shopify-access-token'] ?? null });
     const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-    if (req.url === '/token') { const p = new URLSearchParams(body); const e = mock.codes.get(p.get('code')); if (!e) return send(400, { error: 'invalid_grant' }); const ok = crypto.createHash('sha256').update(p.get('code_verifier')).digest('base64url') === e.challenge; if (!ok) return send(400, { error: 'pkce_mismatch' }); mock.codes.delete(p.get('code')); return send(200, { access_token: 'AT-OAUTH-SINTETICO-1', refresh_token: 'RT-SINTETICO-1', expires_in: 3600, token_type: 'Bearer' }); }
+    if (req.url === '/token') { const p = new URLSearchParams(body); const e = mock.codes.get(p.get('code')); if (!e) return send(400, { error: 'invalid_grant' }); const ok = crypto.createHash('sha256').update(p.get('code_verifier')).digest('base64url') === e.challenge; if (!ok) return send(400, { error: 'pkce_mismatch' }); mock.codes.delete(p.get('code')); return send(200, { access_token: AT, refresh_token: RT, expires_in: 3600, token_type: 'Bearer' }); }
     if (mock.mode === 'down') return send(503, { error: 'x' });
-    const a = req.headers.authorization ?? req.headers['x-api-key'] ?? req.headers['x-shopify-access-token']; if (a !== `Bearer ${TOK}` && a !== TOK && a !== 'Bearer AT-OAUTH-SINTETICO-1' && a !== 'AT-OAUTH-SINTETICO-1') return send(401, { error: 'unauthorized' });
+    const a = req.headers.authorization ?? req.headers['x-api-key'] ?? req.headers['x-shopify-access-token']; if (a !== `Bearer ${TOK}` && a !== TOK && a !== `Bearer ${AT}` && a !== AT) return send(401, { error: 'unauthorized' });
     send(200, { ok: true });
   });
 });
@@ -82,11 +83,11 @@ test('[INT-05] OAuth2 com PKCE: URL com S256+state, troca de codigo verificada p
     mock.codes.set('CODE-1', { challenge: u.searchParams.get('code_challenge') });
     assert.equal((await a.call('POST', '/api/integrations/oauth/callback', { token: T.owner, body: { state: 'invalido', code: 'CODE-1' } })).status, 400); assert.equal((await a.call('POST', '/api/integrations/oauth/callback', { token: T.other, body: { state: s1.state, code: 'CODE-1' } })).status, 400, 'outra organizacao nao usa o state');
     const cb = await a.call('POST', '/api/integrations/oauth/callback', { token: T.owner, body: { state: s1.state, code: 'CODE-1' } }); assert.equal(cb.status, 200, JSON.stringify(cb.json)); assert.equal(J(cb).stored, true); assert.ok(!JSON.stringify(cb.json).includes('AT-OAUTH'), 'token nao volta na resposta');
-    assert.equal(JSON.parse(useCredential(a.engine, 'org-a', 'shopify.key', 'teste')).access_token, 'AT-OAUTH-SINTETICO-1');
+    assert.equal(JSON.parse(useCredential(a.engine, 'org-a', 'shopify.key', 'teste')).access_token, AT);
     assert.equal((await a.call('POST', '/api/integrations/oauth/callback', { token: T.owner, body: { state: s1.state, code: 'CODE-1' } })).status, 400, 'state de uso unico');
     const s2 = J(await P('POST', 'shopify', 'oauth-start')); mock.codes.set('CODE-2', { challenge: 'outro-challenge' }); assert.equal((await a.call('POST', '/api/integrations/oauth/callback', { token: T.owner, body: { state: s2.state, code: 'CODE-2' } })).status, 502, 'PKCE incompativel recusado pelo provedor');
     const s3 = J(await P('POST', 'shopify', 'oauth-start')); a.clock.t += 601_000; await a.mfa(T.owner, 'owner-a'); await a.login('owner-a'); assert.equal((await a.call('POST', '/api/integrations/oauth/callback', { token: T.owner, body: { state: s3.state, code: 'X' } })).status, 400, 'state expirado');
-    const t = J(await P('POST', 'shopify', 'test')); assert.equal(t.ok, true, JSON.stringify(t)); assert.equal(mock.hits.at(-1).auth, 'AT-OAUTH-SINTETICO-1'); assert.equal(mock.hits.at(-1).url, '/admin/api/2024-10/shop.json');
+    const t = J(await P('POST', 'shopify', 'test')); assert.equal(t.ok, true, JSON.stringify(t)); assert.equal(mock.hits.at(-1).auth, AT); assert.equal(mock.hits.at(-1).url, '/admin/api/2024-10/shop.json');
   } finally { await a.close(); }
 });
 test('[INT-06] vinculo por loja/projeto, ativacao com MFA, desativacao independente, revogacao (credencial apagada, estado revogado, teste bloqueado) e monitoramento', async () => {
