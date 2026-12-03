@@ -1,0 +1,145 @@
+# TDC - ATUALIZACAO DE CODIGO (loader de uso unico + seed do seccomp). Use quando for enviar novo pacote; depois volte ao docker-compose.tdc.yml. Limite da API de projetos: 8192 caracteres (por isso o codigo vem por upload: ver docker-compose.tdc-update.yml).
+# web/worker/homolog EXECUTAM codigo de usuario: perfil seccomp restrito (seccomp-tdc.json), ferramentas de midia e rebaixamento para uid 1000 sem capabilities (exec-start.sh).
+name: tdc-private
+
+x-common: &common
+  image: node:22-bookworm
+  restart: unless-stopped
+  user: "1000:1000"
+  read_only: true
+  tmpfs: [ /tmp ]
+  cap_drop: [ ALL ]
+  security_opt: [ "no-new-privileges:true" ]
+  working_dir: /app
+  environment: &env
+    HOME: /tmp
+    TDC_ENV: staging
+    TDC_PILOT_HOME: /data
+    TDC_BIND: "0.0.0.0"
+    TDC_HTTPS: ${TDC_HTTPS:-0}
+    TDC_ALLOWED_ORIGINS: ${TDC_ORIGIN:-http://127.0.0.1:8787}
+    OLLAMA_URL: http://ollama:11434
+    NODE_ENV: production
+    NODE_OPTIONS: --disable-warning=ExperimentalWarning
+    TDC_BUILD_ID: ${TDC_COMMIT:?TDC_COMMIT ausente}
+  volumes: [ "tdc-app:/app:ro", "tdc-data:/data" ]
+  entrypoint: [ "/bin/sh", "-c", "until [ -f /app/.commit ]; do sleep 3; done; exec /bin/sh /app/entry.sh \"$$@\"", "--" ]
+
+x-exec: &exec
+  <<: *common
+  user: "0:0"
+  read_only: false
+  cap_add: [ CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETUID, SETGID, KILL ]
+  tmpfs: [ "/tmp:size=1g" ]
+  security_opt: [ "no-new-privileges:true", "seccomp:./seccomp-tdc.json" ]
+  entrypoint: [ "/bin/sh", "-c", "until [ -f /app/.commit ] && [ -f /app/deploy/vps/exec-start.sh ]; do sleep 3; done; exec /bin/sh /app/deploy/vps/exec-start.sh /bin/sh /app/entry.sh \"$$@\"", "--" ]
+
+services:
+  loader:
+    image: node:22-bookworm
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    tmpfs: [ "/tmp:size=256m" ]
+    cap_drop: [ ALL ]
+    cap_add: [ CHOWN ]
+    security_opt: [ "no-new-privileges:true" ]
+    environment:
+      RECV_SECRET: ${RECV_SECRET:-}
+      TDC_PKG_SHA256: ${TDC_PKG_SHA256:-}
+      TDC_COMMIT: ${TDC_COMMIT:?TDC_COMMIT ausente}
+      LOADER_PATH: ${LOADER_PREFIX:-/_tdc/unset}/upload
+    volumes: [ "tdc-app:/app", "tdc-data:/data" ]
+    networks: [ proxy ]
+    mem_limit: 512m
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=tdc-private_proxy
+      - traefik.http.routers.tdc-loader.rule=Host(`${LOADER_HOST:-tdc.invalid}`) && PathPrefix(`${LOADER_PREFIX:-/_tdc/unset}`)
+      - traefik.http.routers.tdc-loader.entrypoints=websecure
+      - traefik.http.routers.tdc-loader.tls.certresolver=letsencrypt
+      - traefik.http.services.tdc-loader.loadbalancer.server.port=8799
+    command:
+      - node
+      - -e
+      - |
+        const fs = require('fs'), cr = require('crypto'), cp = require('child_process'), E = process.env, T = '/tmp', A = '/app', M = A + '/.commit';
+        const W = (E.TDC_PKG_SHA256 || '').toLowerCase(), C = E.TDC_COMMIT || '', S = E.RECV_SECRET || '';
+        try { fs.chownSync('/data', 1000, 1000); } catch (e) {}
+        if (fs.existsSync(M) && fs.readFileSync(M, 'utf8').trim() === C) { console.log('codigo ja carregado: ' + C); process.exit(0); }
+        if (S.length < 32 || W.length !== 64 || /[^0-9a-f]/.test(W) || !C) { console.log('configuracao ausente'); process.exit(1); }
+        const sh = (x) => cr.createHash('sha256').update(x).digest(), sH = sh(S); let n = 0;
+        require('http').createServer((q, r) => {
+          const re = (c, o) => { r.writeHead(c); r.end(JSON.stringify(o)); }, a = String(q.headers.authorization || '');
+          if (!cr.timingSafeEqual(sh(a.startsWith('Bearer ') ? a.slice(7) : ''), sH)) { q.resume(); return re(401, { erro: 'nao autorizado' }); }
+          if (q.method !== 'PUT' || q.url !== E.LOADER_PATH) { q.resume(); return re(404, {}); }
+          const len = Number(q.headers['content-length'] || 0);
+          if (!len || len > 134217728 || ++n > 5) { q.resume(); return re(413, {}); }
+          const o = fs.createWriteStream(T + '/p.tgz'), h = cr.createHash('sha256'); let b = 0;
+          q.on('data', (c) => { b += c.length; h.update(c); }); q.pipe(o);
+          o.on('finish', () => {
+            const g = h.digest('hex');
+            if (g !== W) return re(422, { erro: 'sha256 divergente', recebido: g });
+            try {
+              const l = cp.execFileSync('tar', ['-tzf', T + '/p.tgz'], { encoding: 'utf8', maxBuffer: 67108864 }).split('\n').filter(Boolean);
+              if (l.some((p) => p.startsWith('/') || p.split('/').includes('..'))) throw new Error('caminho inseguro');
+              cp.execFileSync('tar', ['-xzf', T + '/p.tgz', '-C', A, '--no-same-owner']);
+              cp.execFileSync('sha256sum', ['-c', '--quiet', 'MANIFEST-VPS.sha256'], { cwd: A });
+              fs.writeFileSync(M, C + '\n'); re(200, { ok: true, sha256: g, bytes: b, arquivos: l.length });
+              console.log('PACOTE_RECEBIDO_E_VERIFICADO sha256=' + g + ' bytes=' + b + ' entradas=' + l.length); setTimeout(() => process.exit(0), 300);
+            } catch (e) { re(500, { erro: String(e.message).slice(0, 200) }); }
+          });
+        }).listen(8799, '0.0.0.0', () => console.log('LOADER_PRONTO'));
+        setTimeout(() => process.exit(1), 2400000);
+  seed:
+    image: node:22-bookworm
+    restart: "no"
+    user: "0:0"
+    cap_drop: [ ALL ]
+    volumes: [ "tdc-app:/app:ro", "./:/host" ]
+    entrypoint: [ "/bin/sh", "-c", "until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done; cp /app/deploy/vps/seccomp-tdc.json /host/seccomp-tdc.json && echo SECCOMP_COPIADO" ]
+  web:
+    <<: *exec
+    hostname: tdc-web
+    command: ["node", "src/cli.js", "serve", "--no-inline-worker", "--port", "8787"]
+    ports: [ "127.0.0.1:8787:8787" ]
+    networks: [ proxy, agentnet ]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 300s
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
+    labels:
+      - traefik.enable=${TDC_TRAEFIK:-false}
+      - traefik.docker.network=tdc-private_proxy
+      - traefik.http.routers.tdc-private.rule=Host(`${TDC_HOST:-tdc.invalid}`)
+      - traefik.http.routers.tdc-private.entrypoints=websecure
+      - traefik.http.routers.tdc-private.tls.certresolver=letsencrypt
+      - traefik.http.routers.tdc-private.middlewares=tdc-allow
+      - traefik.http.middlewares.tdc-allow.ipallowlist.sourcerange=${TDC_ALLOW_CIDR:-127.0.0.1/32}
+      - traefik.http.services.tdc-private.loadbalancer.server.port=8787
+  worker:
+    <<: *exec
+    hostname: tdc-worker
+    command: ["node", "src/cli.js", "worker", "--provider", "${TDC_PROVIDER:-simulated}"]
+    networks: [ proxy, agentnet ]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 512
+  backup:
+    <<: *common
+    command: ["sh", "-c", "while true; do node src/cli.js backup /data/backups/$$(date +%s) --keep 14; sleep 21600; done"]
+    networks: [ proxy ]
+    mem_limit: 256m
+    cpus: 0.25
+    pids_limit: 128
+volumes:
+  tdc-app: {}
+  tdc-data: {}
+networks:
+  proxy: {}
+  agentnet: { external: true, name: tentacle-agent_agentnet }

@@ -1,4 +1,5 @@
-# TDC - implantacao PRIVADA (tdc-private). Codigo por upload unico autenticado (SHA-256 + manifesto); sem token, sem URL publica. Limite da API: 8192 caracteres.
+# TDC - implantacao PRIVADA (tdc-private). Limite da API de projetos: 8192 caracteres (por isso o codigo vem por upload: ver docker-compose.tdc-update.yml).
+# web/worker/homolog EXECUTAM codigo de usuario: perfil seccomp restrito (seccomp-tdc.json), ferramentas de midia e rebaixamento para uid 1000 sem capabilities (exec-start.sh).
 name: tdc-private
 
 x-common: &common
@@ -11,6 +12,7 @@ x-common: &common
   security_opt: [ "no-new-privileges:true" ]
   working_dir: /app
   environment: &env
+    HOME: /tmp
     TDC_ENV: staging
     TDC_PILOT_HOME: /data
     TDC_BIND: "0.0.0.0"
@@ -23,72 +25,19 @@ x-common: &common
   volumes: [ "tdc-app:/app:ro", "tdc-data:/data" ]
   entrypoint: [ "/bin/sh", "-c", "until [ -f /app/.commit ]; do sleep 3; done; exec /bin/sh /app/entry.sh \"$$@\"", "--" ]
 
+x-exec: &exec
+  <<: *common
+  user: "0:0"
+  read_only: false
+  cap_add: [ CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETUID, SETGID, KILL ]
+  tmpfs: [ "/tmp:size=1g" ]
+  security_opt: [ "no-new-privileges:true", "seccomp:./seccomp-tdc.json" ]
+  entrypoint: [ "/bin/sh", "-c", "until [ -f /app/.commit ] && [ -f /app/deploy/vps/exec-start.sh ]; do sleep 3; done; exec /bin/sh /app/deploy/vps/exec-start.sh /bin/sh /app/entry.sh \"$$@\"", "--" ]
+
 services:
-  loader:
-    image: node:22-bookworm
-    restart: "no"
-    user: "0:0"
-    read_only: true
-    tmpfs: [ "/tmp:size=256m" ]
-    cap_drop: [ ALL ]
-    cap_add: [ CHOWN ]
-    security_opt: [ "no-new-privileges:true" ]
-    environment:
-      RECV_SECRET: ${RECV_SECRET:-}
-      TDC_PKG_SHA256: ${TDC_PKG_SHA256:-}
-      TDC_COMMIT: ${TDC_COMMIT:?TDC_COMMIT ausente}
-      LOADER_PATH: ${LOADER_PREFIX:-/_tdc/unset}/upload
-    volumes: [ "tdc-app:/app", "tdc-data:/data" ]
-    networks: [ proxy ]
-    mem_limit: 512m
-    labels:
-      - traefik.enable=true
-      - traefik.docker.network=tdc-private_proxy
-      - traefik.http.routers.tdc-loader.rule=Host(`${LOADER_HOST:-tdc.invalid}`) && PathPrefix(`${LOADER_PREFIX:-/_tdc/unset}`)
-      - traefik.http.routers.tdc-loader.entrypoints=websecure
-      - traefik.http.routers.tdc-loader.tls.certresolver=letsencrypt
-      - traefik.http.services.tdc-loader.loadbalancer.server.port=8799
-    command:
-      - node
-      - -e
-      - |
-        const fs = require('fs'), cr = require('crypto'), cp = require('child_process'), E = process.env, T = '/tmp', A = '/app', M = A + '/.commit';
-        const W = (E.TDC_PKG_SHA256 || '').toLowerCase(), C = E.TDC_COMMIT || '', S = E.RECV_SECRET || '';
-        try { fs.chownSync('/data', 1000, 1000); } catch (e) {}
-        if (fs.existsSync(M) && fs.readFileSync(M, 'utf8').trim() === C) { console.log('codigo ja carregado: ' + C); process.exit(0); }
-        if (S.length < 32 || W.length !== 64 || /[^0-9a-f]/.test(W) || !C) { console.log('configuracao ausente'); process.exit(1); }
-        const sh = (x) => cr.createHash('sha256').update(x).digest(), sH = sh(S); let n = 0;
-        require('http').createServer((q, r) => {
-          const re = (c, o) => { r.writeHead(c); r.end(JSON.stringify(o)); }, a = String(q.headers.authorization || '');
-          if (!cr.timingSafeEqual(sh(a.startsWith('Bearer ') ? a.slice(7) : ''), sH)) { q.resume(); return re(401, { erro: 'nao autorizado' }); }
-          if (q.method !== 'PUT' || q.url !== E.LOADER_PATH) { q.resume(); return re(404, {}); }
-          const len = Number(q.headers['content-length'] || 0);
-          if (!len || len > 134217728 || ++n > 5) { q.resume(); return re(413, {}); }
-          const o = fs.createWriteStream(T + '/p.tgz'), h = cr.createHash('sha256'); let b = 0;
-          q.on('data', (c) => { b += c.length; h.update(c); }); q.pipe(o);
-          o.on('finish', () => {
-            const g = h.digest('hex');
-            if (g !== W) return re(422, { erro: 'sha256 divergente', recebido: g });
-            try {
-              const l = cp.execFileSync('tar', ['-tzf', T + '/p.tgz'], { encoding: 'utf8', maxBuffer: 67108864 }).split('\n').filter(Boolean);
-              if (l.some((p) => p.startsWith('/') || p.split('/').includes('..'))) throw new Error('caminho inseguro');
-              cp.execFileSync('tar', ['-xzf', T + '/p.tgz', '-C', A, '--no-same-owner']);
-              cp.execFileSync('sha256sum', ['-c', '--quiet', 'MANIFEST-VPS.sha256'], { cwd: A });
-              fs.writeFileSync(M, C + '\n'); re(200, { ok: true, sha256: g, bytes: b, arquivos: l.length });
-              console.log('PACOTE_RECEBIDO_E_VERIFICADO sha256=' + g + ' bytes=' + b + ' entradas=' + l.length); setTimeout(() => process.exit(0), 300);
-            } catch (e) { re(500, { erro: String(e.message).slice(0, 200) }); }
-          });
-        }).listen(8799, '0.0.0.0', () => console.log('LOADER_PRONTO'));
-        setTimeout(() => process.exit(1), 2400000);
-  seed:
-    image: node:22-bookworm
-    restart: "no"
-    user: "0:0"
-    cap_drop: [ ALL ]
-    volumes: [ "tdc-app:/app:ro", "./:/host" ]
-    entrypoint: [ "/bin/sh", "-c", "until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done; cp /app/deploy/vps/seccomp-tdc.json /host/seccomp-tdc.json && echo SECCOMP_COPIADO" ]
   web:
-    <<: *common
+    <<: *exec
+    hostname: tdc-web
     command: ["node", "src/cli.js", "serve", "--no-inline-worker", "--port", "8787"]
     ports: [ "127.0.0.1:8787:8787" ]
     networks: [ proxy, agentnet ]
@@ -97,10 +46,10 @@ services:
       interval: 15s
       timeout: 3s
       retries: 3
-      start_period: 60s
-    mem_limit: 768m
-    cpus: 1.0
-    pids_limit: 256
+      start_period: 300s
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
     labels:
       - traefik.enable=${TDC_TRAEFIK:-false}
       - traefik.docker.network=tdc-private_proxy
@@ -111,12 +60,13 @@ services:
       - traefik.http.middlewares.tdc-allow.ipallowlist.sourcerange=${TDC_ALLOW_CIDR:-127.0.0.1/32}
       - traefik.http.services.tdc-private.loadbalancer.server.port=8787
   worker:
-    <<: *common
+    <<: *exec
+    hostname: tdc-worker
     command: ["node", "src/cli.js", "worker", "--provider", "${TDC_PROVIDER:-simulated}"]
     networks: [ proxy, agentnet ]
-    mem_limit: 512m
-    cpus: 0.5
-    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 512
   backup:
     <<: *common
     command: ["sh", "-c", "while true; do node src/cli.js backup /data/backups/$$(date +%s) --keep 14; sleep 21600; done"]
@@ -125,26 +75,14 @@ services:
     cpus: 0.25
     pids_limit: 128
   homolog:
-    <<: *common
-    user: "0:0"
-    read_only: false
-    cap_drop: [ ALL ]
-    cap_add: [ CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETUID, SETGID, KILL ]
+    <<: *exec
+    hostname: tdc-homolog
     restart: "no"
     working_dir: /tmp
     tmpfs: [ "/tmp:size=2g" ]
-    security_opt: [ "no-new-privileges:true", "seccomp:./seccomp-tdc.json" ]
     volumes: [ "tdc-app:/app:ro" ]
     environment: { HOME: /tmp, OLLAMA_URL: "http://ollama:11434", HOM_WEB: "http://web:8787", NODE_OPTIONS: --disable-warning=ExperimentalWarning }
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done
-        export DEBIAN_FRONTEND=noninteractive
-        apt-get update -qq >/tmp/apt.log 2>&1 && apt-get install -y -qq --no-install-recommends -o APT::Sandbox::User=root ffmpeg poppler-utils python3 libreoffice-core libreoffice-writer libreoffice-impress libreoffice-draw fonts-dejavu-core fonts-liberation >>/tmp/apt.log 2>&1
-        echo "HOM|instalacao.dependencias|INFO|apt rc=$$? ffmpeg=$$(command -v ffmpeg) soffice=$$(command -v soffice) pdftotext=$$(command -v pdftotext)"
-        exec setpriv --reuid=1000 --regid=1000 --clear-groups --inh-caps=-all --bounding-set=-all node /app/scripts/homolog-live.mjs
+    entrypoint: [ "/bin/sh", "-c", "until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null && [ -f /app/deploy/vps/exec-start.sh ]; do sleep 3; done; exec /bin/sh /app/deploy/vps/exec-start.sh node /app/scripts/homolog-live.mjs" ]
     networks: [ proxy, agentnet ]
     mem_limit: 3g
     cpus: 2

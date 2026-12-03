@@ -125,8 +125,9 @@ if (want('capacidades')) {
     const nTests = (tests.split(c.id).length - 1);
     const okC = navOk && modOk[modKey] === true;
     if (okC) capOk += 1; else capFail.push(c.id);
-    console.log('CAP|' + c.id + '|' + (okC ? 'PASS' : 'FAIL') + '|nav=' + (navOk ? 'ok' : 'HTTP ' + nav.status) + '|modulo=' + (modOk[modKey] === true ? 'ok' : modOk[modKey]) + '|testes_citam=' + nTests + '|visoes=' + c.interface.visoes.length);
+    capLines.push('CAP|' + c.id + '|' + (okC ? 'PASS' : 'FAIL') + '|nav=' + (navOk ? 'ok' : 'HTTP ' + nav.status) + '|modulo=' + (modOk[modKey] === true ? 'ok' : modOk[modKey]) + '|testes_citam=' + nTests + '|visoes=' + c.interface.visoes.length); console.log(capLines[capLines.length - 1]);
   }
+  line('capacidades.sha256-linhas-CAP', 'INFO', crypto.createHash('sha256').update(capLines.join('\n') + '\n').digest('hex') + ' linhas=' + capLines.length);
   line('capacidades.94-navegacao+modulo', capOk === mat.length ? 'PASS' : 'FAIL', capOk + '/' + mat.length + (capFail.length ? ' falhas: ' + capFail.slice(0, 10).join(',') : ''));
   await a.close();
 }
