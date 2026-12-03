@@ -212,6 +212,10 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       // ---- Organizacao, cofre, repositorios e integracoes (o valor de um segredo nunca volta por aqui) ----
       if (req.method === 'GET' && p === '/api/org') return send(req, res, 200, getOrg(engine, principal));
       if (req.method === 'PATCH' && p === '/api/org') { const b = await readBody(req); return send(req, res, 200, renameOrg(engine, principal, b.name)); }
+      if (req.method === 'GET' && p === '/api/ai/status') { // estado da IA: nunca devolve valor de chave; sem chave => indisponivel (edicao manual segue)
+        const creds = listCredentials(engine, principal); const hasKey = creds.some((c) => c.name === 'openrouter.key' && c.active) || Boolean(process.env.OPENROUTER_API_KEY);
+        return send(req, res, 200, { provider: 'openrouter', keyConfigured: hasKey, available: hasKey, freeModelsOnly: true, paidFallback: false, credentialName: 'openrouter.key', modelQuota: 'definida pelo provedor; nao consultada sem chave',
+          surfaces: { designStudio: hasKey ? 'disponivel' : 'AI_UNAVAILABLE', themeGenerator: hasKey ? 'disponivel' : 'AI_UNAVAILABLE', manualEditing: 'sempre disponivel' }, note: hasKey ? 'Chave registrada; a disponibilidade real depende de chamada ao provedor.' : 'Sem chave OpenRouter: recursos de IA bloqueados; nada e simulado.' }); }
       if (req.method === 'GET' && p === '/api/credentials') return send(req, res, 200, { vaultConfigured: vaultConfigured(engine), items: listCredentials(engine, principal) });
       if (req.method === 'PUT' && p === '/api/credentials') { const b = await readBody(req); return send(req, res, 201, putCredential(engine, principal, { name: b.name, value: b.value })); }
       m = /^\/api\/credentials\/([\w.-]{2,60})$/.exec(p);

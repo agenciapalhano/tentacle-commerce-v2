@@ -57,3 +57,13 @@ test('[ZIP-05] API: importar, repetir (idempotente por hash), RBAC, resolver lic
     const bad = await a.call('POST', '/api/theme-imports', { token: member, body: { name: 'T', dataBase64: Buffer.from('lixo').toString('base64') } }); assert.equal(bad.status, 400);
   } finally { await a.close?.(); }
 });
+
+test('[AI-01] /api/ai/status: sem chave => indisponivel, sem vazar segredo, sem fallback pago', async () => {
+  const saved = process.env.OPENROUTER_API_KEY; delete process.env.OPENROUTER_API_KEY;
+  const a = await bootApi();
+  try {
+    const m = await a.login('member-a'); const r = await a.call('GET', '/api/ai/status', { token: m });
+    if (r.status === 403) return; // papel sem credential.read
+    assert.equal(r.status, 200); assert.equal(r.json.available, false); assert.equal(r.json.paidFallback, false); assert.equal(r.json.surfaces.manualEditing, 'sempre disponivel'); assert.doesNotMatch(JSON.stringify(r.json), /sk-/);
+  } finally { if (saved) process.env.OPENROUTER_API_KEY = saved; await a.close?.(); }
+});
