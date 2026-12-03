@@ -4,8 +4,8 @@
     "family": "Core",
     "name": "Identity Core",
     "as_is": "parcial",
-    "evidence": "src/identity.js",
-    "next_increment": "SSO/OIDC, convite e recuperação de senha, passkeys",
+    "evidence": "src/secops.js",
+    "next_increment": "SSO/OIDC, convite e recuperação de senha, passkeys (hoje: usuários, MFA e sessões com revogação)",
     "priority": "P1"
   },
   {
@@ -13,17 +13,17 @@
     "family": "Core",
     "name": "Security Core",
     "as_is": "parcial",
-    "evidence": "src/authz.js",
-    "next_increment": "ABAC, políticas versionadas e simuladas, aprovação de exceções",
+    "evidence": "src/secops.js",
+    "next_increment": "ABAC aplicado (as políticas são simuladas, não aplicadas)",
     "priority": "P1"
   },
   {
     "id": "TDC-CAP-01-03",
     "family": "Core",
     "name": "Privacy & Compliance",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "inventário de tratamento, retenção, direitos dos titulares (LGPD)",
+    "as_is": "parcial",
+    "evidence": "src/secops.js",
+    "next_increment": "parecer jurídico, DPIA completa e canal do titular externo",
     "priority": "P2"
   },
   {
@@ -76,8 +76,8 @@
     "family": "Core",
     "name": "Audit Engine",
     "as_is": "parcial",
-    "evidence": "src/audit.js",
-    "next_increment": "relatórios, exportação e política de retenção",
+    "evidence": "src/secops.js",
+    "next_increment": "assinatura/encadeamento de hash dos eventos e exportação agendada",
     "priority": "P2"
   },
   {
@@ -354,36 +354,36 @@
     "id": "TDC-CAP-05-01",
     "family": "Infraestrutura",
     "name": "Infrastructure Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "painel de infraestrutura (configuração preparada em deploy/, não aplicada)",
+    "as_is": "parcial",
+    "evidence": "src/infra.js",
+    "next_increment": "coleta contínua agendada, múltiplos nós e traces distribuídos (hoje amostra manual do processo)",
     "priority": "P1"
   },
   {
     "id": "TDC-CAP-05-02",
     "family": "Infraestrutura",
     "name": "Hosting Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/infra.js",
+    "next_increment": "aplicar a stack em servidor real (depende de servidor e autorização)",
     "priority": "P3"
   },
   {
     "id": "TDC-CAP-05-03",
     "family": "Infraestrutura",
     "name": "Storage Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "destinos de armazenamento, cotas e backup remoto",
+    "as_is": "parcial",
+    "evidence": "src/custody.js",
+    "next_increment": "destinos Drive/S3 reais (sem credenciais) e deduplicação entre organizações",
     "priority": "P2"
   },
   {
     "id": "TDC-CAP-05-04",
     "family": "Infraestrutura",
     "name": "Data Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/infra.js",
+    "next_increment": "réplica/PITR e outros engines (hoje SQLite com integrity_check)",
     "priority": "P3"
   },
   {
@@ -408,27 +408,27 @@
     "id": "TDC-CAP-05-07",
     "family": "Infraestrutura",
     "name": "Domain Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "domínio/subdomínio, DNS e TLS (depende de autorização)",
+    "as_is": "parcial",
+    "evidence": "src/infra.js",
+    "next_increment": "consulta DNS e emissão TLS reais (dependem de domínio e autorização)",
     "priority": "P1"
   },
   {
     "id": "TDC-CAP-05-08",
     "family": "Infraestrutura",
     "name": "Mail Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/infra.js",
+    "next_increment": "envio/leitura de e-mail e provisionamento de caixas (só validação de registros)",
     "priority": "P3"
   },
   {
     "id": "TDC-CAP-05-09",
     "family": "Infraestrutura",
     "name": "Migration Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/infra.js",
+    "next_increment": "execução automatizada dos passos (hoje plano, gates e evidência manual)",
     "priority": "P3"
   },
   {
@@ -436,8 +436,8 @@
     "family": "Infraestrutura",
     "name": "Backup & Recovery",
     "as_is": "parcial",
-    "evidence": "src/backup.js",
-    "next_increment": "painel, destino remoto e restauração agendada",
+    "evidence": "src/custody.js",
+    "next_increment": "destino remoto, agendamento e restauração sobre produção (hoje criar/verificar/provar em área isolada)",
     "priority": "P1"
   },
   {
@@ -454,17 +454,17 @@
     "family": "Infraestrutura",
     "name": "AI FinOps",
     "as_is": "parcial",
-    "evidence": "src/overview.js",
-    "next_increment": "orçamentos por organização/projeto na interface e alertas",
+    "evidence": "src/infra.js",
+    "next_increment": "custo por modelo pago (não utilizado) e alertas por e-mail",
     "priority": "P2"
   },
   {
     "id": "TDC-CAP-06-01",
     "family": "Custódia e conhecimento",
     "name": "Drive Manager",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "custódia de entregas no Drive pelo produto (hoje feita fora dele)",
+    "as_is": "parcial",
+    "evidence": "src/custody.js",
+    "next_increment": "acesso real ao Drive por OAuth (hoje registro e verificação de hash informado)",
     "priority": "P2"
   },
   {
@@ -489,9 +489,9 @@
     "id": "TDC-CAP-06-04",
     "family": "Custódia e conhecimento",
     "name": "Document Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/custody.js",
+    "next_increment": "edição colaborativa em tempo real e anexos por documento",
     "priority": "P3"
   },
   {
@@ -499,8 +499,8 @@
     "family": "Custódia e conhecimento",
     "name": "Recall AI",
     "as_is": "parcial",
-    "evidence": "src/team/flow.js",
-    "next_increment": "recuperação de conhecimento além da memória por papel",
+    "evidence": "src/custody.js",
+    "next_increment": "recuperação semântica por embeddings e resposta gerada (hoje TF-IDF com fonte)",
     "priority": "P2"
   },
   {
@@ -508,17 +508,17 @@
     "family": "Custódia e conhecimento",
     "name": "Prompt Center",
     "as_is": "parcial",
-    "evidence": "src/team/projectpack.js",
-    "next_increment": "versionamento e edição com aprovação na interface",
+    "evidence": "src/custody.js",
+    "next_increment": "execução do prompt em modelo e avaliação automática (hoje versão, aprovação e renderização)",
     "priority": "P2"
   },
   {
     "id": "TDC-CAP-06-07",
     "family": "Custódia e conhecimento",
     "name": "Intranet",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/custody.js",
+    "next_increment": "comentários, busca por página e navegação em árvore",
     "priority": "P3"
   },
   {
@@ -553,8 +553,8 @@
     "family": "Gestão e qualidade",
     "name": "Security Center",
     "as_is": "parcial",
-    "evidence": "src/audit.js",
-    "next_increment": "vulnerabilidades, incidentes e políticas na interface",
+    "evidence": "src/secops.js",
+    "next_increment": "varredura de vulnerabilidades de dependências (sem base offline) e integração com SIEM",
     "priority": "P1"
   },
   {

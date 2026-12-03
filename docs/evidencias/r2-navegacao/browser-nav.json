@@ -4,7 +4,7 @@
   "1360x900 desktop",
   "390x844 celular"
  ],
- "geradoEm": "2026-12-03T16:05:37.973Z",
+ "geradoEm": "2026-12-03T16:22:18.601Z",
  "resultado": "PASS",
  "checks": [
   {
@@ -55,7 +55,7 @@
   {
    "id": "nav-abrir-destino-e-voltar-contextual",
    "pass": true,
-   "detail": "/tdc/organizacao/identity-core → /tdc/organizacao/security-center → voltar"
+   "detail": "/tdc/organizacao/event-engine → /tdc/integracoes/api-center → voltar"
   },
   {
    "id": "nav-endereco-inexistente-informa-e-nao-redireciona",

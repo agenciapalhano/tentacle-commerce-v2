@@ -94,7 +94,7 @@
     {
       "id": "desktop-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:03:05 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:14:36 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "desktop-midia-aviso-gasto-bloqueado",
@@ -135,6 +135,51 @@
     },
     {
       "id": "desktop-int-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "desktop-infra-saude-real-do-banco-e-disco",
+      "pass": true
+    },
+    {
+      "id": "desktop-infra-amostra-coletada-vira-ponto",
+      "pass": true
+    },
+    {
+      "id": "desktop-datacenter-lista-tabelas-sem-vazar-linhas-de-sistema",
+      "pass": true
+    },
+    {
+      "id": "desktop-storage-arquivo-enviado-com-sha256",
+      "pass": true
+    },
+    {
+      "id": "desktop-drive-manager-importa-manifestos-do-repositorio",
+      "pass": true
+    },
+    {
+      "id": "desktop-recall-cita-fonte-e-versao",
+      "pass": true
+    },
+    {
+      "id": "desktop-seguranca-postura-com-desconhecido-explicito",
+      "pass": true
+    },
+    {
+      "id": "desktop-privacidade-inventario-vazio-honesto",
+      "pass": true
+    },
+    {
+      "id": "desktop-auditoria-relatorio-lista-acoes",
+      "pass": true
+    },
+    {
+      "id": "desktop-matriz-de-acesso-real",
+      "pass": true
+    },
+    {
+      "id": "desktop-ops-sem-rolagem-horizontal",
       "pass": true,
       "detail": "0px"
     },
@@ -232,7 +277,7 @@
     {
       "id": "mobile-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:03:30 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:15:07 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "mobile-midia-aviso-gasto-bloqueado",
@@ -277,10 +322,55 @@
       "detail": "0px"
     },
     {
+      "id": "mobile-infra-saude-real-do-banco-e-disco",
+      "pass": true
+    },
+    {
+      "id": "mobile-infra-amostra-coletada-vira-ponto",
+      "pass": true
+    },
+    {
+      "id": "mobile-datacenter-lista-tabelas-sem-vazar-linhas-de-sistema",
+      "pass": true
+    },
+    {
+      "id": "mobile-storage-arquivo-enviado-com-sha256",
+      "pass": true
+    },
+    {
+      "id": "mobile-drive-manager-importa-manifestos-do-repositorio",
+      "pass": true
+    },
+    {
+      "id": "mobile-recall-cita-fonte-e-versao",
+      "pass": true
+    },
+    {
+      "id": "mobile-seguranca-postura-com-desconhecido-explicito",
+      "pass": true
+    },
+    {
+      "id": "mobile-privacidade-inventario-vazio-honesto",
+      "pass": true
+    },
+    {
+      "id": "mobile-auditoria-relatorio-lista-acoes",
+      "pass": true
+    },
+    {
+      "id": "mobile-matriz-de-acesso-real",
+      "pass": true
+    },
+    {
+      "id": "mobile-ops-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
       "id": "sem-erros-de-console-ou-csp",
       "pass": true,
       "detail": ""
     }
   ],
-  "generatedAt": "2026-12-03T16:03:40.735Z"
+  "generatedAt": "2026-12-03T16:15:24.209Z"
 }

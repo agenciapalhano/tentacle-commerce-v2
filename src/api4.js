@@ -2,10 +2,13 @@
 import * as ARC from './arch.js';
 import * as MK from './marketing.js';
 import * as IG from './integ3.js';
+import * as IF from './infra.js';
+import * as CU from './custody.js';
+import * as SC from './secops.js';
 
 const AR = '/api/architecture';
 export const routes4 = (R) => [
-  ...routesMkt(R), ...routesInt(R),
+  ...routesMkt(R), ...routesInt(R), ...routesOps(R),
   R('POST', `${AR}/discover`, ({ engine, principal, b }) => ARC.discover(engine, principal, { scope: b.scope })),
   R('GET', `${AR}/screens`, () => ARC.SCREENS.map(([id, name]) => ({ id, name }))),
   R('GET', `${AR}/overview`, ({ engine, principal }) => ARC.overview(engine, principal)),
@@ -85,5 +88,39 @@ function routesInt(R) {
     R('GET', `${IP}/library`, ({ engine, principal, q }) => IG.searchLib(engine, principal, { q: q.get('q') ?? '', kind: q.get('kind') ?? undefined })), R('POST', `${IP}/library/${K}`, ({ engine, principal, m, b }) => IG.putLib(engine, principal, m[1], b)), R('POST', `${IP}/library/${K}/use`, ({ engine, principal, m }) => IG.useLib(engine, principal, m[1])), R('GET', `${IP}/library/${K}/history`, ({ engine, principal, m }) => IG.libHistory(engine, principal, m[1])),
     R('GET', `${IP}/marketplace`, ({ engine, principal }) => IG.listings(engine, principal)), R('POST', `${IP}/marketplace/${K}`, ({ engine, principal, m, b }) => IG.publishListing(engine, principal, m[1], b)), R('POST', `${IP}/marketplace/${K}/decide`, ({ engine, principal, m, b }) => IG.decideListing(engine, principal, m[1], b.approve === true)),
     R('POST', `${IP}/marketplace/${K}/install`, ({ engine, principal, m, b }) => IG.installListing(engine, principal, m[1], b)), R('POST', `${IP}/marketplace/${K}/uninstall`, ({ engine, principal, m }) => IG.uninstallListing(engine, principal, m[1])),
+  ];
+}
+
+const FP = '/api/infra'; const CP = '/api/custody'; const SP = '/api/security';
+function routesOps(R) {
+  return [
+    // ---- Infraestrutura ----
+    R('GET', `${FP}/snapshot`, ({ engine, principal }) => { engine._assert(principal, 'infra.read', { orgId: principal.orgId }); return IF.snapshot(engine); }), R('POST', `${FP}/sample`, ({ engine, principal }) => IF.sample(engine, principal)),
+    R('GET', `${FP}/series`, ({ engine, principal, q }) => IF.series(engine, principal, q.get('name') ?? '', { sinceMs: Number(q.get('sinceMs') ?? 3600000), bucketMs: Number(q.get('bucketMs') ?? 60000) })),
+    R('GET', `${FP}/health`, ({ engine, principal }) => IF.health(engine, principal)), R('GET', `${FP}/hosting`, ({ engine, principal }) => IF.hosting(engine, principal)), R('GET', `${FP}/data`, ({ engine, principal }) => IF.dataCenter(engine, principal)), R('POST', `${FP}/integrity`, ({ engine, principal }) => IF.integrity(engine, principal)),
+    R('GET', `${FP}/alerts`, ({ engine, principal }) => ({ rules: IF.evaluateAlerts(engine, principal), events: IF.alertEvents(engine, principal) })), R('POST', `${FP}/alerts/evaluate`, ({ engine, principal }) => IF.evaluateAlerts(engine, principal, { record: true })), R('POST', `${FP}/alerts/${K}`, ({ engine, principal, m, b }) => IF.putAlert(engine, principal, m[1], b)),
+    R('GET', `${FP}/hosts`, ({ engine, principal }) => IF.hosts(engine, principal)), R('POST', `${FP}/hosts/${K}`, ({ engine, principal, m, b }) => IF.putHost(engine, principal, m[1], b)),
+    R('GET', `${FP}/domains`, ({ engine, principal }) => IF.domains(engine, principal)), R('POST', `${FP}/domains/${K}`, ({ engine, principal, m, b }) => IF.putDomain(engine, principal, m[1], b)), R('GET', `${FP}/domains/${K}/plan`, ({ engine, principal, m }) => IF.dnsPlan(engine, principal, m[1])), R('POST', `${FP}/domains/${K}/check`, ({ engine, principal, m, b }) => IF.checkDns(engine, principal, m[1], b.observed)),
+    R('POST', `${FP}/mail/check`, ({ engine, principal, b }) => { engine._assert(principal, 'infra.read', { orgId: principal.orgId }); return IF.mailCheck(b); }),
+    R('GET', `${FP}/migrations`, ({ engine, principal }) => IF.migrations(engine, principal)), R('POST', `${FP}/migrations/${K}`, ({ engine, principal, m, b }) => IF.putMigration(engine, principal, m[1], b)), R('POST', `${FP}/migrations/${K}/advance`, ({ engine, principal, m, b }) => IF.advanceMigration(engine, principal, m[1], b.to, { evidence: b.evidence })),
+    R('GET', `${FP}/finops`, ({ engine, principal }) => IF.finops(engine, principal)), R('POST', `${FP}/finops/budget`, ({ engine, principal, b }) => IF.setBudget(engine, principal, b.projectId, b.ceiling)),
+    // ---- Custodia ----
+    R('GET', `${CP}/usage`, ({ engine, principal }) => CU.usage(engine, principal)), R('POST', `${CP}/quota`, ({ engine, principal, b }) => CU.setQuota(engine, principal, b.bytes)),
+    R('GET', `${CP}/files`, ({ engine, principal }) => CU.files(engine, principal)), R('POST', `${CP}/files/${K}`, ({ engine, principal, m, b }) => CU.putFile(engine, principal, m[1], b), 8_000_000), R('GET', `${CP}/files/${K}`, ({ engine, principal, m, q }) => CU.getFile(engine, principal, m[1], { version: q.get('version') })), R('POST', `${CP}/files/${K}/remove`, ({ engine, principal, m }) => CU.removeFile(engine, principal, m[1])),
+    R('GET', `${CP}/backups`, ({ engine, principal }) => CU.backupList(engine, principal)), R('POST', `${CP}/backups`, ({ engine, principal }) => CU.backupCreate(engine, principal)), R('GET', `${CP}/backups/(bk-[0-9T]+-[a-f0-9]{4})/verify`, ({ engine, principal, m }) => CU.backupVerify(engine, principal, m[1])), R('POST', `${CP}/backups/(bk-[0-9T]+-[a-f0-9]{4})/restore-check`, ({ engine, principal, m }) => CU.backupRestoreCheck(engine, principal, m[1])), R('POST', `${CP}/backups/prune`, ({ engine, principal, b }) => CU.backupPrune(engine, principal, b.keep)),
+    R('GET', `${CP}/drive`, ({ engine, principal }) => CU.driveRecords(engine, principal)), R('POST', `${CP}/drive/import`, ({ engine, principal }) => CU.importDriveManifests(engine, principal)), R('POST', `${CP}/drive/${K}`, ({ engine, principal, m, b }) => CU.putDriveRecord(engine, principal, m[1], b)), R('POST', `${CP}/drive/${K}/verify`, ({ engine, principal, m, b }) => CU.verifyDriveRecord(engine, principal, m[1], b.sha256)),
+    R('GET', `${CP}/docs`, ({ engine, principal }) => CU.docs(engine, principal)), R('GET', `${CP}/docs/${K}`, ({ engine, principal, m }) => CU.doc(engine, principal, m[1])), R('POST', `${CP}/docs/${K}`, ({ engine, principal, m, b }) => CU.putDoc(engine, principal, m[1], b)), R('POST', `${CP}/docs/${K}/advance`, ({ engine, principal, m, b }) => CU.advanceDoc(engine, principal, m[1], b.to)), R('GET', `${CP}/docs/${K}/history`, ({ engine, principal, m }) => CU.docHistory(engine, principal, m[1])), R('GET', `${CP}/docs/${K}/diff`, ({ engine, principal, m, q }) => CU.diffVersions(engine, principal, 'idoc', m[1], q.get('from'), q.get('to'))),
+    R('GET', `${CP}/prompts`, ({ engine, principal }) => CU.prompts(engine, principal)), R('POST', `${CP}/prompts/${K}`, ({ engine, principal, m, b }) => CU.putPrompt(engine, principal, m[1], b)), R('POST', `${CP}/prompts/${K}/advance`, ({ engine, principal, m, b }) => CU.advancePrompt(engine, principal, m[1], b.to)), R('POST', `${CP}/prompts/${K}/render`, ({ engine, principal, m, b }) => CU.renderPrompt(engine, principal, m[1], b.vars ?? {})), R('GET', `${CP}/prompts/${K}/diff`, ({ engine, principal, m, q }) => CU.diffVersions(engine, principal, 'iprompt', m[1], q.get('from'), q.get('to'))),
+    R('GET', `${CP}/pages`, ({ engine, principal }) => CU.pages(engine, principal)), R('GET', `${CP}/pages/${K}`, ({ engine, principal, m }) => CU.page(engine, principal, m[1])), R('POST', `${CP}/pages/${K}`, ({ engine, principal, m, b }) => CU.putPage(engine, principal, m[1], b)), R('GET', `${CP}/pages/${K}/readers`, ({ engine, principal, m }) => CU.pageReaders(engine, principal, m[1])),
+    R('POST', `${CP}/recall`, ({ engine, principal, b }) => CU.recall(engine, principal, b.q, { limit: b.limit, kinds: b.kinds })),
+    // ---- Seguranca e privacidade ----
+    R('GET', `${SP}/overview`, ({ engine, principal }) => SC.overview(engine, principal)), R('GET', `${SP}/posture`, ({ engine, principal }) => SC.posture(engine, principal)), R('GET', `${SP}/identity`, ({ engine, principal }) => SC.identity(engine, principal)), R('POST', `${SP}/identity/(\\w[\\w.-]*)/revoke-sessions`, ({ engine, principal, m }) => SC.revokeUserSessions(engine, principal, m[1])), R('GET', `${SP}/access-matrix`, ({ engine, principal }) => SC.accessMatrix(engine, principal)),
+    R('GET', `${SP}/policies`, ({ engine, principal }) => SC.policies(engine, principal)), R('POST', `${SP}/policies/${K}`, ({ engine, principal, m, b }) => SC.putPolicy(engine, principal, m[1], b)), R('POST', `${SP}/simulate`, ({ engine, principal, b }) => SC.simulate(engine, principal, b)),
+    R('GET', `${SP}/findings`, ({ engine, principal }) => SC.findings(engine, principal)), R('POST', `${SP}/findings/sync`, ({ engine, principal }) => SC.syncFindings(engine, principal)), R('POST', `${SP}/findings/${K}`, ({ engine, principal, m, b }) => SC.putFinding(engine, principal, m[1], b)), R('POST', `${SP}/findings/${K}/status`, ({ engine, principal, m, b }) => SC.setFinding(engine, principal, m[1], b.to, b)),
+    R('GET', `${SP}/incidents`, ({ engine, principal }) => SC.incidents(engine, principal)), R('POST', `${SP}/incidents/${K}`, ({ engine, principal, m, b }) => SC.openIncident(engine, principal, m[1], b)), R('POST', `${SP}/incidents/${K}/advance`, ({ engine, principal, m, b }) => SC.advanceIncident(engine, principal, m[1], b.to, b.note)),
+    R('GET', `${SP}/audit/report`, ({ engine, principal, q }) => SC.auditReport(engine, principal, { sinceMs: Number(q.get('sinceMs') ?? 604800000) })), R('POST', `${SP}/audit/export`, ({ engine, principal, b }) => SC.auditExport(engine, principal, b), 200_000),
+    R('GET', `${SP}/retention`, ({ engine, principal }) => SC.retentionRun(engine, principal, { dryRun: true })), R('POST', `${SP}/retention/run`, ({ engine, principal, b }) => SC.retentionRun(engine, principal, { dryRun: b.dryRun !== false })), R('POST', `${SP}/retention/${K}`, ({ engine, principal, m, b }) => SC.putRetention(engine, principal, m[1], b)),
+    R('GET', `${SP}/privacy/ropa`, ({ engine, principal }) => SC.ropa(engine, principal)), R('POST', `${SP}/privacy/activities/${K}`, ({ engine, principal, m, b }) => SC.putActivity(engine, principal, m[1], b)),
+    R('GET', `${SP}/privacy/requests`, ({ engine, principal }) => SC.dsrs(engine, principal)), R('POST', `${SP}/privacy/requests/${K}`, ({ engine, principal, m, b }) => SC.openDsr(engine, principal, m[1], b)), R('POST', `${SP}/privacy/requests/${K}/fulfil`, ({ engine, principal, m, b }) => SC.fulfilDsr(engine, principal, m[1], b)),
   ];
 }

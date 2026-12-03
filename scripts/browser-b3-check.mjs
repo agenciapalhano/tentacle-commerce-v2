@@ -78,6 +78,19 @@ try {
     await go(p, '/tdc/integracoes/api-gateway'); ok(L('gateway-mostra-uso-por-api'), (await p.locator('#view').innerText()).includes('api-um') || /Nenhuma API/.test(await p.locator('#view').innerText()));
     await go(p, '/tdc/integracoes/marketplace-privado'); ok(L('marketplace-privado-sem-itens-por-padrao'), /Nenhum item publicado/.test(await p.locator('#view').innerText()));
     await shot(p, `${label}-8-integration-center.png`); ok(L('int-sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
+    // ---- Infraestrutura, Custodia e Seguranca (Bloco 3D)
+    await go(p, '/tdc/infra/infrastructure-center'); await p.locator('#view h1', { hasText: 'Infrastructure Center' }).waitFor(); const hl = await p.locator('#inf-health').innerText(); ok(L('infra-saude-real-do-banco-e-disco'), /Banco de dados/.test(hl) && /Espaço livre/.test(hl));
+    await tab(p, 'met'); await p.click('#met-sample'); await p.waitForTimeout(600); ok(L('infra-amostra-coletada-vira-ponto'), (await p.locator('#met-tbl tbody tr').count()) >= 1);
+    await go(p, '/tdc/infra/data-center'); await p.locator('#dat-tbl').waitFor(); ok(L('datacenter-lista-tabelas-sem-vazar-linhas-de-sistema'), /por organização/.test(await p.locator('#dat-tbl').innerText()) && /sistema/.test(await p.locator('#dat-tbl').innerText()));
+    await go(p, '/tdc/infra/storage-center'); await tab(p, 'env'); await p.fill('#sf-key', 'nota-um'); await p.fill('#sf-name', 'nota.txt'); await p.fill('#sf-text', 'conteúdo de teste'); await sub('sf'); await tab(p, 'arq'); await p.locator('#sto-tbl').waitFor({ timeout: 8000 }); ok(L('storage-arquivo-enviado-com-sha256'), /nota\.txt/.test(await p.locator('#sto-tbl').innerText()) && /[a-f0-9]{16}/.test(await p.locator('#sto-tbl').innerText()));
+    await go(p, '/tdc/custodia/drive-manager'); await p.click('#dr-import'); await p.locator('#dr-tbl').waitFor({ timeout: 8000 }); ok(L('drive-manager-importa-manifestos-do-repositorio'), /pacote registrado|tdc-/.test(await p.locator('#dr-tbl').innerText()));
+    await go(p, '/tdc/custodia/document-center'); await p.fill('#dc-key', 'manual-um'); await p.fill('#dc-title', 'Manual'); await p.fill('#dc-body', 'Valide o SHA-256 do pacote antes de publicar.'); await sub('dc');
+    await go(p, '/tdc/custodia/recall-ai'); await p.fill('#rq-q', 'validar SHA-256'); await sub('rq'); await p.locator('#rc-tbl').waitFor({ timeout: 8000 }); ok(L('recall-cita-fonte-e-versao'), /documento: manual-um/.test(await p.locator('#rc-tbl').innerText()));
+    await go(p, '/tdc/organizacao/security-center'); await p.locator('#sec-posture').waitFor(); const po = await p.locator('#sec-posture').innerText(); ok(L('seguranca-postura-com-desconhecido-explicito'), /desconhecido/.test(po) && /Backup nos últimos 7 dias/.test(po));
+    await go(p, '/tdc/organizacao/privacy-e-compliance'); await p.locator('#view h1', { hasText: 'Privacy' }).waitFor(); ok(L('privacidade-inventario-vazio-honesto'), /Nenhuma atividade registrada/.test(await p.locator('#view').innerText()));
+    await go(p, '/tdc/organizacao/audit-engine'); await p.locator('#au-tbl').waitFor({ timeout: 8000 }); ok(L('auditoria-relatorio-lista-acoes'), (await p.locator('#au-tbl tbody tr').count()) >= 1);
+    await go(p, '/tdc/organizacao/security-core'); await p.locator('#sp-mat').waitFor({ timeout: 8000 }); ok(L('matriz-de-acesso-real'), /int\.admin/.test(await p.locator('#sp-mat').innerText()));
+    await shot(p, `${label}-9-seguranca-custodia-infra.png`); ok(L('ops-sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
     await p.context().close();
   }
 } finally { await browser.close(); await a.close(); }

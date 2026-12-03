@@ -56,20 +56,20 @@ try {
 
   // central, capacidade, filtro persistente e voltar contextual
   await d.locator('.menu .mi.sub', { hasText: 'Voltar ao Painel Geral' }).click(); await d.waitForURL('**/tdc/painel');
-  await d.locator('.menu .mi.sub', { hasText: 'Custódia e conhecimento' }).first().click(); await d.locator('#view h1', { hasText: 'Custódia' }).waitFor();
+  await d.locator('.menu .mi.sub', { hasText: 'Infraestrutura' }).first().click(); await d.locator('#view h1', { hasText: 'Infraestrutura' }).waitFor();
   await shot(d, 'nav-4-central-custodia.png');
-  await d.locator('.card', { hasText: 'Drive Manager' }).click(); await d.locator('#view h1', { hasText: 'Drive Manager' }).waitFor();
+  await d.locator('.card', { hasText: 'Cloud Terminal Engine' }).click(); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
   const estados = await d.locator('.states .gauge').count(); const sepText = await d.locator('.states').innerText();
   ok('nav-capacidade-separa-implementacao-interface-teste-homologacao', estados === 4 && /Homologação operacional/.test(sepText) && /Não homologada/.test(sepText), '4 dimensões separadas; nenhuma capacidade aparece homologada');
-  const firstEntry = (await d.locator('.nav-entry').first().innerText()).split(/\s+/).find((w) => w.length > 4) ?? 'Drive'; await d.fill('#cap-filter', firstEntry); await d.waitForTimeout(150);
+  const firstEntry = (await d.locator('.nav-entry').first().innerText()).split(/\s+/).find((w) => w.length > 4) ?? 'Cloud'; await d.fill('#cap-filter', firstEntry); await d.waitForTimeout(150);
   const filtered = await d.locator('.nav-entry').count();
   await d.locator('.menu .mi.sub', { hasText: 'Painel Geral' }).first().click(); await d.waitForURL('**/tdc/painel');
-  await d.goBack(); await d.locator('#view h1', { hasText: 'Drive Manager' }).waitFor();
+  await d.goBack(); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
   ok('nav-filtro-preservado-ao-voltar', (await d.inputValue('#cap-filter')) === firstEntry && (await d.locator('.nav-entry').count()) === filtered && filtered >= 1, `filtro restaurado (${filtered} entrada)`);
   await shot(d, 'nav-5-capacidade-version-center.png');
 
   // abrir destino especificado e Voltar contextual
-  await d.locator('.menu .mi.sub', { hasText: 'Organização e segurança' }).first().click(); await d.locator('.card', { hasText: 'Identity Core' }).click(); await d.locator('#view h1', { hasText: 'Identity Core' }).waitFor();
+  await d.locator('.menu .mi.sub', { hasText: 'Organização e segurança' }).first().click(); await d.locator('.card', { hasText: 'Event Engine' }).click(); await d.locator('#view h1', { hasText: 'Event Engine' }).waitFor();
   const origem = url(d); const abrir = d.locator('.nav-entry .btn.primary').first();
   if (await abrir.count()) { await abrir.click(); await d.waitForFunction((o) => location.pathname !== o, origem); const destino = url(d); await d.click('#nav-back'); await d.waitForFunction((o) => location.pathname === o, origem); ok('nav-abrir-destino-e-voltar-contextual', destino !== origem && url(d) === origem, `${origem} → ${destino} → voltar`); }
   else ok('nav-abrir-destino-e-voltar-contextual', false, `nenhum destino navegável em ${url(d)}: ${await d.locator('.nav-entry').count()} entradas`);

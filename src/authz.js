@@ -4,7 +4,7 @@
 // FRONTEIRA: no TDC oficial, Identity Core/Security Core substituem este modulo.
 // Os principals do piloto sao sinteticos e criados em memoria.
 
-const ACTION_ROLES = Object.freeze({
+export const ACTION_ROLES = Object.freeze({
   'session.create': ['owner', 'member'],
   'session.read': ['owner', 'member', 'viewer', 'approver'],
   'engine.run': ['owner', 'member'],
