@@ -278,5 +278,18 @@
   "src_chars": 4531,
   "doc_chars": 4634,
   "drive_id": "1ndLQxNQkx9cC295Bay0jGLcm6ZmFVrVFD3e_qim5Qzo"
+ },
+ "_extras_relidos": {
+  "PROCESSO": "15sOyVJUO5XTQzPkmDCzT-yqG4zNcMdSsiWVf2xX0A0o",
+  "EVIDENCIAS": "17TkoG2iSPmv7iFEjXvWYwZ3po0l-__9myK7c7nEjwhU",
+  "MATRIZ_TRC_planilha": "1sJEDTWrY4DBE0ggYORWUotolUo5eMeIn3pJ2Hl5O0yI",
+  "INDICE": "1fFrHVNJSHJDzVGwIeC2CV3nhnPJzy9ZhUWHGnM86Gwc",
+  "RELATORIO": "1lHc_UBw9Z869q4eXOY9VMxQy6vgNkSJM7FcijG12vbA",
+  "zip_codigo": {
+   "id": "1_MLRLrugOJE1qCSl4vlc0QOIkLILv4D7",
+   "sha256": "adb63071851638095efdbb72f4fb578b83ef774537ba8ebee4ce16e5b1f45e4e",
+   "verificado": "baixa+hash"
+  },
+  "zip_evidencias": "NAO GRAVADO: 8,3 MB excede limite de 10 MB do conector"
  }
 }
