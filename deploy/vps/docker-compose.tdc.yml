@@ -1,12 +1,9 @@
-# TDC — implantação PRIVADA na VPS existente (Docker + Traefik já instalados; Ollama já existente).
-# Projeto Compose novo e isolado: tdc-private. NÃO altera Traefik, Ollama nem tentacle-agent.
-# Código: tarball do commit fixado no GitHub (repositório privado) com token SOMENTE-LEITURA informado pelo dono
-# no ambiente do projeto (hPanel > Docker Manager), nunca no chat nem neste arquivo.
-# Acesso padrão: loopback do host (127.0.0.1:8787) via túnel SSH. Traefik só liga se TDC_TRAEFIK=true com TDC_HOST e TDC_ALLOW_CIDR.
+# TDC - implantacao PRIVADA (projeto tdc-private). Codigo entregue por upload unico, autenticado e verificado (SHA-256 + manifesto);
+# sem download, sem token, sem URL publica. O loader encerra sozinho apos receber o pacote correto (ou expira).
 name: tdc-private
 
 x-common: &common
-  image: node:22.12-bookworm            # inclui git, curl e tar; sem dependências npm
+  image: node:22-bookworm
   restart: unless-stopped
   user: "1000:1000"
   read_only: true
@@ -20,54 +17,102 @@ x-common: &common
     TDC_BIND: "0.0.0.0"
     TDC_HTTPS: ${TDC_HTTPS:-0}
     TDC_ALLOWED_ORIGINS: ${TDC_ORIGIN:-http://127.0.0.1:8787}
-    OLLAMA_URL: http://ollama:11434      # Ollama EXISTENTE (projeto tentacle-agent); nenhuma segunda instância
+    OLLAMA_URL: http://ollama:11434
     NODE_ENV: production
     NODE_OPTIONS: --disable-warning=ExperimentalWarning
     TDC_BUILD_ID: ${TDC_COMMIT:?TDC_COMMIT ausente}
   volumes: [ "tdc-app:/app:ro", "tdc-data:/data" ]
-  entrypoint: [ "/bin/sh", "/app/entry.sh" ]
-  depends_on: { fetch: { condition: service_completed_successfully } }
+  entrypoint: [ "/bin/sh", "-c", "until [ -f /app/.commit ]; do sleep 3; done; exec /bin/sh /app/entry.sh \"$$@\"", "--" ]
 
 services:
-  fetch:
-    image: node:22.12-bookworm
+  loader:
+    image: node:22-bookworm
     restart: "no"
-    user: "0:0"                          # só este passo único: grava no volume novo (root) e entrega /data ao usuário 1000
+    user: "0:0"
     read_only: true
-    tmpfs: [ /tmp ]
+    tmpfs: [ "/tmp:size=256m" ]
     cap_drop: [ ALL ]
     cap_add: [ CHOWN ]
     security_opt: [ "no-new-privileges:true" ]
     environment:
-      GH_READ_TOKEN: ${GH_READ_TOKEN:-}
+      RECV_SECRET: ${RECV_SECRET:-}
+      TDC_PKG_SHA256: ${TDC_PKG_SHA256:-}
       TDC_COMMIT: ${TDC_COMMIT:?TDC_COMMIT ausente}
+      LOADER_TLS: "0"
+      LOADER_PATH: ${LOADER_PREFIX:-/_tdc/unset}/upload
     volumes: [ "tdc-app:/app", "tdc-data:/data" ]
-    entrypoint: [ "/bin/sh", "-c" ]
+    networks: [ proxy ]
+    mem_limit: 512m
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=tdc-private_proxy
+      - traefik.http.routers.tdc-loader.rule=Host(`${LOADER_HOST:-tdc.invalid}`) && PathPrefix(`${LOADER_PREFIX:-/_tdc/unset}`)
+      - traefik.http.routers.tdc-loader.entrypoints=websecure
+      - traefik.http.routers.tdc-loader.tls.certresolver=letsencrypt
+      - traefik.http.services.tdc-loader.loadbalancer.server.port=8799
     command:
+      - node
+      - -e
       - |
-        set -e
-        [ -n "$$GH_READ_TOKEN" ] || { echo "GH_READ_TOKEN ausente: defina no hPanel (somente leitura) e reinicie o projeto"; exit 1; }
-        chown 1000:1000 /data
-        code=$$(curl -sSL -o /tmp/src.tgz -w '%{http_code}' -H "Authorization: Bearer $$GH_READ_TOKEN" -H "Accept: application/vnd.github+json" \
-          "https://api.github.com/repos/agenciapalhano/tentacle-digital/tarball/$$TDC_COMMIT")
-        unset GH_READ_TOKEN
-        [ "$$code" = "200" ] || { echo "download falhou: HTTP $$code (401=token invalido; 403/404=token sem acesso de leitura ao repositorio agenciapalhano/tentacle-digital)"; exit 1; }
-        mkdir -p /tmp/x && tar -xzf /tmp/src.tgz -C /tmp/x
-        top=$$(ls /tmp/x); case "$$top" in *"$$(echo $$TDC_COMMIT | cut -c1-7)"*) ;; *) echo "commit divergente"; exit 1;; esac
-        cp -R /tmp/x/$$top/package.json /tmp/x/$$top/package-lock.json /tmp/x/$$top/src /tmp/x/$$top/scripts /tmp/x/$$top/fixtures /tmp/x/$$top/config /app/
-        cp /tmp/x/$$top/deploy/vps/entry.sh /app/entry.sh
-        node -e "const p=require('/app/package.json'); if(Object.keys(p.dependencies||{}).length) process.exit(1)"
-        echo "codigo extraido: $$top"
+        'use strict';
+        const https = require('https'), fs = require('fs'), crypto = require('crypto'), cp = require('child_process');
+        const APP = process.env.APP_DIR || '/app', DATA = process.env.DATA_DIR || '/data', TMP = process.env.TMP_DIR || '/tmp';
+        const PORT = Number(process.env.LOADER_PORT || 8799), TTL_MIN = Number(process.env.LOADER_TTL_MIN || 40);
+        const SEC = process.env.RECV_SECRET || '', WANT = (process.env.TDC_PKG_SHA256 || '').toLowerCase(), COMMIT = process.env.TDC_COMMIT || '';
+        const MARK = APP + '/.commit', UPATH = process.env.LOADER_PATH || '/upload', TLS = process.env.LOADER_TLS !== '0';
+        if (typeof process.getuid === 'function' && process.getuid() === 0) { try { fs.chownSync(DATA, 1000, 1000); } catch (e) { console.log('chown ' + DATA + ': ' + e.message); } }
+        if (fs.existsSync(MARK) && fs.readFileSync(MARK, 'utf8').trim() === COMMIT) { console.log('codigo ja carregado: ' + COMMIT + ' (sem novo envio)'); process.exit(0); }
+        if (SEC.length < 32 || WANT.length !== 64 || /[^0-9a-f]/.test(WANT) || !COMMIT) { console.log('configuracao ausente (RECV_SECRET/TDC_PKG_SHA256/TDC_COMMIT)'); process.exit(1); }
+        let key, cert, pin = 'n/a';
+        if (TLS) {
+          cp.execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', TMP + '/k.pem', '-out', TMP + '/c.pem', '-days', '2', '-subj', '/CN=tdc-loader'], { stdio: 'ignore' });
+          key = fs.readFileSync(TMP + '/k.pem'); cert = fs.readFileSync(TMP + '/c.pem');
+          pin = crypto.createHash('sha256').update(new crypto.X509Certificate(cert).publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
+        }
+        const secH = crypto.createHash('sha256').update(SEC).digest();
+        let attempts = 0;
+        const handler = (req, res) => {
+          const reply = (c, o) => { res.writeHead(c, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+          const auth = String(req.headers.authorization || '');
+          const given = crypto.createHash('sha256').update(auth.startsWith('Bearer ') ? auth.slice(7) : '').digest();
+          if (!crypto.timingSafeEqual(given, secH)) { req.resume(); return reply(401, { erro: 'nao autorizado' }); }
+          if (req.method !== 'PUT' || req.url !== UPATH) { req.resume(); return reply(404, { erro: 'rota' }); }
+          const len = Number(req.headers['content-length'] || 0);
+          if (!len || len > 128 * 1024 * 1024) { req.resume(); return reply(413, { erro: 'tamanho' }); }
+          if (++attempts > 5) { req.resume(); reply(429, { erro: 'tentativas esgotadas' }); return setTimeout(() => process.exit(1), 200); }
+          const out = fs.createWriteStream(TMP + '/pkg.tgz'), h = crypto.createHash('sha256'); let n = 0;
+          req.on('data', (c) => { n += c.length; h.update(c); }); req.pipe(out);
+          out.on('finish', () => {
+            const got = h.digest('hex');
+            if (got !== WANT) return reply(422, { erro: 'sha256 divergente', recebido: got });
+            try {
+              const list = cp.execFileSync('tar', ['-tzf', TMP + '/pkg.tgz'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
+              if (list.some((p) => p.startsWith('/') || p.split('/').includes('..'))) throw new Error('caminho inseguro no pacote');
+              cp.execFileSync('tar', ['-xzf', TMP + '/pkg.tgz', '-C', APP, '--no-same-owner']);
+              cp.execFileSync('sha256sum', ['-c', '--quiet', 'MANIFEST-VPS.sha256'], { cwd: APP });
+              const pj = JSON.parse(fs.readFileSync(APP + '/package.json', 'utf8'));
+              if (Object.keys(pj.dependencies || {}).length) throw new Error('dependencias npm presentes');
+              fs.writeFileSync(MARK, COMMIT + '\n');
+              reply(200, { ok: true, sha256: got, bytes: n, arquivos: list.length });
+              console.log('PACOTE_RECEBIDO_E_VERIFICADO sha256=' + got + ' bytes=' + n + ' entradas=' + list.length);
+              setTimeout(() => process.exit(0), 300);
+            } catch (e) { reply(500, { erro: String(e.message).slice(0, 200) }); }
+          });
+        };
+        const srv = TLS ? https.createServer({ key, cert }, handler) : require('http').createServer(handler);
+        srv.listen(PORT, '0.0.0.0', () => console.log('LOADER_PRONTO tls=' + TLS + ' pin=' + pin + ' porta=' + PORT + ' validade_min=' + TTL_MIN));
+        setTimeout(() => { console.log('loader expirou sem pacote'); process.exit(1); }, TTL_MIN * 60 * 1000);
   web:
     <<: *common
     command: ["node", "src/cli.js", "serve", "--no-inline-worker", "--port", "8787"]
-    ports: [ "127.0.0.1:8787:8787" ]     # só loopback do host
+    ports: [ "127.0.0.1:8787:8787" ]
     networks: [ proxy, agentnet ]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 3s
       retries: 3
+      start_period: 60s
     mem_limit: 768m
     cpus: 1.0
     pids_limit: 256
@@ -99,5 +144,5 @@ volumes:
   tdc-app: {}
   tdc-data: {}
 networks:
-  proxy: {}                              # rede própria do TDC (Traefik em host-mode alcança o IP do contêiner)
-  agentnet: { external: true, name: tentacle-agent_agentnet }   # SOMENTE para alcançar o Ollama existente
+  proxy: {}
+  agentnet: { external: true, name: tentacle-agent_agentnet }
