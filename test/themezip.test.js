@@ -62,8 +62,7 @@ test('[AI-01] /api/ai/status: sem chave => indisponivel, sem vazar segredo, sem 
   const saved = process.env.OPENROUTER_API_KEY; delete process.env.OPENROUTER_API_KEY;
   const a = await bootApi();
   try {
-    const m = await a.login('member-a'); const r = await a.call('GET', '/api/ai/status', { token: m });
-    if (r.status === 403) return; // papel sem credential.read
+    const m = await a.login('owner-a'); const r = await a.call('GET', '/api/ai/status', { token: m });
     assert.equal(r.status, 200); assert.equal(r.json.available, false); assert.equal(r.json.paidFallback, false); assert.equal(r.json.surfaces.manualEditing, 'sempre disponivel'); assert.doesNotMatch(JSON.stringify(r.json), /sk-/);
   } finally { if (saved) process.env.OPENROUTER_API_KEY = saved; await a.close?.(); }
 });
