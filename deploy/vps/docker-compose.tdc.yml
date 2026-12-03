@@ -126,19 +126,25 @@ services:
     pids_limit: 128
   homolog:
     <<: *common
-    image: tdc-homolog:media-1
-    build:
-      context: .
-      dockerfile_inline: |
-        FROM node:22-bookworm
-        RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg poppler-utils python3 libreoffice-core libreoffice-writer libreoffice-impress libreoffice-draw fonts-dejavu-core fonts-liberation && rm -rf /var/lib/apt/lists/*
+    user: "0:0"
+    read_only: false
+    cap_drop: [ ALL ]
+    cap_add: [ CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETUID, SETGID, KILL ]
     restart: "no"
     working_dir: /tmp
     tmpfs: [ "/tmp:size=2g" ]
     security_opt: [ "no-new-privileges:true", "seccomp:./seccomp-tdc.json" ]
     volumes: [ "tdc-app:/app:ro" ]
     environment: { HOME: /tmp, OLLAMA_URL: "http://ollama:11434", HOM_WEB: "http://web:8787", NODE_OPTIONS: --disable-warning=ExperimentalWarning }
-    entrypoint: [ "/bin/sh", "-c", "until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done; exec node /app/scripts/homolog-live.mjs" ]
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done
+        export DEBIAN_FRONTEND=noninteractive
+        apt-get update -qq >/tmp/apt.log 2>&1 && apt-get install -y -qq --no-install-recommends -o APT::Sandbox::User=root ffmpeg poppler-utils python3 libreoffice-core libreoffice-writer libreoffice-impress libreoffice-draw fonts-dejavu-core fonts-liberation >>/tmp/apt.log 2>&1
+        echo "HOM|instalacao.dependencias|INFO|apt rc=$$? ffmpeg=$$(command -v ffmpeg) soffice=$$(command -v soffice) pdftotext=$$(command -v pdftotext)"
+        exec setpriv --reuid=1000 --regid=1000 --clear-groups --inh-caps=-all --bounding-set=-all node /app/scripts/homolog-live.mjs
     networks: [ proxy, agentnet ]
     mem_limit: 3g
     cpus: 2
