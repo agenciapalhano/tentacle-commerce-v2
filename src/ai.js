@@ -6,6 +6,7 @@
 //   e propostas de alteracao NAO sao aplicadas: voltam validadas para o usuario confirmar pelo commit normal do workspace.
 // Estado honesto: sem chave => needs_credential; com chave e sem chamada real bem-sucedida => configured_unproven; so apos sucesso real => proven.
 import { OpenRouterProvider } from './providers/openrouter.js';
+import * as AIR from './airouter.js';
 import { ProviderError, BudgetBlocked, estimateTokens } from './provider.js';
 import { useCredential, listCredentials } from './vault.js';
 import { newId, nowIso } from './db.js';
@@ -56,12 +57,19 @@ export async function setRoute(engine, principal, { task, model }) {
 // Chamada central: toda IA do TDC passa por aqui (orcamento, registro, erros publicos curtos).
 export async function complete(engine, principal, { task = 'chat', system, user, agentId = null }) {
   engine._assert(principal, 'ai.use', { orgId: principal.orgId }); if (!AI_TASKS.includes(task)) throw bad('BAD_REQUEST', 'tarefa de IA');
-  const prov = providerFor(engine, principal); if (prov.kind === 'real' && prov.costClass !== 'zero') throw bad('BUDGET_BLOCKED', 'provedor não é de custo zero');
+  const chain = engine.aiProvider ? [engine.aiProvider] : await AIR.candidates(engine, principal, task, { openrouter: () => providerFor(engine, principal) });
+  if (!chain.length) throw bad('AI_UNAVAILABLE', 'nenhum provedor de custo zero disponível: Ollama local sem modelo/alcance e sem chave OpenRouter (Credential Engine: openrouter.key). A edição manual segue funcionando', { reason: 'NO_ZERO_COST_PROVIDER' });
   const est = estimateTokens(system) + estimateTokens(user); if (est > AI_LIMITS.prompt) throw bad('LIMIT_EXCEEDED', 'contexto grande demais: reduza os arquivos anexados');
   const ceiling = engine.aiDailyTokens ?? AI_LIMITS.dailyTokens; if (usedToday(engine, principal.orgId) + est > ceiling) throw bad('BUDGET_BLOCKED', 'teto diário de tokens da organização atingido');
-  const id = newId('aic'); const log = (ok, extra) => engine.db.prepare('INSERT INTO ai_calls(id,org_id,task,provider,provider_kind,model,ok,tokens_in,tokens_out,error_code,agent_id,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, task, prov.name, prov.kind, extra.model ?? null, ok ? 1 : 0, extra.in ?? est, extra.out ?? 0, extra.error ?? null, agentId, principal.id, nowIso());
-  try { const r = await prov.complete({ role: task, system, user, attempt: 1, meta: { orgId: principal.orgId } }); log(true, { model: r.model, in: r.usage?.in, out: r.usage?.out }); return { text: String(r.text).slice(0, AI_LIMITS.answer * 2), model: r.model ?? prov.modelVersion, provider: prov.name, providerKind: prov.kind, tokens: (r.usage?.in ?? 0) + (r.usage?.out ?? 0) }; }
-  catch (e) { const code = e instanceof BudgetBlocked ? 'BUDGET_BLOCKED' : e instanceof ProviderError ? e.code : 'PROVIDER_NETWORK'; log(false, { error: code }); throw bad(code === 'PROVIDER_AUTH' ? 'PROVIDER_AUTH' : code === 'BUDGET_BLOCKED' ? 'BUDGET_BLOCKED' : 'PROVIDER_UNAVAILABLE', code === 'BUDGET_BLOCKED' ? `bloqueado por política de custo (${e.reason ?? ''})` : `falha do provedor de IA (${code})`, { reason: code }); }
+  let last = null;
+  for (const prov of chain) { // failover SOMENTE entre provedores de custo zero; custo/autorizacao nunca faz failover
+    if (prov.kind === 'real' && prov.costClass !== 'zero') throw bad('BUDGET_BLOCKED', 'provedor não é de custo zero');
+    const id = newId('aic'); const log = (ok, extra) => engine.db.prepare('INSERT INTO ai_calls(id,org_id,task,provider,provider_kind,model,ok,tokens_in,tokens_out,error_code,agent_id,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, task, prov.name, prov.kind, extra.model ?? null, ok ? 1 : 0, extra.in ?? est, extra.out ?? 0, extra.error ?? null, agentId, principal.id, nowIso());
+    try { const r = await prov.complete({ role: task, system, user, attempt: 1, meta: { orgId: principal.orgId } }); log(true, { model: r.model, in: r.usage?.in, out: r.usage?.out }); return { text: String(r.text).slice(0, AI_LIMITS.answer * 2), model: r.model ?? prov.modelVersion, provider: prov.name, providerKind: prov.kind, tokens: (r.usage?.in ?? 0) + (r.usage?.out ?? 0), failedOver: Boolean(last) }; }
+    catch (e) { const code = e instanceof BudgetBlocked ? 'BUDGET_BLOCKED' : e instanceof ProviderError ? e.code : 'PROVIDER_NETWORK'; log(false, { error: code }); last = { e, code };
+      if (code === 'BUDGET_BLOCKED' || code === 'ABORTED') break; }
+  }
+  const { e, code } = last; throw bad(code === 'PROVIDER_AUTH' ? 'PROVIDER_AUTH' : code === 'BUDGET_BLOCKED' ? 'BUDGET_BLOCKED' : 'PROVIDER_UNAVAILABLE', code === 'BUDGET_BLOCKED' ? `bloqueado por política de custo (${e.reason ?? ''})` : `falha do provedor de IA (${code})`, { reason: code });
 }
 export async function connectionTest(engine, principal) { engine._assert(principal, 'ai.admin', { orgId: principal.orgId }); const r = await complete(engine, principal, { task: 'chat', system: GUARD, user: 'Responda apenas: ok' }); return { ok: true, model: r.model, providerKind: r.providerKind, state: aiStatus(engine, principal).state }; }
 

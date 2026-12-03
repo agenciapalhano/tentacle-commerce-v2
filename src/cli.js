@@ -28,6 +28,7 @@ import { registerOrg } from './center.js';
 import { useCredential } from './vault.js';
 import { reconcileRuntimes } from './runtime.js';
 import { reconcileCloudTerm } from './cloudterm.js';
+import { reconcileMissions } from './missions.js';
 import { createEnvProxy } from './envs4.js';
 const vaultRef = { engine: null }; // preenchido depois que o Engine existe (a chave do cofre so e lida na hora da chamada)
 
@@ -159,7 +160,7 @@ async function main() {
     const port = Number(opt('--port', '8787'));
     const origins = (process.env.TDC_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean);
     reconcileRuntimes(engine); // apps de uma execucao anterior nao ficam marcados como rodando
-    reconcileCloudTerm(engine); // comandos de terminal em andamento viram "interrompido"
+    reconcileCloudTerm(engine); reconcileMissions(engine); // comandos de terminal em andamento viram "interrompido"
     if (process.env.TDC_ENV_BASE_DOMAIN) { engine.envBaseDomain = process.env.TDC_ENV_BASE_DOMAIN; createEnvProxy(engine, { base: process.env.TDC_ENV_BASE_DOMAIN }).listen(Number(process.env.TDC_ENV_PROXY_PORT ?? 8788), '127.0.0.1'); }
     const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1', background: !flag('--no-inline-worker') });
     server.listen(port, '127.0.0.1', () => {

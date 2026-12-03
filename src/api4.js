@@ -10,6 +10,8 @@ import * as S3 from './studios3.js';
 import * as CT from './cloudterm.js';
 import * as E4 from './envs4.js';
 import * as SS from './sitestudio.js';
+import * as AIR from './airouter.js';
+import * as MI from './missions.js';
 
 const AR = '/api/architecture';
 export const routes4 = (R) => [
@@ -166,6 +168,11 @@ function routesB4(R) {
     // ---- Ambientes independentes (07-05/06/07) ----
     R('GET', `${B4}/envs/profiles`, L((e, p) => E4.profiles(e, p))), R('POST', `${B4}/envs/profiles/${EN}`, L((e, p, m, b) => E4.putProfile(e, p, m[1], b))), R('GET', `${B4}/envs/profiles/${EN}/history`, L((e, p, m) => E4.profileHistory(e, p, m[1]))),
     R('GET', `${B4}/envs/independence`, L((e, p, m, b, q) => E4.independence(e, p, q.get('projectId')))), R('POST', `${B4}/envs/${EN}/probe`, L((e, p, m, b) => E4.probeIsolation(e, p, b.projectId, m[1]))), R('GET', `${B4}/envs/${EN}/url`, L((e, p, m, b, q) => E4.urlFor(e, p, q.get('projectId'), m[1]))),
+    // ---- Roteador de IA (Ollama local + OpenRouter gratuito) e Missões de agentes ----
+    R('GET', `${B4}/ai/router`, L(async (e, p) => AIR.status(e, p))), R('POST', `${B4}/ai/router/config`, L((e, p, m, b) => AIR.putConfig(e, p, b))),
+    R('GET', `${B4}/missions`, L((e, p) => MI.missions(e, p))), R('GET', `${B4}/missions/${K}`, L((e, p, m) => MI.mission(e, p, m[1]))), R('GET', `${B4}/missions/${K}/history`, L((e, p, m) => MI.missionHistory(e, p, m[1]))),
+    R('POST', `${B4}/missions/${K}`, L((e, p, m, b) => MI.putMission(e, p, m[1], b))), R('POST', `${B4}/missions/${K}/run`, L((e, p, m, b) => MI.run(e, p, m[1], { maxTurns: b.maxTurns }))), R('POST', `${B4}/missions/${K}/decide`, L((e, p, m, b) => MI.decide(e, p, m[1], b))),
+    R('POST', `${B4}/missions/${K}/state`, L((e, p, m, b) => MI.setState(e, p, m[1], b.to))), R('POST', `${B4}/missions/${K}/resume`, L((e, p, m) => MI.resume(e, p, m[1]))), R('GET', `${B4}/agent-memory`, L((e, p) => MI.memory(e, p))),
     // ---- Site Studio (09-01) ----
     R('GET', `${B4}/site/sections`, L((e, p) => SS.sections(e, p))), R('POST', `${B4}/site/sections/seed`, L((e, p) => SS.seedSections(e, p))), R('POST', `${B4}/site/sections/${K}`, L((e, p, m, b) => SS.putSection(e, p, m[1], b))),
     R('GET', `${B4}/site/sites`, L((e, p) => SS.sites(e, p))), R('GET', `${B4}/site/sites/${K}`, L((e, p, m) => SS.site(e, p, m[1]))), R('POST', `${B4}/site/sites/${K}`, L((e, p, m, b) => SS.putSite(e, p, m[1], b)), 1_000_000),
