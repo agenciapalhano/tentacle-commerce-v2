@@ -71,7 +71,7 @@ const R = [
   ['REC-01', 'Recuperacao de falhas (kill -9, retomada)', 'src/worker.js', 'worker', 'Node', 'REC-01', '17dbd2f', '-'],
 ];
 
-const run = spawnSync('node', ['--test', '--test-reporter=spec'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+const run = spawnSync('node', ['--disable-warning=ExperimentalWarning', '--test', '--test-reporter=spec', ...fs.readdirSync(path.join(root, 'test')).filter((f) => f.endsWith('.test.js')).map((f) => 'test/' + f)], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
 const lines = (run.stdout + run.stderr).split('\n').map((l) => l.trim());
 const results = lines.filter((l) => /^[✔✖]/.test(l)).map((l) => ({ ok: l.startsWith('✔'), name: l.slice(2).replace(/ \([\d.]+ms\)$/, '') }));
 const total = (lines.find((l) => /^ℹ tests/.test(l)) || '').replace('ℹ ', '');

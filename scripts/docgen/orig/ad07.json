@@ -1,0 +1,472 @@
+{
+"TDC-CAP-01-01": {
+"name": "Identity Core",
+"tech": "Auth.js ou Keycloak existente; OIDC/OAuth2, WebAuthn/MFA",
+"accept": "Login, revogação, sessão e isolamento"
+},
+"TDC-CAP-01-02": {
+"name": "Security Core",
+"tech": "RBAC/ABAC no backend, OPA candidato, Zod/AJV, Gitleaks",
+"accept": "Negar ação fora de escopo e auditar"
+},
+"TDC-CAP-01-03": {
+"name": "Privacy & Compliance",
+"tech": "PostgreSQL, política de retenção, inventário de dados e trilha LGPD",
+"accept": "Exportar dados autorizados e testar exclusão/retention"
+},
+"TDC-CAP-01-04": {
+"name": "Organization Registry",
+"tech": "PostgreSQL, constraints e RLS quando aplicável",
+"accept": "Duas organizações sem vazamento"
+},
+"TDC-CAP-01-05": {
+"name": "Project Registry",
+"tech": "PostgreSQL, IDs canônicos e estado versionado",
+"accept": "Projeto único vinculado a vários recursos"
+},
+"TDC-CAP-01-06": {
+"name": "Product Tree",
+"tech": "dnd-kit, árvore persistida e RBAC",
+"accept": "Reorganizar sem mover originais nem misturar titularidade"
+},
+"TDC-CAP-01-07": {
+"name": "Design System",
+"tech": "Nimbus como referência visual aprovada, tokens CSS, Storybook; revisar licença antes de incorporar",
+"accept": "Confrontar telas originais, dark/light e componentes"
+},
+"TDC-CAP-01-08": {
+"name": "Event Engine",
+"tech": "Outbox/inbox PostgreSQL; NATS JetStream ou RabbitMQ se necessários",
+"accept": "Replay, dedup e ordem por agregado"
+},
+"TDC-CAP-01-09": {
+"name": "Audit Engine",
+"tech": "Log append-only escopado, OpenTelemetry, redaction",
+"accept": "Rastrear ação sem revelar segredos"
+},
+"TDC-CAP-02-01": {
+"name": "AI Workspace",
+"tech": "AI Orchestrator, chat compartilhado, structured outputs, SSE",
+"accept": "Ferramenta autorizada e resposta contextual"
+},
+"TDC-CAP-02-02": {
+"name": "Code Workspace",
+"tech": "AD05: Monaco, LSP, DAP, Git, xterm.js, Cloud Terminal Engine",
+"accept": "Editar, depurar, executar, testar e preservar histórico"
+},
+"TDC-CAP-02-03": {
+"name": "Manual Development Studio",
+"tech": "Mesmo editor/runtime de Code Workspace com modo manual",
+"accept": "Salvar mudança manual sem acionar agente"
+},
+"TDC-CAP-02-04": {
+"name": "Project Factory",
+"tech": "Project Registry, catálogo de templates e manifests",
+"accept": "Criar projeto autorizado sem duplicar origem"
+},
+"TDC-CAP-02-05": {
+"name": "System Builder",
+"tech": "Schema de arquitetura, React Flow para diagramas, gerador revisável",
+"accept": "Criar plano e código real sem simular execução"
+},
+"TDC-CAP-02-06": {
+"name": "Panel Studio",
+"tech": "Puck/GrapesJS conforme tipo de painel; registry de componentes",
+"accept": "Editar e persistir painel, distinguir painel operacional/BI"
+},
+"TDC-CAP-02-07": {
+"name": "Module Studio",
+"tech": "Registry de módulos, JSON Schema, OpenAPI, SemVer",
+"accept": "Versionar módulo e testar consumidor"
+},
+"TDC-CAP-02-08": {
+"name": "Plugin Studio",
+"tech": "Manifesto, permissions, extension slots, assinatura e sandbox",
+"accept": "Instalar/revogar plugin autorizado em teste"
+},
+"TDC-CAP-02-09": {
+"name": "Chat Studio",
+"tech": "Motor único de conversa, SSE, histórico e scopes",
+"accept": "Trocar contexto sem cruzar chats"
+},
+"TDC-CAP-02-10": {
+"name": "API Studio",
+"tech": "OpenAPI, Swagger UI/Redoc, Spectral e mock Prism candidatos",
+"accept": "Validar contrato e teste real/mock rotulado"
+},
+"TDC-CAP-02-11": {
+"name": "Database Studio",
+"tech": "Drivers por dialeto, PostgreSQL, ERD, migration tool existente",
+"accept": "Schema read-only, migration revisada e rollback"
+},
+"TDC-CAP-02-12": {
+"name": "Automation Studio",
+"tech": "Motor de workflow existente; Temporal MIT se lacuna, n8n condicionado",
+"accept": "Executar automação autorizada idempotente"
+},
+"TDC-CAP-02-13": {
+"name": "Workflow Studio",
+"tech": "React Flow para edição de DAG, runtime durável compartilhado",
+"accept": "Validar ciclo, executar e retomar falha"
+},
+"TDC-CAP-03-01": {
+"name": "Agent Factory",
+"tech": "Registry de agentes, prompt master, JSON Schema e AI Orchestrator",
+"accept": "Agente com skill e permissões verificáveis"
+},
+"TDC-CAP-03-02": {
+"name": "Skill Center",
+"tech": "Skill manifests, Git, versionamento, testes e licença",
+"accept": "Instalar skill somente após inspeção"
+},
+"TDC-CAP-03-03": {
+"name": "Training Center",
+"tech": "Datasets autorizados, rubricas, avaliação offline e versões",
+"accept": "Reproduzir avaliação sem expor dados"
+},
+"TDC-CAP-03-04": {
+"name": "Team Assignment",
+"tech": "RBAC, matriz de competência e dependências",
+"accept": "Atribuir trabalho apenas após autorização"
+},
+"TDC-CAP-03-05": {
+"name": "Supervision Center",
+"tech": "Policy gates, work queue, revisão humana",
+"accept": "Bloquear autoaprovação crítica"
+},
+"TDC-CAP-03-06": {
+"name": "Evaluation Center",
+"tech": "Vitest/Pytest, eval datasets, rubricas e métricas",
+"accept": "Registrar resultado verificável"
+},
+"TDC-CAP-03-07": {
+"name": "Work Center",
+"tech": "Estado durável, outbox e Temporal candidato",
+"accept": "Retomar tarefas após falha sem duplicação"
+},
+"TDC-CAP-03-08": {
+"name": "AI Orchestrator",
+"tech": "Adaptadores OpenRouter, Ollama ou provedores autorizados; structured outputs, budget guard",
+"accept": "Roteamento, tokens, custos e bloqueio fallback pago"
+},
+"TDC-CAP-04-01": {
+"name": "Integration Center",
+"tech": "Catálogo transversal AD02, Credential Engine, UI única",
+"accept": "Configurar por contexto sem duplicar conexão"
+},
+"TDC-CAP-04-02": {
+"name": "Connector Builder",
+"tech": "OpenAPI, AJV, jose, OAuth PKCE, webhook fixtures",
+"accept": "Construir e testar adapter sem ativação"
+},
+"TDC-CAP-04-03": {
+"name": "API Center",
+"tech": "OpenAPI/AsyncAPI, SDKs e registry",
+"accept": "Versionar contrato e compatibilidade"
+},
+"TDC-CAP-04-04": {
+"name": "API Gateway",
+"tech": "Gateway existente; Caddy/Nginx/Kong OSS apenas se necessário",
+"accept": "Autenticação, rate limit, escopo e isolamento"
+},
+"TDC-CAP-04-05": {
+"name": "Credential Engine",
+"tech": "Secret refs, vault existente; OpenBao candidato",
+"accept": "Rotacionar e revogar sem segredo em logs"
+},
+"TDC-CAP-04-06": {
+"name": "MCP Gateway",
+"tech": "SDK oficial MCP, allowlist e scopes por ferramenta",
+"accept": "Negar ferramenta sem grant e validar saída"
+},
+"TDC-CAP-04-07": {
+"name": "Technology Center",
+"tech": "Inventário canônico, SPDX, SBOM Syft, OSV",
+"accept": "Identificar origem/licença sem instalar"
+},
+"TDC-CAP-04-08": {
+"name": "Biblioteca universal",
+"tech": "Object storage, hash, metadados e busca",
+"accept": "Reutilizar recurso autorizado sem duplicar"
+},
+"TDC-CAP-04-09": {
+"name": "Marketplace privado",
+"tech": "Registry versionado, permissões e licenças",
+"accept": "Distribuir pacote interno e revogar acesso"
+},
+"TDC-CAP-05-01": {
+"name": "Infrastructure Center",
+"tech": "Inventário de hosts, healthchecks e OpenTelemetry",
+"accept": "Detectar host indisponível sem declarar pronto"
+},
+"TDC-CAP-05-02": {
+"name": "Hosting Center",
+"tech": "Runtime existente, reverse proxy Caddy/Nginx",
+"accept": "Provisionamento privado com healthcheck"
+},
+"TDC-CAP-05-03": {
+"name": "Storage Center",
+"tech": "Filesystem controlado ou storage S3 compatível; hashes, quotas",
+"accept": "Upload, acesso, quota, restore"
+},
+"TDC-CAP-05-04": {
+"name": "Data Center",
+"tech": "PostgreSQL e catálogo de bancos existentes",
+"accept": "Escopo, migração e recuperação"
+},
+"TDC-CAP-05-05": {
+"name": "Terminal Center",
+"tech": "UI xterm.js e sessões Cloud Terminal Engine",
+"accept": "Executar comando autorizado e cancelar"
+},
+"TDC-CAP-05-06": {
+"name": "Cloud Terminal Engine",
+"tech": "PTY/SSH, job control, sandbox, quotas e auditoria",
+"accept": "Bloquear escape e preservar saída/exit code"
+},
+"TDC-CAP-05-07": {
+"name": "Domain Center",
+"tech": "DNS/TLS via API autorizada, ACME Caddy",
+"accept": "Verificar domínio sem alterar DNS não autorizado"
+},
+"TDC-CAP-05-08": {
+"name": "Mail Center",
+"tech": "Nodemailer/MJML, SMTP autorizado, SPF/DKIM/DMARC",
+"accept": "Render e fila sintética sem envio real"
+},
+"TDC-CAP-05-09": {
+"name": "Migration Center",
+"tech": "Importador único, csv-parse, manifests e rollback",
+"accept": "Dry run, erros por linha e dedup"
+},
+"TDC-CAP-05-10": {
+"name": "Backup & Recovery",
+"tech": "Restic ou pgBackRest conforme destino, criptografia e restore",
+"accept": "Restaurar em ambiente isolado"
+},
+"TDC-CAP-05-11": {
+"name": "Auto Deploy",
+"tech": "Release imutável, pipeline existente, healthcheck/rollback",
+"accept": "Promover versão apenas a ambiente autorizado"
+},
+"TDC-CAP-05-12": {
+"name": "AI FinOps",
+"tech": "Ledger de tokens/custos, limites, modelo/rota e alerts",
+"accept": "Bloquear chamada paga e evitar dupla contabilização"
+},
+"TDC-CAP-06-01": {
+"name": "Drive Manager",
+"tech": "Google Drive API autorizada, IDs e manifestos",
+"accept": "Gravação/releitura, evitar duplicar pastas"
+},
+"TDC-CAP-06-02": {
+"name": "Repository Center",
+"tech": "Git e APIs de repositório, branch protection",
+"accept": "Commit privado e verificação de ref"
+},
+"TDC-CAP-06-03": {
+"name": "Version Center",
+"tech": "SemVer, Git hashes e artifact registry",
+"accept": "Reverter versão sem apagar histórico"
+},
+"TDC-CAP-06-04": {
+"name": "Document Center",
+"tech": "Editor Tiptap/ProseMirror ou Docs connector, export controlado",
+"accept": "Documento versionado e acesso contextual"
+},
+"TDC-CAP-06-05": {
+"name": "Recall AI",
+"tech": "Motor próprio, pgvector ou Qdrant se comprovada lacuna, RAG com ACL",
+"accept": "Busca escopada, fonte e exclusão"
+},
+"TDC-CAP-06-06": {
+"name": "Prompt Center",
+"tech": "Registry de prompts, variáveis, versões e permissões",
+"accept": "Reutilizar prompt sem misturar tenants"
+},
+"TDC-CAP-06-07": {
+"name": "Intranet",
+"tech": "Navegação documental compacta, busca e links diretos",
+"accept": "Abrir documento autorizado sem cartões redundantes"
+},
+"TDC-CAP-07-01": {
+"name": "Painel central",
+"tech": "Project Registry e métricas por evento, UI aprovada",
+"accept": "Árvore, filtro e envio de projeto/módulo"
+},
+"TDC-CAP-07-02": {
+"name": "Painel executivo",
+"tech": "ECharts ou Recharts, dados auditáveis",
+"accept": "Indicador real e drilldown para fonte"
+},
+"TDC-CAP-07-03": {
+"name": "Architecture Center",
+"tech": "Mermaid/React Flow, registry de contratos e ADR",
+"accept": "Diagrama consistente com vínculos reais"
+},
+"TDC-CAP-07-04": {
+"name": "Security Center",
+"tech": "Gitleaks, OSV, Syft/Grype, OWASP ZAP autorizado",
+"accept": "Registrar achados, severidade e bloqueio"
+},
+"TDC-CAP-07-05": {
+"name": "Sandbox",
+"tech": "Isolamento e releases locais",
+"accept": "Executar sem afetar Staging/Testing"
+},
+"TDC-CAP-07-06": {
+"name": "Staging",
+"tech": "Release candidato, dados e permissões próprios",
+"accept": "Homologar versão específica e rollback"
+},
+"TDC-CAP-07-07": {
+"name": "Testing Center",
+"tech": "Playwright, Vitest, axe, Lighthouse e suites existentes",
+"accept": "Resultados reais e evidência de falha"
+},
+"TDC-CAP-07-08": {
+"name": "Publish Center",
+"tech": "Auto Deploy existente e política de aprovação",
+"accept": "Separar teste e público, impedir publicação indevida"
+},
+"TDC-CAP-08-01": {
+"name": "Design & Creative Factory",
+"tech": "AD06, projeto/asset registry e editor contextual",
+"accept": "Abrir trabalho e entregar versão aprovada"
+},
+"TDC-CAP-08-02": {
+"name": "Brand Studio",
+"tech": "Fabric/SVG, tokens, Brand Center",
+"accept": "Kit editável com direitos"
+},
+"TDC-CAP-08-03": {
+"name": "Graphic Studio",
+"tech": "Fabric ou Konva, Sharp; escolha única por canvas",
+"accept": "Camadas, reabertura e exportação"
+},
+"TDC-CAP-08-04": {
+"name": "UI/UX Studio",
+"tech": "Penpot candidato ou canvas nativo, tokens",
+"accept": "Protótipo navegável e handoff"
+},
+"TDC-CAP-08-05": {
+"name": "Image Studio",
+"tech": "Image Gateway, Sharp, ComfyUI condicionado",
+"accept": "Edição, direitos, falha sem cobrança"
+},
+"TDC-CAP-08-06": {
+"name": "Web Design",
+"tech": "GrapesJS Core, Puck se estruturado, CSS/WebGL",
+"accept": "Páginas responsivas e código editável"
+},
+"TDC-CAP-08-07": {
+"name": "Video Studio",
+"tech": "FFmpeg/ffprobe, timeline, whisper.cpp",
+"accept": "Corte, áudio sync, legenda e render"
+},
+"TDC-CAP-08-08": {
+"name": "Motion Studio",
+"tech": "Motion/Web Animations/FFmpeg, Remotion condicionado",
+"accept": "Keyframes e render reproduzível"
+},
+"TDC-CAP-08-09": {
+"name": "3D Studio",
+"tech": "Three.js viewport, Blender job externo",
+"accept": "Cena editável e render"
+},
+"TDC-CAP-08-10": {
+"name": "Audio Studio",
+"tech": "Web Audio, wavesurfer, FFmpeg",
+"accept": "Corte, mix e export"
+},
+"TDC-CAP-08-11": {
+"name": "Social Design",
+"tech": "Motor gráfico compartilhado, Brand Center",
+"accept": "Múltiplos formatos e entrega sem publicação"
+},
+"TDC-CAP-08-12": {
+"name": "Presentation Studio",
+"tech": "PptxGenJS, canvas/HTML, PDF",
+"accept": "Slides editáveis e export"
+},
+"TDC-CAP-08-13": {
+"name": "Campaign Studio",
+"tech": "Fluxo de briefing, revisão e pacote",
+"accept": "Aprovar peça isolada"
+},
+"TDC-CAP-08-14": {
+"name": "Template Studio",
+"tech": "Registry e schema por editor",
+"accept": "Instanciar sem alterar original"
+},
+"TDC-CAP-08-15": {
+"name": "Prototype Studio",
+"tech": "UI/UX/Web motor, React Flow quando fluxo",
+"accept": "Jornada clicável e versão"
+},
+"TDC-CAP-09-01": {
+"name": "Site Studio",
+"tech": "GrapesJS Core, Puck estruturado opcional, Pages e schema",
+"accept": "Site editável com preview e rollback"
+},
+"TDC-CAP-09-02": {
+"name": "Commerce Studio",
+"tech": "AD04 R02–R05; Puck, theme schema, Commerce/Pay/Envios",
+"accept": "Master/lojista, tema premium e isolamento"
+},
+"TDC-CAP-09-03": {
+"name": "Checkout Studio",
+"tech": "AD04, React Hook Form, motor comercial e PSP tokenizado",
+"accept": "Total servidor, duplicata e falha segura"
+},
+"TDC-CAP-09-04": {
+"name": "Theme Studio",
+"tech": "AD04, LiquidJS/Twig.js/AST, Theme Library",
+"accept": "Importar autorizado e reportar incompatibilidade"
+},
+"TDC-CAP-09-05": {
+"name": "Store Builder",
+"tech": "AD04, Visual Engine, catálogo e componentes",
+"accept": "Loja sintética completa e reabertura"
+},
+"TDC-CAP-09-06": {
+"name": "Commerce App Store",
+"tech": "AD04, app manifest, regra comercial, hooks autorizados",
+"accept": "15 apps históricos, revogação e rollback"
+},
+"TDC-CAP-10-01": {
+"name": "Marketing Factory",
+"tech": "Performark/Marketing Hub por contratos; workflow e registry",
+"accept": "Briefing até entrega, sem campanha real"
+},
+"TDC-CAP-10-02": {
+"name": "Brand Center",
+"tech": "Registro de marcas e tokens; editor Brand Studio",
+"accept": "Aplicar identidade sem duplicar marca"
+},
+"TDC-CAP-10-03": {
+"name": "Creative Studio",
+"tech": "Design Studio via entrega versionada",
+"accept": "Reutilizar ativos aprovados"
+},
+"TDC-CAP-10-04": {
+"name": "Analytics",
+"tech": "Matomo/Umami, ECharts, GA4 autorizado",
+"accept": "Conciliar indicadores, consentimento"
+},
+"TDC-CAP-10-05": {
+"name": "SEO e conteúdo",
+"tech": "Tiptap, sitemap/schema, Lighthouse, Search Console autorizado",
+"accept": "Auditar SEO e revisão humana"
+},
+"TDC-CAP-10-06": {
+"name": "CRM e relacionamento",
+"tech": "Motor existente, Chatwoot/Mautic candidatos, consentimento",
+"accept": "Segmentação, opt-out e isolamento"
+},
+"TDC-CAP-10-07": {
+"name": "Mídia e publicidade",
+"tech": "Conectores oficiais Meta/Google/TikTok, orçamento guard",
+"accept": "Planejamento e aprovação sem gasto/disparo"
+}
+}

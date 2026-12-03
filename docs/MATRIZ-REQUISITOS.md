@@ -1,6 +1,6 @@
 # Matriz de requisitos (gerada)
 
-Gerada por `node scripts/requirements-matrix.mjs` em 2026-12-03 sobre o commit `a3ff71d`. Resultado vem da execucao real da suite (tests 202); nada e PASS por documentacao. PASS refere-se ao ambiente sintetico local, **nao** a homologacao em servidor/parceiro real.
+Gerada por `node scripts/requirements-matrix.mjs` em 2026-12-03 sobre o commit `535c9a8`. Resultado vem da execucao real da suite (tests 198); nada e PASS por documentacao. PASS refere-se ao ambiente sintetico local, **nao** a homologacao em servidor/parceiro real.
 
 **Resumo:** 57 PASS · 0 FAIL · 5 com bloqueio residual BLOCKED.
 

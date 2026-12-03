@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TDC Sala de Trabalho — API do piloto",
-    "version": "0.1.0-pilot+32175a0",
+    "version": "0.1.0-pilot+535c9a8",
     "description": "Gerado de src/server.js por scripts/docgen. Esquemas de corpo detalhados por módulo estão nos documentos de sistema."
   },
   "servers": [

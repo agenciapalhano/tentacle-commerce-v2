@@ -1,0 +1,90 @@
+{
+ "familias": [
+  {
+   "code": "F01",
+   "fam": "Core",
+   "f": "docs/oficial/11/CONF-F01.html",
+   "title": "TDC-CONF-F01 — Conformidade: família Core",
+   "folder": "11"
+  },
+  {
+   "code": "F02",
+   "fam": "Desenvolvimento",
+   "f": "docs/oficial/11/CONF-F02.html",
+   "title": "TDC-CONF-F02 — Conformidade: família Desenvolvimento",
+   "folder": "11"
+  },
+  {
+   "code": "F03",
+   "fam": "Profissionais",
+   "f": "docs/oficial/11/CONF-F03.html",
+   "title": "TDC-CONF-F03 — Conformidade: família Profissionais",
+   "folder": "11"
+  },
+  {
+   "code": "F04",
+   "fam": "Integrações",
+   "f": "docs/oficial/11/CONF-F04.html",
+   "title": "TDC-CONF-F04 — Conformidade: família Integrações",
+   "folder": "11"
+  },
+  {
+   "code": "F05",
+   "fam": "Infraestrutura",
+   "f": "docs/oficial/11/CONF-F05.html",
+   "title": "TDC-CONF-F05 — Conformidade: família Infraestrutura",
+   "folder": "11"
+  },
+  {
+   "code": "F06",
+   "fam": "Custódia e conhecimento",
+   "f": "docs/oficial/11/CONF-F06.html",
+   "title": "TDC-CONF-F06 — Conformidade: família Custódia e conhecimento",
+   "folder": "11"
+  },
+  {
+   "code": "F07",
+   "fam": "Gestão e qualidade",
+   "f": "docs/oficial/11/CONF-F07.html",
+   "title": "TDC-CONF-F07 — Conformidade: família Gestão e qualidade",
+   "folder": "11"
+  },
+  {
+   "code": "F08",
+   "fam": "Criação",
+   "f": "docs/oficial/11/CONF-F08.html",
+   "title": "TDC-CONF-F08 — Conformidade: família Criação",
+   "folder": "11"
+  },
+  {
+   "code": "F09",
+   "fam": "Sites e comércio",
+   "f": "docs/oficial/11/CONF-F09.html",
+   "title": "TDC-CONF-F09 — Conformidade: família Sites e comércio",
+   "folder": "11"
+  },
+  {
+   "code": "F10",
+   "fam": "Marketing",
+   "f": "docs/oficial/11/CONF-F10.html",
+   "title": "TDC-CONF-F10 — Conformidade: família Marketing",
+   "folder": "11"
+  }
+ ],
+ "fixos": [
+  "docs/oficial/11/CONF-F01.html",
+  "docs/oficial/11/CONF-F02.html",
+  "docs/oficial/11/CONF-F03.html",
+  "docs/oficial/11/CONF-F04.html",
+  "docs/oficial/11/CONF-F05.html",
+  "docs/oficial/11/CONF-F06.html",
+  "docs/oficial/11/CONF-F07.html",
+  "docs/oficial/11/CONF-F08.html",
+  "docs/oficial/11/CONF-F09.html",
+  "docs/oficial/11/CONF-F10.html",
+  "docs/oficial/05/CONF-94.html",
+  "docs/oficial/11/CONF-NAV.html",
+  "docs/oficial/11/CONF-TEC.html",
+  "docs/oficial/12/CONF-TST.html"
+ ]
+}

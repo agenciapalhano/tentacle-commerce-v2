@@ -1,0 +1,2774 @@
+{
+"TDC-CAP-01-01": {
+"name": "Identity Core",
+"entry": "Motor em Identidade e Acesso",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Sessões",
+"action": "Listar dispositivos e revogar sessão.",
+"dest": "Security Center"
+},
+{
+"menu": "Autenticação",
+"action": "Configurar MFA e método aprovado.",
+"dest": "Identidade e Acesso"
+},
+{
+"menu": "Identidades de serviço",
+"action": "Emitir vínculo escopado.",
+"dest": "Credential Engine"
+},
+{
+"menu": "Eventos",
+"action": "Registrar autenticação e revogação.",
+"dest": "Audit Engine"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-02": {
+"name": "Security Core",
+"entry": "Motor em Security Center",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Políticas",
+"action": "Avaliar ação e objeto.",
+"dest": "resultado permitido ou bloqueado"
+},
+{
+"menu": "Proteção de recursos",
+"action": "Classificar escopo de novo ativo.",
+"dest": "inventário de segurança"
+},
+{
+"menu": "Contenção",
+"action": "Suspender acesso autorizado.",
+"dest": "runtime e Audit Engine"
+},
+{
+"menu": "Verificações",
+"action": "Executar controles defensivos.",
+"dest": "Testing Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-03": {
+"name": "Privacy & Compliance",
+"entry": "Central em Segurança",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Inventário de tratamento",
+"action": "Registrar categoria, responsável e finalidade.",
+"dest": "acervo de privacidade"
+},
+{
+"menu": "Titulares",
+"action": "Receber e acompanhar solicitações.",
+"dest": "fila restrita"
+},
+{
+"menu": "Retenção",
+"action": "Revisar política e descarte autorizado.",
+"dest": "Storage Center"
+},
+{
+"menu": "Evidências",
+"action": "Vincular incidentes e relatórios.",
+"dest": "Document Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-04": {
+"name": "Organization Registry",
+"entry": "Cadastro em Administração",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Organizações",
+"action": "Criar e editar titular.",
+"dest": "organização"
+},
+{
+"menu": "Empresas e marcas",
+"action": "Vincular identidade.",
+"dest": "Brand Center"
+},
+{
+"menu": "Membros",
+"action": "Convidar e atribuir papel autorizado.",
+"dest": "Identity Core"
+},
+{
+"menu": "Histórico",
+"action": "Revisar mudanças de titularidade.",
+"dest": "Audit Engine"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-05": {
+"name": "Project Registry",
+"entry": "Cadastro em Projetos",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Projetos",
+"action": "Listar por titular e estado.",
+"dest": "detalhe do projeto"
+},
+{
+"menu": "Novo projeto",
+"action": "Registrar escopo e ID.",
+"dest": "Project Factory"
+},
+{
+"menu": "Recursos vinculados",
+"action": "Listar vínculos por tipo.",
+"dest": "estúdio compatível"
+},
+{
+"menu": "Versões e arquivamento",
+"action": "Consultar ou encerrar referência.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-06": {
+"name": "Product Tree",
+"entry": "Página no Painel Geral",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Árvore",
+"action": "Expandir empresa, família, produto, projeto e módulo.",
+"dest": "detalhe"
+},
+{
+"menu": "Pesquisa",
+"action": "Localizar item por nome e ID.",
+"dest": "resultado filtrado"
+},
+{
+"menu": "Reorganização",
+"action": "Alterar classificação lógica com arrastar e soltar.",
+"dest": "árvore atualizada"
+},
+{
+"menu": "Destinos",
+"action": "Escolher ambiente manualmente.",
+"dest": "Sandbox, Testing ou Staging"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-07": {
+"name": "Design System",
+"entry": "Catálogo em Design System",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Tokens",
+"action": "Consultar regras de tema, cor e tipografia.",
+"dest": "versão"
+},
+{
+"menu": "Componentes",
+"action": "Visualizar estados e acessibilidade.",
+"dest": "prévia"
+},
+{
+"menu": "Bibliotecas",
+"action": "Vincular versão autorizada.",
+"dest": "estúdio selecionado"
+},
+{
+"menu": "Propostas",
+"action": "Revisar mudança e aprovar.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-08": {
+"name": "Event Engine",
+"entry": "Motor em Work Center e monitoramento",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Fluxos de eventos",
+"action": "Filtrar por correlação.",
+"dest": "cadeia do projeto"
+},
+{
+"menu": "Entregas",
+"action": "Inspecionar consumidor e estado.",
+"dest": "diagnóstico"
+},
+{
+"menu": "Reprocessamento",
+"action": "Reenfileirar evento autorizado e idempotente.",
+"dest": "fila"
+},
+{
+"menu": "Contratos",
+"action": "Revisar tipo e versão.",
+"dest": "API Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-01-09": {
+"name": "Audit Engine",
+"entry": "Motor em Auditoria",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Trilhas",
+"action": "Buscar evento por ator e recurso.",
+"dest": "detalhe"
+},
+{
+"menu": "Evidências",
+"action": "Consultar origem e versões relacionadas.",
+"dest": "Git ou Drive conforme acesso"
+},
+{
+"menu": "Exportar",
+"action": "Produzir relatório redigido.",
+"dest": "Document Center"
+},
+{
+"menu": "Retenção",
+"action": "Consultar prazo e política.",
+"dest": "Privacy & Compliance"
+}
+],
+"notes": "## Desenvolvimento"
+},
+"TDC-CAP-02-01": {
+"name": "AI Workspace",
+"entry": "Sistema próprio",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Nova conversa",
+"action": "Enviar texto, voz e anexos.",
+"dest": "chat persistido"
+},
+{
+"menu": "Histórico e busca",
+"action": "Abrir conversa anterior.",
+"dest": "sessão contextual"
+},
+{
+"menu": "Espaços e tarefas",
+"action": "Vincular contexto autorizado.",
+"dest": "Work Center"
+},
+{
+"menu": "Plugins e biblioteca",
+"action": "Escolher ferramenta compatível.",
+"dest": "Integration Center ou Biblioteca universal"
+},
+{
+"menu": "Configurações",
+"action": "Escolher política permitida de modelo e preferências.",
+"dest": "AI Orchestrator"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-02": {
+"name": "Code Workspace",
+"entry": "Sistema próprio",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral",
+"action": "Iniciar uma das seis ações ou conversar.",
+"dest": "projeto ou chat"
+},
+{
+"menu": "Meus projetos e Meus arquivos",
+"action": "Criar, importar e abrir checkout.",
+"dest": "projeto individual"
+},
+{
+"menu": "Repositórios e Desenvolvimento",
+"action": "Selecionar branch, acessar código e diff.",
+"dest": "operação contextual"
+},
+{
+"menu": "Agentes, Módulos e Integrações",
+"action": "Vincular capacidades com autorização.",
+"dest": "Agent Factory, Module Studio ou Integration Center"
+},
+{
+"menu": "Banco, Terminais e Servidores",
+"action": "Abrir ferramentas do ambiente.",
+"dest": "Data/Terminal/Hosting Center"
+},
+{
+"menu": "Testes, Publicações e Meus trabalhos",
+"action": "Acompanhar resultado e liberar versão autorizada.",
+"dest": "Testing, Publish ou Work Center"
+},
+{
+"menu": "Configurações",
+"action": "Editar preferências, tema e ambiente.",
+"dest": "Code Workspace"
+},
+{
+"menu": "No projeto",
+"action": "Home, Novo chat, Buscar chats, Espaços, Tarefas, Plugins, Mais, histórico, composer e ações Salvar/Distribuir/Prévia/Publicar.",
+"dest": "contexto do projeto"
+}
+],
+"notes": "Detalhes de interface, ações, contrato e aceite no [Documento 17](https://drive.google.com/open?id=1WV1K_DdzMu8B8DOKw-yoGoLq_fBpF0pa)."
+},
+"TDC-CAP-02-03": {
+"name": "Manual Development Studio",
+"entry": "Estúdio de desenvolvimento",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Projetos",
+"action": "Selecionar branch e ambiente.",
+"dest": "sessão isolada"
+},
+{
+"menu": "Editor",
+"action": "Editar manualmente e acompanhar diff.",
+"dest": "Repository Center"
+},
+{
+"menu": "Terminal e testes",
+"action": "Rodar ação autorizada.",
+"dest": "Terminal e Testing Center"
+},
+{
+"menu": "Entrega",
+"action": "Registrar commit e evidências.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-04": {
+"name": "Project Factory",
+"entry": "Sistema de criação de projetos",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Novo e Meus projetos",
+"action": "Criar, importar ou abrir.",
+"dest": "projeto"
+},
+{
+"menu": "Briefing e requisitos",
+"action": "Registrar objetivo e aceite.",
+"dest": "backlog"
+},
+{
+"menu": "Escopo, planejamento e equipes",
+"action": "Aprovar plano e atribuir.",
+"dest": "Work Center"
+},
+{
+"menu": "Arquitetura, Repositório e Infraestrutura",
+"action": "Vincular contratos e ambientes.",
+"dest": "respectivas centrais"
+},
+{
+"menu": "UX/UI, Dados, Frontend, Backend, Integrações e Segurança",
+"action": "Abrir frente.",
+"dest": "estúdio contextual"
+},
+{
+"menu": "Testes, Documentação, Versões e Entrega",
+"action": "Homologar e custodiar.",
+"dest": "Testing e Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-05": {
+"name": "System Builder",
+"entry": "Estúdio de composição",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Base de projeto",
+"action": "Selecionar arquitetura e versão.",
+"dest": "composição"
+},
+{
+"menu": "Módulos e dependências",
+"action": "Vincular e validar contratos.",
+"dest": "grafo"
+},
+{
+"menu": "Painéis e integrações",
+"action": "Associar telas e conectores.",
+"dest": "Panel Studio e Integration Center"
+},
+{
+"menu": "Validar e distribuir",
+"action": "Produzir versão candidata.",
+"dest": "Sandbox ou Staging autorizado"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-06": {
+"name": "Panel Studio",
+"entry": "Estúdio de painéis",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Biblioteca",
+"action": "Escolher template próprio ou importável.",
+"dest": "prévia"
+},
+{
+"menu": "Editor",
+"action": "Compor páginas, menu, submenus, formulários e ações.",
+"dest": "painel editável"
+},
+{
+"menu": "Dados e permissões",
+"action": "Vincular contrato e papel.",
+"dest": "API Center e Security Core"
+},
+{
+"menu": "Prévia e versões",
+"action": "Testar navegação e exportar.",
+"dest": "Code Workspace e Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-07": {
+"name": "Module Studio",
+"entry": "Estúdio de módulos",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Catálogo",
+"action": "Abrir módulo e histórico.",
+"dest": "detalhe"
+},
+{
+"menu": "Criar/editar",
+"action": "Modelar capacidade, configuração e manifesto.",
+"dest": "versão candidata"
+},
+{
+"menu": "Contratos",
+"action": "Vincular API, eventos e dependências.",
+"dest": "API Center"
+},
+{
+"menu": "Distribuição",
+"action": "Publicar versão internamente autorizada.",
+"dest": "Biblioteca universal e projetos"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-08": {
+"name": "Plugin Studio",
+"entry": "Estúdio de plugins",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Catálogo e compatibilidade",
+"action": "Selecionar host e permissões.",
+"dest": "ficha"
+},
+{
+"menu": "Editor",
+"action": "Criar manifesto, ações e pontos de extensão.",
+"dest": "build"
+},
+{
+"menu": "Teste isolado",
+"action": "Verificar contrato e escopo.",
+"dest": "Testing Center"
+},
+{
+"menu": "Distribuir",
+"action": "Disponibilizar versão aprovada.",
+"dest": "Marketplace privado"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-09": {
+"name": "Chat Studio",
+"entry": "Estúdio de chat",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Configurar sala",
+"action": "Definir contexto, identidade, ferramentas e acesso.",
+"dest": "configuração versionada"
+},
+{
+"menu": "Composer",
+"action": "Configurar texto, voz e anexos.",
+"dest": "prévia"
+},
+{
+"menu": "Histórico e dados",
+"action": "Escolher retenção e escopo.",
+"dest": "Security e Privacy"
+},
+{
+"menu": "Homologação",
+"action": "Testar sessão e troca de contexto.",
+"dest": "Testing Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-10": {
+"name": "API Studio",
+"entry": "Estúdio de APIs",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Catálogo",
+"action": "Pesquisar serviços.",
+"dest": "contrato"
+},
+{
+"menu": "Editor",
+"action": "Definir operações, schemas e erros.",
+"dest": "API Center"
+},
+{
+"menu": "Segurança",
+"action": "Atribuir identidade, cotas e permissões.",
+"dest": "API Gateway"
+},
+{
+"menu": "Teste e distribuição",
+"action": "Validar contrato e versão.",
+"dest": "Testing e Integration Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-11": {
+"name": "Database Studio",
+"entry": "Estúdio de bancos",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Modelagem",
+"action": "Desenhar schema e relações.",
+"dest": "Data Center"
+},
+{
+"menu": "Migrações",
+"action": "Revisar diff e dependências.",
+"dest": "Migration Center"
+},
+{
+"menu": "Consultas",
+"action": "Executar leitura autorizada e registrar evidência.",
+"dest": "terminal SQL escopado"
+},
+{
+"menu": "Segurança e backup",
+"action": "Conferir políticas e restauração.",
+"dest": "Security e Backup"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-12": {
+"name": "Automation Studio",
+"entry": "Estúdio de automações",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Regras",
+"action": "Definir evento, filtro e ação autorizada.",
+"dest": "automação"
+},
+{
+"menu": "Gatilhos",
+"action": "Escolher calendário ou evento registrado.",
+"dest": "Event Engine"
+},
+{
+"menu": "Simulação",
+"action": "Usar entrada sintética e conferir efeito.",
+"dest": "Testing Center"
+},
+{
+"menu": "Execuções",
+"action": "Acompanhar erro, retry e cancelamento.",
+"dest": "Work Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-02-13": {
+"name": "Workflow Studio",
+"entry": "Estúdio de workflows",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Fluxos",
+"action": "Abrir modelo ou versão.",
+"dest": "editor visual"
+},
+{
+"menu": "Dependências e tarefas",
+"action": "Atribuir papéis, entradas e gates.",
+"dest": "grafo"
+},
+{
+"menu": "Aprovações",
+"action": "Confirmar pontos humanos e timeout.",
+"dest": "Work Center"
+},
+{
+"menu": "Publicação interna",
+"action": "Validar cenário e distribuir versão privada.",
+"dest": "Biblioteca universal"
+}
+],
+"notes": "## Profissionais"
+},
+"TDC-CAP-03-01": {
+"name": "Agent Factory",
+"entry": "Sistema de profissionais",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Workspace",
+"action": "Abrir profissionais, equipes, projetos vinculados e trabalhos ativos.",
+"dest": "ficha ou tarefa"
+},
+{
+"menu": "Briefing Center",
+"action": "Criar entrevista, requisitos e escopo.",
+"dest": "Work Center"
+},
+{
+"menu": "Agent Library",
+"action": "Navegar departamentos, perfis, importar e clonar.",
+"dest": "estação profissional"
+},
+{
+"menu": "Skills e Training",
+"action": "Vincular tecnologias e exercícios.",
+"dest": "Skill/Training Center"
+},
+{
+"menu": "Atribuição, supervisão e avaliação",
+"action": "Validar prontidão.",
+"dest": "Team Assignment, Supervision e Evaluation Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-02": {
+"name": "Skill Center",
+"entry": "Central de skills",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Biblioteca e próprias",
+"action": "Filtrar origem, versão e finalidade.",
+"dest": "ficha"
+},
+{
+"menu": "Importar, criar e editor",
+"action": "Validar licença, conteúdo e dependências.",
+"dest": "candidata"
+},
+{
+"menu": "Compatibilidade",
+"action": "Testar em tarefa sintética.",
+"dest": "Evaluation Center"
+},
+{
+"menu": "Distribuir",
+"action": "Vincular versão por projeto e agente.",
+"dest": "Agent Factory"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-03": {
+"name": "Training Center",
+"entry": "Central de formação",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Formação",
+"action": "Consultar trilhas, exemplos e preferências autorizadas.",
+"dest": "currículo"
+},
+{
+"menu": "Exercícios",
+"action": "Executar prática isolada.",
+"dest": "Evaluation Center"
+},
+{
+"menu": "Feedback",
+"action": "Registrar desempenho e melhorias.",
+"dest": "dossiê"
+},
+{
+"menu": "Histórico",
+"action": "Consultar versão e evidência de conclusão.",
+"dest": "Agent Factory"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-04": {
+"name": "Team Assignment",
+"entry": "Estação de formação de equipes",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Projetos e equipes",
+"action": "Selecionar escopo e necessidade.",
+"dest": "composição"
+},
+{
+"menu": "Seleção",
+"action": "Filtrar competência, licença e disponibilidade.",
+"dest": "lista elegível"
+},
+{
+"menu": "Autorizações",
+"action": "Conferir runtime, ferramenta e papel.",
+"dest": "autorização do responsável"
+},
+{
+"menu": "Atribuição",
+"action": "Criar trabalho persistente.",
+"dest": "Work Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-05": {
+"name": "Supervision Center",
+"entry": "Central de supervisão",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Equipe",
+"action": "Ver responsáveis e carga.",
+"dest": "distribuição"
+},
+{
+"menu": "Trabalhos e bloqueios",
+"action": "Priorizar e devolver correção.",
+"dest": "responsável no Work Center"
+},
+{
+"menu": "Aprovações",
+"action": "Escalar decisões e conferir independência.",
+"dest": "fluxo de revisão"
+},
+{
+"menu": "Relatórios",
+"action": "Consultar atraso, resultado e evidências.",
+"dest": "Painel executivo"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-06": {
+"name": "Evaluation Center",
+"entry": "Central de avaliação",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Competências",
+"action": "Abrir critérios por cargo e skill.",
+"dest": "avaliação"
+},
+{
+"menu": "Casos práticos",
+"action": "Executar prova sintética.",
+"dest": "Testing Center"
+},
+{
+"menu": "Resultados",
+"action": "Registrar esperado, observado e reteste.",
+"dest": "histórico"
+},
+{
+"menu": "Habilitação",
+"action": "Encaminhar parecer para responsável.",
+"dest": "Agent Factory"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-07": {
+"name": "Work Center",
+"entry": "Sistema de trabalhos",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral e todos os trabalhos",
+"action": "Filtrar ativos, fila e histórico.",
+"dest": "tarefa"
+},
+{
+"menu": "Agendamentos, estimativas e equipes",
+"action": "Planejar capacidade.",
+"dest": "execução remota"
+},
+{
+"menu": "Aprovações e checkpoints",
+"action": "Revisar entrega e dependências.",
+"dest": "etapa seguinte"
+},
+{
+"menu": "Resultados e monitoramento",
+"action": "Consultar artefatos e falhas.",
+"dest": "Git, Drive ou diagnóstico"
+},
+{
+"menu": "Configurações e painel executivo",
+"action": "Revisar políticas e indicadores.",
+"dest": "Supervision Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-03-08": {
+"name": "AI Orchestrator",
+"entry": "Motor em Work Center",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Provedores e modelos",
+"action": "Configurar adaptadores autorizados.",
+"dest": "catálogo de execução"
+},
+{
+"menu": "Roteamento",
+"action": "Escolher capacidade conforme política.",
+"dest": "tarefa"
+},
+{
+"menu": "Execuções",
+"action": "Registrar etapas, erro e checkpoint.",
+"dest": "Work Center"
+},
+{
+"menu": "Consumo",
+"action": "Conferir cota, custo e bloqueios.",
+"dest": "AI FinOps"
+}
+],
+"notes": "## Integrações"
+},
+"TDC-CAP-04-01": {
+"name": "Integration Center",
+"entry": "Sistema transversal",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Catálogo e tecnologias próprias",
+"action": "Pesquisar por categoria e compatibilidade.",
+"dest": "ficha"
+},
+{
+"menu": "Meus conectores",
+"action": "Consultar vínculos e estados.",
+"dest": "gestão"
+},
+{
+"menu": "Configurar",
+"action": "Abrir autorização oficial e voltar para parâmetros específicos.",
+"dest": "conexão"
+},
+{
+"menu": "Criar conector e Arquiteturas",
+"action": "Testar contrato e mapeamento.",
+"dest": "Connector Builder"
+},
+{
+"menu": "Diagnósticos, monitoramento e documentação",
+"action": "Revisar validade, eventos e erros.",
+"dest": "evidência e API Center"
+}
+],
+"notes": "Detalhes de interface, ações, contrato e aceite no [Documento 17](https://drive.google.com/open?id=1WV1K_DdzMu8B8DOKw-yoGoLq_fBpF0pa)."
+},
+"TDC-CAP-04-02": {
+"name": "Connector Builder",
+"entry": "Construtor dentro de Integrações",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Novo e Contrato",
+"action": "Selecionar protocolo, auth e capacidades.",
+"dest": "versão"
+},
+{
+"menu": "Mapeamento",
+"action": "Transformar campos e validar schema.",
+"dest": "testes"
+},
+{
+"menu": "Simulação",
+"action": "Testar erros, limites e eventos.",
+"dest": "evidência"
+},
+{
+"menu": "Distribuir",
+"action": "Liberar versão validada.",
+"dest": "catálogo contextual"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-03": {
+"name": "API Center",
+"entry": "Central de contratos",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Catálogo e guias",
+"action": "Abrir API versionada.",
+"dest": "documentação"
+},
+{
+"menu": "Contratos",
+"action": "Importar ou editar OpenAPI/schema.",
+"dest": "versão"
+},
+{
+"menu": "Validação e exemplos",
+"action": "Rodar casos próprios autorizados.",
+"dest": "Testing Center"
+},
+{
+"menu": "Distribuição",
+"action": "Disponibilizar contrato.",
+"dest": "Connector Builder e Intranet"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-04": {
+"name": "API Gateway",
+"entry": "Motor em gestão de APIs",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Rotas e políticas",
+"action": "Vincular contrato, identidade e escopo.",
+"dest": "configuração"
+},
+{
+"menu": "Cotas e limites",
+"action": "Aplicar políticas por ator.",
+"dest": "monitoramento"
+},
+{
+"menu": "Eventos e erros",
+"action": "Observar operação redigida.",
+"dest": "diagnóstico"
+},
+{
+"menu": "Versões",
+"action": "Revisar e restaurar configuração autorizada.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-05": {
+"name": "Credential Engine",
+"entry": "Motor em credenciais",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Referências",
+"action": "Listar entradas redigidas por empresa.",
+"dest": "detalhe autorizado"
+},
+{
+"menu": "Vincular",
+"action": "Autorizar identidade de serviço por escopo.",
+"dest": "integração"
+},
+{
+"menu": "Rotação e revogação",
+"action": "Registrar ação e expiração.",
+"dest": "Audit Engine"
+},
+{
+"menu": "Diagnóstico",
+"action": "Exibir validade sem valores.",
+"dest": "Integration Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-06": {
+"name": "MCP Gateway",
+"entry": "Motor de integração MCP",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Servidores e ferramentas",
+"action": "Cadastrar contrato e capacidades.",
+"dest": "catálogo"
+},
+{
+"menu": "Conexões",
+"action": "Validar autorização e escopo.",
+"dest": "vínculo"
+},
+{
+"menu": "Chamadas",
+"action": "Acompanhar execução e rejeições.",
+"dest": "Work Center"
+},
+{
+"menu": "Auditoria",
+"action": "Consultar trilha por aplicação.",
+"dest": "Security Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-07": {
+"name": "Technology Center",
+"entry": "Central de tecnologias",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Inventário",
+"action": "Filtrar módulos próprios, runtime, SDK, APIs e ferramentas.",
+"dest": "ficha"
+},
+{
+"menu": "Compatibilidade",
+"action": "Revisar versão, licença e dependências.",
+"dest": "avaliação"
+},
+{
+"menu": "Vinculação",
+"action": "Escolher projeto e uso permitido.",
+"dest": "estúdio"
+},
+{
+"menu": "Histórico",
+"action": "Conferir origem e atualização.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-08": {
+"name": "Biblioteca universal",
+"entry": "Biblioteca transversal",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Catálogos",
+"action": "Listar painéis, módulos, componentes, plugins, temas, APIs, agentes, skills e workflows.",
+"dest": "ficha"
+},
+{
+"menu": "Importar/criar",
+"action": "Classificar e validar origem.",
+"dest": "entrada versionada"
+},
+{
+"menu": "Prévia e seleção",
+"action": "Verificar dependências e escolher skill.",
+"dest": "estúdio"
+},
+{
+"menu": "Versões e vínculo",
+"action": "Preservar origem e aplicar no projeto escolhido.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-04-09": {
+"name": "Marketplace privado",
+"entry": "Portal privado",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Catálogo",
+"action": "Explorar capacidades disponíveis à organização.",
+"dest": "ficha"
+},
+{
+"menu": "Avaliação",
+"action": "Revisar licença, origem e permissões.",
+"dest": "revisão"
+},
+{
+"menu": "Solicitar instalação",
+"action": "Criar pedido com destino.",
+"dest": "Work Center"
+},
+{
+"menu": "Aplicados",
+"action": "Consultar versão e revogar vínculo autorizado.",
+"dest": "integração ou biblioteca"
+}
+],
+"notes": "## Infraestrutura"
+},
+"TDC-CAP-05-01": {
+"name": "Infrastructure Center",
+"entry": "Central de infraestrutura",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Inventário e topologia",
+"action": "Localizar servidor, rede e ambiente.",
+"dest": "Hosting ou Architecture"
+},
+{
+"menu": "Configurações",
+"action": "Visualizar runtimes, cotas e dependências.",
+"dest": "ficha"
+},
+{
+"menu": "Monitoramento",
+"action": "Abrir eventos e métricas.",
+"dest": "painel contextual"
+},
+{
+"menu": "Mudanças",
+"action": "Criar solicitação aprovada.",
+"dest": "Work Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-02": {
+"name": "Hosting Center",
+"entry": "Sistema de hospedagem",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Servidores e ambientes",
+"action": "Selecionar runtime, capacidade e versão.",
+"dest": "instância"
+},
+{
+"menu": "Provisionamento",
+"action": "Validar autorização e custo.",
+"dest": "tarefa"
+},
+{
+"menu": "Aplicações",
+"action": "Consultar deploy e URL privada.",
+"dest": "prévia"
+},
+{
+"menu": "Monitoramento",
+"action": "Ver alertas, rede e logs.",
+"dest": "Infrastructure Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-03": {
+"name": "Storage Center",
+"entry": "Central de armazenamento",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Volumes e objetos",
+"action": "Buscar recurso e titular.",
+"dest": "detalhe"
+},
+{
+"menu": "Acesso e retenção",
+"action": "Revisar políticas, links temporários e quotas.",
+"dest": "Security e Privacy"
+},
+{
+"menu": "Transferências",
+"action": "Acompanhar progresso e integridade.",
+"dest": "Drive Manager"
+},
+{
+"menu": "Backup",
+"action": "Vincular política e abrir restauração.",
+"dest": "Backup & Recovery"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-04": {
+"name": "Data Center",
+"entry": "Sistema de dados",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Bancos",
+"action": "Listar e classificar schemas e ambientes.",
+"dest": "detalhe"
+},
+{
+"menu": "Acesso",
+"action": "Rever identidade e privilégios.",
+"dest": "Security Center"
+},
+{
+"menu": "Dados e migrações",
+"action": "Abrir consulta permitida ou plano versionado.",
+"dest": "Database Studio/Migration Center"
+},
+{
+"menu": "Backup e topologia",
+"action": "Conferir origem e restauração.",
+"dest": "Backup e Architecture"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-05": {
+"name": "Terminal Center",
+"entry": "Sistema de terminal",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Sessões",
+"action": "Escolher organização, projeto, runtime e diretório.",
+"dest": "terminal real"
+},
+{
+"menu": "Ferramentas",
+"action": "Identificar comandos autorizados.",
+"dest": "execução"
+},
+{
+"menu": "Histórico e reconexão",
+"action": "Retomar e exportar registros redigidos.",
+"dest": "Work Center"
+},
+{
+"menu": "Configurações",
+"action": "Conferir limites e permissões.",
+"dest": "Security Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-06": {
+"name": "Cloud Terminal Engine",
+"entry": "Motor em Terminal Center",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Executores",
+"action": "Registrar versões, quotas e disponibilidade.",
+"dest": "configuração"
+},
+{
+"menu": "Sessão e execução",
+"action": "Processar comandos autorizados.",
+"dest": "saída e código de retorno"
+},
+{
+"menu": "Cancelamento e reconexão",
+"action": "Controlar ciclo de sessão.",
+"dest": "Console"
+},
+{
+"menu": "Auditoria",
+"action": "Persistir evidência redigida.",
+"dest": "Work Center e Audit Engine"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-07": {
+"name": "Domain Center",
+"entry": "Sistema de domínios",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Domínios e subdomínios",
+"action": "Selecionar projeto e destino.",
+"dest": "ficha"
+},
+{
+"menu": "DNS",
+"action": "Validar propriedade, registro e resolução.",
+"dest": "configuração"
+},
+{
+"menu": "TLS",
+"action": "Verificar emissão e validade.",
+"dest": "estado"
+},
+{
+"menu": "Trocar endereço",
+"action": "Preparar CNAME ou método aplicável e rollback.",
+"dest": "publicação contextual"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-08": {
+"name": "Mail Center",
+"entry": "Central de e-mail",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Contas e domínios",
+"action": "Listar origens autorizadas.",
+"dest": "configuração"
+},
+{
+"menu": "DNS e autenticação",
+"action": "Conferir requisitos e estado.",
+"dest": "Domain Center"
+},
+{
+"menu": "Filas e logs",
+"action": "Diagnosticar entrega redigida.",
+"dest": "monitoramento"
+},
+{
+"menu": "Modelos e testes",
+"action": "Validar envio controlado quando autorizado.",
+"dest": "evidência"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-09": {
+"name": "Migration Center",
+"entry": "Sistema de migração",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Origem e destino",
+"action": "Registrar versões, ambientes e dependências.",
+"dest": "plano"
+},
+{
+"menu": "Alterações e impacto",
+"action": "Revisar diff e riscos.",
+"dest": "aprovação"
+},
+{
+"menu": "Testes e execução",
+"action": "Simular e, se autorizado, aplicar.",
+"dest": "registros"
+},
+{
+"menu": "Recuperação e evidências",
+"action": "Verificar rollback e consistência.",
+"dest": "Backup e Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-10": {
+"name": "Backup & Recovery",
+"entry": "Central de backup",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Políticas",
+"action": "Selecionar ativos, escopo e retenção.",
+"dest": "agendamento"
+},
+{
+"menu": "Execuções",
+"action": "Conferir versão, criptografia e integridade.",
+"dest": "histórico"
+},
+{
+"menu": "Restaurar",
+"action": "Testar em ambiente isolado.",
+"dest": "evidência"
+},
+{
+"menu": "Incidentes e recuperação",
+"action": "Registrar ponto e tempo.",
+"dest": "Security Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-11": {
+"name": "Auto Deploy",
+"entry": "Motor em Publish Center",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Pipelines",
+"action": "Vincular fonte, ambiente e artefato.",
+"dest": "configuração"
+},
+{
+"menu": "Preflight",
+"action": "Validar build, dependências e permissões.",
+"dest": "decisão"
+},
+{
+"menu": "Execução",
+"action": "Distribuir versão aprovada.",
+"dest": "runtime privado"
+},
+{
+"menu": "Rollback e logs",
+"action": "Reverter versão autorizada e preservar eventos.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-05-12": {
+"name": "AI FinOps",
+"entry": "Central de custos de IA",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Visão de uso",
+"action": "Agrupar consumo por projeto, modelo e agente.",
+"dest": "série conciliada"
+},
+{
+"menu": "Orçamentos",
+"action": "Definir teto e escopo.",
+"dest": "AI Orchestrator"
+},
+{
+"menu": "Cotas e alertas",
+"action": "Identificar aproximação e pausa.",
+"dest": "Work Center"
+},
+{
+"menu": "Relatórios",
+"action": "Exportar consumo auditável sem segredo.",
+"dest": "Painel executivo"
+}
+],
+"notes": "## Custódia e conhecimento"
+},
+"TDC-CAP-06-01": {
+"name": "Drive Manager",
+"entry": "Sistema de Drive",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Meu Drive e Compartilhados",
+"action": "Navegar pastas autorizadas.",
+"dest": "arquivo"
+},
+{
+"menu": "Contas e pastas vinculadas",
+"action": "Conferir escopo e destino.",
+"dest": "configuração"
+},
+{
+"menu": "Importação e sincronização",
+"action": "Confirmar cópia/versão.",
+"dest": "transferências"
+},
+{
+"menu": "Backups e histórico",
+"action": "Reler, verificar hash e retomar falha.",
+"dest": "Version Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-06-02": {
+"name": "Repository Center",
+"entry": "Sistema de repositórios",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Meus repositórios",
+"action": "Filtrar projeto e conta.",
+"dest": "painel do repo"
+},
+{
+"menu": "Branches e commits",
+"action": "Abrir diff e origem.",
+"dest": "Code Workspace"
+},
+{
+"menu": "PRs",
+"action": "Revisar checks e evidência.",
+"dest": "Testing Center"
+},
+{
+"menu": "Releases",
+"action": "Abrir pacote e versão.",
+"dest": "Version Center"
+},
+{
+"menu": "Acessos",
+"action": "Conferir vínculo autorizado.",
+"dest": "Security Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-06-03": {
+"name": "Version Center",
+"entry": "Central de versões",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Histórico",
+"action": "Listar versões por recurso e ambiente.",
+"dest": "detalhe"
+},
+{
+"menu": "Comparar",
+"action": "Visualizar diff, origem e aprovações.",
+"dest": "revisão"
+},
+{
+"menu": "Integridade",
+"action": "Confrontar hash, manifesto e commit.",
+"dest": "evidência"
+},
+{
+"menu": "Recuperar",
+"action": "Selecionar versão autorizada e simular rollback.",
+"dest": "ambiente de teste"
+}
+],
+"notes": ""
+},
+"TDC-CAP-06-04": {
+"name": "Document Center",
+"entry": "Sistema documental",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Acervo por disciplina",
+"action": "Abrir briefing, requisito, arquitetura, código, testes e entrega.",
+"dest": "documento"
+},
+{
+"menu": "Pesquisa",
+"action": "Filtrar projeto, versão e categoria.",
+"dest": "resultados"
+},
+{
+"menu": "Editor e revisão",
+"action": "Salvar candidato e solicitar aprovação.",
+"dest": "histórico"
+},
+{
+"menu": "Publicar internamente",
+"action": "Distribuir versão aprovada.",
+"dest": "Intranet"
+}
+],
+"notes": ""
+},
+"TDC-CAP-06-05": {
+"name": "Recall AI",
+"entry": "Central de memória",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Pesquisar",
+"action": "Consultar registros autorizados com origem.",
+"dest": "contexto encontrado"
+},
+{
+"menu": "Fontes e sessões",
+"action": "Abrir evidência.",
+"dest": "conversa ou documento"
+},
+{
+"menu": "Revisar memória",
+"action": "Confirmar, corrigir ou invalidar.",
+"dest": "nova versão"
+},
+{
+"menu": "Distribuir contexto",
+"action": "Fornecer apenas registros escopados.",
+"dest": "chat ou agente"
+}
+],
+"notes": ""
+},
+"TDC-CAP-06-06": {
+"name": "Prompt Center",
+"entry": "Central de prompts",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Biblioteca",
+"action": "Filtrar por profissional, projeto e formato.",
+"dest": "ficha"
+},
+{
+"menu": "Editor",
+"action": "Gerar versão candidata e esquemas.",
+"dest": "revisão"
+},
+{
+"menu": "Avaliação",
+"action": "Comparar comportamento com exemplos sintéticos.",
+"dest": "Evaluation Center"
+},
+{
+"menu": "Distribuir e reverter",
+"action": "Vincular versão aprovada.",
+"dest": "Agent Factory"
+}
+],
+"notes": ""
+},
+"TDC-CAP-06-07": {
+"name": "Intranet",
+"entry": "Portal de intranet",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Home e busca",
+"action": "Navegar acervo por links compactos.",
+"dest": "resultado"
+},
+{
+"menu": "Categorias",
+"action": "Abrir coleção.",
+"dest": "lista"
+},
+{
+"menu": "Leitura",
+"action": "Abrir documento em tela cheia com breadcrumbs.",
+"dest": "página integral"
+},
+{
+"menu": "Referência API",
+"action": "Consultar contrato, guias e exportações autorizadas.",
+"dest": "API Center"
+},
+{
+"menu": "Voltar/Home",
+"action": "Restaurar contexto.",
+"dest": "acervo"
+}
+],
+"notes": "## Gestão e qualidade"
+},
+"TDC-CAP-07-01": {
+"name": "Painel central",
+"entry": "Sistema corporativo de entrada",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Home",
+"action": "Ver recentes, trabalhos e alertas.",
+"dest": "detalhe pertinente"
+},
+{
+"menu": "Product Tree e projetos",
+"action": "Localizar empresa e recurso.",
+"dest": "ambiente compatível"
+},
+{
+"menu": "Importar",
+"action": "Classificar projeto ou módulo e escolher destino.",
+"dest": "transferências"
+},
+{
+"menu": "Ambientes",
+"action": "Abrir Sandbox, Testing ou Staging.",
+"dest": "menu próprio"
+}
+],
+"notes": "Detalhes de interface, ações, contrato e aceite no [Documento 17](https://drive.google.com/open?id=1WV1K_DdzMu8B8DOKw-yoGoLq_fBpF0pa)."
+},
+"TDC-CAP-07-02": {
+"name": "Painel executivo",
+"entry": "Sistema executivo",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Visão geral",
+"action": "Consolidar progresso, riscos e marcos.",
+"dest": "indicador com origem"
+},
+{
+"menu": "Projetos e equipes",
+"action": "Filtrar responsabilidades.",
+"dest": "detalhe"
+},
+{
+"menu": "Capacidade, horas e custos",
+"action": "Conferir unidade e período.",
+"dest": "Work Center/FinOps"
+},
+{
+"menu": "Relatórios",
+"action": "Exportar visão aprovada.",
+"dest": "Document Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-07-03": {
+"name": "Architecture Center",
+"entry": "Sistema de arquitetura",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral",
+"action": "Selecionar ecossistema, projeto e ambiente.",
+"dest": "mapa"
+},
+{
+"menu": "Empresarial, Funcional, Software, Dados, Infraestrutura, Segurança, Integrações, Agentes/Workflows, Armazenamento e Implantação",
+"action": "Explorar entidades, fontes e relações.",
+"dest": "diagrama ou detalhe"
+},
+{
+"menu": "Dependências e Fluxos/Jornadas",
+"action": "Inspecionar ligação e impacto.",
+"dest": "projeto ou contrato"
+},
+{
+"menu": "Timeline, Cronograma, Estimativas, Horas e Marcos",
+"action": "Conferir estado e relógio persistido.",
+"dest": "Work Center"
+},
+{
+"menu": "Riscos, Decisões, Versões/Histórico, Relatórios e Configurações",
+"action": "Revisar, comparar ou exportar.",
+"dest": "evidência versionada"
+}
+],
+"notes": ""
+},
+"TDC-CAP-07-04": {
+"name": "Security Center",
+"entry": "Sistema de segurança",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral",
+"action": "Filtrar postura, cobertura e pendências.",
+"dest": "evidência"
+},
+{
+"menu": "Identidade e acesso",
+"action": "Administrar organizações, usuários, papéis, MFA, sessões e identidades de serviço.",
+"dest": "Identity Core"
+},
+{
+"menu": "Proteção de projetos",
+"action": "Classificar ambientes, Git, arquivos, bancos, APIs, storage e rede.",
+"dest": "inventário"
+},
+{
+"menu": "Agentes e integrações",
+"action": "Conferir ferramentas, escopos, conexões e runtime.",
+"dest": "Agent Factory e Integration Center"
+},
+{
+"menu": "Políticas, cofre e criptografia",
+"action": "Versionar regra ou exceção e pedir revisão.",
+"dest": "Security Core"
+},
+{
+"menu": "Vulnerabilidades e dependências",
+"action": "Acompanhar achado defensivo e reteste.",
+"dest": "Testing Center"
+},
+{
+"menu": "Alertas, incidentes e contenção",
+"action": "Registrar evidências e suspender acesso autorizado.",
+"dest": "Audit Engine"
+},
+{
+"menu": "Backups e recuperação",
+"action": "Verificar restauração isolada.",
+"dest": "Backup & Recovery"
+},
+{
+"menu": "Privacidade e auditoria",
+"action": "Consultar tratamento, trilhas e relatórios.",
+"dest": "Privacy e Document Center"
+}
+],
+"notes": "Detalhes de interface, ações, contrato e aceite no [Documento 17](https://drive.google.com/open?id=1WV1K_DdzMu8B8DOKw-yoGoLq_fBpF0pa)."
+},
+"TDC-CAP-07-05": {
+"name": "Sandbox",
+"entry": "Ambiente independente",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Workspace, Projetos e Product Tree",
+"action": "Abrir trabalho de desenvolvimento.",
+"dest": "checkout"
+},
+{
+"menu": "Importação, módulos e plugins",
+"action": "Classificar e vincular.",
+"dest": "biblioteca ou projeto"
+},
+{
+"menu": "Estúdios, agentes e repositórios",
+"action": "Iniciar trabalho autorizado.",
+"dest": "ferramentas contextuais"
+},
+{
+"menu": "Integrações, dados, infraestrutura e versões",
+"action": "Configurar escopo.",
+"dest": "centrais pertinentes"
+},
+{
+"menu": "Prévia, Testes e Publish",
+"action": "Preparar e encaminhar versão autorizada.",
+"dest": "Testing ou Staging"
+}
+],
+"notes": ""
+},
+"TDC-CAP-07-06": {
+"name": "Staging",
+"entry": "Ambiente independente",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Visão geral, Aplicações e Ambientes",
+"action": "Selecionar versão candidata.",
+"dest": "configuração de homologação"
+},
+{
+"menu": "Deploy Center",
+"action": "Aplicar preflight e registrar implantação autorizada.",
+"dest": "instância"
+},
+{
+"menu": "Servidores, dados, storage, rede e integrações",
+"action": "Conferir dependências.",
+"dest": "diagnóstico"
+},
+{
+"menu": "Monitoramento e preparação operacional",
+"action": "Revisar evidências e bloqueios.",
+"dest": "gate de homologação"
+},
+{
+"menu": "Publicações",
+"action": "Encaminhar decisão aprovada.",
+"dest": "Publish Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-07-07": {
+"name": "Testing Center",
+"entry": "Ambiente independente",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Planos e casos",
+"action": "Vincular cenários à versão.",
+"dest": "execução"
+},
+{
+"menu": "Ambientes e execução",
+"action": "Rodar testes autorizados.",
+"dest": "resultado"
+},
+{
+"menu": "Evidências e falhas",
+"action": "Registrar artefato e devolver correção.",
+"dest": "Work Center"
+},
+{
+"menu": "Regressão e homologação",
+"action": "Reexecutar e pedir aprovação.",
+"dest": "parecer"
+},
+{
+"menu": "Releases e relatórios",
+"action": "Custodiar prova.",
+"dest": "Publish e Document Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-07-08": {
+"name": "Publish Center",
+"entry": "Sistema de publicação",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Versões e destinos",
+"action": "Selecionar artefato, Sandbox, Testing, Staging, servidor, GitHub, API ou painel autorizado.",
+"dest": "preflight"
+},
+{
+"menu": "Publicar para Teste",
+"action": "Registrar envio a ambiente permitido.",
+"dest": "execução"
+},
+{
+"menu": "Publicar público",
+"action": "Solicitar aprovação específica.",
+"dest": "gate"
+},
+{
+"menu": "Domínio e HTTPS",
+"action": "Validar endereço e preservar prévia até a troca passar.",
+"dest": "Domain Center"
+},
+{
+"menu": "Histórico e rollback",
+"action": "Consultar logs e recuperar versão autorizada.",
+"dest": "Version Center"
+}
+],
+"notes": "## Criação"
+},
+"TDC-CAP-08-01": {
+"name": "Design & Creative Factory",
+"entry": "Sistema criativo",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Home e Meus trabalhos",
+"action": "Abrir marca, peça ou projeto.",
+"dest": "estação"
+},
+{
+"menu": "Biblioteca",
+"action": "Buscar assets, temas e referências.",
+"dest": "editor"
+},
+{
+"menu": "Departamentos",
+"action": "Abrir Brand, Graphic, UI/UX, Image, Web, Video/Motion, 3D, Audio, Social, Presentation, Campaign, Template ou Prototype.",
+"dest": "estação especializada"
+},
+{
+"menu": "Chats, Plugins e Integrações",
+"action": "Trabalhar no contexto.",
+"dest": "conector ou conversa"
+},
+{
+"menu": "Revisão e exportação",
+"action": "Aprovar versão e gerar artefato.",
+"dest": "Drive, Code Workspace ou estúdio consumidor"
+}
+],
+"notes": "Detalhes de interface, ações, contrato e aceite no [Documento 17](https://drive.google.com/open?id=1WV1K_DdzMu8B8DOKw-yoGoLq_fBpF0pa)."
+},
+"TDC-CAP-08-02": {
+"name": "Brand Studio",
+"entry": "Estúdio de marca",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Marcas e briefing",
+"action": "Consultar escopo e referências.",
+"dest": "kit"
+},
+{
+"menu": "Identidade",
+"action": "Editar símbolos, tipografia, cor e sistemas gráficos.",
+"dest": "versão"
+},
+{
+"menu": "Manual",
+"action": "Compor diretrizes e exportar.",
+"dest": "biblioteca"
+},
+{
+"menu": "Revisão",
+"action": "Aprovar assets e permissões.",
+"dest": "Brand Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-03": {
+"name": "Graphic Studio",
+"entry": "Estúdio gráfico",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Novo e Meus trabalhos",
+"action": "Selecionar formato gráfico.",
+"dest": "canvas"
+},
+{
+"menu": "Ferramentas",
+"action": "Vetor, raster, camadas, máscaras e composição.",
+"dest": "arquivo editável"
+},
+{
+"menu": "Revisão e prévia",
+"action": "Avaliar editorial, embalagem ou impressão.",
+"dest": "versão"
+},
+{
+"menu": "Exportar",
+"action": "Gerar formato com perfil e dimensão.",
+"dest": "biblioteca"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-04": {
+"name": "UI/UX Studio",
+"entry": "Estúdio de UX/UI",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Pesquisa e jornadas",
+"action": "Registrar evidências, fluxo e estados.",
+"dest": "mapa da interface"
+},
+{
+"menu": "Componentes",
+"action": "Selecionar design system e configurar variantes.",
+"dest": "canvas"
+},
+{
+"menu": "Acessibilidade e teste",
+"action": "Conferir teclado, contraste e tarefa.",
+"dest": "evidência"
+},
+{
+"menu": "Entrega",
+"action": "Distribuir especificação aprovada.",
+"dest": "Prototype Studio/Code Workspace"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-05": {
+"name": "Image Studio",
+"entry": "Estúdio de imagem",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Projetos, referências e direitos",
+"action": "Selecionar assets permitidos.",
+"dest": "editor"
+},
+{
+"menu": "Criar e editar",
+"action": "Recortar, retocar, compor, expandir ou gerar quando autorizado.",
+"dest": "versões"
+},
+{
+"menu": "Comparar e revisar",
+"action": "Aprovar variante.",
+"dest": "asset"
+},
+{
+"menu": "Exportar",
+"action": "Guardar formato e origem.",
+"dest": "Biblioteca universal"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-06": {
+"name": "Web Design",
+"entry": "Área de web design",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Páginas e blocos",
+"action": "Compor em canvas GrapesJS.",
+"dest": "projeto editável"
+},
+{
+"menu": "Estilos e interações",
+"action": "Ajustar responsividade, eventos e WebGL/shaders quando suportados.",
+"dest": "prévia"
+},
+{
+"menu": "Inspector e histórico",
+"action": "Revisar propriedades, desfazer/refazer.",
+"dest": "revisão"
+},
+{
+"menu": "Entrega",
+"action": "Exportar artefato testado.",
+"dest": "Site Studio/Code Workspace"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-07": {
+"name": "Video Studio",
+"entry": "Estúdio de vídeo",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Projetos e mídia",
+"action": "Importar gravações autorizadas.",
+"dest": "biblioteca"
+},
+{
+"menu": "Timeline",
+"action": "Cortar, reenquadrar e ajustar áudio.",
+"dest": "versão editável"
+},
+{
+"menu": "Legendas e revisão",
+"action": "Transcrever, corrigir e abrir prévia.",
+"dest": "versão aprovada"
+},
+{
+"menu": "Exportar",
+"action": "Renderizar MP4 e legendas.",
+"dest": "Drive ou Social Design"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-08": {
+"name": "Motion Studio",
+"entry": "Estúdio de motion",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Cenas e referências",
+"action": "Escolher composição e ativos.",
+"dest": "projeto"
+},
+{
+"menu": "Timeline e efeitos",
+"action": "Editar chaves, transições e títulos.",
+"dest": "prévia"
+},
+{
+"menu": "Revisões",
+"action": "Comparar versão e comentários.",
+"dest": "aprovação"
+},
+{
+"menu": "Renderizar",
+"action": "Guardar saída e fonte.",
+"dest": "Biblioteca universal"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-09": {
+"name": "3D Studio",
+"entry": "Estúdio 3D",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Cenas",
+"action": "Importar ou criar modelo autorizado.",
+"dest": "viewport"
+},
+{
+"menu": "Materiais e iluminação",
+"action": "Editar malha, texturas, luz e câmera.",
+"dest": "cena"
+},
+{
+"menu": "Render",
+"action": "Selecionar parâmetros e acompanhar job.",
+"dest": "prévia"
+},
+{
+"menu": "Exportar",
+"action": "Empacotar versão editável e imagens.",
+"dest": "biblioteca"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-10": {
+"name": "Audio Studio",
+"entry": "Estúdio de áudio",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Mídia e direitos",
+"action": "Importar trilha ou voz autorizada.",
+"dest": "sessão"
+},
+{
+"menu": "Edição e transcrição",
+"action": "Editar, limpar e legendar.",
+"dest": "versões"
+},
+{
+"menu": "Locução",
+"action": "Preparar narração autorizada.",
+"dest": "prévia"
+},
+{
+"menu": "Exportação",
+"action": "Gerar áudio e transcrição.",
+"dest": "vídeo ou biblioteca"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-11": {
+"name": "Social Design",
+"entry": "Estúdio de design social",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Pauta e marca",
+"action": "Escolher canal, formato e referências.",
+"dest": "briefing visual"
+},
+{
+"menu": "Editor",
+"action": "Criar post, capa, carrossel ou story.",
+"dest": "peça"
+},
+{
+"menu": "Revisão",
+"action": "Aprovar cada variação.",
+"dest": "versão"
+},
+{
+"menu": "Exportar",
+"action": "Gerar dimensões por canal e encaminhar.",
+"dest": "Campaign Studio ou publicação autorizada"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-12": {
+"name": "Presentation Studio",
+"entry": "Estúdio de apresentação",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Projetos e modelos",
+"action": "Escolher formato e marca.",
+"dest": "slides"
+},
+{
+"menu": "Editor",
+"action": "Organizar texto, mídia e dados.",
+"dest": "apresentação"
+},
+{
+"menu": "Prévia e revisão",
+"action": "Testar navegação e receber aprovações.",
+"dest": "versão"
+},
+{
+"menu": "Exportar",
+"action": "Gerar pacote no formato suportado.",
+"dest": "Drive"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-13": {
+"name": "Campaign Studio",
+"entry": "Estúdio de campanhas",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Briefing e objetivos",
+"action": "Registrar marca, período e canal.",
+"dest": "campanha"
+},
+{
+"menu": "Peças e equipe",
+"action": "Distribuir conteúdo, arte e roteiro.",
+"dest": "Work Center"
+},
+{
+"menu": "Revisão e calendário",
+"action": "Aprovar versão e planejar datas.",
+"dest": "plano"
+},
+{
+"menu": "Entrega",
+"action": "Distribuir campanha e rastrear origem.",
+"dest": "Marketing Factory"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-14": {
+"name": "Template Studio",
+"entry": "Estúdio de templates",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Biblioteca",
+"action": "Pesquisar por marca, licença e formato.",
+"dest": "prévia"
+},
+{
+"menu": "Editor",
+"action": "Definir campos, componentes e versões.",
+"dest": "modelo"
+},
+{
+"menu": "Testar",
+"action": "Gerar amostra sintética.",
+"dest": "evidência"
+},
+{
+"menu": "Distribuir",
+"action": "Liberar template autorizado.",
+"dest": "biblioteca do estúdio"
+}
+],
+"notes": ""
+},
+"TDC-CAP-08-15": {
+"name": "Prototype Studio",
+"entry": "Estúdio de protótipos",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Jornadas, telas e estados",
+"action": "Ordenar fluxo.",
+"dest": "protótipo"
+},
+{
+"menu": "Interações",
+"action": "Ligar ações e destinos.",
+"dest": "preview navegável"
+},
+{
+"menu": "Testes e revisão",
+"action": "Validar tarefa, responsividade e acessibilidade.",
+"dest": "evidência"
+},
+{
+"menu": "Entregar",
+"action": "Enviar versão aprovada.",
+"dest": "Code Workspace"
+}
+],
+"notes": "## Sites e comércio"
+},
+"TDC-CAP-09-01": {
+"name": "Site Studio",
+"entry": "Sistema de sites",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral e Meus sites",
+"action": "Listar somente sites, landing pages, portais e blogs.",
+"dest": "projeto de site"
+},
+{
+"menu": "Temas e editor",
+"action": "Escolher versão e compor páginas.",
+"dest": "prévia"
+},
+{
+"menu": "Conteúdo, Marketing, Analytics, SEO e Aplicativos",
+"action": "Operar capacidades do site.",
+"dest": "página de domínio"
+},
+{
+"menu": "Domínios, Hospedagem e Integrações",
+"action": "Configurar vínculo autorizado.",
+"dest": "central contextual"
+},
+{
+"menu": "Publicações e Configurações",
+"action": "Homologar release e parâmetros.",
+"dest": "Publish Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-09-02": {
+"name": "Commerce Studio",
+"entry": "Sistema de lojas",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral e Minhas lojas",
+"action": "Abrir ou importar loja.",
+"dest": "contexto comercial"
+},
+{
+"menu": "Produtos",
+"action": "Todos, Cadastrar, Categorias, Estoque e Importar.",
+"dest": "catálogo e movimentações"
+},
+{
+"menu": "Vendas/Pedidos, Clientes e Marketing",
+"action": "Operar por loja e ambiente.",
+"dest": "registros rastreáveis"
+},
+{
+"menu": "Loja virtual, Layout, Temas, Conversor e Checkout",
+"action": "Criar ou converter versão.",
+"dest": "prévia"
+},
+{
+"menu": "Aplicativos, Financeiro, Pagamentos e Envios",
+"action": "Configurar operações autorizadas.",
+"dest": "reconciliação e tracking"
+},
+{
+"menu": "Domínios, E-mails, Integrações, Publicações e Configurações",
+"action": "Conectar, testar e publicar pela mesma instância.",
+"dest": "painel contextual"
+},
+{
+"menu": "Agentes e chats",
+"action": "Pedir trabalho autorizado.",
+"dest": "Supervisor e Work Center"
+}
+],
+"notes": "Detalhes de interface, ações, contrato e aceite no [Documento 17](https://drive.google.com/open?id=1WV1K_DdzMu8B8DOKw-yoGoLq_fBpF0pa)."
+},
+"TDC-CAP-09-03": {
+"name": "Checkout Studio",
+"entry": "Estúdio de checkout",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Layouts",
+"action": "Escolher one page, multistep, express, minimal, custom e split quando suportado.",
+"dest": "layout"
+},
+{
+"menu": "Campos",
+"action": "Configurar convidado, endereço, cupom, frete, resumo e order bump.",
+"dest": "versão"
+},
+{
+"menu": "Pagamentos e envio",
+"action": "Validar tokenização e adaptadores compatíveis.",
+"dest": "conexões"
+},
+{
+"menu": "Teste e versão",
+"action": "Simular pedido e eventos em sandbox.",
+"dest": "Testing Center e Commerce"
+}
+],
+"notes": ""
+},
+"TDC-CAP-09-04": {
+"name": "Theme Studio",
+"entry": "Estúdio de temas",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Biblioteca",
+"action": "Filtrar Shopify, Nuvemshop e módulos autorizados.",
+"dest": "prévia e licença"
+},
+{
+"menu": "Editor",
+"action": "Ajustar seções, cores, textos e componentes.",
+"dest": "tema versionado"
+},
+{
+"menu": "Converter",
+"action": "Escolher origem e destino, mapear diferenças.",
+"dest": "versão candidata e relatório"
+},
+{
+"menu": "Homologar e distribuir",
+"action": "Testar páginas, carrinho e rollback.",
+"dest": "loja e Publish Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-09-05": {
+"name": "Store Builder",
+"entry": "Construtor de loja",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Nova loja",
+"action": "Confirmar marca, origem e ambiente.",
+"dest": "cadastro"
+},
+{
+"menu": "Catálogo e páginas",
+"action": "Mapear produtos, variantes, coleções e conteúdo.",
+"dest": "Commerce Studio"
+},
+{
+"menu": "Tema e checkout",
+"action": "Escolher contratos e integrações.",
+"dest": "preview"
+},
+{
+"menu": "Preparar entrega",
+"action": "Validar pagamentos, frete e privacidade em teste.",
+"dest": "homologação"
+}
+],
+"notes": ""
+},
+"TDC-CAP-09-06": {
+"name": "Commerce App Store",
+"entry": "Catálogo de apps comerciais",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Catálogo",
+"action": "Pesquisar kits, recomendações, promoções, fidelidade, alertas, avaliações e banners.",
+"dest": "ficha e compatibilidade"
+},
+{
+"menu": "Configurar",
+"action": "Conectar oficialmente e ajustar preferências.",
+"dest": "app escopado à loja"
+},
+{
+"menu": "Testes",
+"action": "Simular regra, desfazimento e eventos.",
+"dest": "evidência"
+},
+{
+"menu": "Versão e desvínculo",
+"action": "Consultar estado e remover vínculo autorizado.",
+"dest": "loja"
+}
+],
+"notes": "## Marketing"
+},
+"TDC-CAP-10-01": {
+"name": "Marketing Factory",
+"entry": "Sistema de agência",
+"base": "menu recuperado e complementos operacionais",
+"items": [
+{
+"menu": "Visão geral, projetos, clientes e marcas",
+"action": "Abrir frente autorizada.",
+"dest": "projeto"
+},
+{
+"menu": "Briefing, planejamento, mercado e estratégia",
+"action": "Registrar evidências e priorizar.",
+"dest": "campanha"
+},
+{
+"menu": "Design, conteúdo, redes, mídia e CRM",
+"action": "Distribuir trabalho.",
+"dest": "estúdio e Work Center"
+},
+{
+"menu": "Automações, analytics e biblioteca",
+"action": "Conferir execução e ativos.",
+"dest": "relatórios"
+},
+{
+"menu": "Integrações, publicações e configurações",
+"action": "Vincular operações permitidas.",
+"dest": "Integration/Publish Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-10-02": {
+"name": "Brand Center",
+"entry": "Central de identidade de marca",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Clientes e marcas",
+"action": "Selecionar organização.",
+"dest": "ficha"
+},
+{
+"menu": "Identidade e voz",
+"action": "Registrar ativos e preferências.",
+"dest": "kit"
+},
+{
+"menu": "Referências e direitos",
+"action": "Conferir origem e aprovação.",
+"dest": "biblioteca"
+},
+{
+"menu": "Distribuição",
+"action": "Vincular kit versionado aos projetos.",
+"dest": "estúdios e agentes"
+}
+],
+"notes": ""
+},
+"TDC-CAP-10-03": {
+"name": "Creative Studio",
+"entry": "Estúdio criativo de marketing",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Briefing e conceito",
+"action": "Receber campanha e marca.",
+"dest": "proposta de criação"
+},
+{
+"menu": "Produção",
+"action": "Encaminhar formatos aos editores específicos.",
+"dest": "Design & Creative Factory"
+},
+{
+"menu": "Revisão e variações",
+"action": "Aprovar versões e devolver ajustes.",
+"dest": "equipe"
+},
+{
+"menu": "Entrega",
+"action": "Relacionar arquivos e canais.",
+"dest": "Campaign Studio"
+}
+],
+"notes": ""
+},
+"TDC-CAP-10-04": {
+"name": "Analytics",
+"entry": "Central de mensuração",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Fontes e período",
+"action": "Escolher conector e janela.",
+"dest": "dataset identificado"
+},
+{
+"menu": "Indicadores",
+"action": "Rastrear agregados e divergências.",
+"dest": "relatório"
+},
+{
+"menu": "Alertas",
+"action": "Encaminhar mudança comprovada.",
+"dest": "Work Center"
+},
+{
+"menu": "Exportar",
+"action": "Registrar origem e versão para análise.",
+"dest": "Document Center"
+}
+],
+"notes": ""
+},
+"TDC-CAP-10-05": {
+"name": "SEO e conteúdo",
+"entry": "Central de SEO e conteúdo",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Consultas e páginas",
+"action": "Abrir fontes autorizadas e métricas.",
+"dest": "oportunidade"
+},
+{
+"menu": "Auditoria e hipóteses",
+"action": "Priorizar correções com origem.",
+"dest": "backlog"
+},
+{
+"menu": "Briefings",
+"action": "Converter oportunidade em trabalho editorial.",
+"dest": "Studio"
+},
+{
+"menu": "Revisão e mensuração",
+"action": "Acompanhar publicação autorizada e resultado.",
+"dest": "Analytics"
+}
+],
+"notes": ""
+},
+"TDC-CAP-10-06": {
+"name": "CRM e relacionamento",
+"entry": "Central de relacionamento",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Contatos e segmentos",
+"action": "Consultar perfil conforme escopo.",
+"dest": "lista"
+},
+{
+"menu": "Jornada e comunicação",
+"action": "Definir tarefa de relacionamento.",
+"dest": "revisão"
+},
+{
+"menu": "Consentimentos e canais",
+"action": "Observar finalidades e permissões.",
+"dest": "Privacy/Integration Center"
+},
+{
+"menu": "Relatórios",
+"action": "Medir atendimento e retenção com origem.",
+"dest": "Analytics"
+}
+],
+"notes": ""
+},
+"TDC-CAP-10-07": {
+"name": "Mídia e publicidade",
+"entry": "Central de mídia",
+"base": "capacidade recuperada; menu detalhado para implementação",
+"items": [
+{
+"menu": "Contas e campanhas",
+"action": "Vincular origem autorizada e ler dados.",
+"dest": "painel"
+},
+{
+"menu": "Criativos e planejamento",
+"action": "Relacionar peças e objetivos.",
+"dest": "Creative Studio"
+},
+{
+"menu": "Orçamento e aprovação",
+"action": "Revisar propostas e impedir gasto sem autorização.",
+"dest": "gate"
+},
+{
+"menu": "Resultados",
+"action": "Reconciliar métricas e datas.",
+"dest": "Analytics"
+}
+],
+"notes": "## Architecture Center — 23 telas e destinos O AD03 manda preservar as 23 opções históricas. O quadro abaixo desdobra em 23 entradas operacionais as áreas recuperadas. Fluxos e Jornadas aparece como tela explícita nesta consolidação. A ordem e os rótulos devem ser confrontados com o original quando localizado. ## Inventário textual recuperado — confronto de menus ### 1. Painel central Navegação e "
+}
+}
