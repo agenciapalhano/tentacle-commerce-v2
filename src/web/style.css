@@ -164,3 +164,21 @@ textarea.mono{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-
 .small { font-size: .85rem; }
 details > summary { cursor: pointer; padding: 6px 0; }
 .brand { cursor: pointer; }
+
+/* Product Tree, importador e transferencias */
+.ttree, .ttree ul { list-style: none; margin: 0; padding-left: 18px; }
+.ttree { padding-left: 0; }
+.tnode { display: flex; gap: 10px; align-items: baseline; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.tnode:hover, .tnode:focus-visible { border-color: var(--line); outline: none; }
+.tnode.sel { border-color: var(--accent, #4f8cff); background: color-mix(in srgb, var(--accent, #4f8cff) 10%, transparent); }
+.tkind { font-size: 12px; min-width: 64px; opacity: .75; }
+.dropzone { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; margin: 10px 0; }
+.dropzone.over { border-color: var(--accent, #4f8cff); }
+.flist { max-height: 220px; overflow: auto; font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.transfers { position: fixed; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; z-index: 50; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.transfers[hidden] { display: none; }
+.transfers header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.transfers ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.transfers li { display: grid; gap: 4px; }
+.transfers progress { width: 100%; }

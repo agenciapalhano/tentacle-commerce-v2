@@ -32,12 +32,12 @@ const CAP_PATH = { '07-01': '', '07-05': 'sandbox', '07-06': 'staging', '07-07':
 const ENV_OF = { '07-05': 'sandbox', '07-06': 'staging', '07-07': 'testing' };
 // Visoes legadas (existentes no painel) por capacidade; a primeira e a visao-home da capacidade.
 const LEGACY = {
-  '07-01': ['overview'], '01-05': ['projects'], '07-07': ['tests'], '07-04': ['security'], '01-04': ['org'],
+  '07-01': ['overview', 'import'], '01-05': ['projects'], '01-06': ['ptree'], '07-07': ['tests'], '07-04': ['security'], '01-04': ['org'],
   '04-01': ['integrations', 'cs-integrations'], '04-05': ['vault'], '06-02': ['repos'], '03-07': ['work', 'new'], '03-01': ['team'], '03-02': ['skills'],
   '09-02': ['cs-home', 'cs-projects', 'commerce'], '09-05': ['cs-editor'], '09-04': ['cs-themes'], '09-03': ['cs-checkout'], '09-06': ['cs-apps'], '08-01': ['ds-home'],
   '05-11': ['runtime'],
 };
-const VIEW_LABEL = { overview: 'Visão geral', envs: 'Ambientes (racks e promoção)', runtime: 'Execução dos ambientes', approvals: 'Fila de decisões', security: 'Auditoria e alertas', org: 'Dados da organização', integrations: 'Conexões', 'cs-integrations': 'Catálogo de integrações', vault: 'Cofre de credenciais', repos: 'Repositórios privados', projects: 'Registro de projetos', work: 'Trabalhos', new: 'Novo trabalho', tests: 'Matriz de testes', team: 'Profissionais', skills: 'Skills e ferramentas', 'cs-home': 'Início do Commerce Studio', 'cs-projects': 'Projetos de loja', 'cs-editor': 'Editor visual', 'cs-themes': 'Biblioteca de temas', 'cs-checkout': 'Checkout Studio', 'cs-apps': 'App Store', commerce: 'Operação da loja (teste)', 'ds-home': 'Documentos e ambientes' };
+const VIEW_LABEL = { overview: 'Visão geral', import: 'Importação universal', ptree: 'Product Tree', envs: 'Ambientes (racks e promoção)', runtime: 'Execução dos ambientes', approvals: 'Fila de decisões', security: 'Auditoria e alertas', org: 'Dados da organização', integrations: 'Conexões', 'cs-integrations': 'Catálogo de integrações', vault: 'Cofre de credenciais', repos: 'Repositórios privados', projects: 'Registro de projetos', work: 'Trabalhos', new: 'Novo trabalho', tests: 'Matriz de testes', team: 'Profissionais', skills: 'Skills e ferramentas', 'cs-home': 'Início do Commerce Studio', 'cs-projects': 'Projetos de loja', 'cs-editor': 'Editor visual', 'cs-themes': 'Biblioteca de temas', 'cs-checkout': 'Checkout Studio', 'cs-apps': 'App Store', commerce: 'Operação da loja (teste)', 'ds-home': 'Documentos e ambientes' };
 // Superficie conforme MASTER secao 2 (classificacao heuristica pelo campo "Entrada/hospedagem" do ANEXO).
 const surfaceOf = (host, capId) => {
   if (/^Motor|motor/.test(host)) return 'motor';

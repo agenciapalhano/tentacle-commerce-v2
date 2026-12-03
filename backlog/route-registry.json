@@ -445,14 +445,16 @@
    "name": "Product Tree",
    "host": "Página no Painel Geral",
    "surface": "area_interna",
-   "homeView": null,
-   "component": "capability-page",
+   "homeView": "ptree",
+   "component": "legado:ptree",
    "env": null,
-   "legacyViews": [],
+   "legacyViews": [
+    "ptree"
+   ],
    "api": [],
    "perm": "overview.read",
    "implementation": "ausente",
-   "ui": "ausente",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -2560,7 +2562,8 @@
    "component": "legado:overview",
    "env": null,
    "legacyViews": [
-    "overview"
+    "overview",
+    "import"
    ],
    "api": [
     "GET /api/approvals",
@@ -2602,6 +2605,17 @@
    "capabilityId": "TDC-CAP-07-01",
    "name": "Painel central — especificação e contrato",
    "component": "capability-page",
+   "perm": "overview.read",
+   "returnTo": "/tdc/painel"
+  },
+  {
+   "routeKey": "view.import",
+   "path": "/tdc/painel/import",
+   "central": "painel",
+   "capabilityId": "TDC-CAP-07-01",
+   "name": "Importação universal",
+   "component": "legado:import",
+   "legacyView": "import",
    "perm": "overview.read",
    "returnTo": "/tdc/painel"
   },
@@ -20688,7 +20702,9 @@
  ],
  "aliases": {
   "overview": "/tdc/painel",
+  "import": "/tdc/painel/import",
   "projects": "/tdc/painel/project-registry",
+  "ptree": "/tdc/painel/product-tree",
   "tests": "/tdc/ambientes/testing/tests",
   "security": "/tdc/organizacao/security-center",
   "org": "/tdc/organizacao/organization-registry",
@@ -20716,8 +20732,8 @@
   "capabilities": 94,
   "entries": 404,
   "controls": 832,
-  "routes": 220,
-  "withLegacyView": 18,
+  "routes": 221,
+  "withLegacyView": 19,
   "entriesWithDest": 144
  }
 }

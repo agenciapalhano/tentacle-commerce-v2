@@ -5,6 +5,7 @@ import { createStudio } from '/studio.js';
 import { createStudio2 } from '/studio2.js';
 import { createRouter } from '/router.js';
 import { createNavViews } from '/nav-views.js';
+import { createTreeViews } from '/tree-views.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
@@ -21,7 +22,7 @@ const DEC = { proposed: 'proposta', approved: 'aprovada por pessoa', declared_in
 
 const MENU = [
   { g: 'Gestão', items: [
-    { t: 'Painel Geral', cap: 'TDC-CAP-07-01', subs: [['overview', 'Visão geral'], ['envs', 'Ambientes'], ['runtime', 'Execução dos ambientes']] },
+    { t: 'Painel Geral', cap: 'TDC-CAP-07-01', subs: [['overview', 'Visão geral'], ['import', 'Importação'], ['envs', 'Ambientes'], ['runtime', 'Execução dos ambientes']] },
     { t: 'Aprovações', subs: [['approvals', 'Fila de decisões']] },
     { t: 'Segurança', cap: 'TDC-CAP-07-04', subs: [['security', 'Auditoria e alertas']] },
     { t: 'Organização', cap: 'TDC-CAP-01-04', subs: [['org', 'Dados da organização']] }] },
@@ -31,6 +32,7 @@ const MENU = [
     { t: 'Repository Center', cap: 'TDC-CAP-06-02', subs: [['repos', 'Repositórios privados']] }] },
   { g: 'Desenvolvimento', items: [
     { t: 'Projetos e módulos', cap: 'TDC-CAP-01-05', subs: [['projects', 'Registro']] },
+    { t: 'Product Tree', cap: 'TDC-CAP-01-06', subs: [['ptree', 'Árvore de produtos']] },
     { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] },
     { t: 'Testing Center', cap: 'TDC-CAP-07-07', subs: [['tests', 'Matriz de testes']] }] },
   { g: 'Estúdios', items: [
@@ -86,12 +88,12 @@ async function login() {
     $('login').hidden = true; $('logout').hidden = false; $('menu').hidden = false;
     $('who').textContent = S.me.id; $('login-error').textContent = ''; $('user').value = '';
     if (matchMedia('(max-width: 960px)').matches) { $('menu').classList.add('collapsed'); $('toggle-menu').setAttribute('aria-expanded', 'false'); } // celular: menu recolhido
-    await R.init(); const want = location.pathname.startsWith('/tdc') && R.match(location.pathname) ? location.pathname : '/tdc/painel'; R.navigate(want, { replace: true, force: true }); await S.rendering; $('workspace').hidden = false; // a pagina aparece ja com dados
+    await R.init(); const want = location.pathname.startsWith('/tdc') && R.match(location.pathname) ? location.pathname : '/tdc/painel'; TREEV?.watch(); R.navigate(want, { replace: true, force: true }); await S.rendering; $('workspace').hidden = false; // a pagina aparece ja com dados
   } catch { S.token = null; $('login-error').textContent = 'Usuário ou senha inválidos.'; }
 }
 function logout() {
   if (S.token) fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${S.token}` } }).catch(() => {});
-  clearInterval(S.timer); Object.assign(S, { token: null, me: null, sessionId: null, agent: null, submitKey: null });
+  TREEV?.hide(); clearInterval(S.timer); Object.assign(S, { token: null, me: null, sessionId: null, agent: null, submitKey: null });
   drafts.clear(); // limpeza na saida
   R.clearCtx(); S.path = null; S.route = null; history.replaceState(null, '', '/'); // sessao encerrada: navegacao e contexto limpos
   $('view').replaceChildren(); $('menu').replaceChildren(); $('menu').hidden = true;
@@ -420,10 +422,11 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-let STUDIO = null; let STUDIO2 = null;
+let STUDIO = null; let STUDIO2 = null; let TREEV = null;
 const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
 for (const k of ['cs-home', 'cs-projects', 'cs-editor', 'cs-themes', 'cs-integrations']) VIEWS[k] = () => (STUDIO ??= createStudio({ h, api, S, act, flash, go, led, time }))[k]();
 for (const k of ['cs-checkout', 'cs-apps', 'ds-home']) VIEWS[k] = () => (STUDIO2 ??= createStudio2({ h, api, S, act, flash, go, led, time }))[k]();
+TREEV = createTreeViews({ h, api, S, act, flash, led, go }); Object.assign(VIEWS, { ptree: TREEV.ptree, import: TREEV.import });
 NAVV = createNavViews({ h, api, S, act, flash, led, time, R, ENVS, promoteFormFor }); Object.assign(VIEWS, { cap: NAVV.cap, central: NAVV.central, centrals: NAVV.centrals, blocked: NAVV.blocked, notfound: NAVV.notfound, env: NAVV.env });
 async function refresh(fresh = false) {
   if (!S.token) return;
