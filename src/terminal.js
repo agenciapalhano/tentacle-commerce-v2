@@ -1,14 +1,15 @@
 // Terminal e tarefas do workspace (TDC-CAP-05-05 Terminal Center / 02-02 Code Workspace). Terminal REAL, mas AUTORIZADO e CONTIDO:
 // sem shell (nada de pipes, redirecionamentos, substituicao), lista fechada de comandos, arvore do commit materializada em pasta efemera
 // SOMENTE LEITURA, processo Node com --permission (le so a pasta; sem escrita, sem processos filhos, sem workers), tempo e memoria limitados,
-// ambiente vazio (nenhum segredo herdado), saida limitada e redigida, tudo registrado. LIMITE HONESTO: o modelo de permissoes do Node nao bloqueia
-// rede; o isolamento de rede vem do container do ambiente (deploy/). Por isso so papeis owner/member executam, e o historico e auditado.
+// ambiente vazio (nenhum segredo herdado), saida limitada e redigida, tudo registrado. Isolamento de REDE real: namespace de rede vazio via unshare -rn
+// (src/isolate.js), fail-closed; sem ele a execucao e recusada. Por isso so papeis owner/member executam, e o historico e auditado.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
+import { wrapSpawn, isolationState } from './isolate.js';
 import { ensureWorkspace, listFiles, readFile, log as wsLog } from './workspace.js';
 
 export const TERM_LIMITS = Object.freeze({ timeoutMs: 10_000, outputBytes: 64_000, command: 300, tokens: 16, concurrent: 2, memoryMb: 96, tests: 40 });
@@ -38,10 +39,11 @@ export function parse(command) {
   return { cmd, args };
 }
 
-function exec(dir, file, args, deadline, pre = []) {
+function exec(engine, dir, file, args, deadline, pre = []) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, ['--permission', `--allow-fs-read=${dir}`, `--max-old-space-size=${TERM_LIMITS.memoryMb}`, ...pre, path.join(dir, file), ...args], { cwd: dir, env: { NODE_ENV: 'sandbox', TDC_TERMINAL: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const w = wrapSpawn(engine, process.execPath, ['--permission', `--allow-fs-read=${dir}`, `--max-old-space-size=${TERM_LIMITS.memoryMb}`, ...pre, path.join(dir, file), ...args]);
+    const child = spawn(w.exe, w.args, { cwd: dir, env: { NODE_ENV: 'sandbox', TDC_TERMINAL: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = ''; let truncated = false; let timedOut = false;
     const take = (b) => { if (out.length < TERM_LIMITS.outputBytes) out += b.toString('utf8'); else truncated = true; };
     child.stdout.on('data', take); child.stderr.on('data', take);
@@ -81,25 +83,25 @@ export async function runCommand(engine, principal, projectId, { command, branch
           const deadline = Date.now() + TERM_LIMITS.timeoutMs; const runs = [];
           if (cmd === 'node') {
             const check = args[0] === '--check'; const file = check ? args[1] : args[0]; if (!file || !tree.includes(file) || !/\.(m?js|cjs)$/.test(file)) throw bad('BAD_REQUEST', 'informe um arquivo .js/.mjs existente na branch');
-            if (check) { const r = await exec(dir, file, [], deadline, ['--check']); runs.push({ file, ...r, out: r.code === 0 ? `${file}: sintaxe válida\n` : r.out }); }
-            else runs.push({ file, ...(await exec(dir, file, args.slice(1), deadline)) });
+            if (check) { const r = await exec(engine, dir, file, [], deadline, ['--check']); runs.push({ file, ...r, out: r.code === 0 ? `${file}: sintaxe válida\n` : r.out }); }
+            else runs.push({ file, ...(await exec(engine, dir, file, args.slice(1), deadline)) });
           } else {
             const files = (args.length ? args : tree.filter((f) => /\.test\.m?js$/.test(f))).slice(0, TERM_LIMITS.tests); if (!files.length) throw bad('NOT_FOUND', 'nenhum arquivo *.test.js na branch'); for (const f of files) if (!tree.includes(f)) throw bad('NOT_FOUND', `arquivo de teste inexistente: ${f}`);
-            for (const f of files) runs.push({ file: f, ...(await exec(dir, f, [], deadline)) });
+            for (const f of files) runs.push({ file: f, ...(await exec(engine, dir, f, [], deadline)) });
           }
           for (const r of runs) { output += (runs.length > 1 ? `── ${r.file} (saída ${r.code})\n` : '') + r.out + (r.out && !r.out.endsWith('\n') ? '\n' : ''); truncated ||= r.truncated; if (r.timedOut) status = 'timeout'; else if (r.code !== 0 && status === 'ok') status = 'failed'; if (r.code !== 0) code = r.code; }
         } finally { running.set(p.org_id, Math.max(0, (running.get(p.org_id) ?? 1) - 1)); }
       } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     }
   } catch (e) {
-    if (e.code === 'BUSY' || e.code === 'COMMAND_NOT_ALLOWED') throw e;
+    if (e.code === 'BUSY' || e.code === 'COMMAND_NOT_ALLOWED' || e.code === 'ISOLATION_UNAVAILABLE') throw e;
     status = 'error'; code = 1; output = e.detail?.reason ?? e.message;
   }
   output = redact(output.replaceAll(os.tmpdir(), '/tmp')); if (output.length > TERM_LIMITS.outputBytes) { output = output.slice(0, TERM_LIMITS.outputBytes); truncated = true; }
   const id = newId('run'); const ms = Date.now() - t0;
   db.prepare('INSERT INTO ws_runs(id,org_id,project_id,command,branch,commit_id,status,exit_code,output,truncated,duration_ms,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, p.org_id, p.id, label, branch, commit, status, code, output, truncated ? 1 : 0, ms, principal.id, nowIso());
   audit(db, { actor: principal.id, orgId: p.org_id, action: 'ws.run', resource: `${p.id}:${cmd}`, decision: status === 'error' ? 'deny' : 'allow', reason: status, now: engine.now() });
-  return { id, command: label, branch, commit, status, exitCode: code, output, truncated, durationMs: ms };
+  return { id, command: label, branch, commit, status, exitCode: code, output, truncated, durationMs: ms, isolation: isolationState().network };
 }
 
 export function history(engine, principal, projectId, { limit = 30 } = {}) {
