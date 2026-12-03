@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 33 parciais · 61 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 50 parciais · 44 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -65,7 +65,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-04-01 | Integration Center | parcial | `src/center.js` | conectores reais (OAuth do parceiro), teste de conexão e fichas por parceiro | P1 |
+| TDC-CAP-04-01 | Integration Center | parcial | `src/integ2.js` | conexão real por parceiro (exige conta/app OAuth de teste); 98 provedores catalogados não são 98 integrações | P1 |
 | TDC-CAP-04-02 | Connector Builder | ausente | - | - | P3 |
 | TDC-CAP-04-03 | API Center | ausente | - | contrato OpenAPI da API própria e documentação interativa | P2 |
 | TDC-CAP-04-04 | API Gateway | ausente | - | - | P3 |
@@ -117,36 +117,36 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-07-07 | Testing Center | parcial | `src/testing.js` | execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados | P1 |
 | TDC-CAP-07-08 | Publish Center | ausente | - | - | P2 |
 
-## Criação (0 de 15 com alguma implementação)
+## Criação (15 de 15 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-08-01 | Design & Creative Factory | ausente | - | - | P3 |
-| TDC-CAP-08-02 | Brand Studio | ausente | - | - | P3 |
-| TDC-CAP-08-03 | Graphic Studio | ausente | - | - | P3 |
-| TDC-CAP-08-04 | UI/UX Studio | ausente | - | - | P3 |
-| TDC-CAP-08-05 | Image Studio | ausente | - | - | P3 |
-| TDC-CAP-08-06 | Web Design | ausente | - | - | P3 |
-| TDC-CAP-08-07 | Video Studio | ausente | - | - | P3 |
-| TDC-CAP-08-08 | Motion Studio | ausente | - | - | P3 |
-| TDC-CAP-08-09 | 3D Studio | ausente | - | - | P3 |
-| TDC-CAP-08-10 | Audio Studio | ausente | - | - | P3 |
-| TDC-CAP-08-11 | Social Design | ausente | - | - | P3 |
-| TDC-CAP-08-12 | Presentation Studio | ausente | - | - | P3 |
-| TDC-CAP-08-13 | Campaign Studio | ausente | - | - | P3 |
-| TDC-CAP-08-14 | Template Studio | ausente | - | - | P3 |
-| TDC-CAP-08-15 | Prototype Studio | ausente | - | - | P3 |
+| TDC-CAP-08-01 | Design & Creative Factory | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-02 | Brand Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-03 | Graphic Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-04 | UI/UX Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-05 | Image Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-06 | Web Design | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-07 | Video Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-08 | Motion Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-09 | 3D Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-10 | Audio Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-11 | Social Design | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-12 | Presentation Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-13 | Campaign Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-14 | Template Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
+| TDC-CAP-08-15 | Prototype Studio | parcial | `src/design.js` | IA generativa (sem chave), ferramentas externas citadas (Penpot/Whisper/Lottie) não integradas | P3 |
 
-## Sites e comércio (4 de 6 com alguma implementação)
+## Sites e comércio (6 de 6 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-09-01 | Site Studio | parcial | `src/builder.js` | publicação em destino de teste com domínio, tags/SEO por IA (depende da chave), várias páginas e biblioteca de seções do site | P1 |
 | TDC-CAP-09-02 | Commerce Studio | parcial | `src/commerce.js` | conectores reais com conta de teste, Checkout/Product Page/Mobile Studio, App Store, aprovação visual das famílias de temas pelo proprietário | P1 |
-| TDC-CAP-09-03 | Checkout Studio | ausente | - | configuração one page/multistep/express sobre o motor de pedidos | P1 |
-| TDC-CAP-09-04 | Theme Studio | parcial | `src/themes.js` | editor de propriedades por seção, adaptadores reais por plataforma, regressão visual, temas autorais aprovados | P1 |
+| TDC-CAP-09-03 | Checkout Studio | parcial | `src/checkout.js` | PSP real com conta de teste; Q38 final do proprietário; interface de edição de campos | P1 |
+| TDC-CAP-09-04 | Theme Studio | parcial | `src/themelab.js` | adaptadores Twig/Stencil, regressão visual, aprovação estética das famílias (src/families.js) | P1 |
 | TDC-CAP-09-05 | Store Builder | parcial | `src/builder.js` | páginas por rota ligadas ao tema, vitrines com dados reais da loja, publicação em destino de teste | P2 |
-| TDC-CAP-09-06 | Commerce App Store | ausente | - | avaliação e vínculo de apps (compre junto, cashback, upsell) | P2 |
+| TDC-CAP-09-06 | Commerce App Store | parcial | `src/apps.js` | Q37 (planos mínimos) e envio real de mensagens (exige provedor) | P2 |
 
 ## Critério de prioridade
 
