@@ -1,0 +1,6792 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TDC Sala de Trabalho — API do piloto",
+    "version": "0.1.0-pilot+32175a0",
+    "description": "Gerado de src/server.js por scripts/docgen. Esquemas de corpo detalhados por módulo estão nos documentos de sistema."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/admin/auth-sessions/{id}/revoke": {
+      "post": {
+        "operationId": "post__api_admin_auth_sessions_id_revoke",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:526",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/admin/budget": {
+      "post": {
+        "operationId": "post__api_admin_budget",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:527",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/admin/reconcile": {
+      "post": {
+        "operationId": "post__api_admin_reconcile",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:528",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/admin/resume": {
+      "post": {
+        "operationId": "post__api_admin_resume",
+        "summary": "engine.resume",
+        "description": "Implementação: src/engine.js",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/admin/suspend": {
+      "post": {
+        "operationId": "post__api_admin_suspend",
+        "summary": "engine.suspend",
+        "description": "Implementação: src/engine.js",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/revoke": {
+      "post": {
+        "operationId": "post__api_admin_users_id_revoke",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:524",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "operationId": "get__api_alerts",
+        "summary": "evaluateAlerts",
+        "description": "Implementação: src/audit.js",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/approvals": {
+      "get": {
+        "operationId": "get__api_approvals",
+        "summary": "approvals",
+        "description": "Implementação: src/overview.js:213",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/artifacts/{artifactId}": {
+      "get": {
+        "operationId": "get__api_artifacts_artifactId_",
+        "summary": "sendFile",
+        "description": "Implementação: src/server.js",
+        "parameters": [
+          {
+            "name": "artifactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/artifacts/{artifactId}/link": {
+      "post": {
+        "operationId": "post__api_artifacts_artifactId_link",
+        "summary": "link temporario",
+        "description": "Implementação: src/server.js",
+        "parameters": [
+          {
+            "name": "artifactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/artifacts/{id}/link": {
+      "post": {
+        "operationId": "post__api_artifacts_id_link",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:513",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/audit": {
+      "get": {
+        "operationId": "get__api_audit",
+        "summary": "listAudit",
+        "description": "Implementação: src/audit.js",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/build": {
+      "get": {
+        "operationId": "get__api_build",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:151",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/builds": {
+      "get": {
+        "operationId": "get__api_builds",
+        "summary": "listBuilds",
+        "description": "Implementação: src/builder.js:271",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_builds",
+        "summary": "createBuild",
+        "description": "Implementação: src/builder.js:272",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/builds/{bid}": {
+      "get": {
+        "operationId": "get__api_builds_bid_",
+        "summary": "buildState",
+        "description": "Implementação: src/builder.js:276",
+        "parameters": [
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/builds/{bid}/activate": {
+      "post": {
+        "operationId": "post__api_builds_bid_activate",
+        "summary": "activateVersion",
+        "description": "Implementação: src/builder.js:279",
+        "parameters": [
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/builds/{bid}/rollback": {
+      "post": {
+        "operationId": "post__api_builds_bid_rollback",
+        "summary": "rollbackBuild",
+        "description": "Implementação: src/builder.js:280",
+        "parameters": [
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/builds/{bid}/versions": {
+      "post": {
+        "operationId": "post__api_builds_bid_versions",
+        "summary": "saveVersion",
+        "description": "Implementação: src/builder.js:277",
+        "parameters": [
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/builds/{bid}/versions/{ver}": {
+      "get": {
+        "operationId": "get__api_builds_bid_versions_ver_",
+        "summary": "getVersion",
+        "description": "Implementação: src/builder.js:278",
+        "parameters": [
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ver",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/checkout/webhook/{id}": {
+      "post": {
+        "operationId": "post__api_checkout_webhook_id_",
+        "summary": "receiveWebhook",
+        "description": "Implementação: src/checkout.js:189",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/credentials": {
+      "get": {
+        "operationId": "get__api_credentials",
+        "summary": "vaultConfigured",
+        "description": "Implementação: src/vault.js:225",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "put": {
+        "operationId": "put__api_credentials",
+        "summary": "putCredential",
+        "description": "Implementação: src/vault.js:226",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/credentials/{id}": {
+      "delete": {
+        "operationId": "delete__api_credentials_id_",
+        "summary": "revokeCredential",
+        "description": "Implementação: src/vault.js:228",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/assets": {
+      "get": {
+        "operationId": "get__api_design_assets",
+        "summary": "DS.listAssets",
+        "description": "Implementação: src/design.js:312",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_design_assets",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:313",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/assets/{id}/license": {
+      "post": {
+        "operationId": "post__api_design_assets_id_license",
+        "summary": "DS.setAssetLicense",
+        "description": "Implementação: src/design.js:314",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/brands": {
+      "get": {
+        "operationId": "get__api_design_brands",
+        "summary": "DS.listBrands",
+        "description": "Implementação: src/design.js:306",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_design_brands",
+        "summary": "DS.createBrand",
+        "description": "Implementação: src/design.js:307",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/brands/{id}": {
+      "put": {
+        "operationId": "put__api_design_brands_id_",
+        "summary": "DS.updateBrand",
+        "description": "Implementação: src/design.js:308",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/brands/{id}/kit": {
+      "get": {
+        "operationId": "get__api_design_brands_id_kit",
+        "summary": "DS.brandKit",
+        "description": "Implementação: src/design.js:309",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/brands/{id}/restore/{subId}": {
+      "post": {
+        "operationId": "post__api_design_brands_id_restore_subId_",
+        "summary": "DS.restoreBrand",
+        "description": "Implementação: src/design.js:310",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/briefs": {
+      "get": {
+        "operationId": "get__api_design_briefs",
+        "summary": "DS.listBriefs",
+        "description": "Implementação: src/design.js:316",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_design_briefs",
+        "summary": "DS.createBrief",
+        "description": "Implementação: src/design.js:317",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/briefs/{id}": {
+      "get": {
+        "operationId": "get__api_design_briefs_id_",
+        "summary": "DS.briefState",
+        "description": "Implementação: src/design.js:318",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/briefs/{id}/deliver": {
+      "post": {
+        "operationId": "post__api_design_briefs_id_deliver",
+        "summary": "DS.deliverBrief",
+        "description": "Implementação: src/design.js:320",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/briefs/{id}/route": {
+      "post": {
+        "operationId": "post__api_design_briefs_id_route",
+        "summary": "DS.routeBrief",
+        "description": "Implementação: src/design.js:319",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/catalog": {
+      "get": {
+        "operationId": "get__api_design_catalog",
+        "summary": "DS.catalog",
+        "description": "Implementação: src/design.js:304",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs": {
+      "get": {
+        "operationId": "get__api_design_docs",
+        "summary": "DS.listDocs",
+        "description": "Implementação: src/design.js:329",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_design_docs",
+        "summary": "DS.createDoc",
+        "description": "Implementação: src/design.js:330",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}": {
+      "get": {
+        "operationId": "get__api_design_docs_id_",
+        "summary": "DS.getDoc",
+        "description": "Implementação: src/design.js:331",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "put": {
+        "operationId": "put__api_design_docs_id_",
+        "summary": "DS.renameDoc",
+        "description": "Implementação: src/design.js:332",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/commands": {
+      "post": {
+        "operationId": "post__api_design_docs_id_commands",
+        "summary": "DS.applyCommands",
+        "description": "Implementação: src/design.js:333",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/comments": {
+      "get": {
+        "operationId": "get__api_design_docs_id_comments",
+        "summary": "DS.listComments",
+        "description": "Implementação: src/design.js:338",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_design_docs_id_comments",
+        "summary": "DS.addComment",
+        "description": "Implementação: src/design.js:339",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/comments/{subId}": {
+      "post": {
+        "operationId": "post__api_design_docs_id_comments_subId_",
+        "summary": "DS.resolveComment",
+        "description": "Implementação: src/design.js:340",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/contrast": {
+      "get": {
+        "operationId": "get__api_design_docs_id_contrast",
+        "summary": "DS.uiContrast",
+        "description": "Implementação: src/design.js:348",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/decision": {
+      "post": {
+        "operationId": "post__api_design_docs_id_decision",
+        "summary": "DS.decide",
+        "description": "Implementação: src/design.js:342",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/export": {
+      "get": {
+        "operationId": "get__api_design_docs_id_export",
+        "summary": "DS.exportDoc",
+        "description": "Implementação: src/design.js:343",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/forward": {
+      "post": {
+        "operationId": "post__api_design_docs_id_forward",
+        "summary": "DS.forwardDoc",
+        "description": "Implementação: src/design.js:345",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/instantiate": {
+      "post": {
+        "operationId": "post__api_design_docs_id_instantiate",
+        "summary": "DS.instantiateTemplate",
+        "description": "Implementação: src/design.js:344",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/prototype-check": {
+      "get": {
+        "operationId": "get__api_design_docs_id_prototype_check",
+        "summary": "DS.prototypeCheck",
+        "description": "Implementação: src/design.js:347",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/redo": {
+      "post": {
+        "operationId": "post__api_design_docs_id_redo",
+        "summary": "DS.redo",
+        "description": "Implementação: src/design.js:335",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/renders": {
+      "post": {
+        "operationId": "post__api_design_docs_id_renders",
+        "summary": "DS.createRender",
+        "description": "Implementação: src/design.js:346",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/submit": {
+      "post": {
+        "operationId": "post__api_design_docs_id_submit",
+        "summary": "DS.submitReview",
+        "description": "Implementação: src/design.js:341",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/undo": {
+      "post": {
+        "operationId": "post__api_design_docs_id_undo",
+        "summary": "DS.undo",
+        "description": "Implementação: src/design.js:334",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/versions": {
+      "get": {
+        "operationId": "get__api_design_docs_id_versions",
+        "summary": "DS.listVersions",
+        "description": "Implementação: src/design.js:336",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/docs/{id}/versions/{subId}": {
+      "post": {
+        "operationId": "post__api_design_docs_id_versions_subId_",
+        "summary": "DS.restoreVersion",
+        "description": "Implementação: src/design.js:337",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/renders/{id}": {
+      "get": {
+        "operationId": "get__api_design_renders_id_",
+        "summary": "DS.getRender",
+        "description": "Implementação: src/design.js:322",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/renders/{id}/cancel": {
+      "post": {
+        "operationId": "post__api_design_renders_id_cancel",
+        "summary": "DS.cancelRender",
+        "description": "Implementação: src/design.js:324",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/renders/{id}/frames/{subId}": {
+      "get": {
+        "operationId": "get__api_design_renders_id_frames_subId_",
+        "summary": "DS.renderFrame",
+        "description": "Implementação: src/design.js:326",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/renders/{id}/result": {
+      "get": {
+        "operationId": "get__api_design_renders_id_result",
+        "summary": "DS.renderResult",
+        "description": "Implementação: src/design.js:327",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/renders/{id}/resume": {
+      "post": {
+        "operationId": "post__api_design_renders_id_resume",
+        "summary": "DS.resumeRender",
+        "description": "Implementação: src/design.js:325",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/design/renders/{id}/step": {
+      "post": {
+        "operationId": "post__api_design_renders_id_step",
+        "summary": "DS.stepRender",
+        "description": "Implementação: src/design.js:323",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/diagnostics/{id}": {
+      "get": {
+        "operationId": "get__api_diagnostics_id_",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:534",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/environments": {
+      "get": {
+        "operationId": "get__api_environments",
+        "summary": "environments",
+        "description": "Implementação: src/registry.js:214",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations": {
+      "get": {
+        "operationId": "get__api_integrations",
+        "summary": "listIntegrations",
+        "description": "Implementação: src/center.js:247",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_integrations",
+        "summary": "createIntegration",
+        "description": "Implementação: src/center.js:248",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/{id}": {
+      "get": {
+        "operationId": "get__api_integrations_id_",
+        "summary": "getIntegration",
+        "description": "Implementação: src/center.js:250",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/{id}/activate": {
+      "post": {
+        "operationId": "post__api_integrations_id_activate",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:252",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/catalog": {
+      "get": {
+        "operationId": "get__api_integrations_catalog",
+        "summary": "integrationsCatalog",
+        "description": "Implementação: src/center.js:244",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/catalog/{id}/register": {
+      "post": {
+        "operationId": "post__api_integrations_catalog_id_register",
+        "summary": "registerProvider",
+        "description": "Implementação: src/center.js:246",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/monitor": {
+      "get": {
+        "operationId": "get__api_integrations_monitor",
+        "summary": "INT.monitor",
+        "description": "Implementação: src/integ2.js:232",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/oauth/callback": {
+      "post": {
+        "operationId": "post__api_integrations_oauth_callback",
+        "summary": "INT.oauthCallback",
+        "description": "Implementação: src/integ2.js:233",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}": {
+      "get": {
+        "operationId": "get__api_integrations_providers_pid_",
+        "summary": "INT.sheet",
+        "description": "Implementação: src/integ2.js:236",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}/activate": {
+      "post": {
+        "operationId": "post__api_integrations_providers_pid_activate",
+        "summary": "INT.activate",
+        "description": "Implementação: src/integ2.js:242",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}/configure": {
+      "post": {
+        "operationId": "post__api_integrations_providers_pid_configure",
+        "summary": "INT.configure",
+        "description": "Implementação: src/integ2.js:240",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}/logs": {
+      "get": {
+        "operationId": "get__api_integrations_providers_pid_logs",
+        "summary": "INT.logsOf",
+        "description": "Implementação: src/integ2.js:238",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}/oauth-start": {
+      "post": {
+        "operationId": "post__api_integrations_providers_pid_oauth_start",
+        "summary": "INT.oauthStart",
+        "description": "Implementação: src/integ2.js:241",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}/revoke": {
+      "post": {
+        "operationId": "post__api_integrations_providers_pid_revoke",
+        "summary": "INT.revoke",
+        "description": "Implementação: src/integ2.js:243",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/providers/{pid}/status": {
+      "get": {
+        "operationId": "get__api_integrations_providers_pid_status",
+        "summary": "INT.status",
+        "description": "Implementação: src/integ2.js:237",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/integrations/summary": {
+      "get": {
+        "operationId": "get__api_integrations_summary",
+        "summary": "INT.summary",
+        "description": "Implementação: src/integ2.js:231",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "operationId": "post__api_login",
+        "summary": "audit",
+        "description": "Implementação: src/audit.js:171",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "operationId": "post__api_logout",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:196",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "get__api_me",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:195",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/mfa": {
+      "post": {
+        "operationId": "post__api_mfa",
+        "summary": "verifyMfa",
+        "description": "Implementação: src/identity.js:197",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/org": {
+      "get": {
+        "operationId": "get__api_org",
+        "summary": "getOrg",
+        "description": "Implementação: src/center.js:219",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patch__api_org",
+        "summary": "renameOrg",
+        "description": "Implementação: src/center.js:220",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "operationId": "get__api_overview",
+        "summary": "overview",
+        "description": "Implementação: src/overview.js:211",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "operationId": "get__api_projects",
+        "summary": "listProjects",
+        "description": "Implementação: src/registry.js:215",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_projects",
+        "summary": "createProject",
+        "description": "Implementação: src/registry.js:216",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "get": {
+        "operationId": "get__api_projects_id_",
+        "summary": "getProject",
+        "description": "Implementação: src/registry.js:483",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/promote": {
+      "post": {
+        "operationId": "post__api_projects_id_promote",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:485",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/releases": {
+      "get": {
+        "operationId": "get__api_projects_id_releases",
+        "summary": "listReleases",
+        "description": "Implementação: src/runtime.js:464",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_projects_id_releases",
+        "summary": "createRelease",
+        "description": "Implementação: src/runtime.js:465",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/runtime": {
+      "get": {
+        "operationId": "get__api_projects_id_runtime",
+        "summary": "runtimeStatus",
+        "description": "Implementação: src/runtime.js:467",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/runtime/{sandbox}/logs": {
+      "get": {
+        "operationId": "get__api_projects_id_runtime_sandbox_logs",
+        "summary": "runtimeLogs",
+        "description": "Implementação: src/runtime.js:469",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sandbox",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/runtime/{sandbox}/rollback": {
+      "post": {
+        "operationId": "post__api_projects_id_runtime_sandbox_rollback",
+        "summary": "rollbackRuntime",
+        "description": "Implementação: src/runtime.js:473",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sandbox",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/runtime/{sandbox}/start": {
+      "post": {
+        "operationId": "post__api_projects_id_runtime_sandbox_start",
+        "summary": "startRuntime",
+        "description": "Implementação: src/runtime.js:471",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sandbox",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/runtime/{sandbox}/stop": {
+      "post": {
+        "operationId": "post__api_projects_id_runtime_sandbox_stop",
+        "summary": "stopRuntime",
+        "description": "Implementação: src/runtime.js:472",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sandbox",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/tests": {
+      "post": {
+        "operationId": "post__api_projects_id_tests",
+        "summary": "defineCase",
+        "description": "Implementação: src/testing.js:478",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/tests/{key}/runs": {
+      "get": {
+        "operationId": "get__api_projects_id_tests_key_runs",
+        "summary": "history",
+        "description": "Implementação: src/testing.js:480",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_projects_id_tests_key_runs",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:481",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/tests/matrix": {
+      "get": {
+        "operationId": "get__api_projects_id_tests_matrix",
+        "summary": "matrix",
+        "description": "Implementação: src/testing.js:476",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/promote": {
+      "post": {
+        "operationId": "post__api_projects_projectId_promote",
+        "summary": "promote",
+        "description": "Implementação: src/registry.js",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/tests/{caseKey}/runs": {
+      "post": {
+        "operationId": "post__api_projects_projectId_tests_caseKey_runs",
+        "summary": "recordRun",
+        "description": "Implementação: src/testing.js",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "caseKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/repositories": {
+      "get": {
+        "operationId": "get__api_repositories",
+        "summary": "listRepos",
+        "description": "Implementação: src/center.js:229",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_repositories",
+        "summary": "registerRepo",
+        "description": "Implementação: src/center.js:230",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/sessions": {
+      "get": {
+        "operationId": "get__api_sessions",
+        "summary": "authorize",
+        "description": "Implementação: src/authz.js:199",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_sessions",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:203",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}": {
+      "get": {
+        "operationId": "get__api_sessions_id_",
+        "summary": "boardProjection",
+        "description": "Implementação: src/state.js:488",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/cancel": {
+      "post": {
+        "operationId": "post__api_sessions_id_cancel",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:492",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/run": {
+      "post": {
+        "operationId": "post__api_sessions_id_run",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:490",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores": {
+      "get": {
+        "operationId": "get__api_stores",
+        "summary": "listStores",
+        "description": "Implementação: src/commerce.js:283",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores",
+        "summary": "createStore",
+        "description": "Implementação: src/commerce.js:284",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{id}/performance": {
+      "get": {
+        "operationId": "get__api_stores_id_performance",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:420",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps": {
+      "get": {
+        "operationId": "get__api_stores_sid_apps",
+        "summary": "listReviews",
+        "description": "Implementação: src/apps.js:370",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_apps",
+        "summary": "submitReview",
+        "description": "Implementação: src/apps.js:371",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}": {
+      "delete": {
+        "operationId": "delete__api_stores_sid_apps_id_",
+        "summary": "appUninstall",
+        "description": "Implementação: src/apps.js:361",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_apps_id_",
+        "summary": "appInstall",
+        "description": "Implementação: src/apps.js:360",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}/config": {
+      "put": {
+        "operationId": "put__api_stores_sid_apps_id_config",
+        "summary": "appConfigure",
+        "description": "Implementação: src/apps.js:362",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}/disable": {
+      "post": {
+        "operationId": "post__api_stores_sid_apps_id_disable",
+        "summary": "appSetEnabled",
+        "description": "Implementação: src/apps.js:364",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}/enable": {
+      "post": {
+        "operationId": "post__api_stores_sid_apps_id_enable",
+        "summary": "appSetEnabled",
+        "description": "Implementação: src/apps.js:363",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}/revoke": {
+      "post": {
+        "operationId": "post__api_stores_sid_apps_id_revoke",
+        "summary": "appRevoke",
+        "description": "Implementação: src/apps.js:367",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}/rollback": {
+      "post": {
+        "operationId": "post__api_stores_sid_apps_id_rollback",
+        "summary": "rollbackApp",
+        "description": "Implementação: src/apps.js:366",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/{id}/upgrade": {
+      "post": {
+        "operationId": "post__api_stores_sid_apps_id_upgrade",
+        "summary": "appUpgrade",
+        "description": "Implementação: src/apps.js:365",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/apps/logs": {
+      "get": {
+        "operationId": "get__api_stores_sid_apps_logs",
+        "summary": "appLogs",
+        "description": "Implementação: src/apps.js:359",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/{sessions}": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_sessions_",
+        "summary": "layoutState",
+        "description": "Implementação: src/checkout.js:390",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessions",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions_",
+        "summary": "saveLayout",
+        "description": "Implementação: src/checkout.js:391",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessions",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/{sessions}/{id}/activate": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions_id_activate",
+        "summary": "activateLayout",
+        "description": "Implementação: src/checkout.js:394",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessions",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/{sessions}/{id}/approve": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions_id_approve",
+        "summary": "approveLayout",
+        "description": "Implementação: src/checkout.js:393",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessions",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/{sessions}/{id}/preview": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_sessions_id_preview",
+        "summary": "previewLayout",
+        "description": "Implementação: src/checkout.js:395",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessions",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/{sessions}/rollback": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions_rollback",
+        "summary": "rollbackLayout",
+        "description": "Implementação: src/checkout.js:392",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessions",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/attempts/{id}/reconcile": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_attempts_id_reconcile",
+        "summary": "checkoutReconcile",
+        "description": "Implementação: src/checkout.js:400",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/compat": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_compat",
+        "summary": "compatibilityMatrix",
+        "description": "Implementação: src/checkout.js:401",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/coupons": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_coupons",
+        "summary": "createCoupon",
+        "description": "Implementação: src/checkout.js:388",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/experiments": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_experiments",
+        "summary": "assignExperiment",
+        "description": "Implementação: src/checkout.js:403",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/ledger/{id}": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_ledger_id_",
+        "summary": "getLedger",
+        "description": "Implementação: src/checkout.js:396",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/refunds/{id}": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_refunds_id_",
+        "summary": "refundOrder",
+        "description": "Implementação: src/checkout.js:397",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/sessions": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions",
+        "summary": "startSession",
+        "description": "Implementação: src/checkout.js:383",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/sessions/{id}": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_sessions_id_",
+        "summary": "getSession",
+        "description": "Implementação: src/checkout.js:384",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/sessions/{id}/attempts": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_sessions_id_attempts",
+        "summary": "listAttempts",
+        "description": "Implementação: src/checkout.js:387",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/sessions/{id}/confirm": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions_id_confirm",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:386",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/sessions/{id}/quote": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_sessions_id_quote",
+        "summary": "checkoutQuote",
+        "description": "Implementação: src/checkout.js:385",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/shipping": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_shipping",
+        "summary": "shippingQuote",
+        "description": "Implementação: src/checkout.js:402",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/webhooks": {
+      "get": {
+        "operationId": "get__api_stores_sid_checkout_webhooks",
+        "summary": "webhookInbox",
+        "description": "Implementação: src/checkout.js:398",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/checkout/webhooks/simulate": {
+      "post": {
+        "operationId": "post__api_stores_sid_checkout_webhooks_simulate",
+        "summary": "fixtureDeliver",
+        "description": "Implementação: src/checkout.js:399",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code": {
+      "get": {
+        "operationId": "get__api_stores_sid_code",
+        "summary": "CODE.listFiles",
+        "description": "Implementação: src/codefiles.js:408",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_code",
+        "summary": "CODE.saveFile",
+        "description": "Implementação: src/codefiles.js:413",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/capabilities": {
+      "get": {
+        "operationId": "get__api_stores_sid_code_capabilities",
+        "summary": "CODE.codeCapabilities",
+        "description": "Implementação: src/codefiles.js:409",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/diff": {
+      "get": {
+        "operationId": "get__api_stores_sid_code_diff",
+        "summary": "CODE.diffFile",
+        "description": "Implementação: src/codefiles.js:411",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/file": {
+      "get": {
+        "operationId": "get__api_stores_sid_code_file",
+        "summary": "CODE.getFile",
+        "description": "Implementação: src/codefiles.js:410",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/preview": {
+      "post": {
+        "operationId": "post__api_stores_sid_code_preview",
+        "summary": "CODE.previewCode",
+        "description": "Implementação: src/codefiles.js:417",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/publish": {
+      "post": {
+        "operationId": "post__api_stores_sid_code_publish",
+        "summary": "CODE.publishFile",
+        "description": "Implementação: src/codefiles.js:415",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/rollback": {
+      "post": {
+        "operationId": "post__api_stores_sid_code_rollback",
+        "summary": "CODE.rollbackFile",
+        "description": "Implementação: src/codefiles.js:416",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/code/validate": {
+      "post": {
+        "operationId": "post__api_stores_sid_code_validate",
+        "summary": "CODE.validateFile",
+        "description": "Implementação: src/codefiles.js:414",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/entitlements": {
+      "get": {
+        "operationId": "get__api_stores_sid_entitlements",
+        "summary": "storeEntitlements",
+        "description": "Implementação: src/commerce.js:450",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/mobile": {
+      "get": {
+        "operationId": "get__api_stores_sid_mobile",
+        "summary": "PDP.mobileState",
+        "description": "Implementação: src/pdp.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_mobile",
+        "summary": "PDP.saveMobile",
+        "description": "Implementação: src/pdp.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/mobile/activate": {
+      "post": {
+        "operationId": "post__api_stores_sid_mobile_activate",
+        "summary": "PDP.activateMobile",
+        "description": "Implementação: src/pdp.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/mobile/rollback": {
+      "post": {
+        "operationId": "post__api_stores_sid_mobile_rollback",
+        "summary": "PDP.rollbackMobile",
+        "description": "Implementação: src/pdp.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/offers/{id}": {
+      "post": {
+        "operationId": "post__api_stores_sid_offers_id_",
+        "summary": "respondOffer",
+        "description": "Implementação: src/checkout.js:376",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/orders": {
+      "get": {
+        "operationId": "get__api_stores_sid_orders",
+        "summary": "listOrders",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_orders",
+        "summary": "createOrder",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/orders/{orderId}/payment-events": {
+      "post": {
+        "operationId": "post__api_stores_sid_orders_orderId_payment_events",
+        "summary": "paymentEvent",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/outbox": {
+      "get": {
+        "operationId": "get__api_stores_sid_outbox",
+        "summary": "outbox",
+        "description": "Implementação: src/apps.js:375",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/pdp": {
+      "get": {
+        "operationId": "get__api_stores_sid_pdp",
+        "summary": "PDP.pdpState",
+        "description": "Implementação: src/pdp.js:425",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_pdp",
+        "summary": "PDP.savePdp",
+        "description": "Implementação: src/pdp.js:429",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/pdp/activate": {
+      "post": {
+        "operationId": "post__api_stores_sid_pdp_activate",
+        "summary": "PDP.activatePdp",
+        "description": "Implementação: src/pdp.js:430",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/pdp/draft": {
+      "post": {
+        "operationId": "post__api_stores_sid_pdp_draft",
+        "summary": "PDP.renderProduct",
+        "description": "Implementação: src/pdp.js:432",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/pdp/render": {
+      "get": {
+        "operationId": "get__api_stores_sid_pdp_render",
+        "summary": "PDP.renderProduct",
+        "description": "Implementação: src/pdp.js:427",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/pdp/rollback": {
+      "post": {
+        "operationId": "post__api_stores_sid_pdp_rollback",
+        "summary": "PDP.rollbackPdp",
+        "description": "Implementação: src/pdp.js:431",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/pdp/versions": {
+      "get": {
+        "operationId": "get__api_stores_sid_pdp_versions",
+        "summary": "PDP.getPdpVersion",
+        "description": "Implementação: src/pdp.js:426",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/performance": {
+      "get": {
+        "operationId": "get__api_stores_sid_performance",
+        "summary": "PDP.renderProduct + perf",
+        "description": "Implementação: src/perf.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/plan": {
+      "post": {
+        "operationId": "post__api_stores_sid_plan",
+        "summary": "setStorePlan",
+        "description": "Implementação: src/commerce.js:451",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/products": {
+      "get": {
+        "operationId": "get__api_stores_sid_products",
+        "summary": "listProducts",
+        "description": "Implementação: src/commerce.js:445",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_products",
+        "summary": "createProduct",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/products/{sku}": {
+      "get": {
+        "operationId": "get__api_stores_sid_products_sku_",
+        "summary": "getProduct",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "put": {
+        "operationId": "put__api_stores_sid_products_sku_",
+        "summary": "updateProduct",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/products/ai-draft": {
+      "post": {
+        "operationId": "post__api_stores_sid_products_ai_draft",
+        "summary": "proposeAiDraft",
+        "description": "Implementação: src/commerce.js:448",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/products/ai-draft/review": {
+      "post": {
+        "operationId": "post__api_stores_sid_products_ai_draft_review",
+        "summary": "reviewAiDraft",
+        "description": "Implementação: src/commerce.js:449",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/products/import": {
+      "post": {
+        "operationId": "post__api_stores_sid_products_import",
+        "summary": "importProducts",
+        "description": "Implementação: src/commerce.js:446",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/recovery/run": {
+      "post": {
+        "operationId": "post__api_stores_sid_recovery_run",
+        "summary": "runCartRecovery",
+        "description": "Implementação: src/apps.js:374",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/restock": {
+      "post": {
+        "operationId": "post__api_stores_sid_restock",
+        "summary": "subscribeRestock",
+        "description": "Implementação: src/apps.js:373",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/reviews/{id}/moderate": {
+      "post": {
+        "operationId": "post__api_stores_sid_reviews_id_moderate",
+        "summary": "moderateReview",
+        "description": "Implementação: src/apps.js:372",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/stock": {
+      "post": {
+        "operationId": "post__api_stores_sid_stock",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:452",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/theme": {
+      "get": {
+        "operationId": "get__api_stores_sid_theme",
+        "summary": "themeState",
+        "description": "Implementação: src/commerce.js:457",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_stores_sid_theme",
+        "summary": "saveThemeDraft",
+        "description": "Implementação: src/commerce.js",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/theme/{id}": {
+      "get": {
+        "operationId": "get__api_stores_sid_theme_id_",
+        "summary": "themePreview",
+        "description": "Implementação: src/commerce.js:459",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/theme/{id}/activate": {
+      "post": {
+        "operationId": "post__api_stores_sid_theme_id_activate",
+        "summary": "activateTheme",
+        "description": "Implementação: src/commerce.js:460",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/theme/rollback": {
+      "post": {
+        "operationId": "post__api_stores_sid_theme_rollback",
+        "summary": "rollbackTheme",
+        "description": "Implementação: src/commerce.js:458",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/stores/{sid}/wallet/{id}": {
+      "get": {
+        "operationId": "get__api_stores_sid_wallet_id_",
+        "summary": "walletOf",
+        "description": "Implementação: src/apps.js:368",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/adapters": {
+      "get": {
+        "operationId": "get__api_studio_adapters",
+        "summary": "adaptersInfo",
+        "description": "Implementação: src/themes.js:255",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/catalog": {
+      "get": {
+        "operationId": "get__api_studio_catalog",
+        "summary": "externalCatalog",
+        "description": "Implementação: src/themes.js:254",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/components": {
+      "get": {
+        "operationId": "get__api_studio_components",
+        "summary": "componentRegistry",
+        "description": "Implementação: src/themes.js:256",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes": {
+      "get": {
+        "operationId": "get__api_studio_themes",
+        "summary": "listThemes",
+        "description": "Implementação: src/themes.js:257",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_studio_themes",
+        "summary": "createTheme",
+        "description": "Implementação: src/themes.js:258",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}": {
+      "get": {
+        "operationId": "get__api_studio_themes_tid_",
+        "summary": "getTheme",
+        "description": "Implementação: src/themes.js:262",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}/conversions": {
+      "get": {
+        "operationId": "get__api_studio_themes_tid_conversions",
+        "summary": "listConversions",
+        "description": "Implementação: src/themes.js:268",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}/convert": {
+      "post": {
+        "operationId": "post__api_studio_themes_tid_convert",
+        "summary": "convertTheme",
+        "description": "Implementação: src/themes.js:267",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}/instantiate": {
+      "post": {
+        "operationId": "post__api_studio_themes_tid_instantiate",
+        "summary": "instantiateTheme",
+        "description": "Implementação: src/themes.js:266",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}/preview": {
+      "post": {
+        "operationId": "post__api_studio_themes_tid_preview",
+        "summary": "previewTheme",
+        "description": "Implementação: src/themes.js:264",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}/versions": {
+      "post": {
+        "operationId": "post__api_studio_themes_tid_versions",
+        "summary": "saveThemeVersion",
+        "description": "Implementação: src/themes.js:263",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/studio/themes/{tid}/visual": {
+      "post": {
+        "operationId": "post__api_studio_themes_tid_visual",
+        "summary": "setVisualStatus",
+        "description": "Implementação: src/themes.js:265",
+        "parameters": [
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/tasks/{id}/{approve}": {
+      "post": {
+        "operationId": "post__api_tasks_id_approve_",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:502",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "approve",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/tasks/{taskId}/approve": {
+      "post": {
+        "operationId": "post__api_tasks_taskId_approve",
+        "summary": "engine.approve",
+        "description": "Implementação: src/engine.js",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/tasks/{taskId}/reject": {
+      "post": {
+        "operationId": "post__api_tasks_taskId_reject",
+        "summary": "engine.reject",
+        "description": "Implementação: src/engine.js",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/tasks/{taskId}/reopen": {
+      "post": {
+        "operationId": "post__api_tasks_taskId_reopen",
+        "summary": "engine.reopen",
+        "description": "Implementação: src/engine.js",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/team": {
+      "get": {
+        "operationId": "get__api_team",
+        "summary": "team",
+        "description": "Implementação: src/overview.js:212",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-imports": {
+      "get": {
+        "operationId": "get__api_theme_imports",
+        "summary": "listImports",
+        "description": "Implementação: src/themezip.js:287",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_theme_imports",
+        "summary": "importThemeZip",
+        "description": "Implementação: src/themezip.js:286",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-imports/{id}/conversions": {
+      "get": {
+        "operationId": "get__api_theme_imports_id_conversions",
+        "summary": "LAB.listConversions2",
+        "description": "Implementação: src/themelab.js:297",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-imports/{id}/convert": {
+      "post": {
+        "operationId": "post__api_theme_imports_id_convert",
+        "summary": "LAB.convertImport",
+        "description": "Implementação: src/themelab.js:296",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-imports/{importId}": {
+      "get": {
+        "operationId": "get__api_theme_imports_importId_",
+        "summary": "getImport",
+        "description": "Implementação: src/themezip.js",
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-imports/{importId}/license": {
+      "post": {
+        "operationId": "post__api_theme_imports_importId_license",
+        "summary": "resolveLicense",
+        "description": "Implementação: src/themezip.js",
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-lab/adapters": {
+      "get": {
+        "operationId": "get__api_theme_lab_adapters",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:290",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-lab/analyses": {
+      "get": {
+        "operationId": "get__api_theme_lab_analyses",
+        "summary": "LAB.listAnalyses",
+        "description": "Implementação: src/themelab.js:291",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post__api_theme_lab_analyses",
+        "summary": "LAB.analyzeReference",
+        "description": "Implementação: src/themelab.js:292",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-lab/analyses/{analysisId}": {
+      "get": {
+        "operationId": "get__api_theme_lab_analyses_analysisId_",
+        "summary": "LAB.getAnalysis",
+        "description": "Implementação: src/themelab.js",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-lab/families": {
+      "get": {
+        "operationId": "get__api_theme_lab_families",
+        "summary": "FAM.listFamilies",
+        "description": "Implementação: src/families.js:288",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-lab/families/{familyId}/instantiate": {
+      "post": {
+        "operationId": "post__api_theme_lab_families_familyId_instantiate",
+        "summary": "FAM.instantiateFamily",
+        "description": "Implementação: src/families.js",
+        "parameters": [
+          {
+            "name": "familyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/api/theme-lab/generate": {
+      "post": {
+        "operationId": "post__api_theme_lab_generate",
+        "summary": "LAB.generateTheme",
+        "description": "Implementação: src/themelab.js:294",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/d/{id}": {
+      "get": {
+        "operationId": "get__d_id_",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:163",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/d/{token}": {
+      "get": {
+        "operationId": "get__d_token_",
+        "summary": "download por link temporario",
+        "description": "Implementação: src/server.js",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "get__healthz",
+        "summary": "inline",
+        "description": "Implementação: src/server.js:152",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN / MFA_REQUIRED"
+          },
+          "404": {
+            "description": "NOT_FOUND"
+          }
+        }
+      }
+    }
+  }
+}

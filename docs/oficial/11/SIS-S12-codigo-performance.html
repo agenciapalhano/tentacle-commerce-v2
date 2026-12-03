@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>TDC-DOC-S12 — Editor de Código do Tema (Q27) e Performance Engine</title></head><body><h1>TDC-DOC-S12 — Editor de Código do Tema (Q27) e Performance Engine</h1><p><i>Commit 32175a0 · gerado em 2026-12-03 · repositório canônico: Git privado do TDC (ramo de trabalho do piloto). </i></p><p><b>Sistema:</b> Editor de Código do Tema (Q27) e Performance Engine (S12) · <b>Capacidades do inventário oficial:</b> TDC-CAP-09-04</p>
+<h2>1. Finalidade</h2>
+<p>Permitir edição de CSS/HTML/Liquid/JSON do tema conforme o plano (Q27 no BACKEND) e medir antes/depois de otimizações.</p>
+<h2>2. Escopo</h2>
+<p>Arquivos versionados por loja, validadores (CSS, HTML, JS só compilado com vm.Script e nunca executado, Liquid/Twig, JSON), diff LCS, publicação com MFA, rollback, prévia isolada sem JS; auditoria estática de acessibilidade e medição de ganho.</p>
+<h2>3. Requisitos funcionais</h2>
+<ul><li>COD-01..COD-05</li><li>PRF-01</li></ul>
+<h2>4. Regras de negócio</h2>
+<ul><li>Cada tipo de arquivo exige o plano mínimo correto.</li><li>Master: ambiente completo, mas validação de segurança continua.</li><li>JS nunca é executado no servidor.</li></ul>
+<h2>5. Arquitetura</h2>
+<p>Tabelas code_files/code_active; prévia em página isolada sem JavaScript.</p>
+<h2>6. Tecnologias e versões</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Tecnologia</th><th>Versão</th><th>Papel</th><th>Licença</th></tr><tr><td>Node.js</td><td>&gt;=22.13 (ambiente: 22.23.5)</td><td>Runtime oficial</td><td>MIT</td></tr><tr><td>node:sqlite (SQLite embutido no Node)</td><td>do Node 22</td><td>Persistência</td><td>Domínio público/MIT</td></tr><tr><td>node:test</td><td>do Node 22</td><td>Testes automatizados</td><td>MIT</td></tr><tr><td>node:crypto</td><td>do Node 22</td><td>Hash, HMAC, AES, aleatoriedade</td><td>MIT</td></tr><tr><td>Monaco Editor</td><td>NÃO vendorizado</td><td>Candidato (bloqueio BLK-04)</td><td>MIT</td></tr></table>
+<h2>7. Dependências</h2>
+<p>Dependências npm de runtime: <b>nenhuma</b> (package.json com <code>dependencies: {}</code>). Dependências vendorizadas e ferramentas de sistema estão na tabela de tecnologias acima.</p>
+<h2>8. Estrutura de arquivos</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Arquivo</th><th>Linhas</th><th>Exports públicos / observação</th></tr><tr><td><code>src/codefiles.js</code></td><td>101</td><td>MAX_FILE, capFor, validateCode, lineDiff, codeCapabilities, listFiles, getFile, validateFile, saveFile, publishFile, rollbackFile, diffFile, previewCode</td></tr><tr><td><code>src/perf.js</code></td><td>28</td><td>gz, measure, optimize, compare</td></tr></table>
+<h2>9. Frontend</h2>
+<p>Este sistema <b>não possui tela própria</b> no painel atual; é operado por API (ver seção 11) ou por CLI.</p>
+<h2>10. Backend e banco de dados</h2>
+<p>Módulos listados na seção 8. Tabelas SQLite criadas em <code>src/db.js</code> e usadas por este sistema:</p>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Tabela</th><th>Colunas (nome tipo)</th></tr><tr><td><code>meta</code></td><td>k TEXT, v TEXT</td></tr><tr><td><code>stores</code></td><td>id TEXT, org_id TEXT, name TEXT, environment TEXT, currency TEXT, created_by TEXT, created_at TEXT</td></tr><tr><td><code>code_files</code></td><td>store_id TEXT, path TEXT, version INTEGER, content TEXT, hash TEXT, diagnostics TEXT, created_by TEXT, created_at TEXT</td></tr><tr><td><code>code_active</code></td><td>store_id TEXT, path TEXT, version INTEGER, previous INTEGER,</td></tr></table>
+<h2>11. APIs</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Método</th><th>Endpoint</th><th>Handler</th><th>Arquivo</th><th>Testes que a exercitam</th></tr><tr><td>GET</td><td><code>/api/stores/{sid}/code</code></td><td><code>CODE.listFiles</code></td><td><code>src/codefiles.js:408</code></td><td>code</td></tr><tr><td>POST</td><td><code>/api/stores/{sid}/code</code></td><td><code>CODE.saveFile</code></td><td><code>src/codefiles.js:413</code></td><td>code</td></tr><tr><td>GET</td><td><code>/api/stores/{sid}/code/capabilities</code></td><td><code>CODE.codeCapabilities</code></td><td><code>src/codefiles.js:409</code></td><td>code</td></tr><tr><td>GET</td><td><code>/api/stores/{sid}/code/diff</code></td><td><code>CODE.diffFile</code></td><td><code>src/codefiles.js:411</code></td><td>code</td></tr><tr><td>GET</td><td><code>/api/stores/{sid}/code/file</code></td><td><code>CODE.getFile</code></td><td><code>src/codefiles.js:410</code></td><td>code</td></tr><tr><td>POST</td><td><code>/api/stores/{sid}/code/preview</code></td><td><code>CODE.previewCode</code></td><td><code>src/codefiles.js:417</code></td><td>nenhum teste de rota direto</td></tr><tr><td>POST</td><td><code>/api/stores/{sid}/code/publish</code></td><td><code>CODE.publishFile</code></td><td><code>src/codefiles.js:415</code></td><td>nenhum teste de rota direto</td></tr><tr><td>POST</td><td><code>/api/stores/{sid}/code/rollback</code></td><td><code>CODE.rollbackFile</code></td><td><code>src/codefiles.js:416</code></td><td>nenhum teste de rota direto</td></tr><tr><td>POST</td><td><code>/api/stores/{sid}/code/validate</code></td><td><code>CODE.validateFile</code></td><td><code>src/codefiles.js:414</code></td><td>nenhum teste de rota direto</td></tr><tr><td>GET</td><td><code>/api/stores/{sid}/performance</code></td><td><code>PDP.renderProduct + perf</code></td><td><code>src/perf.js</code></td><td>code</td></tr></table><p>Contratos completos e exemplos: documento <b>Referência da API</b> e <code>openapi.json</code>.</p>
+<h2>12. Integrações</h2>
+<p>Sem integração externa própria; qualquer conector passa pelo Integration Center e pelo cofre.</p>
+<h2>13. Segurança</h2>
+<ul><li>Caminhos validados e isolamento por organização.</li></ul>
+<h2>14. Permissões</h2>
+<p>css: Plus+; html: Business+; publicar: MFA.</p>
+<h2>15. Funcionalidades implementadas (código + teste automatizado local)</h2>
+<ul><li>API do editor</li><li>Performance Engine (API)</li></ul>
+<h2>16. Parcialmente implementadas e pendências</h2>
+<h3>Parciais</h3>
+<ul><li>Sem interface do editor de código (modo "código" do editor visual depende do plano)</li></ul>
+<h3>Pendentes / bloqueios</h3>
+<ul><li>Monaco</li><li>UI com diagnósticos</li><li>Lighthouse real</li></ul>
+<h2>17. Estado no inventário das 94 capacidades</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>ID</th><th>Capacidade</th><th>Estado as-is</th><th>Evidência</th><th>Próximo incremento</th></tr><tr><td>TDC-CAP-09-04</td><td>Theme Studio</td><td>parcial</td><td><code>src/themelab.js</code></td><td>adaptadores Twig/Stencil, regressão visual, aprovação estética das famílias (src/families.js)</td></tr></table>
+<p><b>Homologação operacional:</b> nenhuma. Os resultados abaixo são de teste automatizado em ambiente sintético local.</p>
+<h2>18. Testes</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Arquivo</th><th>Teste</th></tr><tr><td><code>test/code.test.js</code></td><td>[COD-01] Q27 no backend: cada tipo de arquivo exige o plano minimo correto (matriz plano x arquivo)</td></tr><tr><td><code>test/code.test.js</code></td><td>[COD-02] Master: ambiente completo (todas as linguagens), mas validacao de seguranca continua valendo</td></tr><tr><td><code>test/code.test.js</code></td><td>[COD-03] validadores: CSS, HTML, JS (sintaxe sem executar), Liquid/Twig e JSON com linha e severidade</td></tr><tr><td><code>test/code.test.js</code></td><td>[COD-04] versionamento, comparacao, publicacao com MFA, rollback, previa isolada sem JS, caminhos e isolamento</td></tr><tr><td><code>test/code.test.js</code></td><td>[COD-05] diff de linhas (LCS) correto</td></tr><tr><td><code>test/code.test.js</code></td><td>[PRF-01] motor de performance: medicao antes/depois com ganho efetivo e problemas de acessibilidade detectados</td></tr></table>
+<h2>19. Evidências</h2>
+<ul><li>Matriz de requisitos e matriz de testes geradas da execução real da suíte (<code>node scripts/requirements-matrix.mjs</code>).</li><li>Capturas reais de interface em <code>docs/evidencias/</code> (pasta 13 do Drive).</li><li>Pacote de código-fonte com manifesto e SHA-256 (pasta 13 do Drive).</li></ul>
+<h2>20. Histórico de versões (commits que tocaram os arquivos)</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Commit</th><th>Data</th><th>Descrição</th></tr><tr><td><code>be6d6b5</code></td><td>2026-12-03</td><td>Editor de codigo com Q27 no backend (versoes, diff, MFA, rollback, previa isolada) e motor de performance antes/depois</td></tr></table>
+<h2>21. Instruções de operação e manutenção</h2>
+<ul><li>Hoje via API `/api/stores/{sid}/code` e `/performance`.</li></ul>
+<h2>22. Regras de manutenção desta documentação</h2>
+<p>Toda implementação substantiva deve atualizar código, testes, este documento, a matriz de rastreabilidade, as jornadas, o registro de versões e as evidências no Drive. Uma funcionalidade só é declarada entregue com a documentação correspondente.</p></body></html>

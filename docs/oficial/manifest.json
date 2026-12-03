@@ -1,0 +1,339 @@
+{
+  "commit": "32175a064f175573927c7ca2c604ff35f7a97afd",
+  "generated": "2026-12-03",
+  "routes": 225,
+  "tests": 201,
+  "tables": 88,
+  "views": 25,
+  "docs": [
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S01-identidade-seguranca.html",
+      "title": "TDC-DOC-S01 — Identity, Security e Audit Core",
+      "desc": "Garantir que toda ação no TDC seja feita por uma identidade conhecida, com papel e escopo validados NO SERVIDOR, com MFA nas decisões críticas e com trilha de auditoria de quem iniciou, autorizou, bloqueou, revogou ou retomou.",
+      "sha256": "ac18b96cc21ec6d4c106c78937d43bb4feda9369da9c8f6e7c21e70366f91707",
+      "bytes": 22699
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S02-motor-execucao-ia.html",
+      "title": "TDC-DOC-S02 — Motor de Execução, Worker e Provedor de IA (OpenRouter)",
+      "desc": "Executar fluxos de trabalho de agentes (briefing → critérios → proposta → implementação → revisão → entrega) com limites aplicados FORA do modelo: orçamento, tentativas, concorrência, cancelamento, suspensão, aprovação humana e idempotência.",
+      "sha256": "f4f910af5908d5f059fc340104584c75017335b97f2931e4dba4fa1a5cadc944",
+      "bytes": 20430
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S03-equipe-agentes.html",
+      "title": "TDC-DOC-S03 — Equipe de Agentes, Skills e Memória",
+      "desc": "Configurar e orquestrar os 8 profissionais do Documento 19 (formação permanente separada do pacote do projeto) com Supervisor, passagem estruturada de 12 campos, memória por projeto e laço de correção limitado.",
+      "sha256": "a9e49d64dd5cd415844c3bef937975f77a52fdc64ca4bb0af4fd65265b394892",
+      "bytes": 11629
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S04-registro-organizacao-projetos.html",
+      "title": "TDC-DOC-S04 — Organization Registry, Project Registry, Repository Center e Painel Geral",
+      "desc": "Registrar organizações, projetos (tipos distintos) e repositórios privados, promover versões entre ambientes e calcular a visão geral a partir de dados reais.",
+      "sha256": "d830b138445b91b046f6dc4a479f414f55d061fb66b17e513a0e346110325f25",
+      "bytes": 15579
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S05-credential-engine.html",
+      "title": "TDC-DOC-S05 — Credential Engine (Cofre de Credenciais)",
+      "desc": "Guardar credenciais por organização, cifradas, sem jamais devolver o valor, para que o backend as use (OpenRouter, integrações).",
+      "sha256": "1f25915eb77e90d5a54713cb2b1509f03eff22ca6992dda66ab396bfe0c175a3",
+      "bytes": 7148
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S06-runtime-testing.html",
+      "title": "TDC-DOC-S06 — Ambientes Executáveis (Sandbox/Staging) e Testing Center",
+      "desc": "Executar releases imutáveis como processos isolados por ambiente e registrar resultados de teste por versão e ambiente, sem declarar aprovado o que não foi executado.",
+      "sha256": "c15f873ae5ea470dc4ccd0b39f254da1a2141207b810b4ee1e92c3bd535a71ff",
+      "bytes": 12212
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S07-infra-backup-deploy.html",
+      "title": "TDC-DOC-S07 — Backup, Configuração por Ambiente e Auto Deploy",
+      "desc": "Garantir recuperação (backup verificável e restauração isolada) e implantação preparada (Docker/Traefik) sem privilégios, sem segredos em arquivos.",
+      "sha256": "a086438ae0fad4439ee43624f10ccafe76085748b114cdd9c9c0860cfe547ae5",
+      "bytes": 10527
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S08-integration-center.html",
+      "title": "TDC-DOC-S08 — Integration Center (catálogo, ficha, configuração, OAuth, teste, vínculo, revogação)",
+      "desc": "Centralizar a conexão com plataformas, pagamentos, frete, ERP e marketing por um contrato HTTP genérico, com estado derivado do que foi realmente provado.",
+      "sha256": "45547fc0f9b1b1bb142773496b4d76656c6c57d1a8a427dc4e55aaf3319e980d",
+      "bytes": 14934
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S09-commerce-studio-core.html",
+      "title": "TDC-DOC-S09 — Commerce Studio: lojas, catálogo, pedidos, planos (Entitlements) e Construtor Visual",
+      "desc": "Criar lojas (Master e de cliente) com plano aplicado no backend, gerir catálogo/variantes/estoque/pedidos/pagamento sandbox e montar páginas no editor visual GrapesJS isolado, com versões, ativação com MFA e rollback.",
+      "sha256": "93a0f18c375ee450dd6970dee56d5a17684ba96fd08fff2c1f0c3e238e623a45",
+      "bytes": 18377
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S10-theme-studio.html",
+      "title": "TDC-DOC-S10 — Theme Studio: schema, Section Library, importação ZIP, Analyzer, Generator, Converter, Compatibilidade, Marca e Famílias premium",
+      "desc": "Produzir, importar, analisar, gerar e converter temas de loja de forma segura e honesta, sem copiar material de terceiros e sem declarar conversão que não ocorreu.",
+      "sha256": "d4b75f9b6323245506945a1d3d5be91cbd6c34419c7c6f7f32ddcadd5531ec82",
+      "bytes": 19055
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S11-product-page-mobile.html",
+      "title": "TDC-DOC-S11 — Product Page Studio e Mobile Experience Studio",
+      "desc": "Configurar a página de produto e a experiência mobile por loja e escopo (produto > categoria > padrão), com dados reais da loja, versões, ativação com MFA e rollback.",
+      "sha256": "da6d125e8c71edba1e778d5fa1216e34ac293a2958cd7d5149e6fa347edc3150",
+      "bytes": 10384
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S12-codigo-performance.html",
+      "title": "TDC-DOC-S12 — Editor de Código do Tema (Q27) e Performance Engine",
+      "desc": "Permitir edição de CSS/HTML/Liquid/JSON do tema conforme o plano (Q27 no BACKEND) e medir antes/depois de otimizações.",
+      "sha256": "6af9688357409acb10dd7ccaea83af8b98e0eb38a6fa3a6e2ef176bee86abd72",
+      "bytes": 9103
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S13-checkout-studio.html",
+      "title": "TDC-DOC-S13 — Checkout Studio (motor, layouts Q38, A/B, reembolso)",
+      "desc": "Calcular, reservar e confirmar compras com dinheiro em centavos inteiros no servidor, tolerante a duplicidade, concorrência e eventos de pagamento fora de ordem.",
+      "sha256": "9d679dee9e5df8f95c92477fbaeedb5659a2a721d6f1be6cb17f11507900f501",
+      "bytes": 16826
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S14-commerce-app-store.html",
+      "title": "TDC-DOC-S14 — Commerce App Store (15 aplicativos comerciais)",
+      "desc": "Instalar e operar 15 aplicativos comerciais (desconto progressivo, compre junto/ganhe, frete grátis, cashback/pontos, avaliações, avise-me, recuperação de carrinho, upsell/downsell, order bump…) com escopos, versões e regras executadas no backend.",
+      "sha256": "b73865f41f5e477f80a28481da2689a93295ffe039cf956a49cee6ba583ca99b",
+      "bytes": 13094
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/SIS-S15-design-studio.html",
+      "title": "TDC-DOC-S15 — Design Studio (15 ambientes, núcleo versionado, PPTX, 3D)",
+      "desc": "Criar peças de marca, gráfico, UI/UX, imagem, web, vídeo, motion, 3D, áudio, social, apresentação, campanha, template e protótipo sobre um núcleo comum de documentos versionados, ativos com licença e revisão com aprovação.",
+      "sha256": "bf48af929c0f78a7ae62176d2ffd93f1b827bb06b5ff294a5922f25d310c9e64",
+      "bytes": 25775
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/API-referencia.html",
+      "title": "TDC-DOC-API — Referência da API (rotas reais)",
+      "desc": "Rotas reais extraídas do código",
+      "sha256": "92bb93c6ee63a8bb803fb452847cc98a2fbe60072c9464586f44f41a7a7b2c74",
+      "bytes": 48351
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/openapi.json",
+      "title": "openapi.json",
+      "desc": "OpenAPI 3.0.3 gerado do código",
+      "binary": true,
+      "sha256": "1a560d44ad685ca47dae0053a84b344ca715534c8bcd3524c365325a7953950e",
+      "bytes": 168513
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/UI-interfaces-navegacao.html",
+      "title": "TDC-DOC-UI — Interfaces e Mapa de Navegação (estado real)",
+      "desc": "Telas, menus, controles e destinos",
+      "sha256": "44303aa35da98a0318850accbaad39eacc320737b5048b5625efbb98c727c949",
+      "bytes": 58653
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/JORNADAS.html",
+      "title": "TDC-DOC-JOR — Jornadas Operacionais (existentes, parciais e ausentes)",
+      "desc": "Jornadas ponta a ponta",
+      "sha256": "86f309d69d995abc0721b3e3e22152aad6ad009002d8c6a495541278cf5911fe",
+      "bytes": 4953
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/TECNOLOGIAS.html",
+      "title": "TDC-DOC-TEC — Inventário de Tecnologias",
+      "desc": "Tecnologias",
+      "sha256": "f53e0182ef870653402ee61cc2a81efba89d97ef649e54f624e20e45a4a4b536",
+      "bytes": 4694
+    },
+    {
+      "folder": "05",
+      "file": "docs/oficial/05/CAPACIDADES-94.html",
+      "title": "TDC-REQ-94 — Cobertura das 94 capacidades do inventário oficial",
+      "desc": "Cobertura das 94 capacidades",
+      "sha256": "0e0c9fe425aba2b7e0df7076c3c09812107f82e0f4b01335e78c2bf094ff4cf5",
+      "bytes": 26399
+    },
+    {
+      "folder": "12",
+      "file": "docs/oficial/12/TESTES.html",
+      "title": "TDC-TST-01 — Testes e Critérios de Aceitação",
+      "desc": "Testes",
+      "sha256": "c919c10783d5199e43c6efc1735b6576f0c19023e923cd63e74b7fbbc0125c1a",
+      "bytes": 25827
+    },
+    {
+      "folder": "08",
+      "file": "docs/oficial/08/INTEGRACOES.html",
+      "title": "TDC-INT-INV — Inventário de Integrações e Conectores",
+      "desc": "Integrações",
+      "sha256": "98a08b90439ccb2f98707c13a4340e066fb122e46dc2e96822d5d757a9ea8bd3",
+      "bytes": 23739
+    },
+    {
+      "folder": "09",
+      "file": "docs/oficial/09/AGENTES-SKILLS.html",
+      "title": "TDC-AGT-01 — Agentes, Skills e Ferramentas",
+      "desc": "Agentes e skills",
+      "sha256": "ab8a7d8833684d3260a129cd98ca68fa0762a0d24b1ea6f165bca561f76ccb40",
+      "bytes": 5806
+    },
+    {
+      "folder": "06",
+      "file": "docs/oficial/06/ARQUITETURA.html",
+      "title": "TDC-ARQ-01 — Arquitetura e Estrutura do Projeto",
+      "desc": "Arquitetura",
+      "sha256": "ad33491687b73679c1c744ce10c7b0adda042609ba9fc32769645c60187869fe",
+      "bytes": 23163
+    },
+    {
+      "folder": "07",
+      "file": "docs/oficial/07/INVENTARIO-SISTEMAS.html",
+      "title": "TDC-INV-01 — Inventário de Sistemas e Módulos",
+      "desc": "Inventário de sistemas",
+      "sha256": "e1224525f0a3afe0552c8265d5af605b26d608e119175559aa20b7c9f16e2113",
+      "bytes": 3515
+    },
+    {
+      "folder": "02",
+      "file": "docs/oficial/02/DECISOES.html",
+      "title": "TDC-DEC-01 — Registro de Decisões e Aprovações",
+      "desc": "Decisões",
+      "sha256": "783220ce0795191820050e83808d37b190b105c9b05bf9da5d98f75964a166e8",
+      "bytes": 2317
+    },
+    {
+      "folder": "14",
+      "file": "docs/oficial/14/MD-COMMERCE-STUDIO.html",
+      "title": "TDC-MD-COMMERCE-STUDIO — Estado do Commerce/Checkout/Design Studio",
+      "desc": "Conversão do original técnico docs/COMMERCE-STUDIO.md (preservado no Git)",
+      "sha256": "8ce7ea853d10820705b9e1be0a1c9d7eeef57fb7d9369ab1d796251781a39933",
+      "bytes": 3205
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/MD-DESIGN-STUDIO.html",
+      "title": "TDC-MD-DESIGN-STUDIO — Design Studio — estado",
+      "desc": "Conversão do original técnico docs/DESIGN-STUDIO.md (preservado no Git)",
+      "sha256": "b137589076725c1126fa609bcec03a85fb2889317a852b5265132a7410a7f8c9",
+      "bytes": 2185
+    },
+    {
+      "folder": "12",
+      "file": "docs/oficial/12/MD-MATRIZ-REQUISITOS.html",
+      "title": "TDC-MD-MATRIZ-REQUISITOS — Matriz de requisitos (gerada)",
+      "desc": "Conversão do original técnico docs/MATRIZ-REQUISITOS.md (preservado no Git)",
+      "sha256": "de514c227bd5ae9eb7df499ba8bec1ce04fec0b68822d66e511ae757dc7a48b3",
+      "bytes": 22264
+    },
+    {
+      "folder": "12",
+      "file": "docs/oficial/12/MD-MATRIZ-TESTES.html",
+      "title": "TDC-MD-MATRIZ-TESTES — Matriz de testes (gerada)",
+      "desc": "Conversão do original técnico docs/MATRIZ-TESTES.md (preservado no Git)",
+      "sha256": "34431c77fa868c333d0a3f471d76f95a048575e53890b5d3157ac74267bb9a59",
+      "bytes": 24243
+    },
+    {
+      "folder": "14",
+      "file": "docs/oficial/14/MD-BLOQUEIOS.html",
+      "title": "TDC-MD-BLOQUEIOS — Registro de bloqueios",
+      "desc": "Conversão do original técnico docs/BLOQUEIOS.md (preservado no Git)",
+      "sha256": "3e4825ab9796608cd9494fb411429deb7765c589fdd917b1cc8ce39eb0ce1770",
+      "bytes": 2113
+    },
+    {
+      "folder": "07",
+      "file": "docs/oficial/07/MD-INVENTARIOS.html",
+      "title": "TDC-MD-INVENTARIOS — Inventários",
+      "desc": "Conversão do original técnico docs/INVENTARIOS.md (preservado no Git)",
+      "sha256": "ad0e8480c6b77527cf429468d8f9ce6a320c6f84b4c06542740ff9ec0c9fba8a",
+      "bytes": 1001
+    },
+    {
+      "folder": "00",
+      "file": "docs/oficial/00/MD-REGISTRO-VERSOES.html",
+      "title": "TDC-MD-REGISTRO-VERSOES — Registro de versões e commits",
+      "desc": "Conversão do original técnico docs/REGISTRO-VERSOES.md (preservado no Git)",
+      "sha256": "8c80d3de82f91f6065c1dd9e9b37fa36ef6628db6e35b60b1457ea838f957bfb",
+      "bytes": 6984
+    },
+    {
+      "folder": "05",
+      "file": "docs/oficial/05/MD-BACKLOG-TDC.html",
+      "title": "TDC-MD-BACKLOG-TDC — Backlog das 94 capacidades",
+      "desc": "Conversão do original técnico docs/BACKLOG-TDC.md (preservado no Git)",
+      "sha256": "595300c13750c9e267ee36031b5dddd42fa2dbe38cf39d0c59c2010bd83df317",
+      "bytes": 19270
+    },
+    {
+      "folder": "10",
+      "file": "docs/oficial/10/MD-MATRIZ-SEGURANCA.html",
+      "title": "TDC-MD-MATRIZ-SEGURANCA — Matriz de segurança",
+      "desc": "Conversão do original técnico docs/MATRIZ-SEGURANCA.md (preservado no Git)",
+      "sha256": "571cea6b641a5bf677c9192be893bcca05d20fdfc64ae66af7070f2604f107f6",
+      "bytes": 11488
+    },
+    {
+      "folder": "10",
+      "file": "docs/oficial/10/MD-MODELO-DE-AMEACAS.html",
+      "title": "TDC-MD-MODELO-DE-AMEACAS — Modelo de ameaças",
+      "desc": "Conversão do original técnico docs/MODELO-DE-AMEACAS.md (preservado no Git)",
+      "sha256": "39c1666f986afe73d36b05e10b1f4df535ebf4ba3b31756e9548b982ca0cfb18",
+      "bytes": 2151
+    },
+    {
+      "folder": "12",
+      "file": "docs/oficial/12/MD-HOMOLOGACAO.html",
+      "title": "TDC-MD-HOMOLOGACAO — Roteiro de homologação",
+      "desc": "Conversão do original técnico docs/HOMOLOGACAO.md (preservado no Git)",
+      "sha256": "f8f4a3e5961d92683868311202f30ec89237093afbefb7e40dcc4753d28c4a2e",
+      "bytes": 6309
+    },
+    {
+      "folder": "09",
+      "file": "docs/oficial/09/MD-EQUIPE.html",
+      "title": "TDC-MD-EQUIPE — Equipe de agentes: estado real",
+      "desc": "Conversão do original técnico docs/EQUIPE.md (preservado no Git)",
+      "sha256": "2e235cb0861156df35e8c13f9de41b2cd8f26390228d47bedfe444f58f4b1a02",
+      "bytes": 3539
+    },
+    {
+      "folder": "06",
+      "file": "docs/oficial/06/MD-FRONTEIRAS.html",
+      "title": "TDC-MD-FRONTEIRAS — Fronteiras do piloto",
+      "desc": "Conversão do original técnico docs/FRONTEIRAS.md (preservado no Git)",
+      "sha256": "6a5db348255dfccfb315da9c9e3276c371b00976700c97387d2529f2c1435374",
+      "bytes": 1877
+    },
+    {
+      "folder": "11",
+      "file": "docs/oficial/11/MD-CONTRATO-PUBLICO.html",
+      "title": "TDC-MD-CONTRATO-PUBLICO — Contrato público",
+      "desc": "Conversão do original técnico docs/CONTRATO-PUBLICO.md (preservado no Git)",
+      "sha256": "65bf45e0256fccc930ac1d25d6fa37d8fc2135a6ce00a0cc6d639c6e92a24797",
+      "bytes": 2211
+    }
+  ]
+}
