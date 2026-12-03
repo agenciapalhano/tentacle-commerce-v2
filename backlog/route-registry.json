@@ -645,10 +645,12 @@
    "name": "Code Workspace",
    "host": "Sistema próprio",
    "surface": "ambiente_proprio",
-   "homeView": null,
-   "component": "capability-page",
+   "homeView": "workspace",
+   "component": "legado:workspace",
    "env": null,
-   "legacyViews": [],
+   "legacyViews": [
+    "workspace"
+   ],
    "api": [
     "POST /api/admin/resume",
     "POST /api/admin/suspend",
@@ -659,7 +661,7 @@
    ],
    "perm": "overview.read",
    "implementation": "parcial",
-   "ui": "api_sem_tela",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -730,14 +732,16 @@
    "name": "Project Factory",
    "host": "Sistema de criação de projetos",
    "surface": "ambiente_proprio",
-   "homeView": null,
-   "component": "capability-page",
+   "homeView": "factory",
+   "component": "legado:factory",
    "env": null,
-   "legacyViews": [],
+   "legacyViews": [
+    "factory"
+   ],
    "api": [],
    "perm": "overview.read",
    "implementation": "ausente",
-   "ui": "ausente",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -2757,6 +2761,7 @@
    "env": "sandbox",
    "legacyViews": [],
    "api": [
+    "POST /api/projects/{id}/ws/{op}",
     "POST /api/projects/{projectId}/tests/{caseKey}/runs",
     "GET /api/projects/{v1}/releases",
     "POST /api/projects/{v1}/releases",
@@ -2807,6 +2812,7 @@
    "env": "staging",
    "legacyViews": [],
    "api": [
+    "POST /api/projects/{id}/ws/{op}",
     "POST /api/projects/{projectId}/tests/{caseKey}/runs",
     "GET /api/projects/{v1}/releases",
     "POST /api/projects/{v1}/releases",
@@ -2859,6 +2865,7 @@
     "tests"
    ],
    "api": [
+    "POST /api/projects/{id}/ws/{op}",
     "POST /api/projects/{projectId}/tests/{caseKey}/runs",
     "GET /api/projects/{v1}/releases",
     "POST /api/projects/{v1}/releases",
@@ -20705,6 +20712,8 @@
   "import": "/tdc/painel/import",
   "projects": "/tdc/painel/project-registry",
   "ptree": "/tdc/painel/product-tree",
+  "workspace": "/tdc/code/code-workspace",
+  "factory": "/tdc/code/project-factory",
   "tests": "/tdc/ambientes/testing/tests",
   "security": "/tdc/organizacao/security-center",
   "org": "/tdc/organizacao/organization-registry",
@@ -20733,7 +20742,7 @@
   "entries": 404,
   "controls": 832,
   "routes": 221,
-  "withLegacyView": 19,
+  "withLegacyView": 21,
   "entriesWithDest": 144
  }
 }

@@ -6,6 +6,10 @@
 // (id, versao, status). NUNCA: prompts mestres, missao/limites internos, regras de orquestracao, segredos,
 // configuracao de provedor, diagnostico interno. Ver docs/CONTRATO-PUBLICO.md.
 import { listTree, createNode, renameNode, moveNode, deleteNode } from './producttree.js';
+import * as WS from './workspace.js';
+import * as TERM from './terminal.js';
+import * as PX from './projectx.js';
+import { createFromFactory, TEMPLATES } from './factory.js';
 import { SOURCES, previewImport, getImport as getUniImport, listImports as listUniImports, confirmImport, cancelImport, runImport, recoverImports } from './importer.js';
 import { navigationFor, capabilityNav, resolvePath } from './navigation.js';
 import http from 'node:http';
@@ -63,8 +67,8 @@ const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['a
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/viewer3d.js': ['viewer3d.js', JS], '/vendor/three/three-bundle.js': ['vendor/three/three-bundle.js', JS], '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { SOURCE_BLOCKED: 409, DEST_NOT_WIRED: 409, BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PROVIDER_AUTH: 502, PROVIDER_UNAVAILABLE: 502, CREDENTIAL_UNREADABLE: 500, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, REVISION_CONFLICT: 409, ITEM_LOCKED: 409, RIGHTS_UNVERIFIED: 409, NOTHING_TO_UNDO: 409, RENDER_BLOCKED: 409, NO_DISPATCH: 409, AI_UNAVAILABLE: 503, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
-const MESSAGE = { SOURCE_BLOCKED: 'Esta fonte está bloqueada.', DEST_NOT_WIRED: 'Este destino ainda não tem central própria.', PROVIDER_AUTH: 'O provedor recusou a autorização.', PROVIDER_UNAVAILABLE: 'Provedor indisponível.', CREDENTIAL_UNREADABLE: 'Credencial ilegível.', BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', REVISION_CONFLICT: 'O documento mudou. Recarregue a versão atual.', ITEM_LOCKED: 'O item está bloqueado.', RIGHTS_UNVERIFIED: 'Há ativo sem direitos declarados.', NOTHING_TO_UNDO: 'Não há o que desfazer ou refazer.', RENDER_BLOCKED: 'O render não pode rodar neste ambiente.', NO_DISPATCH: 'Nenhum disparo ou publicação é permitido.', AI_UNAVAILABLE: 'IA indisponível: sem credencial no cofre. A edição manual continua disponível.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
+const STATUS = { SOURCE_BLOCKED: 409, DEST_NOT_WIRED: 409, BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PROVIDER_AUTH: 502, PROVIDER_UNAVAILABLE: 502, CREDENTIAL_UNREADABLE: 500, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, REVISION_CONFLICT: 409, ITEM_LOCKED: 409, RIGHTS_UNVERIFIED: 409, NOTHING_TO_UNDO: 409, RENDER_BLOCKED: 409, NO_DISPATCH: 409, AI_UNAVAILABLE: 503, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503, SECRET_BLOCKED: 422, MERGE_CONFLICT: 409, COMMAND_NOT_ALLOWED: 422, BUSY: 429, LINK_KIND_NOT_WIRED: 409, INTEGRITY: 500 };
+const MESSAGE = { SECRET_BLOCKED: 'Conteúdo com aparência de segredo foi barrado.', MERGE_CONFLICT: 'A mesclagem tem conflitos.', COMMAND_NOT_ALLOWED: 'Comando não autorizado.', BUSY: 'Muitas execuções simultâneas.', LINK_KIND_NOT_WIRED: 'Este tipo de vínculo ainda não tem central própria.', INTEGRITY: 'Falha de integridade.', SOURCE_BLOCKED: 'Esta fonte está bloqueada.', DEST_NOT_WIRED: 'Este destino ainda não tem central própria.', PROVIDER_AUTH: 'O provedor recusou a autorização.', PROVIDER_UNAVAILABLE: 'Provedor indisponível.', CREDENTIAL_UNREADABLE: 'Credencial ilegível.', BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', REVISION_CONFLICT: 'O documento mudou. Recarregue a versão atual.', ITEM_LOCKED: 'O item está bloqueado.', RIGHTS_UNVERIFIED: 'Há ativo sem direitos declarados.', NOTHING_TO_UNDO: 'Não há o que desfazer ou refazer.', RENDER_BLOCKED: 'O render não pode rodar neste ambiente.', NO_DISPATCH: 'Nenhum disparo ou publicação é permitido.', AI_UNAVAILABLE: 'IA indisponível: sem credencial no cofre. A edição manual continua disponível.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
@@ -484,6 +488,49 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
           else if (/^\d+$/.test(a1) && a2 === 'activate' && req.method === 'POST') return send(req, res, 200, activateTheme(engine, principal, sid, a1));
         }
       }
+      if (req.method === 'GET' && p === '/api/factory/templates') return send(req, res, 200, Object.entries(TEMPLATES).map(([id, t]) => ({ id, ...t })));
+      if (req.method === 'POST' && p === '/api/factory/projects') { const b = await readBody(req, 200_000); return send(req, res, 201, createFromFactory(engine, principal, b)); }
+      m = /^\/api\/projects\/(prj_[0-9a-f]+)\/(detail|links|archive-impact|archive|unarchive|meta)$/.exec(p);
+      if (m) {
+        const id = m[1];
+        if (req.method === 'GET' && m[2] === 'detail') return send(req, res, 200, PX.projectDetail(engine, principal, id));
+        if (req.method === 'GET' && m[2] === 'links') return send(req, res, 200, PX.listLinks(engine, principal, id));
+        if (req.method === 'GET' && m[2] === 'archive-impact') return send(req, res, 200, PX.archiveImpact(engine, principal, id));
+        if (req.method === 'POST' && m[2] === 'links') { const b = await readBody(req); return send(req, res, 201, PX.addLink(engine, principal, id, { kind: b.kind, ref: b.ref, label: b.label })); }
+        if (req.method === 'POST' && m[2] === 'meta') { const b = await readBody(req); return send(req, res, 200, PX.setMeta(engine, principal, id, b)); }
+        if (req.method === 'POST' && (m[2] === 'archive' || m[2] === 'unarchive')) { const b = await readBody(req); return send(req, res, 200, PX.setArchived(engine, principal, id, m[2] === 'archive', { acknowledge: b.acknowledge })); }
+      }
+      if (req.method === 'POST' && (m = /^\/api\/projects\/(prj_[0-9a-f]+)\/links\/(lnk_[0-9a-f]+)\/delete$/.exec(p))) return send(req, res, 200, PX.removeLink(engine, principal, m[1], m[2]));
+      m = /^\/api\/projects\/(prj_[0-9a-f]+)\/ws\/([a-z-]+)(?:\/([\w.\/-]+))?$/.exec(p);
+      if (m) {
+        const [, id, op, arg] = m; const br = url.searchParams.get('branch') ?? 'main'; const cm = url.searchParams.get('commit') ?? undefined;
+        if (req.method === 'GET') {
+          if (op === 'branches') return send(req, res, 200, WS.listBranches(engine, principal, id));
+          if (op === 'files') return send(req, res, 200, WS.listFiles(engine, principal, id, { branch: br, commit: cm }));
+          if (op === 'file') return send(req, res, 200, WS.readFile(engine, principal, id, url.searchParams.get('path') ?? '', { branch: br, commit: cm }));
+          if (op === 'log') return send(req, res, 200, WS.log(engine, principal, id, { branch: br, limit: Number(url.searchParams.get('limit') ?? 50) || 50 }));
+          if (op === 'diff') return send(req, res, 200, WS.diff(engine, principal, id, { from: url.searchParams.get('from') ?? '', to: url.searchParams.get('to') ?? '' }));
+          if (op === 'verify') return send(req, res, 200, WS.verifyCommit(engine, principal, id, url.searchParams.get('commit') ?? ''));
+          if (op === 'runs') return send(req, res, 200, TERM.history(engine, principal, id));
+          if (op === 'tasks') return send(req, res, 200, TERM.listTasks(engine, principal, id));
+          if (op === 'commands') return send(req, res, 200, TERM.COMMANDS);
+        } else if (req.method === 'POST') {
+          const b = await readBody(req, 6 * 1024 * 1024);
+          if (op === 'branches' && !arg) return send(req, res, 201, WS.createBranch(engine, principal, id, { name: b.name, from: b.from }));
+          if (op === 'branches' && arg?.endsWith('/delete')) return send(req, res, 200, WS.deleteBranch(engine, principal, id, arg.slice(0, -7)));
+          if (op === 'commit') return send(req, res, 201, WS.commitChanges(engine, principal, id, { branch: b.branch ?? 'main', message: b.message, changes: b.changes, expectedHead: b.expectedHead }));
+          if (op === 'restore') return send(req, res, 201, WS.restore(engine, principal, id, { branch: b.branch ?? 'main', commit: b.commit, message: b.message }));
+          if (op === 'merge') return send(req, res, 201, WS.merge(engine, principal, id, { from: b.from, into: b.into ?? 'main', message: b.message }));
+          if (op === 'term') return send(req, res, 200, await TERM.runCommand(engine, principal, id, { command: b.command, branch: b.branch ?? 'main' }));
+          if (op === 'tasks' && !arg) return send(req, res, 201, TERM.saveTask(engine, principal, id, { name: b.name, command: b.command }));
+          if (op === 'tasks' && arg?.endsWith('/delete')) return send(req, res, 200, TERM.deleteTask(engine, principal, id, arg.slice(0, -7)));
+          if (op === 'release') { // Distribuir: congela um commit como release imutavel (motor existente). Promover a ambiente continua sendo outra decisao.
+            const snap = WS.listFiles(engine, principal, id, { commit: b.commit, branch: b.branch ?? 'main' }); const files = {};
+            for (const f of snap.files) { const r = WS.readFile(engine, principal, id, f.path, { commit: snap.commit }); if (r.binary) throw Object.assign(new Error('BAD_REQUEST'), { code: 'BAD_REQUEST', detail: { reason: `release aceita só texto: ${f.path} é binário` } }); files[f.path] = r.content; }
+            return send(req, res, 201, { ...createRelease(engine, principal, id, { version: b.version, entry: b.entry, files }), commit: snap.commit });
+          }
+        }
+      }
       m = /^\/api\/projects\/([\w]+)\/releases$/.exec(p);
       if (req.method === 'GET' && m) return send(req, res, 200, listReleases(engine, principal, m[1]));
       if (req.method === 'POST' && m) { const b = await readBody(req, 2_000_000); return send(req, res, 201, createRelease(engine, principal, m[1], { version: b.version, entry: b.entry, files: b.files })); }
@@ -559,7 +606,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       return fail(req, res, 'NOT_FOUND', corr);
     } catch (e) {
       const code = e.code === 'FORBIDDEN' && e.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : e.code;
-      if (STATUS[code]) return fail(req, res, code, corr, undefined, ['BAD_REQUEST', 'PLAN_LIMIT', 'QUOTA_EXCEEDED', 'CONFLICT', 'LIMIT_EXCEEDED', 'SOURCE_BLOCKED', 'DEST_NOT_WIRED'].includes(code) && e.detail && typeof e.detail === 'object' ? e.detail : undefined);
+      if (STATUS[code]) return fail(req, res, code, corr, undefined, ['BAD_REQUEST', 'PLAN_LIMIT', 'QUOTA_EXCEEDED', 'CONFLICT', 'LIMIT_EXCEEDED', 'SOURCE_BLOCKED', 'DEST_NOT_WIRED', 'SECRET_BLOCKED', 'MERGE_CONFLICT', 'COMMAND_NOT_ALLOWED', 'BUSY', 'LINK_KIND_NOT_WIRED'].includes(code) && e.detail && typeof e.detail === 'object' ? e.detail : undefined);
       const incident = engine._restricted(`HTTP ${req.method} ${String(req.url).slice(0, 200)} :: ${e.stack ?? e.message}`);
       return fail(req, res, 'INTERNAL', corr, incident);
     }

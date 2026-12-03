@@ -252,6 +252,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_product_nodes_name ON product_nodes(org_id,
 CREATE TABLE IF NOT EXISTS imports(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('previewed','queued','running','done','failed','cancelled')), label TEXT NOT NULL, manifest TEXT NOT NULL, classification TEXT NOT NULL, dest TEXT, progress INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0, error TEXT, result TEXT, idem TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_imports_idem ON imports(org_id, idem) WHERE idem IS NOT NULL;
 CREATE TABLE IF NOT EXISTS import_files(import_id TEXT NOT NULL, path TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL, class TEXT NOT NULL, content BLOB NOT NULL, PRIMARY KEY(import_id,path));
+CREATE TABLE IF NOT EXISTS ws_blobs(sha256 TEXT PRIMARY KEY, size INTEGER NOT NULL, content BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS ws_commits(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, parent_id TEXT, parent2_id TEXT, tree TEXT NOT NULL, tree_hash TEXT NOT NULL, message TEXT NOT NULL, author TEXT NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_ws_commits_project ON ws_commits(project_id, created_at);
+CREATE TABLE IF NOT EXISTS ws_branches(project_id TEXT NOT NULL, org_id TEXT NOT NULL, name TEXT NOT NULL, head TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(project_id, name));
+CREATE TABLE IF NOT EXISTS ws_tasks(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, name TEXT NOT NULL, command TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(project_id, name));
+CREATE TABLE IF NOT EXISTS ws_runs(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, command TEXT NOT NULL, branch TEXT NOT NULL, commit_id TEXT, status TEXT NOT NULL, exit_code INTEGER, output TEXT NOT NULL DEFAULT '', truncated INTEGER NOT NULL DEFAULT 0, duration_ms INTEGER, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_ws_runs_project ON ws_runs(project_id, created_at);
+CREATE TABLE IF NOT EXISTS project_meta(project_id TEXT PRIMARY KEY, org_id TEXT NOT NULL, data TEXT NOT NULL DEFAULT '{}', archived_at TEXT, archived_by TEXT, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS project_links(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, label TEXT NOT NULL, meta TEXT NOT NULL DEFAULT '{}', created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(project_id, kind, ref));
 `;
 
 export function openDb(file = ':memory:') {
@@ -268,7 +277,12 @@ export function openDb(file = ':memory:') {
   return db;
 }
 
+let spN = 0;
 export function tx(db, fn) {
+  if (db.isTransaction) { // aninhado: ponto de salvamento, para que fabrica/importador componham motores que ja usam transacao
+    const sp = `sp_${++spN}`; db.exec(`SAVEPOINT ${sp}`);
+    try { const out = fn(); db.exec(`RELEASE ${sp}`); return out; } catch (e) { try { db.exec(`ROLLBACK TO ${sp}; RELEASE ${sp}`); } catch { /* ja revertido */ } throw e; }
+  }
   db.exec('BEGIN IMMEDIATE');
   try {
     const out = fn();

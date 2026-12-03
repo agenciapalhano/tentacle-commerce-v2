@@ -6,6 +6,7 @@ import { newId, nowIso, tx } from './db.js';
 import { audit } from './audit.js';
 import { createProject } from './registry.js';
 import { createNode } from './producttree.js';
+import { seedFiles } from './workspace.js';
 
 export const LIMITS = Object.freeze({ files: 500, fileBytes: 1_000_000, totalBytes: 4_000_000, pathLen: 300, chunk: 20 });
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code, detail: { reason: m ?? code } }); // texto seguro, escrito aqui; nunca de dados do usuario
@@ -26,6 +27,8 @@ export function normalizePath(p) {
   const parts = p.split('/'); if (parts.some((x) => x === '' || x === '.' || x === '..')) return null;
   return parts.join('/');
 }
+export const secretFinding = (p, text) => (SECRET_NAME.test(p) ? 'nome de arquivo típico de segredo' : SECRET_BODY.test(text ?? '') ? 'conteúdo com aparência de chave/segredo' : null);
+export { sha as sha256Of };
 const classOf = (p) => (/(^|\/)(LICEN[CS]E|COPYING|NOTICE)(\.\w+)?$/i.test(p) ? 'licenca' : Object.entries(EXT).find(([, re]) => re.test(p))?.[0] ?? 'outro');
 const licenseOf = (files) => {
   const f = files.find((x) => x.class === 'licenca'); if (!f) return { declared: false, spdx: null, note: 'nenhuma licença declarada: confirme os direitos antes de distribuir' };
@@ -139,8 +142,9 @@ export async function runImport(engine, principal, id) {
     const dest = JSON.parse(r.dest); const manifest = JSON.parse(r.manifest);
     const result = tx(db, () => {
       const proj = createProject(engine, principal, { name: dest.name, kind: REGISTRY_KIND[dest.kind], origin: `importado (${r.source}): ${r.label}`.slice(0, 120), synthetic: true });
+      const rows = db.prepare('SELECT path,content FROM import_files WHERE import_id=? ORDER BY path').all(id); const commit = seedFiles(engine, principal, proj.id, rows.map((f) => ({ path: f.path, content: Buffer.from(f.content) })), `importação ${id}: ${r.label}`.slice(0, 200), 'import'); // mesmo motor de versões do Code Workspace
       let node = null; if (dest.nodeParentId) node = createNode(engine, principal, { parentId: dest.nodeParentId, kind: dest.kind === 'module' ? 'module' : 'project', name: dest.name, projectId: proj.id });
-      db.prepare("UPDATE imports SET status='done', progress=?, result=?, updated_at=? WHERE id=?").run(n, JSON.stringify({ projectId: proj.id, nodeId: node?.id ?? null, files: n, bytes: r.bytes, setHash: manifest.setHash, distribution: dest.distribution }), nowIso(), id);
+      db.prepare("UPDATE imports SET status='done', progress=?, result=?, updated_at=? WHERE id=?").run(n, JSON.stringify({ projectId: proj.id, commit: commit.id, nodeId: node?.id ?? null, files: n, bytes: r.bytes, setHash: manifest.setHash, distribution: dest.distribution }), nowIso(), id);
       return proj.id;
     });
     audit(db, { actor: principal.id, orgId: principal.orgId, action: 'import.done', resource: `${id}->${result}`, decision: 'allow', now: engine.now() });
