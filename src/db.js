@@ -283,13 +283,13 @@ CREATE TABLE IF NOT EXISTS distributions(id TEXT PRIMARY KEY, org_id TEXT NOT NU
 CREATE TABLE IF NOT EXISTS distribution_events(id TEXT PRIMARY KEY, distribution_id TEXT NOT NULL, kind TEXT NOT NULL, ok INTEGER NOT NULL, detail TEXT NOT NULL DEFAULT '', at TEXT NOT NULL);
 `;
 
-import { SCHEMA3 } from './schema3.js';
+import { SCHEMA3, SCHEMA4 } from './schema3.js';
 export function openDb(file = ':memory:') {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
-  db.exec(SCHEMA3);
+  db.exec(SCHEMA3); db.exec(SCHEMA4);
   const cols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!cols.includes('flow')) db.exec("ALTER TABLE sessions ADD COLUMN flow TEXT NOT NULL DEFAULT 'pilot'");
   if (!cols.includes('backlog_item')) db.exec("ALTER TABLE sessions ADD COLUMN backlog_item TEXT NOT NULL DEFAULT '{}'");

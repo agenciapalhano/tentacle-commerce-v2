@@ -1,0 +1,116 @@
+{
+  "checks": [
+    {
+      "id": "desktop-cterm-executa-e-mostra-saida-real",
+      "pass": true
+    },
+    {
+      "id": "desktop-cterm-historico-da-sessao-lista-comandos",
+      "pass": true
+    },
+    {
+      "id": "desktop-cterm-estado-informa-isolamento-de-rede",
+      "pass": true
+    },
+    {
+      "id": "desktop-sandbox-tem-menu-proprio-com-recursos",
+      "pass": true
+    },
+    {
+      "id": "desktop-sandbox-perfil-salvo-aparece-versionado",
+      "pass": true
+    },
+    {
+      "id": "desktop-staging-nao-herda-o-perfil-do-sandbox",
+      "pass": true
+    },
+    {
+      "id": "desktop-staging-independencia-lista-verificacoes",
+      "pass": true
+    },
+    {
+      "id": "desktop-testing-url-orienta-dominio-base",
+      "pass": true
+    },
+    {
+      "id": "desktop-site-biblioteca-semeada",
+      "pass": true
+    },
+    {
+      "id": "desktop-site-salvo-aparece-na-lista",
+      "pass": true
+    },
+    {
+      "id": "desktop-site-auditoria-aprovada",
+      "pass": true
+    },
+    {
+      "id": "desktop-site-seo-sugerido-identifica-origem",
+      "pass": true
+    },
+    {
+      "id": "desktop-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile-cterm-executa-e-mostra-saida-real",
+      "pass": true
+    },
+    {
+      "id": "mobile-cterm-historico-da-sessao-lista-comandos",
+      "pass": true
+    },
+    {
+      "id": "mobile-cterm-estado-informa-isolamento-de-rede",
+      "pass": true
+    },
+    {
+      "id": "mobile-sandbox-tem-menu-proprio-com-recursos",
+      "pass": true
+    },
+    {
+      "id": "mobile-sandbox-perfil-salvo-aparece-versionado",
+      "pass": true
+    },
+    {
+      "id": "mobile-staging-nao-herda-o-perfil-do-sandbox",
+      "pass": true
+    },
+    {
+      "id": "mobile-staging-independencia-lista-verificacoes",
+      "pass": true
+    },
+    {
+      "id": "mobile-testing-url-orienta-dominio-base",
+      "pass": true
+    },
+    {
+      "id": "mobile-site-biblioteca-semeada",
+      "pass": true
+    },
+    {
+      "id": "mobile-site-salvo-aparece-na-lista",
+      "pass": true
+    },
+    {
+      "id": "mobile-site-auditoria-aprovada",
+      "pass": true
+    },
+    {
+      "id": "mobile-site-seo-sugerido-identifica-origem",
+      "pass": true
+    },
+    {
+      "id": "mobile-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "sem-erros-de-console-ou-csp",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "generatedAt": "2026-12-03T17:53:33.378Z"
+}

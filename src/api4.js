@@ -7,10 +7,13 @@ import * as CU from './custody.js';
 import * as SC from './secops.js';
 import * as EV from './events.js';
 import * as S3 from './studios3.js';
+import * as CT from './cloudterm.js';
+import * as E4 from './envs4.js';
+import * as SS from './sitestudio.js';
 
 const AR = '/api/architecture';
 export const routes4 = (R) => [
-  ...routesMkt(R), ...routesInt(R), ...routesOps(R), ...routesStudios(R),
+  ...routesMkt(R), ...routesInt(R), ...routesOps(R), ...routesStudios(R), ...routesB4(R),
   R('POST', `${AR}/discover`, ({ engine, principal, b }) => ARC.discover(engine, principal, { scope: b.scope })),
   R('GET', `${AR}/screens`, () => ARC.SCREENS.map(([id, name]) => ({ id, name }))),
   R('GET', `${AR}/overview`, ({ engine, principal }) => ARC.overview(engine, principal)),
@@ -148,5 +151,25 @@ function routesStudios(R) {
     R('GET', `${XP}/design-system`, L((e, p) => S3.designSystem(e, p))), R('GET', `${XP}/executive`, L((e, p) => S3.executive(e, p))),
     R('GET', `${XP}/publish/gates`, L((e, p) => S3.gates(e, p))), R('GET', `${XP}/publish/releases`, L((e, p) => S3.releases(e, p))), R('POST', `${XP}/publish/releases/${K}/approve`, L((e, p, m) => S3.approveRelease(e, p, m[1]))), R('POST', `${XP}/publish/releases/${K}`, L((e, p, m, b) => S3.proposeRelease(e, p, m[1], b))),
     R('POST', `${XP}/agent-tools/seed`, L((e, p) => S3.seedAgentTools(e, p))),
+  ];
+}
+
+const B4 = '/api/b4'; const EN = '(sandbox|testing|staging)'; const CID = '(cts_[0-9a-f]+)'; const CMD = '(ctc_[0-9a-f]+)';
+function routesB4(R) {
+  const L = (fn) => ({ engine, principal, m, b, q }) => fn(engine, principal, m, b, q);
+  return [
+    // ---- Cloud Terminal Engine (05-06) ----
+    R('POST', `${B4}/cterm/sessions`, L((e, p, m, b) => CT.openSession(e, p, b.projectId, { branch: b.branch }))), R('GET', `${B4}/cterm/sessions`, L((e, p, m, b, q) => CT.listSessions(e, p, { projectId: q.get('projectId') ?? undefined }))),
+    R('GET', `${B4}/cterm/sessions/${CID}`, L((e, p, m) => CT.getSession(e, p, m[1]))), R('POST', `${B4}/cterm/sessions/${CID}/commands`, L((e, p, m, b) => CT.submit(e, p, m[1], { command: b.command }))),
+    R('GET', `${B4}/cterm/sessions/${CID}/output`, L((e, p, m, b, q) => CT.output(e, p, m[1], { after: q.get('after') ?? 0 }))), R('POST', `${B4}/cterm/sessions/${CID}/commands/${CMD}/cancel`, L((e, p, m) => CT.cancel(e, p, m[1], m[2]))),
+    R('POST', `${B4}/cterm/sessions/${CID}/close`, L((e, p, m) => CT.closeSession(e, p, m[1]))), R('GET', `${B4}/cterm/processes`, L((e, p) => CT.processes(e, p))), R('GET', `${B4}/cterm/stats`, L((e, p) => CT.engineStats(e, p))),
+    // ---- Ambientes independentes (07-05/06/07) ----
+    R('GET', `${B4}/envs/profiles`, L((e, p) => E4.profiles(e, p))), R('POST', `${B4}/envs/profiles/${EN}`, L((e, p, m, b) => E4.putProfile(e, p, m[1], b))), R('GET', `${B4}/envs/profiles/${EN}/history`, L((e, p, m) => E4.profileHistory(e, p, m[1]))),
+    R('GET', `${B4}/envs/independence`, L((e, p, m, b, q) => E4.independence(e, p, q.get('projectId')))), R('POST', `${B4}/envs/${EN}/probe`, L((e, p, m, b) => E4.probeIsolation(e, p, b.projectId, m[1]))), R('GET', `${B4}/envs/${EN}/url`, L((e, p, m, b, q) => E4.urlFor(e, p, q.get('projectId'), m[1]))),
+    // ---- Site Studio (09-01) ----
+    R('GET', `${B4}/site/sections`, L((e, p) => SS.sections(e, p))), R('POST', `${B4}/site/sections/seed`, L((e, p) => SS.seedSections(e, p))), R('POST', `${B4}/site/sections/${K}`, L((e, p, m, b) => SS.putSection(e, p, m[1], b))),
+    R('GET', `${B4}/site/sites`, L((e, p) => SS.sites(e, p))), R('GET', `${B4}/site/sites/${K}`, L((e, p, m) => SS.site(e, p, m[1]))), R('POST', `${B4}/site/sites/${K}`, L((e, p, m, b) => SS.putSite(e, p, m[1], b)), 1_000_000),
+    R('GET', `${B4}/site/sites/${K}/history`, L((e, p, m) => SS.siteHistory(e, p, m[1]))), R('GET', `${B4}/site/sites/${K}/audit`, L((e, p, m) => SS.audit(e, p, m[1]))), R('GET', `${B4}/site/sites/${K}/seo/([a-z0-9-]{1,41})`, L((e, p, m) => SS.suggestSeo(e, p, m[1], m[2]))),
+    R('GET', `${B4}/site/sites/${K}/domain-plan`, L((e, p, m) => SS.domainPlan(e, p, m[1]))), R('POST', `${B4}/site/sites/${K}/publish`, L((e, p, m, b) => SS.publish(e, p, m[1], { environment: b.environment, operationId: b.operationId }))),
   ];
 }

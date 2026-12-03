@@ -13,6 +13,7 @@ import { newId, nowIso } from './db.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
 import { promote } from './registry.js';
+import { assertControl, runningApps, limitSpawn, provisionDb } from './envs4.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const LIMITS = Object.freeze({ files: 50, totalBytes: 1_000_000, fileBytes: 400_000, healthMs: 10_000, logBytes: 200_000 });
@@ -60,15 +61,19 @@ export async function startRuntime(engine, principal, projectId, environment) {
   if (!pl) throw bad('NOT_PLACED', 'promova o projeto a este ambiente antes de iniciar');
   const rel = engine.db.prepare('SELECT * FROM releases WHERE project_id=? AND version=?').get(p.id, pl.version);
   if (!rel) throw bad('RELEASE_MISSING', `nao ha release para a versao ${pl.version}`);
+  const prof = assertControl(engine, principal, environment, p); // papeis do ambiente (perfil proprio)
   const k = `${p.id}:${environment}`;
   const cur = engine.db.prepare('SELECT * FROM runtimes WHERE project_id=? AND environment=?').get(p.id, environment);
   if (cur?.status === 'running' && cur.version === pl.version && children.has(k) && alive(cur.pid)) return { ...shapeR(cur), replayed: true };
   await stopRuntime(engine, principal, projectId, environment, { quiet: true });
+  if (runningApps(engine, p.org_id, environment) >= prof.maxApps) throw bad('BUSY', `o ambiente ${environment} atingiu o limite de ${prof.maxApps} apps em execução (perfil do ambiente)`);
   const rdir = path.join(home(engine), 'releases', p.org_id, p.id, rel.version); const data = path.join(home(engine), 'data', environment, p.id); const logf = path.join(home(engine), 'logs', environment, `${p.id}.log`);
   fs.mkdirSync(data, { recursive: true }); fs.mkdirSync(path.dirname(logf), { recursive: true });
   const port = await freePort(); const log = fs.openSync(logf, 'a');
-  const child = spawn(process.execPath, ['--permission', `--allow-fs-read=${rdir}`, `--allow-fs-write=${data}`, '--max-old-space-size=128', path.join(rdir, rel.entry)], {
-    cwd: data, stdio: ['ignore', log, log], env: { PATH: process.env.PATH, PORT: String(port), TDC_ENV: environment, TDC_DATA: data, NODE_ENV: 'production' },
+  const dbInfo = prof.dbEnabled ? provisionDb(data, environment, p.id) : null; // banco proprio do ambiente
+  const sp = limitSpawn(process.execPath, ['--permission', `--allow-fs-read=${rdir}`, `--allow-fs-write=${data}`, `--max-old-space-size=${prof.memoryMb}`, path.join(rdir, rel.entry)], prof); // cota de CPU (prlimit)
+  const child = spawn(sp.exe, sp.args, {
+    cwd: data, stdio: ['ignore', log, log], env: { ...prof.vars, PATH: process.env.PATH, PORT: String(port), TDC_ENV: environment, TDC_DATA: data, ...(dbInfo ? { TDC_DB: dbInfo.file } : {}), NODE_ENV: 'production' },
   });
   fs.closeSync(log);
   children.set(k, child);
@@ -86,6 +91,7 @@ export async function startRuntime(engine, principal, projectId, environment) {
 export async function stopRuntime(engine, principal, projectId, environment, { quiet = false } = {}) {
   const p = proj(engine, principal, projectId);
   engine._assert(principal, 'runtime.control', { orgId: p.org_id, critical: environment === 'staging' && !quiet });
+  if (!quiet) assertControl(engine, principal, environment, p);
   const k = `${p.id}:${environment}`; const child = children.get(k); const row = engine.db.prepare('SELECT * FROM runtimes WHERE project_id=? AND environment=?').get(p.id, environment);
   if (child) { children.delete(k); await new Promise((res) => { child.once('exit', res); child.kill('SIGTERM'); setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, 3000).unref(); }); }
   else if (row?.pid && alive(row.pid) && row.status === 'running' && procIsOurs(engine, row.pid, p)) { try { process.kill(row.pid, 'SIGTERM'); } catch {} }

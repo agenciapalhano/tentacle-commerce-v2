@@ -23,3 +23,11 @@ CREATE INDEX IF NOT EXISTS ev_topic ON ev_events(org_id, topic, at_ms);
 CREATE TABLE IF NOT EXISTS ev_deliveries(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, event_id TEXT NOT NULL, sub_key TEXT NOT NULL, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_at_ms INTEGER NOT NULL, last_error TEXT, updated_ms INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS ev_del_s ON ev_deliveries(org_id, status, next_at_ms);
 `;
+
+export const SCHEMA4 = `
+CREATE TABLE IF NOT EXISTS ct_sessions(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, branch TEXT NOT NULL, status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL, closed_at TEXT);
+CREATE TABLE IF NOT EXISTS ct_cmds(id TEXT PRIMARY KEY, session_id TEXT NOT NULL, org_id TEXT NOT NULL, seq INTEGER NOT NULL, command TEXT NOT NULL, status TEXT NOT NULL, exit_code INTEGER, pid INTEGER, queued_at TEXT NOT NULL, started_at TEXT, ended_at TEXT, created_by TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ct_cmds_s ON ct_cmds(session_id, seq);
+CREATE TABLE IF NOT EXISTS ct_chunks(id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, cmd_id TEXT NOT NULL, stream TEXT NOT NULL, text TEXT NOT NULL, at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ct_chunks_s ON ct_chunks(session_id, id);
+`;

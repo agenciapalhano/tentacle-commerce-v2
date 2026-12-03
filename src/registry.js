@@ -2,6 +2,7 @@
 // Regras: Sandbox, Testing e Staging sao INDEPENDENTES; promocao e idempotente por operationId e por (projeto, ambiente, versao);
 // staging exige MFA recente; DADOS REAIS ficam bloqueados ate a homologacao (isolamento, revogacao, contencao, restauracao).
 import { newId, nowIso } from './db.js';
+import { windowOpen, stagingWindow } from './envwin.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
 
@@ -51,6 +52,10 @@ export function promote(engine, principal, { projectId, environment, version = '
     throw bad('REAL_DATA_BLOCKED');
   }
   const prior = db.prepare('SELECT * FROM promotions WHERE org_id=? AND operation_id=?').get(principal.orgId, operationId);
+  if (!prior && environment === 'staging' && !windowOpen(stagingWindow(db, principal.orgId), new Date(engine.now?.() ?? Date.now()))) { // janela de promocao do Staging (configuravel e versionada)
+    audit(db, { actor: principal.id, orgId: principal.orgId, action: 'project.promote', resource: projectId, decision: 'deny', reason: 'WINDOW_CLOSED', now: engine.now() });
+    throw bad('CONFLICT', 'WINDOW_CLOSED: o Staging só recebe promoções dentro da janela configurada (UTC)');
+  }
   if (prior) {
     if (prior.project_id === projectId && prior.environment === environment && prior.version === version) return { ...view(db, projectId), replayed: true, reason: 'SAME_OPERATION' };
     throw bad('CONFLICT', 'operationId reutilizado com outros parametros');

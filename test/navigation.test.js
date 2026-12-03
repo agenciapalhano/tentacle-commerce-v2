@@ -25,7 +25,9 @@ test('[NAV-01] registro canonico: 94 capacidades, 404 entradas, 832 controles, c
 test('[NAV-02] honestidade dos estados: nenhuma rota nem entrada nasce PASS ou homologada', () => {
   for (const r of REG.routes.filter((x) => x.test !== undefined)) { assert.equal(r.test, 'NOT_TESTED'); assert.equal(r.homologation, 'nao_homologada'); }
   for (const e of REG.entries) assert.equal(e.status, 'NOT_TESTED'); for (const k of REG.controls) assert.equal(k.status, 'NOT_TESTED');
-  assert.ok(REG.routes.filter((r) => r.routeKey.startsWith('cap.') && !r.routeKey.endsWith('.spec')).some((r) => r.ui !== 'existente' && (r.legacyViews ?? []).length === 0), 'capacidades sem tela aparecem como tal (ausente/api_sem_tela), sem tela falsa');
+  const caps = REG.routes.filter((r) => r.routeKey.startsWith('cap.') && !r.routeKey.endsWith('.spec'));
+  for (const r of caps) assert.ok(['existente', 'api_sem_tela', 'ausente'].includes(r.ui), 'estado de interface honesto');
+  for (const r of caps.filter((x) => x.ui === 'existente')) assert.ok((r.legacyViews ?? []).length > 0, 'tela declarada precisa de visão real (sem tela falsa)');
 });
 
 test('[NAV-03] o registro versionado e igual ao gerado a partir do anexo, do DET e das rotas reais do codigo', () => {

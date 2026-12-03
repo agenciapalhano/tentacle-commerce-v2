@@ -111,7 +111,7 @@ export function createNavViews({ h, api, S, act, flash, led, time, R, ENVS, prom
     const item = (path, label, on) => h('button', { class: `mi sub${on ? ' on' : ''}`, 'aria-current': on ? 'page' : null, onclick: () => to(path) }, label);
     menuRoot.replaceChildren(h('div', { class: 'group' }, h('div', { class: 'gname' }, `Ambiente ${ENVS[e]}`),
       item(base, 'Visão geral', cur === 'visao-geral' && S.route.path === base), item(`${base}/projetos`, 'Projetos e versões', cur === 'projetos'), item(`${base}/execucao`, 'Execução e logs', cur === 'execucao'), item(`${base}/historico`, 'Histórico', cur === 'historico'),
-      e === 'testing' ? item('/tdc/ambientes/testing/tests', 'Casos e matriz', S.route.routeKey === 'view.tests') : null),
+      item(`${base}/envcfg-${e}`, 'Recursos e configuração', S.route.routeKey === `view.envcfg-${e}`), e === 'testing' ? item('/tdc/ambientes/testing/tests', 'Casos e matriz', S.route.routeKey === 'view.tests') : null),
       h('div', { class: 'group' }, h('div', { class: 'gname' }, 'Outros ambientes'), Object.entries(ENVS).filter(([k]) => k !== e).map(([k, l]) => item(`/tdc/ambientes/${k}`, l, false)),
         h('button', { class: 'mi sub', onclick: () => R.home() }, 'Voltar ao Painel Geral')));
   }

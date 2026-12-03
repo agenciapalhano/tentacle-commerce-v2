@@ -2087,14 +2087,16 @@
    "name": "Cloud Terminal Engine",
    "host": "Motor em Terminal Center",
    "surface": "motor",
-   "homeView": null,
-   "component": "capability-page",
+   "homeView": "cterm",
+   "component": "legado:cterm",
    "env": null,
-   "legacyViews": [],
+   "legacyViews": [
+    "cterm"
+   ],
    "api": [],
    "perm": "overview.read",
    "implementation": "parcial",
-   "ui": "api_sem_tela",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -2889,7 +2891,9 @@
    "homeView": null,
    "component": "env-shell",
    "env": "sandbox",
-   "legacyViews": [],
+   "legacyViews": [
+    "envcfg-sandbox"
+   ],
    "api": [
     "POST /api/projects/{id}/ws/{op}",
     "POST /api/projects/{projectId}/tests/{caseKey}/runs",
@@ -2906,7 +2910,7 @@
    ],
    "perm": "overview.read",
    "implementation": "parcial",
-   "ui": "api_sem_tela",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -2930,6 +2934,18 @@
    "returnTo": "/tdc/ambientes/sandbox"
   },
   {
+   "routeKey": "view.envcfg-sandbox",
+   "path": "/tdc/ambientes/sandbox/envcfg-sandbox",
+   "central": "ambientes",
+   "capabilityId": "TDC-CAP-07-05",
+   "name": "Sandbox — recursos e configuração",
+   "component": "legado:envcfg-sandbox",
+   "legacyView": "envcfg-sandbox",
+   "env": "sandbox",
+   "perm": "overview.read",
+   "returnTo": "/tdc/ambientes/sandbox"
+  },
+  {
    "routeKey": "cap.07-06",
    "path": "/tdc/ambientes/staging",
    "central": "ambientes",
@@ -2940,7 +2956,9 @@
    "homeView": null,
    "component": "env-shell",
    "env": "staging",
-   "legacyViews": [],
+   "legacyViews": [
+    "envcfg-staging"
+   ],
    "api": [
     "POST /api/projects/{id}/ws/{op}",
     "POST /api/projects/{projectId}/tests/{caseKey}/runs",
@@ -2957,7 +2975,7 @@
    ],
    "perm": "overview.read",
    "implementation": "parcial",
-   "ui": "api_sem_tela",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -2981,6 +2999,18 @@
    "returnTo": "/tdc/ambientes/staging"
   },
   {
+   "routeKey": "view.envcfg-staging",
+   "path": "/tdc/ambientes/staging/envcfg-staging",
+   "central": "ambientes",
+   "capabilityId": "TDC-CAP-07-06",
+   "name": "Staging — recursos e configuração",
+   "component": "legado:envcfg-staging",
+   "legacyView": "envcfg-staging",
+   "env": "staging",
+   "perm": "overview.read",
+   "returnTo": "/tdc/ambientes/staging"
+  },
+  {
    "routeKey": "cap.07-07",
    "path": "/tdc/ambientes/testing",
    "central": "ambientes",
@@ -2992,7 +3022,8 @@
    "component": "env-shell",
    "env": "testing",
    "legacyViews": [
-    "tests"
+    "tests",
+    "envcfg-testing"
    ],
    "api": [
     "POST /api/projects/{id}/ws/{op}",
@@ -3041,6 +3072,19 @@
    "name": "Matriz de testes",
    "component": "legado:tests",
    "legacyView": "tests",
+   "env": "testing",
+   "perm": "overview.read",
+   "returnTo": "/tdc/ambientes/testing"
+  },
+  {
+   "routeKey": "view.envcfg-testing",
+   "path": "/tdc/ambientes/testing/envcfg-testing",
+   "central": "ambientes",
+   "capabilityId": "TDC-CAP-07-07",
+   "name": "Testing — recursos e configuração",
+   "component": "legado:envcfg-testing",
+   "legacyView": "envcfg-testing",
+   "env": "testing",
    "perm": "overview.read",
    "returnTo": "/tdc/ambientes/testing"
   },
@@ -4278,10 +4322,12 @@
    "name": "Site Studio",
    "host": "Sistema de sites",
    "surface": "ambiente_proprio",
-   "homeView": null,
-   "component": "capability-page",
+   "homeView": "sitest",
+   "component": "legado:sitest",
    "env": null,
-   "legacyViews": [],
+   "legacyViews": [
+    "sitest"
+   ],
    "api": [
     "GET /api/builds",
     "POST /api/builds",
@@ -4312,7 +4358,7 @@
    ],
    "perm": "overview.read",
    "implementation": "parcial",
-   "ui": "api_sem_tela",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -20889,6 +20935,7 @@
   "workspace": "/tdc/code/code-workspace",
   "factory": "/tdc/code/project-factory",
   "tests": "/tdc/ambientes/testing/tests",
+  "envcfg-testing": "/tdc/ambientes/testing/envcfg-testing",
   "seccenter": "/tdc/organizacao/security-center",
   "security": "/tdc/organizacao/security-center/security",
   "org": "/tdc/organizacao/organization-registry",
@@ -20976,6 +21023,10 @@
   "dsys": "/tdc/organizacao/design-system",
   "exec": "/tdc/painel/painel-executivo",
   "pubc": "/tdc/ambientes/publish-center",
+  "cterm": "/tdc/infra/cloud-terminal-engine",
+  "envcfg-sandbox": "/tdc/ambientes/sandbox/envcfg-sandbox",
+  "envcfg-staging": "/tdc/ambientes/staging/envcfg-staging",
+  "sitest": "/tdc/sites/site-studio",
   "train": "/tdc/profissionais/training-center",
   "assign": "/tdc/profissionais/team-assignment",
   "superv": "/tdc/profissionais/supervision-center",
@@ -20987,8 +21038,8 @@
   "capabilities": 94,
   "entries": 404,
   "controls": 832,
-  "routes": 224,
-  "withLegacyView": 90,
+  "routes": 227,
+  "withLegacyView": 94,
   "entriesWithDest": 144
  }
 }

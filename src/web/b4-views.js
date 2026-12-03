@@ -1,0 +1,64 @@
+// Telas do Bloco 4: Cloud Terminal Engine (05-06), painéis independentes Sandbox/Testing/Staging (07-05/07-07/07-06) e Site Studio (09-01).
+// Todas falam com a API real (/api/b4); sem dado, mostram vazio ou "indisponível", nunca exemplo.
+export function createB4(K) {
+  const { h, S, get, post, box, chip, kv, tbl, form, btn, canW, canDecide, redraw, tabbed, note, pre, WHEN, run } = K;
+  const B = '/api/b4'; const ro = () => !canW();
+  const st = (s) => chip(s, ['ok', 'open', 'running', 'closed', 'active'].includes(s) ? 'ok' : ['failed', 'cancelled', 'interrupted', 'timeout', 'expired'].includes(s) ? 'bad' : 'idle');
+  const picker = async (key) => {
+    const ps = await get('/api/projects'); if (!ps.length) return { pid: null, node: h('p', { class: 'muted' }, 'Nenhum projeto disponível. Crie um em Projetos.') };
+    const pid = ps.some((p) => p.id === S[key]) ? S[key] : ps[0].id; S[key] = pid;
+    const sel = h('select', { id: `${key}-sel`, 'aria-label': 'Projeto', onchange: (e) => { S[key] = e.target.value; redraw(); } }, ps.map((p) => h('option', { value: p.id, ...(p.id === pid ? { selected: '' } : {}) }, p.name)));
+    return { pid, node: h('label', { class: 'field' }, 'Projeto', sel) };
+  };
+
+  // ---------- 05-06 Cloud Terminal Engine ----------
+  const cterm = tabbed('ctTab', 'Cloud Terminal Engine', 'Sessões interativas persistentes sobre o terminal contido: fila de comandos, saída com cursor (reconexão), cancelamento por API e gerenciamento de processos. Sem shell nem PTY; sem rede.', [
+    ['ses', 'Sessão', async () => {
+      const { pid, node } = await picker('ctProj'); if (!pid) return [node];
+      const list = (await get(`${B}/cterm/sessions?projectId=${pid}`)).filter((s) => s.status === 'open'); const cur = list.find((s) => s.id === S.ctSession) ?? list[0]; S.ctSession = cur?.id ?? null;
+      const out = [node, h('div', { class: 'inline' }, ro() ? null : btn('Abrir sessão', async () => { const s = await post(`${B}/cterm/sessions`, { projectId: pid }); S.ctSession = s.id; redraw(); }, { id: 'ct-open', ok: 'Sessão aberta.' }), cur && !ro() ? btn('Encerrar sessão', async () => { await post(`${B}/cterm/sessions/${cur.id}/close`); S.ctSession = null; redraw(); }, { id: 'ct-close' }) : null)];
+      if (!cur) return [...out, h('p', { class: 'muted' }, 'Nenhuma sessão aberta para este projeto.')];
+      const o = await get(`${B}/cterm/sessions/${cur.id}/output`); const text = o.chunks.map((c) => c.text).join('');
+      const inp = h('input', { id: 'ct-cmd', type: 'text', autocomplete: 'off', placeholder: 'help | ls | cat arquivo | node arquivo.js | test', 'aria-label': 'Comando' });
+      const go = () => run(async () => { const c = await post(`${B}/cterm/sessions/${cur.id}/commands`, { command: inp.value }); for (let i = 0; i < 120; i += 1) { const s = await get(`${B}/cterm/sessions/${cur.id}`); if (!['queued', 'running'].includes(s.commands.find((x) => x.id === c.id)?.status)) break; await new Promise((r) => setTimeout(r, 250)); } redraw(); });
+      return [...out, note(`Sessão ${cur.id.slice(0, 12)} · ${cur.status} · aberta em ${WHEN(cur.createdAt)}`), ro() ? null : h('div', { class: 'inline' }, inp, h('button', { class: 'btn primary', id: 'ct-run', onclick: go }, 'Executar')),
+        pre(text || '(sem saída ainda)', 'ct-out'), btn('Atualizar', async () => redraw(), { id: 'ct-refresh' }),
+        tbl(o.commands, [['#', (c) => c.seq], ['Comando', (c) => c.command], ['Estado', (c) => st(c.status)], ['Saída', (c) => c.exitCode ?? '—'], ['', (c) => (['queued', 'running'].includes(c.status) && !ro() ? btn('Cancelar', async () => { await post(`${B}/cterm/sessions/${cur.id}/commands/${c.id}/cancel`); redraw(); }) : null)]], { empty: 'Nenhum comando.' })];
+    }],
+    ['prc', 'Processos', async () => { const p = await get(`${B}/cterm/processes`); return [note('Processos em execução iniciados por este motor, da sua organização.'), tbl(p, [['Comando', (x) => x.command], ['PID', (x) => x.pid], ['Início', (x) => WHEN(x.startedAt)], ['Vivo', (x) => (x.alive ? 'sim' : 'não')]], { empty: 'Nenhum processo em execução.' })]; }],
+    ['est', 'Estado do motor', async () => { const s = await get(`${B}/cterm/stats`); return [kv({ 'Sessões abertas': s.sessions, Comandos: s.commands, 'Isolamento de rede': s.isolation, Limites: s.limits }), note(s.note)]; }],
+  ]);
+
+  // ---------- 07-05 / 07-06 / 07-07 painéis independentes ----------
+  const ENVN = { sandbox: 'Sandbox', testing: 'Testing', staging: 'Staging' };
+  const envcfg = (env) => tabbed(`ev${env}`, `${ENVN[env]} — recursos e configuração`, 'Perfil próprio deste ambiente (recursos, variáveis, quem opera, janela, banco, subdomínio), versionado. Mudar um ambiente nunca altera os outros.', [
+    ['per', 'Perfil', async () => { const p = (await get(`${B}/envs/profiles`)).find((x) => x.environment === env); return [kv({ Finalidade: p.purpose, 'Memória (MB)': p.memoryMb, 'CPU (s acumulados)': p.cpuSeconds, 'Apps simultâneos': p.maxApps, 'Quem opera': p.startRoles.join(', '), Janela: p.window ? `${p.window.days.join(',')} · ${p.window.fromHour}h–${p.window.toHour}h UTC (${p.windowOpenNow ? 'aberta' : 'fechada'})` : 'sem restrição', 'Banco próprio': p.dbEnabled ? 'sim' : 'não', Variáveis: Object.keys(p.vars).join(', ') || '—', Subdomínio: p.baseDomain ?? '—', Versão: p.version }), note(env === 'staging' ? 'Alterar o perfil do Staging exige papel de decisão e MFA recente.' : 'Alterar exige papel de decisão.')]; }],
+    ['cfg', 'Configurar', async () => { const p = (await get(`${B}/envs/profiles`)).find((x) => x.environment === env); return [form({ id: `ecfg-${env}`, title: `Salvar perfil — ${ENVN[env]}`, disabled: !canDecide(), hint: 'Segredos não entram aqui: use o cofre. Variáveis reservadas (PORT, PATH, NODE_ENV, TDC_*) são recusadas.', fields: [{ n: 'memoryMb', l: 'Memória (MB, 32–512)', t: 'num', d: p.memoryMb }, { n: 'cpuSeconds', l: 'CPU acumulada (s)', t: 'num', d: p.cpuSeconds }, { n: 'maxApps', l: 'Apps simultâneos', t: 'num', d: p.maxApps }, { n: 'vars', l: 'Variáveis (JSON NOME→valor)', t: 'json', rows: 4, d: p.vars }, { n: 'startRoles', l: 'Quem opera (owner, approver)', t: 'list', d: p.startRoles.join(',') }, { n: 'window', l: 'Janela de promoção (JSON ou vazio)', t: 'json', rows: 3, d: p.window ?? undefined }, { n: 'baseDomain', l: 'Domínio base do subdomínio', d: p.baseDomain ?? '' }], fn: (v) => post(`${B}/envs/profiles/${env}`, { ...v, baseDomain: v.baseDomain || null, ...(v.window === undefined ? {} : {}) }), onDone: () => redraw(), ok: 'Perfil salvo.' })]; }],
+    ['ind', 'Independência', async () => {
+      const { pid, node } = await picker('evProj'); if (!pid) return [node]; const r = await get(`${B}/envs/independence?projectId=${pid}`);
+      return [node, tbl(r.checks, [['Verificação', (c) => c.id], ['Resultado', (c) => chip(c.ok ? 'ok' : 'falha', c.ok ? 'ok' : 'bad')], ['O que prova', (c) => c.detail]]),
+        tbl(r.environments, [['Ambiente', (e) => ENVN[e.environment]], ['Versão colocada', (e) => e.placedVersion ?? '—'], ['Execução', (e) => e.runtime.status], ['Porta', (e) => e.runtime.port ?? '—'], ['Pasta de dados', (e) => e.paths?.data ?? '—'], ['Banco', (e) => (e.dbExists ? 'criado' : 'ainda não')]]),
+        canDecide() ? btn('Provar isolamento de arquivos', async () => { const x = await post(`${B}/envs/${env}/probe`, { projectId: pid }); S.evProbe = x; redraw(); }, { id: 'ev-probe' }) : null, S.evProbe ? pre(S.evProbe, 'ev-probe-out') : null];
+    }],
+    ['url', 'URL e domínio', async () => { const { pid, node } = await picker('evProj'); if (!pid) return [node]; const u = await get(`${B}/envs/${env}/url?projectId=${pid}`); return [node, kv({ Host: u.host, 'Em execução': u.running ? 'sim' : 'não' }), note(u.note)]; }],
+    ['his', 'Histórico', async () => { const h2 = await get(`${B}/envs/profiles/${env}/history`); return [tbl(h2, [['Versão', (x) => x.ver], ['Por', (x) => x.by], ['Quando', (x) => WHEN(x.at)], ['Nota', (x) => x.note]], { empty: 'Perfil nunca configurado (valores padrão).' })]; }],
+  ]);
+
+  // ---------- 09-01 Site Studio ----------
+  const SAMPLE = { name: 'Meu site', pages: [{ slug: 'index', title: 'Início', seo: { title: 'Início', description: 'Página inicial' }, sections: [{ section: 'hero', vars: { title: 'Bem-vindo', lead: 'Texto de apoio', cta: 'Saiba mais', cta_href: 'index.html' } }, { section: 'footer', vars: { title: 'Meu site' } }] }] };
+  const sitest = tabbed('ssTab', 'Site Studio', 'Sites de várias páginas montados com a biblioteca de seções, com auditoria de SEO e links, versões e publicação em ambiente de teste do TDC (não é publicação pública).', [
+    ['lis', 'Sites', async () => { const s = await get(`${B}/site/sites`); return [tbl(s, [['Site', (x) => h('button', { class: 'linkbtn', 'data-site': x.key, onclick: () => { S.ssKey = x.key; S.ssTab = 'aud'; redraw(); } }, `${x.key} — ${x.name}`)], ['Páginas', (x) => x.pages.length], ['Versão', (x) => x.ver], ['Domínio', (x) => x.domain ?? '—'], ['Publicações', (x) => (x.publications ?? []).length]], { empty: 'Nenhum site. Use o Editor.' })]; }],
+    ['edi', 'Editor', async () => [form({ id: 'sse', title: 'Salvar site (nova versão)', disabled: ro(), hint: 'Páginas referenciam seções da biblioteca; o HTML é higienizado no servidor.', fields: [{ n: 'key', l: 'Chave (minúsculas, hífen)', d: S.ssKey ?? '' }, { n: 'projectId', l: 'Projeto (para publicar)', d: '' }, { n: 'domain', l: 'Domínio (opcional)', d: '' }, { n: 'site', l: 'Site (JSON: name, pages, theme)', t: 'json', rows: 16, d: SAMPLE }], fn: (v) => post(`${B}/site/sites/${v.key}`, { ...v.site, ...(v.projectId ? { projectId: v.projectId } : {}), ...(v.domain ? { domain: v.domain } : {}) }), onDone: (r) => { S.ssKey = r.key; redraw(); }, ok: 'Site salvo.' })]],
+    ['sec', 'Seções', async () => { const s = await get(`${B}/site/sections`); return [ro() ? null : btn('Semear seções padrão', async () => { await post(`${B}/site/sections/seed`); redraw(); }, { id: 'ss-seed' }), tbl(s, [['Seção', (x) => `${x.key} — ${x.name}`], ['Categoria', (x) => x.category], ['Versão', (x) => x.ver]], { empty: 'Biblioteca vazia: semeie as seções padrão.' }), form({ id: 'ssx', title: 'Nova seção', disabled: ro(), fields: [{ n: 'key', l: 'Chave' }, { n: 'name', l: 'Nome' }, { n: 'category', l: 'Categoria', d: 'conteudo' }, { n: 'html', l: 'HTML (marcadores {{nome}})', t: 'area', rows: 5 }, { n: 'css', l: 'CSS', t: 'area', rows: 3 }], fn: (v) => post(`${B}/site/sections/${v.key}`, v), onDone: () => redraw(), ok: 'Seção salva.' })]; }],
+    ['aud', 'Auditoria e SEO', async () => {
+      if (!S.ssKey) return [h('p', { class: 'muted' }, 'Escolha um site na lista.')]; const a = await get(`${B}/site/sites/${S.ssKey}/audit`); const s = await get(`${B}/site/sites/${S.ssKey}`);
+      return [kv({ Site: S.ssKey, Páginas: a.pages, Arquivos: a.files, Resultado: a.ok ? 'aprovado' : 'reprovado' }), tbl(a.issues, [['Página', (i) => i.page], ['Nível', (i) => chip(i.level, i.level === 'erro' ? 'bad' : 'idle')], ['Achado', (i) => i.msg]], { empty: 'Sem achados.' }), h('h2', {}, 'Sugestão de SEO por página'), h('div', { class: 'inline' }, s.pages.map((p) => h('button', { class: 'btn', 'data-seo': p.slug, onclick: async () => { S.ssSeo = { page: p.slug, ...(await get(`${B}/site/sites/${S.ssKey}/seo/${p.slug}`)) }; redraw(); } }, p.slug))), S.ssSeo ? pre(S.ssSeo, 'ss-seo-out') : null];
+    }],
+    ['pub', 'Publicar em teste', async () => {
+      if (!S.ssKey) return [h('p', { class: 'muted' }, 'Escolha um site na lista.')]; const plan = await get(`${B}/site/sites/${S.ssKey}`).then((s) => (s.domain ? get(`${B}/site/sites/${S.ssKey}/domain-plan`) : null));
+      return [note('Publica uma release estática no ambiente escolhido e a executa em processo contido. Exige papel de decisão e MFA recente; o auditor de SEO/links precisa estar aprovado.'), form({ id: 'ssp', title: 'Publicar', disabled: !canDecide(), fields: [{ n: 'environment', l: 'Ambiente', t: 'sel', o: ['testing', 'sandbox', 'staging'], d: 'testing' }], fn: (v) => post(`${B}/site/sites/${S.ssKey}/publish`, v), onDone: (r) => { S.ssPub = r; redraw(); }, ok: 'Publicado no ambiente de teste.' }), S.ssPub ? pre(S.ssPub, 'ss-pub-out') : null, plan ? box('Plano de DNS (não verificado)', tbl(plan.records, [['Tipo', (r) => r.type], ['Nome', (r) => r.name], ['Valor', (r) => r.value]])) : null];
+    }],
+    ['his', 'Versões', async () => { if (!S.ssKey) return [h('p', { class: 'muted' }, 'Escolha um site na lista.')]; const v = await get(`${B}/site/sites/${S.ssKey}/history`); return [tbl(v, [['Versão', (x) => x.ver], ['Por', (x) => x.by], ['Quando', (x) => WHEN(x.at)], ['Nota', (x) => x.note]])]; }],
+  ]);
+  return { cterm, 'envcfg-sandbox': envcfg('sandbox'), 'envcfg-testing': envcfg('testing'), 'envcfg-staging': envcfg('staging'), sitest };
+}
