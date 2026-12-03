@@ -22,6 +22,7 @@ import { respondOffer, startSession, getSession, quote as checkoutQuote, confirm
 import { catalog as appCatalog, listInstalled, install as appInstall, configure as appConfigure, setEnabled as appSetEnabled, upgrade as appUpgrade, rollbackApp, uninstall as appUninstall, revoke as appRevoke, appLogs, walletOf, submitReview, moderateReview, listReviews, subscribeRestock, runCartRecovery, outbox } from './apps.js';
 import * as DS from './design.js';
 import * as PDP from './pdp.js';
+import * as LAB from './themelab.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
@@ -267,6 +268,14 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       // ---- Design Studio ----
       if (p === '/api/theme-imports' && req.method === 'POST') { const b = await readBody(req, 36_000_000); return send(req, res, 201, importThemeZip(engine, principal, { name: b.name, dataBase64: b.dataBase64 })); }
       if (p === '/api/theme-imports' && req.method === 'GET') return send(req, res, 200, { items: listImports(engine, principal), limits: ZIP_LIMITS });
+      if (p === '/api/theme-lab/adapters' && req.method === 'GET') return send(req, res, 200, LAB.ADAPTER_STATUS);
+      if (p === '/api/theme-lab/analyses' && req.method === 'GET') return send(req, res, 200, { items: LAB.listAnalyses(engine, principal) });
+      if (p === '/api/theme-lab/analyses' && req.method === 'POST') { const b = await readBody(req, 2_500_000); return send(req, res, 201, LAB.analyzeReference(engine, principal, b)); }
+      m = /^\/api\/theme-lab\/analyses\/(ana_\w+)$/.exec(p); if (m && req.method === 'GET') return send(req, res, 200, LAB.getAnalysis(engine, principal, m[1]));
+      if (p === '/api/theme-lab/generate' && req.method === 'POST') { const b = await readBody(req, 200_000); return send(req, res, 201, LAB.generateTheme(engine, principal, b)); }
+      m = /^\/api\/theme-imports\/(imp_\w+)\/(convert|conversions)$/.exec(p);
+      if (m && m[2] === 'convert' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, LAB.convertImport(engine, principal, m[1], b.adapter)); }
+      if (m && m[2] === 'conversions' && req.method === 'GET') return send(req, res, 200, { items: LAB.listConversions2(engine, principal, m[1]) });
       m = /^\/api\/theme-imports\/(imp_\w+)(\/license)?$/.exec(p);
       if (m && req.method === 'GET' && !m[2]) return send(req, res, 200, getImport(engine, principal, m[1]));
       if (m && req.method === 'POST' && m[2]) { const b = await readBody(req); return send(req, res, 200, resolveLicense(engine, principal, m[1], { licenseRef: b.licenseRef })); }

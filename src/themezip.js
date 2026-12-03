@@ -83,6 +83,17 @@ export function detectLicense(texts) {
   return { status: 'unknown', spdx: null, source: null, textHash: null };
 }
 
+// Extrai textos (somente apos varredura sem rejeicao) para o conversor. Limites por arquivo e total; nada e gravado em disco.
+const TEXT_EXT = new Set(['liquid', 'twig', 'tpl', 'html', 'htm', 'css', 'scss', 'js', 'json', 'yml', 'yaml', 'txt', 'md', 'hbs', 'handlebars', 'xml']);
+export function extractTexts(buf, { maxFile = 400_000, maxTotal = 4_000_000 } = {}) {
+  const out = {}; let total = 0;
+  for (const e of readZip(buf)) {
+    if (e.name.endsWith('/') || !safeName(e.name) || !TEXT_EXT.has(ext(e.name)) || e.usize > maxFile || total + e.usize > maxTotal || (e.flags & 1)) continue;
+    try { if (buf.readUInt32LE(e.lho) !== 0x04034b50) continue; const nl = buf.readUInt16LE(e.lho + 26); const xl = buf.readUInt16LE(e.lho + 28); const st = e.lho + 30 + nl + xl; const raw = buf.subarray(st, st + e.csize);
+      const data = e.method === 8 ? zlib.inflateRawSync(raw, { maxOutputLength: maxFile + 16 }) : raw; if (data.length !== e.usize) continue; out[e.name] = data.toString('utf8'); total += data.length; } catch { /* entrada ilegivel: ignorada */ }
+  }
+  return out;
+}
 // ---------------- persistencia (sem executar nada) ----------------
 export function importThemeZip(engine, principal, { name, dataBase64 }) {
   engine._assert(principal, 'build.write', { orgId: principal.orgId });
@@ -90,6 +101,7 @@ export function importThemeZip(engine, principal, { name, dataBase64 }) {
   const buf = Buffer.from(dataBase64, 'base64'); const report = scanZip(buf);
   const prior = engine.db.prepare('SELECT * FROM theme_imports WHERE org_id=? AND sha256=?').get(principal.orgId, report.sha256); if (prior) return { ...shape(prior), replayed: true };
   const id = newId('imp'); engine.db.prepare('INSERT INTO theme_imports(id,org_id,name,sha256,platform,license_status,verdict,report,license_ref,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,NULL,?,?)').run(id, principal.orgId, name, report.sha256, report.platform.id, report.license.status, report.verdict, JSON.stringify(report), principal.id, nowIso());
+  if (report.verdict !== 'rejected') { const ins = engine.db.prepare('INSERT INTO theme_import_files(import_id,path,content) VALUES (?,?,?)'); for (const [n, t] of Object.entries(extractTexts(buf))) ins.run(id, n, t); }
   audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: 'theme.import', resource: id, decision: report.verdict === 'rejected' ? 'deny' : 'allow', reason: report.verdict, now: engine.now() });
   return { ...shape(engine.db.prepare('SELECT * FROM theme_imports WHERE id=?').get(id)), replayed: false };
 }
