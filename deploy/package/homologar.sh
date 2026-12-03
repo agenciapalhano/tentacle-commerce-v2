@@ -5,6 +5,8 @@ set -uo pipefail
 cd "$(dirname "$0")"
 FAIL=0; step() { echo; echo "== $*"; }
 chk() { if "$@"; then echo "OK: $*"; else echo "FALHOU: $*"; FAIL=1; fi; }
+step "0. Repositório local para a varredura de histórico (o pacote não traz .git)"
+if [ ! -d .git ] && command -v git >/dev/null; then git init -q . && git add -A && git -c user.name=homologacao -c user.email=homologacao@local commit -qm "pacote de implantacao (base local para a varredura de segredos)" && echo "repositório local criado (apenas neste diretório)"; fi
 step "1. Integridade do pacote (SHA-256)"; chk sha256sum -c MANIFEST.sha256 --quiet
 step "2. Node >= 22.13"; chk node -e "const [a,b]=process.versions.node.split('.').map(Number); process.exit(a>22||(a===22&&b>=13)?0:1)"
 step "3. Varredura de segredos"; chk node scripts/scan-secrets.mjs
