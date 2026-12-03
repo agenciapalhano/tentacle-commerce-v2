@@ -50,6 +50,12 @@ try {
     await p.locator('button[data-site="site-ui"]').waitFor({ timeout: 8000 }); ok(L('site-salvo-aparece-na-lista'), true); await p.click('button[data-site="site-ui"]'); await p.waitForTimeout(500);
     ok(L('site-auditoria-aprovada'), /aprovado/.test(await p.locator('#view').innerText())); await p.click('button[data-seo="index"]'); await p.locator('#ss-seo-out').waitFor({ timeout: 8000 }); ok(L('site-seo-sugerido-identifica-origem'), /deterministico/.test(await p.locator('#ss-seo-out').innerText()));
     await shot(p, `${label}-3-site-studio.png`); ok(L('sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
+    // ---- Storage Center: conectores externos (S3/GitHub/Drive) — bloqueados sem credencial, sem simular sucesso
+    await go(p, '/tdc/infra/storage-center'); await p.locator('#view h1', { hasText: 'Storage Center' }).waitFor({ timeout: 8000 }); await tab(p, 'ext'); await p.locator('#view .tbl').first().waitFor({ timeout: 8000 });
+    const ext = (await p.locator('#view').innerText()).replace(/\n/g, ' '); ok(L('conectores-externos-listam-s3-github-drive'), /S3/.test(ext) && /GitHub/.test(ext) && /Drive/.test(ext)); ok(L('conectores-externos-nao-simulam-sucesso'), /precisa de configuração/.test(ext) && !/pronto, sem prova/.test(ext));
+    // ---- Roteador de IA (03-08): sem Ollama e sem chave => indisponível, nunca simulado
+    await go(p, '/tdc/profissionais/ai-orchestrator/airouter'); await p.locator('#view h1', { hasText: 'Roteador de IA' }).waitFor({ timeout: 8000 }); await p.locator('#view').getByText('somente custo zero').first().waitFor({ timeout: 8000 });
+    const air = (await p.locator('#view').innerText()).replace(/\n/g, ' '); ok(L('roteador-ia-mostra-indisponivel-sem-ollama'), /indisponível/.test(air) && /sem chave no cofre/.test(air)); await tab(p, 'mis'); await p.locator('#view .tbl,#view .muted').first().waitFor({ timeout: 8000 }); ok(L('roteador-ia-missoes-listam'), true);
     await p.context().close();
   }
 } finally { await browser.close(); await a.close(); }

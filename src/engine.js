@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { newId, nowIso, sha256, tx } from './db.js';
 import { ENVIRONMENTS, mergeLimits } from './config.js';
-import { authorize, authorizeTool } from './authz.js';
+import { authorize, authorizeTool, MFA_FRESH_MS } from './authz.js';
+import { evaluate as evaluatePolicy } from './policyenf.js';
 import { audit } from './audit.js';
 import { ledgerAppend, revokeUser as idRevokeUser, revokeSession as idRevokeSession } from './identity.js';
 import { PROFILES, buildRequest } from './profiles.js';
@@ -73,7 +74,8 @@ export class Engine {
 
   // ---------- autorizacao + auditoria ----------
   _assert(principal, action, resource) {
-    const r = authorize(principal, action, resource, { now: this.now(), enforceMfa: this.enforceMfa });
+    let r = authorize(principal, action, resource, { now: this.now(), enforceMfa: this.enforceMfa });
+    if (r.allowed) { const pe = evaluatePolicy(this.db, principal, action, { now: this.now(), mfaFreshMs: MFA_FRESH_MS }); if (pe) r = { allowed: false, reason: `${pe.reason}:${pe.policy}` }; } // politica da organizacao (so restringe)
     const admin = !['session.read', 'artifact.read', 'artifact.link', 'session.create'].includes(action);
     if (!r.allowed || admin) audit(this.db, { actor: principal?.id ?? 'anonimo', orgId: principal?.orgId ?? resource?.orgId, action, resource: resource?.projectId ?? null, decision: r.allowed ? 'allow' : 'deny', reason: r.reason, now: this.now() });
     if (!r.allowed) { const e = new Error(`forbidden:${r.reason}`); e.code = 'FORBIDDEN'; e.reason = r.reason; throw e; }

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { PROTECTED } from './policyenf.js';
 import { nowIso } from './db.js';
 import { ACTION_ROLES } from './authz.js';
 import { audit as auditRow, evaluateAlerts as authAlerts } from './audit.js';
@@ -30,12 +31,17 @@ export function accessMatrix(e, p) { R(e, p, 'sec.read'); const roles = ['owner'
 // ================= 01-02 Politicas simuladas =================
 export function putPolicy(e, p, key, d) {
   R(e, p, 'sec.write'); need(KEY.test(key), 'BAD_REQUEST', 'chave inválida'); const actions = (d.actions ?? []).map((a) => oneOf(a, Object.keys(ACTION_ROLES), 'ação')); need(actions.length > 0, 'BAD_REQUEST', 'informe ao menos uma ação');
-  return recPut(e, p, 'spol', key, { name: str(d.name, 'nome', { max: 120 }), effect: oneOf(d.effect, ['permitir', 'negar'], 'efeito'), actions, roles: (d.roles ?? []).map((r) => oneOf(r, ['owner', 'member', 'viewer', 'approver'], 'papel')), requireFreshMfa: d.requireFreshMfa === true, enforced: false, note: 'simulada: não altera o RBAC real' }, { auditAction: 'sec.policy' });
+  return recPut(e, p, 'spol', key, { name: str(d.name, 'nome', { max: 120 }), effect: oneOf(d.effect, ['permitir', 'negar'], 'efeito'), actions, roles: (d.roles ?? []).map((r) => oneOf(r, ['owner', 'member', 'viewer', 'approver'], 'papel')), requireFreshMfa: d.requireFreshMfa === true, enforced: false, note: 'rascunho: só vale após ser aplicada (enforce); aplicada, restringe o RBAC, nunca amplia' }, { status: 'active', auditAction: 'sec.policy' });
 }
 export function simulate(e, p, { action, roles, mfaFresh = false }) {
   R(e, p, 'sec.read'); const base = ACTION_ROLES[action]; need(base, 'BAD_REQUEST', 'ação desconhecida'); need(Array.isArray(roles) && roles.every((r) => typeof r === 'string'), 'BAD_REQUEST', 'papéis inválidos'); const rbac = roles.some((r) => base.includes(r)); const trace = [{ step: 'RBAC (authz.js)', result: rbac ? 'permitido' : 'negado', detail: `papéis exigidos: ${base.join(', ')}` }]; let decision = rbac;
   for (const pol of recList(e, p, 'spol').filter((x) => x.actions.includes(action))) { const applies = !pol.roles.length || pol.roles.some((r) => roles.includes(r)); if (!applies) { trace.push({ step: `política ${pol.key}`, result: 'não se aplica' }); continue; } if (pol.effect === 'negar') { decision = false; trace.push({ step: `política ${pol.key}`, result: 'negado (política)' }); } else if (pol.requireFreshMfa && !mfaFresh) { decision = false; trace.push({ step: `política ${pol.key}`, result: 'negado: exige MFA recente' }); } else trace.push({ step: `política ${pol.key}`, result: 'permitido' }); }
-  return { action, decision: decision ? 'permitido' : 'negado', trace, enforced: false, note: 'Simulação: o RBAC real continua sendo a única barreira aplicada.' };
+  return { action, decision: decision ? 'permitido' : 'negado', trace, enforced: false, note: 'Simulação do RBAC + políticas (as aplicadas já valem no motor; rascunhos não).' };
+}
+export function enforcePolicy(e, p, key, on) {
+  R(e, p, 'sec.write', true); const pol = recMust(e, p, 'spol', key); const { id, kind, key: k0, status, ver, createdBy, createdAt, updatedBy, updatedAt, ...rest } = pol; void [id, kind, k0, status, ver, createdBy, createdAt, updatedBy, updatedAt];
+  if (on) { const blocked = pol.actions.filter((a) => PROTECTED.includes(a)); need(!(pol.effect === 'negar' && blocked.length), 'BAD_REQUEST', `ação protegida contra auto-bloqueio: ${blocked.join(', ')}`); need(pol.effect === 'negar' || pol.requireFreshMfa, 'BAD_REQUEST', 'política "permitir" sem MFA não restringe nada e não pode ser aplicada (o RBAC é o piso)'); }
+  return recPut(e, p, 'spol', key, { ...rest, enforced: !!on, note: on ? 'APLICADA: o motor de autorização nega/exige MFA conforme esta política' : 'rascunho: não aplicada' }, { status: on ? 'enforced' : 'active', auditAction: on ? 'sec.policy.enforce' : 'sec.policy.release' });
 }
 export const policies = (e, p) => { R(e, p, 'sec.read'); return recList(e, p, 'spol'); };
 // ================= 07-04 Security Center =================

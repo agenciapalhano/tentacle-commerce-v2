@@ -1462,7 +1462,8 @@
    "component": "legado:aiorch",
    "env": null,
    "legacyViews": [
-    "aiorch"
+    "aiorch",
+    "airouter"
    ],
    "api": [
     "POST /api/admin/resume",
@@ -1493,6 +1494,17 @@
    "capabilityId": "TDC-CAP-03-08",
    "name": "AI Orchestrator — especificação e contrato",
    "component": "capability-page",
+   "perm": "overview.read",
+   "returnTo": "/tdc/profissionais/ai-orchestrator"
+  },
+  {
+   "routeKey": "view.airouter",
+   "path": "/tdc/profissionais/ai-orchestrator/airouter",
+   "central": "profissionais",
+   "capabilityId": "TDC-CAP-03-08",
+   "name": "Roteador de IA e missões",
+   "component": "legado:airouter",
+   "legacyView": "airouter",
    "perm": "overview.read",
    "returnTo": "/tdc/profissionais/ai-orchestrator"
   },
@@ -20973,6 +20985,7 @@
   "versions": "/tdc/custodia/version-center",
   "termc": "/tdc/infra/terminal-center",
   "aiorch": "/tdc/profissionais/ai-orchestrator",
+  "airouter": "/tdc/profissionais/ai-orchestrator/airouter",
   "arch": "/tdc/arquitetura/architecture-center",
   "infra": "/tdc/infra/infrastructure-center",
   "hosting": "/tdc/infra/hosting-center",
@@ -21038,7 +21051,7 @@
   "capabilities": 94,
   "entries": 404,
   "controls": 832,
-  "routes": 227,
+  "routes": 228,
   "withLegacyView": 94,
   "entriesWithDest": 144
  }

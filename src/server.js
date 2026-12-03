@@ -79,6 +79,7 @@ const MESSAGE = { SOURCE_UNREACHABLE: 'A fonte remota não respondeu.', SOURCE_N
 
 const CODES3 = ['SPEND_BLOCKED', 'EXTERNAL_BLOCKED', 'CONSENT_REQUIRED', 'POLICY_BLOCKED', 'SCOPE_DENIED', 'KEY_INVALID', 'UNSAFE_INPUT', 'NOT_ACTIVE', 'DUPLICATE'];
 Object.assign(STATUS, { SPEND_BLOCKED: 409, EXTERNAL_BLOCKED: 409, CONSENT_REQUIRED: 409, POLICY_BLOCKED: 409, SCOPE_DENIED: 403, KEY_INVALID: 401, UNSAFE_INPUT: 422, NOT_ACTIVE: 409, DUPLICATE: 409 });
+Object.assign(STATUS, { EXTERNAL_UNREACHABLE: 502, EXTERNAL_FAILED: 502, DIST_INTEGRITY: 422 }); Object.assign(MESSAGE, { DIST_INTEGRITY: 'Verificação de integridade do pacote falhou.', EXTERNAL_UNREACHABLE: 'O serviço externo não respondeu.', EXTERNAL_FAILED: 'O serviço externo recusou a operação.' });
 Object.assign(MESSAGE, { SPEND_BLOCKED: 'Gasto bloqueado pela política.', EXTERNAL_BLOCKED: 'Efeito externo bloqueado nesta etapa.', CONSENT_REQUIRED: 'Comunicação bloqueada: falta consentimento ou há opt-out.', POLICY_BLOCKED: 'Bloqueado por política.', SCOPE_DENIED: 'Escopo insuficiente.', KEY_INVALID: 'Chave inválida, expirada ou revogada.', UNSAFE_INPUT: 'Entrada recusada por segurança.', NOT_ACTIVE: 'O recurso não está ativo.', DUPLICATE: 'Registro duplicado.' });
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {

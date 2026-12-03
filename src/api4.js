@@ -11,6 +11,9 @@ import * as CT from './cloudterm.js';
 import * as E4 from './envs4.js';
 import * as SS from './sitestudio.js';
 import * as AIR from './airouter.js';
+import * as XC from './extconn.js';
+import * as COL from './collector.js';
+import { receiveDistribution } from './recvdist.js';
 import * as MI from './missions.js';
 
 const AR = '/api/architecture';
@@ -122,7 +125,7 @@ function routesOps(R) {
     R('POST', `${CP}/recall`, ({ engine, principal, b }) => CU.recall(engine, principal, b.q, { limit: b.limit, kinds: b.kinds })),
     // ---- Seguranca e privacidade ----
     R('GET', `${SP}/overview`, ({ engine, principal }) => SC.overview(engine, principal)), R('GET', `${SP}/posture`, ({ engine, principal }) => SC.posture(engine, principal)), R('GET', `${SP}/identity`, ({ engine, principal }) => SC.identity(engine, principal)), R('POST', `${SP}/identity/(\\w[\\w.-]*)/revoke-sessions`, ({ engine, principal, m }) => SC.revokeUserSessions(engine, principal, m[1])), R('GET', `${SP}/access-matrix`, ({ engine, principal }) => SC.accessMatrix(engine, principal)),
-    R('GET', `${SP}/policies`, ({ engine, principal }) => SC.policies(engine, principal)), R('POST', `${SP}/policies/${K}`, ({ engine, principal, m, b }) => SC.putPolicy(engine, principal, m[1], b)), R('POST', `${SP}/simulate`, ({ engine, principal, b }) => SC.simulate(engine, principal, b)),
+    R('GET', `${SP}/policies`, ({ engine, principal }) => SC.policies(engine, principal)), R('POST', `${SP}/policies/${K}`, ({ engine, principal, m, b }) => SC.putPolicy(engine, principal, m[1], b)), R('POST', `${SP}/policies/${K}/enforce`, ({ engine, principal, m, b }) => SC.enforcePolicy(engine, principal, m[1], b?.on !== false)), R('POST', `${SP}/simulate`, ({ engine, principal, b }) => SC.simulate(engine, principal, b)),
     R('GET', `${SP}/findings`, ({ engine, principal }) => SC.findings(engine, principal)), R('POST', `${SP}/findings/sync`, ({ engine, principal }) => SC.syncFindings(engine, principal)), R('POST', `${SP}/findings/${K}`, ({ engine, principal, m, b }) => SC.putFinding(engine, principal, m[1], b)), R('POST', `${SP}/findings/${K}/status`, ({ engine, principal, m, b }) => SC.setFinding(engine, principal, m[1], b.to, b)),
     R('GET', `${SP}/incidents`, ({ engine, principal }) => SC.incidents(engine, principal)), R('POST', `${SP}/incidents/${K}`, ({ engine, principal, m, b }) => SC.openIncident(engine, principal, m[1], b)), R('POST', `${SP}/incidents/${K}/advance`, ({ engine, principal, m, b }) => SC.advanceIncident(engine, principal, m[1], b.to, b.note)),
     R('GET', `${SP}/audit/report`, ({ engine, principal, q }) => SC.auditReport(engine, principal, { sinceMs: Number(q.get('sinceMs') ?? 604800000) })), R('POST', `${SP}/audit/export`, ({ engine, principal, b }) => SC.auditExport(engine, principal, b), 200_000),
@@ -169,6 +172,14 @@ function routesB4(R) {
     R('GET', `${B4}/envs/profiles`, L((e, p) => E4.profiles(e, p))), R('POST', `${B4}/envs/profiles/${EN}`, L((e, p, m, b) => E4.putProfile(e, p, m[1], b))), R('GET', `${B4}/envs/profiles/${EN}/history`, L((e, p, m) => E4.profileHistory(e, p, m[1]))),
     R('GET', `${B4}/envs/independence`, L((e, p, m, b, q) => E4.independence(e, p, q.get('projectId')))), R('POST', `${B4}/envs/${EN}/probe`, L((e, p, m, b) => E4.probeIsolation(e, p, b.projectId, m[1]))), R('GET', `${B4}/envs/${EN}/url`, L((e, p, m, b, q) => E4.urlFor(e, p, q.get('projectId'), m[1]))),
     // ---- Roteador de IA (Ollama local + OpenRouter gratuito) e Missões de agentes ----
+    // ---- Conectores externos (item 05): S3 SigV4, GitHub, Drive ----
+    R('GET', `${FP}/prometheus`, L((e, p) => COL.exposition(e, p))), R('POST', `${FP}/collect`, L((e, p) => { e._assert(p, 'infra.write', { orgId: p.orgId }); return COL.collect(e); })),
+    R('POST', `${B4}/dist/receive`, L((e, p, m, b) => receiveDistribution(e, p, b ?? {})), 30_000_000),
+    R('GET', `${B4}/ext`, L((e, p) => XC.status(e, p))), R('POST', `${B4}/ext/config/(s3|github|drive)`, L((e, p, m, b) => XC.putConfig(e, p, m[1], b ?? {}))),
+    R('GET', `${B4}/ext/s3/replicas`, L((e, p) => XC.replicas(e, p))), R('POST', `${B4}/ext/s3/ping`, L((e, p) => XC.s3Ping(e, p))),
+    R('POST', `${B4}/ext/s3/replicate`, L((e, p, m, b) => XC.replicate(e, p, b.file, { version: b.version }))), R('POST', `${B4}/ext/s3/replicas/([a-z0-9-]+)/verify`, L((e, p, m) => XC.verifyReplica(e, p, m[1]))),
+    R('POST', `${B4}/ext/s3/replicas/([a-z0-9-]+)/restore`, L((e, p, m) => XC.restoreReplica(e, p, m[1]))), R('POST', `${B4}/ext/s3/replicas/([a-z0-9-]+)/delete`, L((e, p, m) => XC.deleteReplica(e, p, m[1]))),
+    R('POST', `${B4}/ext/github/push`, L((e, p, m, b) => XC.githubPush(e, p, b ?? {}))), R('POST', `${B4}/ext/drive/upload`, L((e, p, m, b) => XC.driveUpload(e, p, b ?? {}))), R('GET', `${B4}/ext/pushes`, L((e, p) => XC.pushes(e, p))),
     R('GET', `${B4}/ai/router`, L(async (e, p) => AIR.status(e, p))), R('POST', `${B4}/ai/router/config`, L((e, p, m, b) => AIR.putConfig(e, p, b))),
     R('GET', `${B4}/missions`, L((e, p) => MI.missions(e, p))), R('GET', `${B4}/missions/${K}`, L((e, p, m) => MI.mission(e, p, m[1]))), R('GET', `${B4}/missions/${K}/history`, L((e, p, m) => MI.missionHistory(e, p, m[1]))),
     R('POST', `${B4}/missions/${K}`, L((e, p, m, b) => MI.putMission(e, p, m[1], b))), R('POST', `${B4}/missions/${K}/run`, L((e, p, m, b) => MI.run(e, p, m[1], { maxTurns: b.maxTurns }))), R('POST', `${B4}/missions/${K}/decide`, L((e, p, m, b) => MI.decide(e, p, m[1], b))),

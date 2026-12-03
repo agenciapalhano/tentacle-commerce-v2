@@ -1,0 +1,6 @@
+# Conectores externos (TDC-CAP-05-03, 06-01, 06-02)
+
+`src/extconn.js`: **S3 compatível** com assinatura SigV4 própria (validada contra o vetor oficial da AWS "GET Object": assinatura `f0e8bdb8…`), replicar/verificar/restaurar/excluir arquivos da custódia com conferência de SHA-256; **GitHub** (push de arquivo pela Contents API, cria ou atualiza com o sha atual); **Google Drive** (upload multipart para a pasta configurada, confere MD5).
+- Configuração por conector (`POST /api/b4/ext/config/{s3|github|drive}`, owner/member com MFA) + credenciais no Credential Engine (`s3.access-key-id`, `s3.secret-access-key`, `github.token`, `google-drive.token`). **Nada de chaves em chat, código ou pacote.**
+- Sem configuração ou credencial: `EXTERNAL_BLOCKED` (409), auditado. Serviço recusa: `EXTERNAL_FAILED` (502); inacessível: `EXTERNAL_UNREACHABLE` (502).
+**Provado (B4-06)** contra servidores simulados que verificam a assinatura (chave errada é recusada), detectam objeto adulterado e ausente, e não vazam credenciais. **Pendente de homologação externa**: contra S3, GitHub e Drive reais (exige credenciais e autorização do proprietário). MCP e APIs: Integration Center (04-x) e roteador de missões.

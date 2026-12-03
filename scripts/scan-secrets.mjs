@@ -25,7 +25,7 @@ export function scanTree(root) {
   const out = [];
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-      if (['.git', 'node_modules', '.tdc-pilot'].includes(e.name)) continue;
+      if (['.git', 'node_modules', '.tdc-pilot', 'dist'].includes(e.name)) continue;
       const abs = path.join(d, e.name);
       if (e.isDirectory()) walk(abs);
       else if (fs.statSync(abs).size < 2_000_000) {

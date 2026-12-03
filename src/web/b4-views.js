@@ -60,5 +60,13 @@ export function createB4(K) {
     }],
     ['his', 'Versões', async () => { if (!S.ssKey) return [h('p', { class: 'muted' }, 'Escolha um site na lista.')]; const v = await get(`${B}/site/sites/${S.ssKey}/history`); return [tbl(v, [['Versão', (x) => x.ver], ['Por', (x) => x.by], ['Quando', (x) => WHEN(x.at)], ['Nota', (x) => x.note]])]; }],
   ]);
-  return { cterm, 'envcfg-sandbox': envcfg('sandbox'), 'envcfg-testing': envcfg('testing'), 'envcfg-staging': envcfg('staging'), sitest };
+
+  // ---------- 03-08 Roteador de IA e missões (custo zero) ----------
+  const airouter = tabbed('arTab', 'Roteador de IA e missões', 'Ollama local e OpenRouter gratuito, só pelo backend. Nenhum provedor pago existe aqui; sem chave ou sem Ollama, o estado aparece como indisponível, nunca como resposta simulada.', [
+    ['rot', 'Roteador', async () => { const r = await get(`${B}/ai/router`); return [note(r.costPolicy), kv({ 'Ordem': r.order.join(' → '), 'Ollama': r.ollama.reachable ? `alcançável em ${r.ollama.url}` : `indisponível${r.ollama.error ? ` (${r.ollama.error})` : ''}`, 'Modelos instalados': r.ollama.installedModels.join(', ') || '—', 'OpenRouter': r.openrouter.keyConfigured ? 'chave no cofre (somente modelos gratuitos)' : 'sem chave no cofre' }), ro() ? null : form({ id: 'arc', title: 'Configurar Ollama', hint: 'URL só loopback ou rede privada.', fields: [{ n: 'url', l: 'URL do Ollama', d: 'http://127.0.0.1:11434' }, { n: 'defaultModel', l: 'Modelo padrão' }], fn: (v) => post(`${B}/ai/router/config`, { ollama: { url: v.url, defaultModel: v.defaultModel } }) })]; }],
+    ['mis', 'Missões', async () => { const m = await get(`${B}/missions`); return [note('Cada missão tem objetivo, ferramentas (MCP concedidas), limite de passos, checkpoints e aprovação humana nas ferramentas que não são somente leitura.'), tbl(m, [['Missão', (x) => x.key], ['Objetivo', (x) => x.goal], ['Estado', (x) => st(x.status)], ['Passos', (x) => (x.steps ?? []).length], ['Ações', (x) => (ro() ? '—' : h('span', {}, btn('Executar', async () => { await post(`${B}/missions/${x.key}/run`, {}); redraw(); }), ['paused', 'waiting_approval'].includes(x.status) ? btn('Retomar', async () => { await post(`${B}/missions/${x.key}/resume`, {}); redraw(); }) : null))]])]; }],
+    ['mem', 'Memória dos agentes', async () => { const m = await get(`${B}/agent-memory`); return [note('Memória persistida por organização; o que foi gravado aparece aqui, nada é inventado.'), tbl(m, [['Chave', (x) => x.key ?? x.id ?? '—'], ['Conteúdo', (x) => (x.text ?? x.content ?? JSON.stringify(x)).toString().slice(0, 160)]])]; }],
+  ]);
+
+  return { airouter, cterm, 'envcfg-sandbox': envcfg('sandbox'), 'envcfg-testing': envcfg('testing'), 'envcfg-staging': envcfg('staging'), sitest };
 }

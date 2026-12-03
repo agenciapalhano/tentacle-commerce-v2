@@ -54,6 +54,22 @@
       "detail": "0px"
     },
     {
+      "id": "desktop-conectores-externos-listam-s3-github-drive",
+      "pass": true
+    },
+    {
+      "id": "desktop-conectores-externos-nao-simulam-sucesso",
+      "pass": true
+    },
+    {
+      "id": "desktop-roteador-ia-mostra-indisponivel-sem-ollama",
+      "pass": true
+    },
+    {
+      "id": "desktop-roteador-ia-missoes-listam",
+      "pass": true
+    },
+    {
       "id": "mobile-cterm-executa-e-mostra-saida-real",
       "pass": true
     },
@@ -107,10 +123,26 @@
       "detail": "0px"
     },
     {
+      "id": "mobile-conectores-externos-listam-s3-github-drive",
+      "pass": true
+    },
+    {
+      "id": "mobile-conectores-externos-nao-simulam-sucesso",
+      "pass": true
+    },
+    {
+      "id": "mobile-roteador-ia-mostra-indisponivel-sem-ollama",
+      "pass": true
+    },
+    {
+      "id": "mobile-roteador-ia-missoes-listam",
+      "pass": true
+    },
+    {
       "id": "sem-erros-de-console-ou-csp",
       "pass": true,
       "detail": ""
     }
   ],
-  "generatedAt": "2026-12-03T17:53:33.378Z"
+  "generatedAt": "2026-12-03T18:16:00.929Z"
 }

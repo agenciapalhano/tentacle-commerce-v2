@@ -29,6 +29,7 @@ import { useCredential } from './vault.js';
 import { reconcileRuntimes } from './runtime.js';
 import { reconcileCloudTerm } from './cloudterm.js';
 import { reconcileMissions } from './missions.js';
+import { startCollector } from './collector.js';
 import { createEnvProxy } from './envs4.js';
 const vaultRef = { engine: null }; // preenchido depois que o Engine existe (a chave do cofre so e lida na hora da chamada)
 
@@ -162,6 +163,7 @@ async function main() {
     reconcileRuntimes(engine); // apps de uma execucao anterior nao ficam marcados como rodando
     reconcileCloudTerm(engine); reconcileMissions(engine); // comandos de terminal em andamento viram "interrompido"
     if (process.env.TDC_ENV_BASE_DOMAIN) { engine.envBaseDomain = process.env.TDC_ENV_BASE_DOMAIN; createEnvProxy(engine, { base: process.env.TDC_ENV_BASE_DOMAIN }).listen(Number(process.env.TDC_ENV_PROXY_PORT ?? 8788), '127.0.0.1'); }
+    if (process.env.TDC_COLLECTOR !== '0') startCollector(engine, { intervalMs: Number(process.env.TDC_COLLECTOR_MS ?? 30000) });
     const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1', background: !flag('--no-inline-worker') });
     server.listen(port, '127.0.0.1', () => {
       console.log(`Sala de Trabalho (piloto privado) em http://127.0.0.1:${port}`);
