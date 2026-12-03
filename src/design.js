@@ -8,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
-import { ENVS, LIMITS, bad, validateDoc, renderSvg, rasterize, renderImageDoc, motionSvg, motionFrame, tokensCss, uiHandoff, socialVariants, slidesHtml, slidesPdf, prototypeHtml, prototypeReport, videoCues, videoEdl, mixWav, toSrt, toVtt, writePdf, buildGltf, checkGltf } from './design/scene.js';
+import { buildPptx } from './design/pptx.js';
+import { ENVS, LIMITS, bad, validateDoc, resolveColor, renderSvg, rasterize, renderImageDoc, motionSvg, motionFrame, tokensCss, uiHandoff, socialVariants, slidesHtml, slidesPdf, prototypeHtml, prototypeReport, videoCues, videoEdl, mixWav, toSrt, toVtt, writePdf, buildGltf, checkGltf } from './design/scene.js';
 import { magicKind, waveformPeaks } from './design/media.js';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -153,7 +154,7 @@ export function decide(engine, principal, id, { decision, note = '' }) {
 // ---------------- exportadores ----------------
 const ctxFor = (engine, d, data) => { const tokens = d.brand_id ? JSON.parse(engine.db.prepare('SELECT tokens FROM brand_kits WHERE id=?').get(d.brand_id)?.tokens ?? '{}') : {}; return { tokens, assets: assetsFor(engine, d.org_id, usedAssets(data)), brandFonts: (tokens.fonts ?? []).map((f) => f.family) }; };
 const out = (filename, contentType, buf, warnings = [], extra = {}) => { const b = Buffer.isBuffer(buf) ? buf : Buffer.from(buf, 'utf8'); return { filename, contentType, sha256: sha(b), size: b.length, dataBase64: b.toString('base64'), warnings, ...extra }; };
-export const EXPORTS = { scene2d: ['svg', 'png', 'pdf', 'json'], image: ['png', 'before-png', 'json'], web: ['html', 'json'], video: ['srt', 'vtt', 'edl', 'json'], motion: ['svg', 'frame-png', 'json'], scene3d: ['gltf', 'json'], audio: ['wav', 'json'], slides: ['html', 'pdf', 'json'], campaign: ['json', 'html'], template: ['json'], prototype: ['html', 'json'] };
+export const EXPORTS = { scene2d: ['svg', 'png', 'pdf', 'json'], image: ['png', 'before-png', 'json'], web: ['html', 'json'], video: ['srt', 'vtt', 'edl', 'json'], motion: ['svg', 'frame-png', 'json'], scene3d: ['gltf', 'json'], audio: ['wav', 'json'], slides: ['html', 'pdf', 'pptx', 'json'], campaign: ['json', 'html'], template: ['json'], prototype: ['html', 'json'] };
 export function exportDoc(engine, principal, id, { format, version: ver = null, scale = 1, variant = null, time = 0 }) {
   const d = row(engine, principal, id); const kind = ENVS[d.env].kind; const v = version(engine, d.id, ver ?? d.cursor); const data = v.data; const base = `${d.title.replace(/[^\w-]+/g, '_').slice(0, 40)}-v${v.version}`;
   const formats = [...EXPORTS[kind], ...(d.env === 'DS-02' ? ['tokens-json', 'tokens-css', 'manual-pdf'] : []), ...(d.env === 'DS-04' ? ['handoff-json'] : []), ...(d.env === 'DS-11' ? ['variants-json'] : [])];
@@ -182,7 +183,7 @@ export function exportDoc(engine, principal, id, { format, version: ver = null, 
   if (kind === 'motion') { if (format === 'svg') { const r = motionSvg(data, ctx); return out(`${base}.svg`, 'image/svg+xml', r.svg, r.warnings); } const r = rasterize(data.canvas, motionFrame(data, Math.min(Math.max(Number(time) || 0, 0), data.duration)), ctx); return out(`${base}-frame.png`, 'image/png', r.png, r.warnings); }
   if (kind === 'scene3d') { const g = buildGltf(data); const errs = checkGltf(g); if (errs.length) throw bad('BAD_REQUEST', `glTF invalido: ${errs.join(',')}`); return out(`${base}.gltf`, 'model/gltf+json', JSON.stringify(g)); }
   if (kind === 'audio') { const r = mixWav(data); return out(`${base}.wav`, 'audio/wav', r.wav, r.clipped ? ['CLIPPING'] : [], { durationSec: r.durationSec, peaks: waveformPeaks(r.wav, 32) }); }
-  if (kind === 'slides') { if (format === 'html') return out(`${base}.html`, 'text/html', slidesHtml(data, ctx)); return out(`${base}.pdf`, 'application/pdf', slidesPdf(data, d.title)); }
+  if (kind === 'slides') { if (format === 'pptx') { const w = []; const r = buildPptx(data, { resolve: (c) => (c == null ? null : resolveColor(c, ctx.tokens, w)), assets: ctx.assets, title: d.title }); return out(`${base}.pptx`, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', r.buffer, [...w, ...r.warnings]); } if (format === 'html') return out(`${base}.html`, 'text/html', slidesHtml(data, ctx)); return out(`${base}.pdf`, 'application/pdf', slidesPdf(data, d.title)); }
   if (kind === 'campaign') return out(`${base}.html`, 'text/html', `<!doctype html><meta charset="utf-8"><title>Campanha</title><h1>${data.brief.objective.replace(/[<>&]/g, '')}</h1><p>${data.brief.message.replace(/[<>&]/g, '')}</p><ul>${data.pieces.map((p) => `<li>${p.channel}: ${p.status}</li>`).join('')}</ul>`);
   if (kind === 'prototype') return out(`${base}.html`, 'text/html', prototypeHtml(data), [], { simulation: true, report: prototypeReport(data) });
   throw bad('BAD_REQUEST', 'formato');

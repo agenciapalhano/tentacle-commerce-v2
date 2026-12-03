@@ -22,7 +22,7 @@ export const LIMITS = Object.freeze({
   'DS-09': ['viewport/edicao 3D no navegador nao implementados; so cena de primitivas e export glTF', 'sem Blender'],
   'DS-10': ['so tons sinteticos e silencio; sem gravacao, efeitos ou importacao de audio'],
   'DS-11': ['sem publicacao em redes; so pecas e formatos'],
-  'DS-12': ['sem PPTX editavel (bloqueado: falta escritor OOXML); exporta HTML e PDF'],
+  'DS-12': ['PPTX nativo editavel (texto, formas, tabelas, imagens PNG/JPEG/GIF); sem notas do orador, animacoes/transicoes, WebP nem graficos nativos'],
   'DS-13': ['sem disparo/publicacao; so conceito, briefing, pecas e revisao'],
   'DS-14': ['templates por editor com slots; sem marketplace'],
   'DS-15': ['simulacao identificada; sem handoff de codigo gerado'],
@@ -37,7 +37,7 @@ const uniq = (arr, f) => { const s = new Set(arr.map((x) => x.id)); if (s.size !
 
 export function validateItem(it, f = 'item') {
   if (!it || typeof it !== 'object') throw bad('BAD_REQUEST', f);
-  id(it.id, `${f}.id`); if (!['rect', 'ellipse', 'line', 'path', 'text', 'image'].includes(it.type)) throw bad('BAD_REQUEST', `${f}.type`);
+  id(it.id, `${f}.id`); if (!['rect', 'ellipse', 'line', 'path', 'text', 'image', 'table'].includes(it.type)) throw bad('BAD_REQUEST', `${f}.type`);
   const o = { id: it.id, type: it.type, x: num(it.x ?? 0, `${f}.x`), y: num(it.y ?? 0, `${f}.y`), rotation: num(it.rotation ?? 0, `${f}.rotation`, -360, 360), opacity: num(it.opacity ?? 1, `${f}.opacity`, 0, 1), hidden: Boolean(it.hidden), locked: Boolean(it.locked) };
   if (it.name != null) o.name = str(it.name, `${f}.name`, 80); if (it.groupId != null) o.groupId = id(it.groupId, `${f}.groupId`); if (it.artboard != null) o.artboard = id(it.artboard, `${f}.artboard`);
   if (it.fill != null) o.fill = color(it.fill, `${f}.fill`); if (it.stroke != null) o.stroke = color(it.stroke, `${f}.stroke`); if (it.strokeWidth != null) o.strokeWidth = num(it.strokeWidth, `${f}.strokeWidth`, 0, 1000);
@@ -48,6 +48,11 @@ export function validateItem(it, f = 'item') {
   if (o.type === 'path') { if (typeof it.d !== 'string' || !PATH_D.test(it.d)) throw bad('BAD_REQUEST', `${f}.d`); o.d = it.d; }
   if (o.type === 'text') { o.text = str(it.text ?? '', `${f}.text`); o.fontSize = num(it.fontSize ?? 16, `${f}.fontSize`, 1, 1000); o.fontFamily = str(it.fontFamily ?? 'sans-serif', `${f}.fontFamily`, 60); o.fontWeight = [400, 700].includes(it.fontWeight) ? it.fontWeight : 400; o.align = ['start', 'middle', 'end'].includes(it.align) ? it.align : 'start'; }
   if (o.type === 'image') o.assetId = id(it.assetId, `${f}.assetId`);
+  if (o.type === 'table') {
+    if (!Array.isArray(it.rows) || !it.rows.length || it.rows.length > 30 || it.rows.some((r) => !Array.isArray(r) || r.length !== it.rows[0].length || r.length < 1 || r.length > 12)) throw bad('BAD_REQUEST', `${f}.rows`);
+    o.rows = it.rows.map((r) => r.map((c) => str(String(c ?? ''), `${f}.rows`, 200))); o.w = num(it.w ?? 400, `${f}.w`, 1, 100000); o.rowH = num(it.rowH ?? 32, `${f}.rowH`, 4, 1000); o.fontSize = num(it.fontSize ?? 14, `${f}.fontSize`, 1, 200);
+    if (it.headerFill != null) o.headerFill = color(it.headerFill, `${f}.headerFill`); if (it.colW != null) { if (!Array.isArray(it.colW) || it.colW.length !== o.rows[0].length) throw bad('BAD_REQUEST', `${f}.colW`); o.colW = it.colW.map((v) => num(v, `${f}.colW`, 1, 100000)); }
+  }
   return o;
 }
 const canvasOf = (c) => { if (!c || typeof c !== 'object') throw bad('BAD_REQUEST', 'canvas'); return { w: num(c.w, 'canvas.w', 1, 20000), h: num(c.h, 'canvas.h', 1, 20000), bg: c.bg == null ? '#ffffff' : color(c.bg, 'canvas.bg'), dpi: c.dpi == null ? 72 : num(c.dpi, 'canvas.dpi', 36, 1200) }; };
@@ -124,8 +129,15 @@ export function validateDoc(env, d) {
 // ---------------- render ----------------
 const escX = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function resolveColor(v, tokens, warnings) { if (v == null) return null; if (v.startsWith('$')) { const t = tokens?.colors?.[v.slice(1).replace(/^brand\./, '')]; if (!t) { warnings.push(`TOKEN_MISSING:${v}`); return '#000000'; } return t; } return v; }
-export function renderSvg(canvas, items, { tokens = {}, assets = {}, brandFonts = [], animations = {} } = {}) {
-  const warnings = []; const body = []; let cur = null;
+export function expandTables(items) {
+  return items.flatMap((it) => {
+    if (it.type !== 'table') return [it]; const out = []; const cols = it.rows[0].length; const cw = it.colW ?? Array(cols).fill(it.w / cols); let y = it.y;
+    it.rows.forEach((row, ri) => { let x0 = it.x; row.forEach((t, ci) => { const hdr = ri === 0 && it.headerFill; out.push({ id: `${it.id}-r${ri}c${ci}`, type: 'rect', x: x0, y, w: cw[ci], h: it.rowH, fill: hdr ? it.headerFill : (it.fill ?? 'none'), stroke: it.stroke ?? '#999999', strokeWidth: 1, opacity: it.opacity, rotation: 0, hidden: it.hidden }); out.push({ id: `${it.id}-t${ri}c${ci}`, type: 'text', x: x0 + 6, y: y + Math.max(0, (it.rowH - it.fontSize) / 2 - 2), text: t, fontSize: it.fontSize, fontFamily: 'sans-serif', fontWeight: ri === 0 ? 700 : 400, align: 'start', fill: hdr ? '#ffffff' : '#000000', opacity: it.opacity, rotation: 0, hidden: it.hidden }); x0 += cw[ci]; }); y += it.rowH; });
+    return out;
+  });
+}
+export function renderSvg(canvas, items0, { tokens = {}, assets = {}, brandFonts = [], animations = {} } = {}) {
+  const items = expandTables(items0); const warnings = []; const body = []; let cur = null;
   const emit = (s) => { const an = animations[cur]; if (!an) return body.push(s); body.push(s.endsWith('/>') ? `${s.slice(0, -2)}>${an}</${/^<(\w+)/.exec(s)[1]}>` : s.replace(/<\/(\w+)>$/, `${an}</$1>`)); };
   for (const it of items) {
     cur = it.id;
@@ -150,8 +162,8 @@ export function renderSvg(canvas, items, { tokens = {}, assets = {}, brandFonts 
 }
 const parseHex = (h) => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})([0-9a-f]{2})?$/i.exec(h ?? ''); if (!m) return [0, 0, 0, 255]; let x = m[1]; if (x.length === 3) x = x.split('').map((c) => c + c).join(''); const n = parseInt(x, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, m[2] ? parseInt(m[2], 16) : 255]; };
 // Rasterizador simples: retangulos, elipses (com alfa) e imagens PNG. Itens nao suportados geram aviso (nada e inventado).
-export function rasterize(canvas, items, { tokens = {}, assets = {} } = {}, scale = 1) {
-  const warnings = []; const W = Math.max(1, Math.round(canvas.w * scale)); const H = Math.max(1, Math.round(canvas.h * scale)); if (W * H > 16_000_000) throw bad('BAD_REQUEST', 'tamanho de export acima do limite');
+export function rasterize(canvas, items0, { tokens = {}, assets = {} } = {}, scale = 1) {
+  const items = expandTables(items0); const warnings = []; const W = Math.max(1, Math.round(canvas.w * scale)); const H = Math.max(1, Math.round(canvas.h * scale)); if (W * H > 16_000_000) throw bad('BAD_REQUEST', 'tamanho de export acima do limite');
   const bg = parseHex(resolveColor(canvas.bg, tokens, warnings)); const img = solid(W, H, bg);
   const blend = (i, [r, g, b, a], op) => { const al = (a / 255) * op; for (const [k, v] of [[0, r], [1, g], [2, b]]) img.data[i + k] = Math.round(img.data[i + k] * (1 - al) + v * al); img.data[i + 3] = 255; };
   for (const it of items) {
@@ -198,7 +210,7 @@ export function slidesHtml(doc, ctx) {
   const parts = doc.slides.map((s, i) => { const r = renderSvg({ w: doc.canvas.w, h: doc.canvas.h, bg: doc.canvas.bg }, s.items, ctx); return `<section id="s${i + 1}" aria-label="Slide ${i + 1}">${r.svg}<aside>${escX(s.notes)}</aside></section>`; });
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Apresentacao</title><style>body{margin:0;background:#222;font-family:sans-serif}section{margin:16px auto;max-width:960px;background:#fff}section svg{width:100%;height:auto;display:block}aside{display:none}@media print{section{page-break-after:always}}</style></head><body>${parts.join('')}</body></html>`;
 }
-export function slidesPdf(doc, title) { return writePdf(doc.slides.map((s) => ({ w: doc.canvas.w, h: doc.canvas.h, items: [{ type: 'rect', x: 0, y: 0, w: doc.canvas.w, h: doc.canvas.h, fill: doc.canvas.bg }, ...s.items.filter((i) => ['rect', 'text', 'line'].includes(i.type)).map((i) => ({ ...i, fill: i.fill?.startsWith('$') ? '#000000' : i.fill, stroke: i.stroke?.startsWith('$') ? '#000000' : i.stroke }))] })), { title }); }
+export function slidesPdf(doc, title) { return writePdf(doc.slides.map((s) => ({ w: doc.canvas.w, h: doc.canvas.h, items: [{ type: 'rect', x: 0, y: 0, w: doc.canvas.w, h: doc.canvas.h, fill: doc.canvas.bg }, ...expandTables(s.items).filter((i) => ['rect', 'text', 'line'].includes(i.type)).map((i) => ({ ...i, fill: i.fill?.startsWith('$') ? '#000000' : i.fill, stroke: i.stroke?.startsWith('$') ? '#000000' : i.stroke }))] })), { title }); }
 export function prototypeHtml(doc) { // navegavel com CSS :target (sem JavaScript); rotulado como simulacao
   const screens = doc.screens.map((s) => `<section id="${escX(s.id)}" class="screen"><h1>${escX(s.name)}</h1><p>${escX(s.body)}</p><nav>${s.hotspots.map((h) => `<a href="#${escX(h.target)}">${escX(h.label || h.target)}</a>`).join(' ')}</nav></section>`);
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Prototipo (simulacao)</title><style>.screen{display:none;padding:24px;font-family:sans-serif}.screen:target{display:block}.banner{background:#fde68a;padding:6px 12px;font:14px sans-serif}nav a{margin-right:12px}${doc.start ? `.screen#${escX(doc.start)}{display:block}body:has(.screen:target) .screen#${escX(doc.start)}:not(:target){display:none}` : ''}</style></head><body><div class="banner">Simulacao de prototipo - nao e um produto real</div>${screens.join('')}</body></html>`;

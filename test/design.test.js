@@ -217,13 +217,13 @@ test('[DS-11] Social: formatos e areas seguras, variantes por formato, SVG por f
   } finally { await a.close(); }
 });
 
-test('[DS-12] Presentation: slides, HTML autonomo, PDF com uma pagina por slide (pdftotext), notas fora do slide; PPTX declarado pendente', async () => {
+test('[DS-12] Presentation: slides, HTML autonomo, PDF com uma pagina por slide (pdftotext), notas fora do slide', async () => {
   const { a, d, mk, exp } = await setup();
   try {
     const doc = await mk('DS-12', 'Deck', { slides: [{ id: 's1', layout: 'title', items: [{ id: 't', type: 'text', x: 60, y: 200, text: 'Titulo da apresentacao', fontSize: 40, fill: '#111111' }], notes: 'falar devagar' }, { id: 's2', layout: 'content', items: [{ id: 'b', type: 'text', x: 60, y: 80, text: 'Segundo slide', fontSize: 28 }, rect('r')] }] });
     const html = (await exp(doc.id, 'format=html')).bytes.toString(); assert.ok(html.includes('Titulo da apresentacao') && html.includes('Segundo slide')); assert.ok(!/<script/i.test(html)); assert.equal((html.match(/<section /g) ?? []).length, 2);
     const pdf = await exp(doc.id, 'format=pdf'); const t = spawnSync('pdftotext', ['-layout', tmp('d.pdf', pdf.bytes), '-'], { encoding: 'utf8' }); assert.match(t.stdout, /Titulo da apresentacao/); assert.match(t.stdout, /Segundo slide/); assert.equal((t.stdout.match(/\f/g) ?? []).length, 2, 'duas paginas');
-    assert.equal((await d('GET', `docs/${doc.id}/export?format=pptx`)).status, 400); assert.ok(J(await d('GET', `docs/${doc.id}`)).limits.some((l) => /PPTX/.test(l)));
+    assert.equal((await d('GET', `docs/${doc.id}/export?format=pptx`)).status, 200); assert.ok(J(await d('GET', `docs/${doc.id}`)).limits.some((l) => /PPTX nativo/.test(l)));
   } finally { await a.close(); }
 });
 
@@ -295,5 +295,33 @@ test('[DS-REV-01] revisao: comentario aberto bloqueia aprovacao, aprovacao exige
     assert.equal(J(await d('GET', `docs/${doc.id}/comments`)).items.length, 1);
     const ai = await d('POST', `docs/${doc.id}/ai`, { prompt: 'gerar logo' }); assert.equal(ai.status, 503); assert.equal(ai.json.error.code, 'AI_UNAVAILABLE');
     assert.equal(J(await d('GET', `docs/${doc.id}`)).data.items.length, 1, 'edicao manual segue funcionando');
+  } finally { await a.close(); }
+});
+
+test('[DS-12b] PPTX editavel: pacote OOXML valido, texto/formas/tabela/imagem NATIVOS (nao rasterizados), LibreOffice abre e converte, notas declaradas como limite', async () => {
+  const { a, d, mk, exp } = await setup();
+  try {
+    const png = encodePng(solid(8, 8, [10, 200, 30])); const up = await d('POST', 'assets', { name: 'foto.png', dataBase64: png.toString('base64'), license: 'owned', owner: 'Estudio' }); assert.equal(up.status, 201);
+    const doc = await mk('DS-12', 'Deck PPTX', { slides: [
+      { id: 's1', layout: 'title', notes: 'fala', items: [{ id: 't', type: 'text', x: 60, y: 80, text: 'Titulo editavel\nSegunda linha', fontSize: 40, fontWeight: 700, fill: '#112233' }, rect('r', { radius: 12, stroke: '#ff0000', strokeWidth: 2 }), { id: 'e', type: 'ellipse', x: 300, y: 200, w: 80, h: 60, fill: '#00ff00', opacity: 0.5 }, { id: 'l', type: 'line', x: 10, y: 400, x2: 300, y2: 350, stroke: '#0000ff', strokeWidth: 3 }, { id: 'p', type: 'path', x: 500, y: 100, d: 'M0 0 L100 0 L50 80 Z', fill: '#ff00ff' }] },
+      { id: 's2', layout: 'content', items: [{ id: 'tb', type: 'table', x: 40, y: 60, w: 600, rowH: 40, fontSize: 18, headerFill: '#1f6feb', rows: [['Item', 'Qtd', 'Preco'], ['Camiseta', '2', 'R$ 59,90'], ['Bone', '1', 'R$ 39,90']] }, { id: 'im', type: 'image', x: 700, y: 60, w: 120, h: 120, assetId: up.json.id }] },
+    ] });
+    const r = await exp(doc.id, 'format=pptx'); assert.equal(r.bytes.subarray(0, 2).toString(), 'PK'); const f = tmp('deck.pptx', r.bytes);
+    const py = spawnSync('python3', ['-I', '-c', `
+import zipfile, sys, xml.dom.minidom as md, json
+z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None
+names = z.namelist()
+for n in names:
+    if n.endswith('.xml') or n.endswith('.rels'): md.parseString(z.read(n))
+s1 = z.read('ppt/slides/slide1.xml').decode(); s2 = z.read('ppt/slides/slide2.xml').decode()
+print(json.dumps({'parts': len(names), 'texts1': s1.count('<a:t>'), 'sp1': s1.count('<p:sp>'), 'cxn': s1.count('<p:cxnSp>'), 'cust': s1.count('<a:custGeom>'), 'tbl': s2.count('<a:tbl>'), 'tc': s2.count('<a:tc>'), 'pic': s2.count('<p:pic>'), 'media': [n for n in names if n.startswith('ppt/media/')], 'round': 'roundRect' in s1, 'ellipse': 'prst="ellipse"' in s1, 'alpha': 'alpha val="50000"' in s1, 'sz': 'sz="3000"' in s1, 'bold': 'b="1"' in s1, 'ct': '[Content_Types].xml' in names}))
+`, f], { encoding: 'utf8' }); assert.equal(py.status, 0, py.stderr); const o = JSON.parse(py.stdout);
+    assert.equal(o.texts1, 2); assert.equal(o.cxn, 1); assert.equal(o.cust, 1); assert.equal(o.tbl, 1); assert.equal(o.tc, 9); assert.equal(o.pic, 1); assert.deepEqual(o.media, ['ppt/media/image1.png']); assert.ok(o.round && o.ellipse && o.alpha && o.sz && o.bold && o.ct);
+    assert.ok(o.sp1 >= 4, 'formas nativas');
+    // leitor independente: LibreOffice abre e converte para PDF; texto e tabela aparecem
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pptx-')); const conv = spawnSync('soffice', ['--headless', '--convert-to', 'pdf', '--outdir', dir, f], { encoding: 'utf8', timeout: 120000, env: { ...process.env, HOME: dir } });
+    assert.equal(conv.status, 0, conv.stderr); const pdf = path.join(dir, 'deck.pdf'); assert.ok(fs.existsSync(pdf)); const t = spawnSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' }).stdout;
+    assert.match(t, /Titulo editavel/); assert.match(t, /Segunda linha/); assert.match(t, /Camiseta/); assert.match(t, /R\$ 59,90/); assert.equal((t.match(/\f/g) ?? []).length, 2);
+    assert.ok((r.warnings ?? []).some((x) => /PPTX_NOTES_NOT_EXPORTED/.test(x)), 'limite de notas declarado no export');
   } finally { await a.close(); }
 });
