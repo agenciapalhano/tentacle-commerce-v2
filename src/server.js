@@ -48,7 +48,7 @@ const JS = 'text/javascript; charset=utf-8';
 // Editor visual: documento proprio, CSP propria (estilos inline sao necessarios ao editor; script continua somente 'self'; sem rede).
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/studio.js': ['studio.js', JS],
+  '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS],
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };

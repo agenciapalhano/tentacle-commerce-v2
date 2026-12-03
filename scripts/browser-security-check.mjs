@@ -201,7 +201,7 @@ try {
 
   // --- Commerce Studio construtor: abertura, projetos, biblioteca de temas, editor GrapesJS isolado, integracoes
   await nav('Início'); await page.locator('h1', { hasText: 'O que você vai desenvolver hoje?' }).waitFor();
-  ok('studio-abertura-estilo-conversa', (await page.locator('#cs-ask').count()) === 1 && (await page.locator('.cs-card.off').count()) >= 4, 'campo de conversa e estudios ainda nao implementados marcados como tal');
+  ok('studio-abertura-estilo-conversa', (await page.locator('#cs-ask').count()) === 1 && (await page.locator('.cs-card.off').count()) >= 2, 'campo de conversa e estudios ainda nao implementados marcados como tal');
   await page.fill('#cs-ask', 'quero um tema novo para moda'); await page.keyboard.press('Enter'); await page.locator('h1', { hasText: 'Biblioteca de temas' }).waitFor();
   await page.fill('#cs-t-name', 'Tema do navegador'); await page.getByRole('button', { name: 'Criar tema do esqueleto técnico' }).click(); await page.locator('h2', { hasText: 'Tema do navegador' }).waitFor();
   const pv = page.frameLocator('iframe.frame').frameLocator('iframe'); await pv.getByText('Produto sintético 1').first().waitFor({ timeout: 8000 });
@@ -230,6 +230,38 @@ try {
   await shot('painel-15-editor.png');
   await page.getByRole('button', { name: 'Ativar', exact: true }).click(); await mfaIfAsked(); await page.locator('.row', { hasText: 'Versão 1' }).getByText('Ativa', { exact: true }).waitFor();
   ok('editor-ativacao-com-mfa', a.db.prepare('SELECT version v FROM build_active').get().v === 1, 'versao 1 ativa apos confirmacao em duas etapas');
+
+  // --- Checkout Studio, App Store e Design Studio: jornadas reais no navegador
+  const mkStore = await a.call('POST', '/api/stores', { token: ownTok, body: { name: 'Loja checkout UI', environment: 'sandbox', plan: 'plus' } }); const csid = mkStore.json.id;
+  await a.call('POST', `/api/stores/${csid}/products`, { token: ownTok, body: { sku: 'UI-1', title: 'Produto UI', priceCents: 5000, status: 'active', variants: [{ sku: 'UI-1-V', option: '', priceCents: 5000, stock: 5 }] } });
+  await nav('Checkout Studio'); await page.locator('h1', { hasText: 'Checkout Studio' }).waitFor(); await page.selectOption('#s2-store', { label: 'Loja checkout UI (plus)' }); await page.locator('#ck-save').waitFor();
+  await page.fill('#ck-primary', '#112233'); await page.fill('#ck-trust', 'Compra segura'); await page.click('#ck-save'); await page.locator('#flash', { hasText: 'Versão 1 salva' }).waitFor({ timeout: 8000 });
+  await page.getByRole('button', { name: 'Aprovar', exact: true }).click(); await mfaIfAsked(); await page.getByRole('button', { name: 'Ativar', exact: true }).waitFor(); await page.getByRole('button', { name: 'Ativar', exact: true }).click(); await mfaIfAsked(); await page.locator('.row', { hasText: 'v1 (ativa)' }).waitFor({ timeout: 8000 });
+  const lay = JSON.parse(a.db.prepare('SELECT data FROM checkout_layouts WHERE store_id=? AND version=1').get(csid).data);
+  ok('checkout-layout-aprovado-e-ativado-com-mfa', a.db.prepare('SELECT version v FROM checkout_layout_active WHERE store_id=?').get(csid)?.v === 1 && lay.brand.primary === '#112233' && lay.trust[0] === 'Compra segura', 'layout v1 com cor e selo digitados, aprovado e ativado; so versao aprovada vai ao ar');
+  await page.locator('.row', { hasText: 'v1 (ativa)' }).getByRole('button', { name: 'pending' }).click(); await page.locator('#ck-preview', { hasText: 'Aguardando confirmação do banco' }).waitFor();
+  await page.getByRole('button', { name: 'Fluxo de teste' }).click(); await page.locator('#ck-quote').waitFor(); await page.click('#ck-quote'); await page.locator('#ck-total').waitFor({ timeout: 8000 });
+  const total = await page.locator('#ck-total').innerText(); await page.click('#ck-pay'); await page.locator('#ck-out', { hasText: 'Pagamento: captured' }).waitFor({ timeout: 8000 });
+  const ord = a.db.prepare("SELECT status, total_cents t FROM orders WHERE store_id=?").get(csid); const stk = a.db.prepare("SELECT stock FROM variants WHERE store_id=? AND sku='UI-1-V'").get(csid).stock;
+  ok('checkout-compra-de-teste-pela-interface', ord?.status === 'paid' && stk === 4 && total === `R$ ${(ord.t / 100).toFixed(2).replace('.', ',')}` && (await text()).includes('fixture'), `pedido pago de ${total}, estoque 5 -> 4, provedor identificado como fixture`);
+  await shot('painel-16-checkout.png');
+  await nav('App Store'); await page.locator('h1', { hasText: 'Commerce App Store' }).waitFor(); await page.selectOption('#s2-store', { label: 'Loja checkout UI (plus)' }); await page.locator('#app-avaliacoes').waitFor();
+  ok('app-store-15-apps-com-bloqueio-por-plano', (await page.locator('.cs-card.app').count()) === 15 && (await page.locator('#app-compre-junto button', { hasText: 'Instalar' }).isDisabled()), '15 cartoes; app sem plano mapeado (Q37) aparece indisponivel e com botao desabilitado');
+  await page.locator('#app-avaliacoes').getByRole('button', { name: 'Instalar' }).click(); await page.locator('#app-avaliacoes', { hasText: 'ativo' }).waitFor({ timeout: 8000 });
+  ok('app-store-instalacao-pela-interface', a.db.prepare("SELECT status FROM app_installs WHERE store_id=? AND app_id='avaliacoes'").get(csid)?.status === 'enabled', 'app Avaliacoes instalado no servidor (plano Plus)');
+  await page.locator('#app-avaliacoes').getByRole('button', { name: 'Desativar' }).click(); await page.locator('#app-avaliacoes', { hasText: 'desativado' }).waitFor({ timeout: 8000 });
+  await shot('painel-17-apps.png');
+  await nav('Documentos e ambientes'); await page.locator('h1', { hasText: 'Design Studio' }).waitFor(); await page.selectOption('#ds-env', 'DS-03'); await page.fill('#ds-title', 'Cartaz do navegador'); await page.click('#ds-create'); await page.locator('#ds-canvas').waitFor({ timeout: 8000 });
+  await page.click('#ds-tool-rect'); await page.locator('#ds-tool-rect.primary').waitFor(); await page.waitForTimeout(500); const box = await page.locator('#ds-canvas').boundingBox(); await page.mouse.move(box.x + 100, box.y + 80); await page.mouse.down(); await page.mouse.move(box.x + 260, box.y + 200, { steps: 6 }); await page.mouse.up();
+  await page.locator('#ds-props').waitFor({ timeout: 8000 }); const dv = () => a.db.prepare("SELECT d.cursor c, d.head h, v.data FROM design_docs d JOIN design_versions v ON v.doc_id=d.id AND v.version=d.cursor WHERE d.title='Cartaz do navegador'").get();
+  ok('design-desenhar-retangulo-versiona-no-servidor', dv().c === 2 && JSON.parse(dv().data).items.length === 1 && JSON.parse(dv().data).items[0].type === 'rect', 'arraste no canvas criou um item e uma versao no servidor');
+  await page.click('#ds-undo'); await page.locator('#ds-redo:not([disabled])').waitFor({ timeout: 8000 }); const afterUndo = dv(); await page.click('#ds-redo'); await page.locator('#ds-undo:not([disabled])').waitFor({ timeout: 8000 });
+  ok('design-desfazer-e-refazer', JSON.parse(afterUndo.data).items.length === 0 && dv().c === 2, 'desfazer volta ao documento vazio; refazer restaura o retangulo');
+  await page.getByRole('button', { name: 'svg', exact: true }).click(); await page.locator('#flash', { hasText: 'sha256' }).waitFor({ timeout: 8000 });
+  await shot('painel-18-design.png');
+  await page.click('#ds-back'); await page.selectOption('#ds-env', 'DS-10'); await page.fill('#ds-title', 'Audio do navegador'); await page.click('#ds-create'); await page.locator('#ds-preview svg').waitFor({ timeout: 8000 });
+  ok('design-audio-forma-de-onda-no-navegador', (await page.locator('#ds-preview svg rect').count()) === 32, 'documento de audio abre com forma de onda calculada no servidor (32 colunas)');
+  await page.click('#ds-back');
 
   // revogacao pelo servidor com a interface aberta
   await nav('Novo trabalho'); await page.fill('#briefing', 'RASCUNHO-ANTES-DA-REVOGACAO');

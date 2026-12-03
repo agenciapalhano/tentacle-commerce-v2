@@ -22,7 +22,7 @@ export function createStudio({ h, api, S, act, flash, go, led, time }) {
   }
 
   // ---- Início: abertura de conversa ----
-  const ROUTES = [[/checkout|pagamento/i, 'cs-home', 'O Checkout Studio ainda não foi implementado. O que existe hoje: simulação de pedido e pagamento em teste, em Operação da loja.'], [/tema|layout|template|modelo/i, 'cs-themes'], [/editor|p[aá]gina|site|visual|banner|se[cç][aã]o/i, 'cs-editor'], [/integra|api|frete|pagamento|erp|marketplace/i, 'cs-integrations'], [/loja|projeto|criar|nova/i, 'cs-projects'], [/produto|pedido|estoque/i, 'commerce']];
+  const ROUTES = [[/checkout/i, 'cs-checkout'], [/app|compre junto|order bump|cashback|fidelidade/i, 'cs-apps'], [/design|logo|marca|imagem|v[ií]deo|[aá]udio|3d|slide|apresenta|social|prot[oó]tipo|motion/i, 'ds-home'], [/tema|layout|template|modelo/i, 'cs-themes'], [/editor|p[aá]gina|site|visual|banner|se[cç][aã]o/i, 'cs-editor'], [/integra|api|frete|pagamento|erp|marketplace/i, 'cs-integrations'], [/loja|projeto|criar|nova/i, 'cs-projects'], [/produto|pedido|estoque/i, 'commerce']];
   async function csHome() {
     const q = h('input', { id: 'cs-ask', class: 'ask', type: 'text', maxlength: '300', placeholder: 'Descreva o que você vai criar: uma loja de moda, um tema novo, uma página inicial…', 'aria-label': 'O que você vai desenvolver hoje?' });
     const go2 = () => { const hit = ROUTES.find(([re]) => re.test(q.value)); if (!hit) return flash('Não identifiquei o assunto. Escolha uma das opções abaixo.'); if (hit[2]) flash(hit[2]); else go(hit[1]); };
@@ -37,8 +37,8 @@ export function createStudio({ h, api, S, act, flash, go, led, time }) {
         card('cs-themes', 'Biblioteca de temas', 'Temas próprios, referências por plataforma, compatibilidade e conversão com relatório.'),
         card('cs-integrations', 'Biblioteca de integrações', 'Catálogo de plataformas, pagamentos, frete, ERP e marketing, com estado real.'),
         card('commerce', 'Operação da loja (teste)', 'Catálogo, estoque e pedidos com pagamento simulado.'),
-        card('cs-home', 'Checkout Studio', 'Editor de checkout.', false), card('cs-home', 'Product Page Studio', 'Páginas de produto por categoria.', false),
-        card('cs-home', 'Commerce App Store', 'Aplicativos comerciais (compre junto, order bump…).', false), card('cs-home', 'Mobile Experience Studio', 'Controles específicos do celular.', false))];
+        card('cs-checkout', 'Checkout Studio', 'Layouts versionados, cotação em centavos, reserva de estoque, webhook assinado (provedor simulado).'), card('cs-home', 'Product Page Studio', 'Páginas de produto por categoria.', false),
+        card('cs-apps', 'Commerce App Store', 'Os 15 aplicativos comerciais com escopos, versões e revogação.'), card('ds-home', 'Design Studio', 'Quinze ambientes de criação sobre um núcleo versionado.'), card('cs-home', 'Mobile Experience Studio', 'Controles específicos do celular.', false))];
   }
 
   // ---- Projetos de loja ----

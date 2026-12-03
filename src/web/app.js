@@ -2,6 +2,7 @@
 // briefing, saidas de modelo, nomes e erros sao dados nao confiaveis. Toda decisao sensivel e validada no servidor.
 import { createDraftStore } from '/draft.js';
 import { createStudio } from '/studio.js';
+import { createStudio2 } from '/studio2.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
@@ -31,7 +32,8 @@ const MENU = [
     { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] },
     { t: 'Testing Center', cap: 'TDC-CAP-07-07', subs: [['tests', 'Matriz de testes']] }] },
   { g: 'Estúdios', items: [
-    { t: 'Commerce Studio', cap: 'TDC-CAP-09-02', subs: [['cs-home', 'Início'], ['cs-projects', 'Projetos de loja'], ['cs-editor', 'Editor visual'], ['cs-themes', 'Biblioteca de temas'], ['cs-integrations', 'Integrações'], ['commerce', 'Operação da loja (teste)']] }] },
+    { t: 'Commerce Studio', cap: 'TDC-CAP-09-02', subs: [['cs-home', 'Início'], ['cs-projects', 'Projetos de loja'], ['cs-editor', 'Editor visual'], ['cs-themes', 'Biblioteca de temas'], ['cs-integrations', 'Integrações'], ['cs-checkout', 'Checkout Studio'], ['cs-apps', 'App Store'], ['commerce', 'Operação da loja (teste)']] },
+    { t: 'Design Studio', cap: 'TDC-CAP-08-01', subs: [['ds-home', 'Documentos e ambientes']] }] },
   { g: 'Profissionais', items: [
     { t: 'Equipe de agentes', cap: 'TDC-CAP-03-01', subs: [['team', 'Profissionais'], ['skills', 'Skills e ferramentas']] }] },
 ];
@@ -387,9 +389,10 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-let STUDIO = null;
+let STUDIO = null; let STUDIO2 = null;
 const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
 for (const k of ['cs-home', 'cs-projects', 'cs-editor', 'cs-themes', 'cs-integrations']) VIEWS[k] = () => (STUDIO ??= createStudio({ h, api, S, act, flash, go, led, time }))[k]();
+for (const k of ['cs-checkout', 'cs-apps', 'ds-home']) VIEWS[k] = () => (STUDIO2 ??= createStudio2({ h, api, S, act, flash, go, led, time }))[k]();
 async function refresh() {
   if (!S.token) return;
   try {

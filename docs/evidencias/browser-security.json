@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-02T23:43:53.031Z",
+  "geradoEm": "2026-12-03T02:10:02.474Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -202,6 +202,41 @@
       "id": "editor-ativacao-com-mfa",
       "pass": true,
       "detail": "versao 1 ativa apos confirmacao em duas etapas"
+    },
+    {
+      "id": "checkout-layout-aprovado-e-ativado-com-mfa",
+      "pass": true,
+      "detail": "layout v1 com cor e selo digitados, aprovado e ativado; so versao aprovada vai ao ar"
+    },
+    {
+      "id": "checkout-compra-de-teste-pela-interface",
+      "pass": true,
+      "detail": "pedido pago de R$ 68,90, estoque 5 -> 4, provedor identificado como fixture"
+    },
+    {
+      "id": "app-store-15-apps-com-bloqueio-por-plano",
+      "pass": true,
+      "detail": "15 cartoes; app sem plano mapeado (Q37) aparece indisponivel e com botao desabilitado"
+    },
+    {
+      "id": "app-store-instalacao-pela-interface",
+      "pass": true,
+      "detail": "app Avaliacoes instalado no servidor (plano Plus)"
+    },
+    {
+      "id": "design-desenhar-retangulo-versiona-no-servidor",
+      "pass": true,
+      "detail": "arraste no canvas criou um item e uma versao no servidor"
+    },
+    {
+      "id": "design-desfazer-e-refazer",
+      "pass": true,
+      "detail": "desfazer volta ao documento vazio; refazer restaura o retangulo"
+    },
+    {
+      "id": "design-audio-forma-de-onda-no-navegador",
+      "pass": true,
+      "detail": "documento de audio abre com forma de onda calculada no servidor (32 colunas)"
     },
     {
       "id": "sessao-revogada-limpa-a-interface",

@@ -101,6 +101,7 @@ export function applyCommands(engine, principal, id, { baseVersion, commands, no
   if (!Array.isArray(commands) || !commands.length || commands.length > 200) throw bad('BAD_REQUEST', 'commands');
   const kind = ENVS[d.env].kind; const key = LIST_KEYS[kind]; const cur = version(engine, d.id, d.cursor).data; const data = structuredClone(cur);
   for (const c of commands) {
+    if (c.op === 'replace') { if (!c.value || typeof c.value !== 'object' || Array.isArray(c.value)) throw bad('BAD_REQUEST', 'value'); for (const k of Object.keys(data)) delete data[k]; Object.assign(data, c.value); continue; } // substituicao integral do documento (editor estruturado); revalidado abaixo
     if (c.op === 'set') { if (!SET_KEYS[kind].includes(c.key)) throw bad('BAD_REQUEST', `campo ${c.key} nao editavel`); data[c.key] = c.value; continue; }
     const list = c.list ?? key; if (list !== key && !(kind === 'scene2d' && ['artboards', 'components'].includes(list))) throw bad('BAD_REQUEST', `lista ${list}`); data[list] ??= [];
     if (c.op === 'add') { if (!c.value || typeof c.value !== 'object') throw bad('BAD_REQUEST', 'value'); const at = Number.isInteger(c.index) ? Math.min(Math.max(c.index, 0), data[list].length) : data[list].length; data[list].splice(at, 0, c.value); }
