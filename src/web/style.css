@@ -212,3 +212,14 @@ span.tab { padding: 2px 4px; }
 
 body.has-transfers #view { padding-bottom: 170px; }
 body.has-transfers.tr-min #view { padding-bottom: 64px; }
+
+/* Bloco 2: studios, centrais e chat */
+.pv-frame { width: 100%; min-height: 280px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; box-sizing: border-box; }
+.field { display: inline-flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.findings { list-style: none; padding: 0; margin: 6px 0; } .findings li { padding: 2px 0; font-size: 13px; }
+.findings li.error { color: var(--bad, #f85149); }
+.chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow: auto; margin-bottom: 8px; }
+.chat-msg { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel); } .chat-msg.user { margin-left: 24px; } .chat-msg.assistant { margin-right: 24px; }
+.chat-msg p { margin: 4px 0; white-space: pre-wrap; }
+.pre { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; overflow: auto; max-height: 320px; }

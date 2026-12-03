@@ -48,9 +48,9 @@
     "id": "TDC-CAP-01-06",
     "family": "Core",
     "name": "Product Tree",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "árvore canônica produto→módulo→recurso",
+    "as_is": "parcial",
+    "evidence": "src/producttree.js",
+    "next_increment": "permissões por nó e templates de árvore; homologação",
     "priority": "P2"
   },
   {
@@ -94,8 +94,8 @@
     "family": "Desenvolvimento",
     "name": "Code Workspace",
     "as_is": "parcial",
-    "evidence": "src/pipeline.js",
-    "next_increment": "editor, terminal, abas Conversa/Código/Prévia/Arquivos/Alterações",
+    "evidence": "src/workspace.js",
+    "next_increment": "chat contextual comprovado com provedor real; terminal interativo em container; homologação",
     "priority": "P1"
   },
   {
@@ -111,9 +111,9 @@
     "id": "TDC-CAP-02-04",
     "family": "Desenvolvimento",
     "name": "Project Factory",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "criação guiada de projeto com repositório privado",
+    "as_is": "parcial",
+    "evidence": "src/factory.js",
+    "next_increment": "modelos adicionais, repositório remoto privado criado de fato, homologação",
     "priority": "P2"
   },
   {
@@ -129,18 +129,18 @@
     "id": "TDC-CAP-02-06",
     "family": "Desenvolvimento",
     "name": "Panel Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios.js",
+    "next_increment": "widgets avançados, dados reais por API, edição visual; homologação",
     "priority": "P3"
   },
   {
     "id": "TDC-CAP-02-07",
     "family": "Desenvolvimento",
     "name": "Module Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios.js",
+    "next_increment": "execução/empacotamento de módulos e registro de eventos; homologação",
     "priority": "P3"
   },
   {
@@ -156,18 +156,18 @@
     "id": "TDC-CAP-02-09",
     "family": "Desenvolvimento",
     "name": "Chat Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/ai.js",
+    "next_increment": "comprovar chamada real ao provedor (chave do proprietário); streaming; voz",
     "priority": "P3"
   },
   {
     "id": "TDC-CAP-02-10",
     "family": "Desenvolvimento",
     "name": "API Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios.js",
+    "next_increment": "mock server dedicado e testes de contrato executados contra o serviço; homologação",
     "priority": "P3"
   },
   {
@@ -202,8 +202,8 @@
     "family": "Profissionais",
     "name": "Agent Factory",
     "as_is": "parcial",
-    "evidence": "src/team/formation.js",
-    "next_increment": "criar/importar/clonar profissionais; formação por projeto na interface",
+    "evidence": "src/agents.js",
+    "next_increment": "agentes executando tarefas reais com grants por projeto; homologação",
     "priority": "P1"
   },
   {
@@ -211,17 +211,17 @@
     "family": "Profissionais",
     "name": "Skill Center",
     "as_is": "parcial",
-    "evidence": "src/team/skills.js",
-    "next_increment": "instalação, distribuição e teste de skills; Impeccable pendente de decisão",
+    "evidence": "src/agents.js",
+    "next_increment": "instalação real de skills externas (Impeccable pendente de decisão); distribuição por projeto",
     "priority": "P2"
   },
   {
     "id": "TDC-CAP-03-03",
     "family": "Profissionais",
     "name": "Training Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "avaliação prática e registro de competência",
+    "as_is": "parcial",
+    "evidence": "src/agents.js",
+    "next_increment": "banco de exercícios maior; avaliação por modelo comprovada com provedor real",
     "priority": "P2"
   },
   {
@@ -229,8 +229,8 @@
     "family": "Profissionais",
     "name": "Team Assignment",
     "as_is": "parcial",
-    "evidence": "src/team/flow.js",
-    "next_increment": "seleção por competência e equipes permanentes",
+    "evidence": "src/agents.js",
+    "next_increment": "atribuição automática encadeada à orquestração de sessões",
     "priority": "P1"
   },
   {
@@ -238,17 +238,17 @@
     "family": "Profissionais",
     "name": "Supervision Center",
     "as_is": "parcial",
-    "evidence": "src/overview.js",
-    "next_increment": "modos manual/supervisionado/autonomia controlada",
+    "evidence": "src/agents.js",
+    "next_increment": "integração das decisões ao motor de sessões; políticas por projeto",
     "priority": "P1"
   },
   {
     "id": "TDC-CAP-03-06",
     "family": "Profissionais",
     "name": "Evaluation Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "avaliação de desempenho e certificação interna",
+    "as_is": "parcial",
+    "evidence": "src/agents.js",
+    "next_increment": "métricas de produção; recertificação periódica",
     "priority": "P3"
   },
   {
@@ -265,8 +265,8 @@
     "family": "Profissionais",
     "name": "AI Orchestrator",
     "as_is": "parcial",
-    "evidence": "src/providers/openrouter.js",
-    "next_increment": "chave lida do cofre por organização; chamada real ainda não comprovada (credencial recusada pelo provedor); roteamento por tarefa",
+    "evidence": "src/ai.js",
+    "next_increment": "chamada real ao OpenRouter ainda não comprovada neste ambiente; roteamento automático por custo/latência",
     "priority": "P1"
   },
   {
@@ -390,9 +390,9 @@
     "id": "TDC-CAP-05-05",
     "family": "Infraestrutura",
     "name": "Terminal Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "terminal remoto interativo",
+    "as_is": "parcial",
+    "evidence": "src/termcenter.js",
+    "next_increment": "terminal interativo em container dedicado por sessão (fora do escopo atual)",
     "priority": "P2"
   },
   {
@@ -481,8 +481,8 @@
     "family": "Custódia e conhecimento",
     "name": "Version Center",
     "as_is": "parcial",
-    "evidence": "src/team/flow.js",
-    "next_increment": "versões oficial/homologada/candidata e rollback",
+    "evidence": "src/versions.js",
+    "next_increment": "tags/releases por organização, integração com promoção de ambiente",
     "priority": "P2"
   },
   {

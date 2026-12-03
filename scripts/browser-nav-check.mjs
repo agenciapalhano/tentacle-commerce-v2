@@ -58,14 +58,14 @@ try {
   await d.locator('.menu .mi.sub', { hasText: 'Voltar ao Painel Geral' }).click(); await d.waitForURL('**/tdc/painel');
   await d.locator('.menu .mi.sub', { hasText: 'Custódia e conhecimento' }).first().click(); await d.locator('#view h1', { hasText: 'Custódia' }).waitFor();
   await shot(d, 'nav-4-central-custodia.png');
-  await d.locator('.card', { hasText: 'Version Center' }).click(); await d.locator('#view h1', { hasText: 'Version Center' }).waitFor();
+  await d.locator('.card', { hasText: 'Drive Manager' }).click(); await d.locator('#view h1', { hasText: 'Drive Manager' }).waitFor();
   const estados = await d.locator('.states .gauge').count(); const sepText = await d.locator('.states').innerText();
   ok('nav-capacidade-separa-implementacao-interface-teste-homologacao', estados === 4 && /Homologação operacional/.test(sepText) && /Não homologada/.test(sepText), '4 dimensões separadas; nenhuma capacidade aparece homologada');
-  await d.fill('#cap-filter', 'comparar'); await d.waitForTimeout(150);
+  const firstEntry = (await d.locator('.nav-entry').first().innerText()).split(/\s+/).find((w) => w.length > 4) ?? 'Drive'; await d.fill('#cap-filter', firstEntry); await d.waitForTimeout(150);
   const filtered = await d.locator('.nav-entry').count();
   await d.locator('.menu .mi.sub', { hasText: 'Painel Geral' }).first().click(); await d.waitForURL('**/tdc/painel');
-  await d.goBack(); await d.locator('#view h1', { hasText: 'Version Center' }).waitFor();
-  ok('nav-filtro-preservado-ao-voltar', (await d.inputValue('#cap-filter')) === 'comparar' && (await d.locator('.nav-entry').count()) === filtered && filtered >= 1, `filtro "comparar" restaurado (${filtered} entrada)`);
+  await d.goBack(); await d.locator('#view h1', { hasText: 'Drive Manager' }).waitFor();
+  ok('nav-filtro-preservado-ao-voltar', (await d.inputValue('#cap-filter')) === firstEntry && (await d.locator('.nav-entry').count()) === filtered && filtered >= 1, `filtro restaurado (${filtered} entrada)`);
   await shot(d, 'nav-5-capacidade-version-center.png');
 
   // abrir destino especificado e Voltar contextual

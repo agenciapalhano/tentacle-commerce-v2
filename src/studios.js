@@ -165,9 +165,9 @@ export function renderPanel(panel, apiDocs = {}) { // HTML estatico, escapado, c
     else if (w.type === 'form') body = `<p class="m">Formulário → ${esc(w.source?.operationId)}</p>`;
     else { const rows = Array.isArray(data) ? data : data && typeof data === 'object' ? Object.values(data).find(Array.isArray) ?? [data] : []; const cols = [...new Set(rows.flatMap((r) => (isObj(r) ? Object.keys(r) : [])))].slice(0, 6);
       body = `<table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 5).map((r) => `<tr>${cols.map((c) => `<td>${esc(r?.[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
-    return `<section style="grid-column:span ${Number(w.span) || 1}"><h3>${esc(w.title ?? w.id)}</h3>${body}<small>${esc(w.type)}${w.source ? ` · ${esc(w.source.api)}.${esc(w.source.operationId)}` : ''}</small></section>`;
+    return `<section data-span="${Number(w.span) || 1}"><h3>${esc(w.title ?? w.id)}</h3>${body}<small>${esc(w.type)}${w.source ? ` · ${esc(w.source.api)}.${esc(w.source.operationId)}` : ''}</small></section>`;
   };
-  return `<!doctype html><meta charset="utf-8"><style>body{font:14px system-ui;margin:12px}main{display:grid;grid-template-columns:repeat(${Number(panel.layout?.columns) || 1},1fr);gap:10px}section{border:1px solid #8884;border-radius:8px;padding:10px}h3{margin:0 0 6px;font-size:14px}.v{font-size:28px;margin:0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8883;padding:3px 6px;text-align:left;font-size:12px}small{opacity:.6}</style><h2>${esc(panel.title)}</h2><main>${panel.widgets.map(cell).join('')}</main>`;
+  return `<!doctype html><meta charset="utf-8"><h2>${esc(panel.title)}</h2><main data-columns="${Number(panel.layout?.columns) || 1}">${panel.widgets.map(cell).join('')}</main>`;
 }
 
 // ---------- UI/UX Studio ----------

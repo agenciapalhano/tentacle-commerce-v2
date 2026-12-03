@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 50 parciais · 44 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 59 parciais · 35 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -16,7 +16,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-10-06 | CRM e relacionamento | ausente | - | - | P3 |
 | TDC-CAP-10-07 | Mídia e publicidade | ausente | - | - | P3 |
 
-## Core (7 de 9 com alguma implementação)
+## Core (8 de 9 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
@@ -25,41 +25,41 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-01-03 | Privacy & Compliance | ausente | - | inventário de tratamento, retenção, direitos dos titulares (LGPD) | P2 |
 | TDC-CAP-01-04 | Organization Registry | parcial | `src/center.js` | convites, papéis por projeto, suspensão/retomada pela interface | P1 |
 | TDC-CAP-01-05 | Project Registry | parcial | `src/registry.js` | importação, vínculo com repositório/Drive, Product Tree | P1 |
-| TDC-CAP-01-06 | Product Tree | ausente | - | árvore canônica produto→módulo→recurso | P2 |
+| TDC-CAP-01-06 | Product Tree | parcial | `src/producttree.js` | permissões por nó e templates de árvore; homologação | P2 |
 | TDC-CAP-01-07 | Design System | parcial | `src/web/style.css` | catálogo de componentes e tokens documentados; originais aprovados ainda não anexados | P2 |
 | TDC-CAP-01-08 | Event Engine | parcial | `src/audit.js` | barramento de eventos com consumidores e confirmação de entrega | P1 |
 | TDC-CAP-01-09 | Audit Engine | parcial | `src/audit.js` | relatórios, exportação e política de retenção | P2 |
 
-## Desenvolvimento (1 de 13 com alguma implementação)
+## Desenvolvimento (6 de 13 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-02-01 | AI Workspace | ausente | - | conversa ampla com texto/voz/anexos e ferramentas autorizadas | P2 |
-| TDC-CAP-02-02 | Code Workspace | parcial | `src/pipeline.js` | editor, terminal, abas Conversa/Código/Prévia/Arquivos/Alterações | P1 |
+| TDC-CAP-02-02 | Code Workspace | parcial | `src/workspace.js` | chat contextual comprovado com provedor real; terminal interativo em container; homologação | P1 |
 | TDC-CAP-02-03 | Manual Development Studio | ausente | - | - | P3 |
-| TDC-CAP-02-04 | Project Factory | ausente | - | criação guiada de projeto com repositório privado | P2 |
+| TDC-CAP-02-04 | Project Factory | parcial | `src/factory.js` | modelos adicionais, repositório remoto privado criado de fato, homologação | P2 |
 | TDC-CAP-02-05 | System Builder | ausente | - | - | P3 |
-| TDC-CAP-02-06 | Panel Studio | ausente | - | - | P3 |
-| TDC-CAP-02-07 | Module Studio | ausente | - | - | P3 |
+| TDC-CAP-02-06 | Panel Studio | parcial | `src/studios.js` | widgets avançados, dados reais por API, edição visual; homologação | P3 |
+| TDC-CAP-02-07 | Module Studio | parcial | `src/studios.js` | execução/empacotamento de módulos e registro de eventos; homologação | P3 |
 | TDC-CAP-02-08 | Plugin Studio | ausente | - | - | P3 |
-| TDC-CAP-02-09 | Chat Studio | ausente | - | - | P3 |
-| TDC-CAP-02-10 | API Studio | ausente | - | - | P3 |
+| TDC-CAP-02-09 | Chat Studio | parcial | `src/ai.js` | comprovar chamada real ao provedor (chave do proprietário); streaming; voz | P3 |
+| TDC-CAP-02-10 | API Studio | parcial | `src/studios.js` | mock server dedicado e testes de contrato executados contra o serviço; homologação | P3 |
 | TDC-CAP-02-11 | Database Studio | ausente | - | - | P3 |
 | TDC-CAP-02-12 | Automation Studio | ausente | - | - | P3 |
 | TDC-CAP-02-13 | Workflow Studio | ausente | - | editor visual sobre o grafo de tarefas já existente | P3 |
 
-## Profissionais (6 de 8 com alguma implementação)
+## Profissionais (8 de 8 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-03-01 | Agent Factory | parcial | `src/team/formation.js` | criar/importar/clonar profissionais; formação por projeto na interface | P1 |
-| TDC-CAP-03-02 | Skill Center | parcial | `src/team/skills.js` | instalação, distribuição e teste de skills; Impeccable pendente de decisão | P2 |
-| TDC-CAP-03-03 | Training Center | ausente | - | avaliação prática e registro de competência | P2 |
-| TDC-CAP-03-04 | Team Assignment | parcial | `src/team/flow.js` | seleção por competência e equipes permanentes | P1 |
-| TDC-CAP-03-05 | Supervision Center | parcial | `src/overview.js` | modos manual/supervisionado/autonomia controlada | P1 |
-| TDC-CAP-03-06 | Evaluation Center | ausente | - | avaliação de desempenho e certificação interna | P3 |
+| TDC-CAP-03-01 | Agent Factory | parcial | `src/agents.js` | agentes executando tarefas reais com grants por projeto; homologação | P1 |
+| TDC-CAP-03-02 | Skill Center | parcial | `src/agents.js` | instalação real de skills externas (Impeccable pendente de decisão); distribuição por projeto | P2 |
+| TDC-CAP-03-03 | Training Center | parcial | `src/agents.js` | banco de exercícios maior; avaliação por modelo comprovada com provedor real | P2 |
+| TDC-CAP-03-04 | Team Assignment | parcial | `src/agents.js` | atribuição automática encadeada à orquestração de sessões | P1 |
+| TDC-CAP-03-05 | Supervision Center | parcial | `src/agents.js` | integração das decisões ao motor de sessões; políticas por projeto | P1 |
+| TDC-CAP-03-06 | Evaluation Center | parcial | `src/agents.js` | métricas de produção; recertificação periódica | P3 |
 | TDC-CAP-03-07 | Work Center | parcial | `src/engine.js` | agenda, estimativas, capacidade e checkpoints na interface | P1 |
-| TDC-CAP-03-08 | AI Orchestrator | parcial | `src/providers/openrouter.js` | chave lida do cofre por organização; chamada real ainda não comprovada (credencial recusada pelo provedor); roteamento por tarefa | P1 |
+| TDC-CAP-03-08 | AI Orchestrator | parcial | `src/ai.js` | chamada real ao OpenRouter ainda não comprovada neste ambiente; roteamento automático por custo/latência | P1 |
 
 ## Integrações (2 de 9 com alguma implementação)
 
@@ -75,7 +75,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-04-08 | Biblioteca universal | ausente | - | - | P3 |
 | TDC-CAP-04-09 | Marketplace privado | ausente | - | - | P3 |
 
-## Infraestrutura (4 de 12 com alguma implementação)
+## Infraestrutura (5 de 12 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-05-02 | Hosting Center | ausente | - | - | P3 |
 | TDC-CAP-05-03 | Storage Center | ausente | - | destinos de armazenamento, cotas e backup remoto | P2 |
 | TDC-CAP-05-04 | Data Center | ausente | - | - | P3 |
-| TDC-CAP-05-05 | Terminal Center | ausente | - | terminal remoto interativo | P2 |
+| TDC-CAP-05-05 | Terminal Center | parcial | `src/termcenter.js` | terminal interativo em container dedicado por sessão (fora do escopo atual) | P2 |
 | TDC-CAP-05-06 | Cloud Terminal Engine | parcial | `src/tools.js` | sessões interativas, reconexão e cancelamento por API | P2 |
 | TDC-CAP-05-07 | Domain Center | ausente | - | domínio/subdomínio, DNS e TLS (depende de autorização) | P1 |
 | TDC-CAP-05-08 | Mail Center | ausente | - | - | P3 |
@@ -98,7 +98,7 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 |---|---|---|---|---|---|
 | TDC-CAP-06-01 | Drive Manager | ausente | - | custódia de entregas no Drive pelo produto (hoje feita fora dele) | P2 |
 | TDC-CAP-06-02 | Repository Center | parcial | `src/center.js` | criação/clonagem por conector autorizado, branches e commits vinculados a versões | P1 |
-| TDC-CAP-06-03 | Version Center | parcial | `src/team/flow.js` | versões oficial/homologada/candidata e rollback | P2 |
+| TDC-CAP-06-03 | Version Center | parcial | `src/versions.js` | tags/releases por organização, integração com promoção de ambiente | P2 |
 | TDC-CAP-06-04 | Document Center | ausente | - | - | P3 |
 | TDC-CAP-06-05 | Recall AI | parcial | `src/team/flow.js` | recuperação de conhecimento além da memória por papel | P2 |
 | TDC-CAP-06-06 | Prompt Center | parcial | `src/team/projectpack.js` | versionamento e edição com aprovação na interface | P2 |

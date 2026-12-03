@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-03T07:44:34.704Z",
+  "geradoEm": "2026-12-03T14:12:55.179Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -251,7 +251,7 @@
     {
       "id": "design-3d-modo-girar-por-teclado",
       "pass": true,
-      "detail": "atalho de teclado aceito"
+      "detail": "tecla E ativa o modo girar"
     },
     {
       "id": "design-3d-manipulacao-persistida-no-servidor",

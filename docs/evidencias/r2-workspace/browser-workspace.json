@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T13:03:06.479Z",
+  "generatedAt": "2026-12-03T14:10:29.709Z",
   "synthetic": true,
   "githubSource": "servidor simulado local (sem prova contra o GitHub real)",
   "checks": [
@@ -11,7 +11,7 @@
     {
       "id": "desktop-factory-cria-e-abre-detalhe-do-projeto",
       "pass": true,
-      "detail": "/tdc/painel/project-registry/prj_cecac68270b9"
+      "detail": "/tdc/painel/project-registry/prj_0fbc716e4bcf"
     },
     {
       "id": "desktop-detalhe-mostra-posicao-na-product-tree-e-plano-honesto",
@@ -87,7 +87,7 @@
       "detail": "0px"
     },
     {
-      "id": "desktop-publicar-e-preview-ficam-desabilitados-com-motivo",
+      "id": "desktop-publicar-fica-desabilitado-com-motivo-e-previa-esta-ativa",
       "pass": true
     },
     {
@@ -112,7 +112,7 @@
     {
       "id": "mobile-factory-cria-e-abre-detalhe-do-projeto",
       "pass": true,
-      "detail": "/tdc/painel/project-registry/prj_170ed1161047"
+      "detail": "/tdc/painel/project-registry/prj_4a79d3d34276"
     },
     {
       "id": "mobile-detalhe-mostra-posicao-na-product-tree-e-plano-honesto",
@@ -188,7 +188,7 @@
       "detail": "0px"
     },
     {
-      "id": "mobile-publicar-e-preview-ficam-desabilitados-com-motivo",
+      "id": "mobile-publicar-fica-desabilitado-com-motivo-e-previa-esta-ativa",
       "pass": true
     },
     {

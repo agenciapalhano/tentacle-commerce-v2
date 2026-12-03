@@ -7,6 +7,7 @@ import { createRouter } from '/router.js';
 import { createNavViews } from '/nav-views.js';
 import { createTreeViews } from '/tree-views.js';
 import { createProjectViews } from '/project-views.js';
+import { createB2Views } from '/b2-views.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
@@ -425,11 +426,12 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-let STUDIO = null; let STUDIO2 = null; let TREEV = null; let PV = null;
+let STUDIO = null; let STUDIO2 = null; let TREEV = null; let PV = null; let B2V = null;
 const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
 for (const k of ['cs-home', 'cs-projects', 'cs-editor', 'cs-themes', 'cs-integrations']) VIEWS[k] = () => (STUDIO ??= createStudio({ h, api, S, act, flash, go, led, time }))[k]();
 for (const k of ['cs-checkout', 'cs-apps', 'ds-home']) VIEWS[k] = () => (STUDIO2 ??= createStudio2({ h, api, S, act, flash, go, led, time }))[k]();
 PV = createProjectViews({ h, api, S, flash, led, R }); Object.assign(VIEWS, { factory: PV.factory, workspace: () => PV.workspace(S.rest[0]) }); const projectsList = VIEWS.projects; VIEWS.projects = () => (S.rest[0] ? PV.detail(S.rest[0], S.rest[1]) : projectsList());
+B2V = createB2Views({ h, api, S, flash, led, R, refresh }); Object.assign(VIEWS, { 'st-module': () => B2V.studio('module'), 'st-api': () => B2V.studio('api'), 'st-panel': () => B2V.studio('panel'), 'st-ux': () => B2V.studio('ux'), versions: B2V.versions, termc: B2V.termc, aiorch: B2V.aiorch, chat: B2V.chat, agentf: B2V.agentf, skillc: B2V.skillc, train: B2V.train, assign: B2V.assign, superv: B2V.superv, evalc: B2V.evalc });
 TREEV = createTreeViews({ h, api, S, act, flash, led, go }); Object.assign(VIEWS, { ptree: TREEV.ptree, import: TREEV.import });
 NAVV = createNavViews({ h, api, S, act, flash, led, time, R, ENVS, promoteFormFor }); Object.assign(VIEWS, { cap: NAVV.cap, central: NAVV.central, centrals: NAVV.centrals, blocked: NAVV.blocked, notfound: NAVV.notfound, env: NAVV.env });
 async function refresh(fresh = false) {

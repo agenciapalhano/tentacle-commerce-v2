@@ -16,7 +16,7 @@ export const LINK_KINDS = Object.freeze({
   integration: { table: 'integrations', label: 'Integração', route: '/tdc/integracoes/integration-center' },
   file: { table: null, label: 'Arquivo do workspace', route: null },
 });
-export const LINK_NOT_WIRED = Object.freeze({ panel: 'Panel Studio ainda não existe como central própria.', agent: 'Vínculo de agentes passa pelo Team Assignment (ainda sem grants por projeto).', document: 'Document Center ainda ausente.' });
+export const LINK_NOT_WIRED = Object.freeze({ panel: 'Painéis são documentos do Panel Studio, versionados como arquivos do workspace do projeto (studio/panels); não há vínculo separado.', agent: 'Vínculo de agentes passa pelo Team Assignment (ainda sem grants por projeto).', document: 'Document Center ainda ausente.' });
 const META_LIMITS = Object.freeze({ briefing: 4000, text: 600, items: 40 });
 
 const proj = (engine, principal, id) => getProject(engine, principal, id); // 404 entre orgs, project.read
