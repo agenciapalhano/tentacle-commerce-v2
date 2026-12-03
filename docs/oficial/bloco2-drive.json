@@ -1,0 +1,8 @@
+{
+ "commit": "9e1a5db",
+ "pastaDocs11": "1O-0NcdhHp2HzTOWjmIu3BLIcPcRDkoTw",
+ "pastaEvidencias13": "1Ssclk5m3YLmY79PeKSRr7BxpK5DRpBfJ",
+ "pacotes": { "tdc-src-9e1a5db.zip": {"id":"1sN9E58unXcaHpAolcVysYJfhCxepUktH","bytes":4520996,"sha256":"4f008b3346d882c50ff8c44baa875279a29ba1538b7b1d3dd6b49fa31923e468"}, "tdc-evid-b2-9e1a5db.zip": {"id":"1SHTgShyLVPl_m0S7K5uEEpZ0-IkLTpac","bytes":1867379,"sha256":"3d10eb54401980f09fec0359e0744375b238e5bc0fe3133c2d8d51eba57d340f"} },
+ "docs": { "B2-01":"1pfSKVAmWAed_3agNQDq3vmBZmlfsV93xTnRYWY9y5ME","B2-02":"1vVXYzKUyFPWdlXgRrOtPwaXn7dthZgI2MIvRyQaWm3g","B2-03":"1lkxvwzXCcq-GDKW8x_CPo-n1Ypg1a-uJCfZmhYqLaE4","B2-04":"1WEMvAYIw0s9P1Yv87JDbH6DBkdiRLquUsOQ6mwNZOHY","B2-05":"1D-5dYtkhib8MnPzXnBYdGaskcVCCqIrvwII6jb9IQKE","B2-06":"16R9YGddrgvENY3LM8cir125rlCk4dk90M64nfpWtLik","B2-07":"1NtlU9T89wL6mPGITYa0X6A-waueiaZ4vBawcDtaDxmo","B2-08":"1MrpMztcWJqlna6tUH5BSZtbKo-yHGCvw49zGqnJQF-4","B2-09":"1jvw1XbDBt_arIc12AQ3h7YRdXdHTprAZqBRQ0LxMnRE","B2-10":"1fFUpLMfAgYU0J3XKWxUY-a6eGqa3U1mqbqllj1aUsPU","B2-11":"17IK2d-wSnxm-_7ZpjvE3Y0Xyr54PjANLctRaux5vZCA","B2-12":"1fLU8X1qjVz5E35OxIz1E2lxmZlQ0ChL9cj3qySEAmjo","B2-13":"1RwR0WflvKoPkxkL76k7rNWUVIhTFhcybEGvMB3F-Zpo" },
+ "verificacao": "B2-01 e B2-13 relidos; tamanhos dos zips conferem com os locais; hash do zip nao reconferido por download (arquivo grande)."
+}
