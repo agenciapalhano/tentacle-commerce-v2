@@ -291,5 +291,90 @@
    "verificado": "baixa+hash"
   },
   "zip_evidencias": "NAO GRAVADO: 8,3 MB excede limite de 10 MB do conector"
+ },
+ "docs/oficial/05/CONF-94.html": {
+  "tail_ok": true,
+  "text_ratio": 0.996,
+  "drive_id": "1oniUkwFspV7XuLVrs1OiVZM9FxV6mQEuHyRdjr-HQCM"
+ },
+ "docs/oficial/11/CONF-F01.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1XDhHd8gxbWzw2ZbHyG3YYSYZOQsdxGeeeIaPxueAI9w"
+ },
+ "docs/oficial/11/CONF-F02.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "19isqS5TVqt5IG9As7nSDSwFO5zGEYR6jAOQ-0klvc04"
+ },
+ "docs/oficial/11/CONF-F03.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1eNqsw4pbJVWigk1UpK6hY2glLu7RZMS-v2t3SJsQRDc"
+ },
+ "docs/oficial/11/CONF-F04.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "11U2RWMkpRO5qZLaMUrxM-TbrQAtzfalOx4UBCayCFDo"
+ },
+ "docs/oficial/11/CONF-F05.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1UkqiUCKY27sN2cPG-TNDqTouHWzPfNe932vlumCIqX0"
+ },
+ "docs/oficial/11/CONF-F06.html": {
+  "tail_ok": true,
+  "text_ratio": 0.998,
+  "drive_id": "141oExuKtOiUhuFIMMbLFOssG8XLzJWNv80rmcsczjAU"
+ },
+ "docs/oficial/11/CONF-F07.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1bJzUHD2nuaJti23HMBcm4GYjzIwis88TlsgupNwO0Qw"
+ },
+ "docs/oficial/11/CONF-F08.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1_Lk7ma6Bg5Z5GhtTJ2K3tnPYsSMeOAWqRpr15ZBPMTo"
+ },
+ "docs/oficial/11/CONF-F09.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1Pya2m-U4e6E1XnuGsPhGWEWencfIt4Gv9X8pmu5LQUU"
+ },
+ "docs/oficial/11/CONF-F10.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1MRESgDk2Z4tY3OfWDqcYNYVbwXujETA-uwnFTgUEbrw"
+ },
+ "docs/oficial/11/CONF-NAV.html": {
+  "tail_ok": true,
+  "text_ratio": 0.991,
+  "drive_id": "1fVAeWLujx0DEPMWX6JaBC_WYQmaHJau9hHH8Tm_vbGA"
+ },
+ "docs/oficial/11/CONF-TEC.html": {
+  "tail_ok": true,
+  "text_ratio": 0.999,
+  "drive_id": "1r4zpVRlmD-dFFNUpVBhTFM82Q0ICJwRXLVYzagjVPYg"
+ },
+ "docs/oficial/12/CONF-TST.html": {
+  "tail_ok": true,
+  "text_ratio": 0.991,
+  "drive_id": "1n2oyLnhetEV3KDuWFd3nC7z8YEuaNkEJPeYZPtsjxHY"
+ },
+ "docs/oficial/14/RELATORIO.html": {
+  "tail_ok": true,
+  "text_ratio": 0.96,
+  "drive_id": "1IbD_ZX4GnrkmdT1vAcTkxf8nFvaGosAMnBeCPZl2JnQ"
+ },
+ "TDC-NAV-01-confronto-navegacao-especificado.csv": {
+  "rows_src": 405,
+  "rows_drive": 405,
+  "last_row_equal": true
+ },
+ "TDC-NAV-02-elementos-atuais-da-interface.csv": {
+  "rows_src": 161,
+  "rows_drive": 161,
+  "last_row_equal": true
  }
 }
