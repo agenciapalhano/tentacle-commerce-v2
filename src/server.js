@@ -23,6 +23,8 @@ import { catalog as appCatalog, listInstalled, install as appInstall, configure 
 import * as DS from './design.js';
 import * as PDP from './pdp.js';
 import * as LAB from './themelab.js';
+import * as CODE from './codefiles.js';
+import { compare as perfCompare } from './perf.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
@@ -90,7 +92,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
     res.writeHead(status, { ...baseHeaders(req), 'Content-Type': 'application/json; charset=utf-8', ...extra });
     res.end(typeof body === 'string' ? body : JSON.stringify(body));
   };
-  const fail = (req, res, code, corr, incidentId) => send(req, res, STATUS[code] ?? 500, { error: { code, message: MESSAGE[code] ?? MESSAGE.INTERNAL, correlation_id: corr, ...(incidentId ? { incident_id: incidentId } : {}) } });
+  const fail = (req, res, code, corr, incidentId, detail) => send(req, res, STATUS[code] ?? 500, { error: { code, message: MESSAGE[code] ?? MESSAGE.INTERNAL, correlation_id: corr, ...(incidentId ? { incident_id: incidentId } : {}), ...(detail ? { detail } : {}) } });
 
   const readBody = (req, max = MAX_BODY) => new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
@@ -383,6 +385,22 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         else if (area === 'shipping' && req.method === 'GET') return send(req, res, 200, shippingQuote(url.searchParams.get('cep') ?? '', Number(url.searchParams.get('qty') ?? 1)));
         else if (area === 'experiments' && req.method === 'POST') return send(req, res, 200, assignExperiment(engine, principal, sid, await readBody(req)));
       }
+      m = /^\/api\/stores\/([\w]+)\/code(?:\/(capabilities|validate|publish|rollback|diff|preview|file))?$/.exec(p);
+      if (m) {
+        const [, sid, act] = m; const q = new URL(req.url, 'http://x').searchParams;
+        if (!act && req.method === 'GET') return send(req, res, 200, { items: CODE.listFiles(engine, principal, sid) });
+        if (act === 'capabilities' && req.method === 'GET') return send(req, res, 200, CODE.codeCapabilities(engine, principal, sid));
+        if (act === 'file' && req.method === 'GET') return send(req, res, 200, CODE.getFile(engine, principal, sid, q.get('path'), q.get('version')));
+        if (act === 'diff' && req.method === 'GET') return send(req, res, 200, CODE.diffFile(engine, principal, sid, { path: q.get('path'), from: q.get('from'), to: q.get('to') }));
+        if (req.method === 'POST') { const b = await readBody(req, 300_000);
+          if (!act) return send(req, res, 201, CODE.saveFile(engine, principal, sid, b));
+          if (act === 'validate') return send(req, res, 200, CODE.validateFile(engine, principal, sid, b));
+          if (act === 'publish') return send(req, res, 200, CODE.publishFile(engine, principal, sid, b));
+          if (act === 'rollback') return send(req, res, 200, CODE.rollbackFile(engine, principal, sid, b));
+          if (act === 'preview') return send(req, res, 200, CODE.previewCode(engine, principal, sid, b)); }
+      }
+      m = /^\/api\/stores\/([\w]+)\/performance$/.exec(p);
+      if (m && req.method === 'GET') { const q = new URL(req.url, 'http://x').searchParams; const r = PDP.renderProduct(engine, principal, m[1], q.get('sku'), { device: q.get('device') ?? 'desktop' }); const c = perfCompare({ html: r.html, css: r.css, tokens: r.tokens }); return send(req, res, 200, { sku: r.sku, device: r.device, ...c, engines: { staticAudit: 'local', lighthouse: 'nao executado no servidor (use o script de navegador)', webVitals: 'medidos no navegador', axe: 'regras estaticas equivalentes parciais; axe-core nao instalado' } }); }
       m = /^\/api\/stores\/([\w]+)\/(pdp|mobile)(?:\/(\w+))?$/.exec(p);
       if (m) {
         const [, sid, kind, act] = m; const q = new URL(req.url, 'http://x').searchParams;
@@ -500,7 +518,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       return fail(req, res, 'NOT_FOUND', corr);
     } catch (e) {
       const code = e.code === 'FORBIDDEN' && e.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : e.code;
-      if (STATUS[code]) return fail(req, res, code, corr);
+      if (STATUS[code]) return fail(req, res, code, corr, undefined, ['BAD_REQUEST', 'PLAN_LIMIT', 'QUOTA_EXCEEDED'].includes(code) && e.detail && typeof e.detail === 'object' ? e.detail : undefined);
       const incident = engine._restricted(`HTTP ${req.method} ${String(req.url).slice(0, 200)} :: ${e.stack ?? e.message}`);
       return fail(req, res, 'INTERNAL', corr, incident);
     }
