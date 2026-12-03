@@ -1,0 +1,98 @@
+# TDC — implantação PRIVADA na VPS existente (Docker + Traefik já instalados; Ollama já existente).
+# Projeto Compose novo e isolado: tdc-private. NÃO altera Traefik, Ollama nem tentacle-agent.
+# Código: tarball do commit fixado no GitHub (repositório privado) com token SOMENTE-LEITURA informado pelo dono
+# no ambiente do projeto (hPanel > Docker Manager), nunca no chat nem neste arquivo.
+# Acesso padrão: loopback do host (127.0.0.1:8787) via túnel SSH. Traefik só liga se TDC_TRAEFIK=true com TDC_HOST e TDC_ALLOW_CIDR.
+name: tdc-private
+
+x-common: &common
+  image: node:22.12-bookworm            # inclui git, curl e tar; sem dependências npm
+  restart: unless-stopped
+  user: "1000:1000"
+  read_only: true
+  tmpfs: [ /tmp ]
+  cap_drop: [ ALL ]
+  security_opt: [ "no-new-privileges:true" ]
+  working_dir: /app
+  environment: &env
+    TDC_ENV: staging
+    TDC_PILOT_HOME: /data
+    TDC_BIND: "0.0.0.0"
+    TDC_HTTPS: ${TDC_HTTPS:-0}
+    TDC_ALLOWED_ORIGINS: ${TDC_ORIGIN:-http://127.0.0.1:8787}
+    OLLAMA_URL: http://ollama:11434      # Ollama EXISTENTE (projeto tentacle-agent); nenhuma segunda instância
+    NODE_ENV: production
+    NODE_OPTIONS: --disable-warning=ExperimentalWarning
+    TDC_BUILD_ID: ${TDC_COMMIT:?TDC_COMMIT ausente}
+  volumes: [ "tdc-app:/app:ro", "tdc-data:/data", "./entry.sh:/entry.sh:ro" ]
+  entrypoint: [ "/bin/sh", "/entry.sh" ]
+  depends_on: { fetch: { condition: service_completed_successfully } }
+
+services:
+  fetch:
+    image: node:22.12-bookworm
+    restart: "no"
+    user: "1000:1000"
+    read_only: true
+    tmpfs: [ /tmp ]
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
+    environment:
+      GH_READ_TOKEN: ${GH_READ_TOKEN:?GH_READ_TOKEN ausente (defina no hPanel, somente leitura)}
+      TDC_COMMIT: ${TDC_COMMIT:?TDC_COMMIT ausente}
+    volumes: [ "tdc-app:/app" ]
+    entrypoint: [ "/bin/sh", "-c" ]
+    command:
+      - |
+        set -e
+        curl -fsSL -H "Authorization: Bearer $$GH_READ_TOKEN" -H "Accept: application/vnd.github+json" \
+          -o /tmp/src.tgz "https://api.github.com/repos/agenciapalhano/tentacle-digital/tarball/$$TDC_COMMIT"
+        unset GH_READ_TOKEN
+        mkdir -p /tmp/x && tar -xzf /tmp/src.tgz -C /tmp/x
+        top=$$(ls /tmp/x); case "$$top" in *"$$(echo $$TDC_COMMIT | cut -c1-7)"*) ;; *) echo "commit divergente"; exit 1;; esac
+        rm -rf /app/* ; cp -R /tmp/x/$$top/package.json /tmp/x/$$top/package-lock.json /tmp/x/$$top/src /tmp/x/$$top/scripts /tmp/x/$$top/fixtures /tmp/x/$$top/config /app/
+        node -e "const p=require('/app/package.json'); if(Object.keys(p.dependencies||{}).length) process.exit(1)"
+        echo "codigo extraido: $$top"
+  web:
+    <<: *common
+    command: ["node", "src/cli.js", "serve", "--no-inline-worker", "--port", "8787"]
+    ports: [ "127.0.0.1:8787:8787" ]     # só loopback do host
+    networks: [ proxy, agentnet ]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    labels:
+      - traefik.enable=${TDC_TRAEFIK:-false}
+      - traefik.docker.network=tdc-private_proxy
+      - traefik.http.routers.tdc-private.rule=Host(`${TDC_HOST:-tdc.invalid}`)
+      - traefik.http.routers.tdc-private.entrypoints=websecure
+      - traefik.http.routers.tdc-private.tls.certresolver=letsencrypt
+      - traefik.http.routers.tdc-private.middlewares=tdc-allow
+      - traefik.http.middlewares.tdc-allow.ipallowlist.sourcerange=${TDC_ALLOW_CIDR:-127.0.0.1/32}
+      - traefik.http.services.tdc-private.loadbalancer.server.port=8787
+  worker:
+    <<: *common
+    command: ["node", "src/cli.js", "worker", "--provider", "${TDC_PROVIDER:-simulated}"]
+    networks: [ proxy, agentnet ]
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 256
+  backup:
+    <<: *common
+    command: ["sh", "-c", "while true; do node src/cli.js backup /data/backups/$$(date +%s) --keep 14; sleep 21600; done"]
+    networks: [ proxy ]
+    mem_limit: 256m
+    cpus: 0.25
+    pids_limit: 128
+
+volumes:
+  tdc-app: {}
+  tdc-data: {}
+networks:
+  proxy: {}                              # rede própria do TDC (Traefik em host-mode alcança o IP do contêiner)
+  agentnet: { external: true, name: tentacle-agent_agentnet }   # SOMENTE para alcançar o Ollama existente

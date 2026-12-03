@@ -165,8 +165,9 @@ async function main() {
     if (process.env.TDC_ENV_BASE_DOMAIN) { engine.envBaseDomain = process.env.TDC_ENV_BASE_DOMAIN; createEnvProxy(engine, { base: process.env.TDC_ENV_BASE_DOMAIN }).listen(Number(process.env.TDC_ENV_PROXY_PORT ?? 8788), '127.0.0.1'); }
     if (process.env.TDC_COLLECTOR !== '0') startCollector(engine, { intervalMs: Number(process.env.TDC_COLLECTOR_MS ?? 30000) });
     const server = createServer({ engine, allowedOrigins: origins, https: process.env.TDC_HTTPS === '1', background: !flag('--no-inline-worker') });
-    server.listen(port, '127.0.0.1', () => {
-      console.log(`Sala de Trabalho (piloto privado) em http://127.0.0.1:${port}`);
+    const bind = process.env.TDC_BIND ?? '127.0.0.1'; // em contêiner defina TDC_BIND=0.0.0.0 (a rede interna/Traefik isola); fora dele, mantenha loopback
+    server.listen(port, bind, () => {
+      console.log(`Sala de Trabalho (piloto privado) em http://${bind}:${port}`);
       console.log('Crie usuarios com: node src/cli.js user:add --id <id> --roles owner|member --projects PRJ-LOCAL');
     });
     return; // mantem o processo vivo
