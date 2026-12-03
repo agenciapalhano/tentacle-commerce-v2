@@ -25,8 +25,7 @@ x-common: &common
     NODE_OPTIONS: --disable-warning=ExperimentalWarning
     TDC_BUILD_ID: ${TDC_COMMIT:?TDC_COMMIT ausente}
   volumes: [ "tdc-app:/app:ro", "tdc-data:/data" ]
-  configs: [ { source: entry, target: /entry.sh, mode: 0555 } ]
-  entrypoint: [ "/bin/sh", "/entry.sh" ]
+  entrypoint: [ "/bin/sh", "/app/entry.sh" ]
   depends_on: { fetch: { condition: service_completed_successfully } }
 
 services:
@@ -49,12 +48,14 @@ services:
         set -e
         [ -n "$$GH_READ_TOKEN" ] || { echo "GH_READ_TOKEN ausente: defina no hPanel (somente leitura) e reinicie o projeto"; exit 1; }
         chown 1000:1000 /data
-        curl -fsSL -H "Authorization: Bearer $$GH_READ_TOKEN" -H "Accept: application/vnd.github+json" \
-          -o /tmp/src.tgz "https://api.github.com/repos/agenciapalhano/tentacle-digital/tarball/$$TDC_COMMIT"
+        code=$$(curl -sSL -o /tmp/src.tgz -w '%{http_code}' -H "Authorization: Bearer $$GH_READ_TOKEN" -H "Accept: application/vnd.github+json" \
+          "https://api.github.com/repos/agenciapalhano/tentacle-digital/tarball/$$TDC_COMMIT")
         unset GH_READ_TOKEN
+        [ "$$code" = "200" ] || { echo "download falhou: HTTP $$code (401=token invalido; 403/404=token sem acesso de leitura ao repositorio agenciapalhano/tentacle-digital)"; exit 1; }
         mkdir -p /tmp/x && tar -xzf /tmp/src.tgz -C /tmp/x
         top=$$(ls /tmp/x); case "$$top" in *"$$(echo $$TDC_COMMIT | cut -c1-7)"*) ;; *) echo "commit divergente"; exit 1;; esac
         cp -R /tmp/x/$$top/package.json /tmp/x/$$top/package-lock.json /tmp/x/$$top/src /tmp/x/$$top/scripts /tmp/x/$$top/fixtures /tmp/x/$$top/config /app/
+        cp /tmp/x/$$top/deploy/vps/entry.sh /app/entry.sh
         node -e "const p=require('/app/package.json'); if(Object.keys(p.dependencies||{}).length) process.exit(1)"
         echo "codigo extraido: $$top"
   web:
@@ -94,15 +95,6 @@ services:
     cpus: 0.25
     pids_limit: 128
 
-configs:
-  entry:
-    content: |
-      #!/bin/sh
-      set -e
-      mkdir -p /data/secret
-      if [ ! -s /data/secret/vault.key ]; then umask 077; node /app/src/cli.js vault:key > /data/secret/vault.key; fi
-      TDC_VAULT_KEY="$$(cat /data/secret/vault.key)"; export TDC_VAULT_KEY
-      exec "$$@"
 volumes:
   tdc-app: {}
   tdc-data: {}
