@@ -37,10 +37,10 @@ test('[IMP-02] seguranca do preflight: traversal, segredos, pastas de dependenci
   } finally { await a.close(); }
 });
 
-test('[IMP-03] fontes bloqueadas dizem a causa (Drive e Git) e nao simulam sucesso', async () => {
+test('[IMP-03] upload do navegador nao pode se declarar Drive/Git; estados das fontes remotas sao honestos', async () => {
   const { a, T } = await setup();
   try {
-    const s = (await a.call('GET', '/api/imports/sources', { token: T.viewer })).json; assert.deepEqual(s.map((x) => [x.id, x.state]), [['computer', 'available'], ['drive', 'blocked'], ['git', 'blocked']]);
+    const s = (await a.call('GET', '/api/imports/sources', { token: T.viewer })).json; assert.deepEqual(s.map((x) => [x.id, x.state]), [['computer', 'available'], ['git', 'implemented_unproven'], ['drive', 'needs_credential']]); assert.match(s[2].cause, /google-drive\.token/);
     for (const src of ['drive', 'git']) { const r = await preview(a, T.member, { source: src }); assert.equal(r.status, 409); assert.equal(r.json.error.code, 'SOURCE_BLOCKED'); assert.match(r.json.error.detail.reason, /conector|credencial/i); }
     assert.equal((await preview(a, T.member, { source: 'ftp' })).status, 400);
   } finally { await a.close(); }

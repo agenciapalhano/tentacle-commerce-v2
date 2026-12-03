@@ -89,6 +89,12 @@ export function createTreeViews({ h, api, S, act, flash, led, go }) {
     I.busy = false; refreshImport();
   }
   const refreshImport = () => go('import');
+  async function doRemote(source, params) {
+    I.busy = true; refreshImport();
+    try { I.preview = await api('POST', '/api/imports/remote', { source, label: I.label || undefined, ...params }); flash('Prévia gerada a partir da fonte remota. Nada foi gravado no registro ainda.'); }
+    catch (e) { I.preview = null; flash(e.info?.detail?.reason ? `${e.message} ${e.info.detail.reason}` : e.message); }
+    I.busy = false; refreshImport();
+  }
   async function vImport() {
     const [sources, history] = await Promise.all([api('GET', '/api/imports/sources'), api('GET', '/api/imports')]);
     const canWrite = canW();
@@ -101,9 +107,13 @@ export function createTreeViews({ h, api, S, act, flash, led, go }) {
     h('strong', {}, 'Solte arquivos ou uma pasta aqui'), h('p', { class: 'muted' }, 'ou use os botões abaixo. A leitura e o hash SHA-256 acontecem no navegador; o servidor confere o hash.'),
     h('div', { class: 'inline' }, h('label', {}, 'Arquivos', fileIn), h('label', {}, 'Pasta', dirIn)));
     const label = h('input', { type: 'text', id: 'imp-label', maxlength: '80', value: I.label ?? '', placeholder: 'Nome da importação', 'aria-label': 'Nome da importação', oninput: (e) => { I.label = e.target.value; } });
-    const src = h('div', { class: 'cards' }, sources.map((s) => h('div', { class: 'panel src', 'data-source': s.id }, h('h3', {}, s.name), h('span', { class: 'state' }, led(s.state === 'available' ? 'ok' : 'bad'), s.state === 'available' ? 'Disponível' : 'Bloqueada'), h('p', { class: 'muted' }, s.state === 'available' ? s.note : s.cause))));
+    const SRC_STATE = { available: ['ok', 'Disponível'], implemented_unproven: ['idle', 'Implementada, sem prova real'], needs_credential: ['bad', 'Exige credencial'], blocked: ['bad', 'Bloqueada'] };
+    const src = h('div', { class: 'cards' }, sources.map((s) => h('div', { class: 'panel src', 'data-source': s.id, 'data-state': s.state }, h('h3', {}, s.name), h('span', { class: 'state' }, led(...(SRC_STATE[s.state] ?? ['idle', s.state]).slice(0, 1), SRC_STATE[s.state]?.[1] ?? s.state)), h('p', { class: 'muted' }, s.cause ?? s.note), s.credential ? h('small', {}, `Credencial: ${s.credential} ${s.credentialPresent ? '(no cofre)' : '(ausente no cofre)'}`) : null)));
+    const gUrl = h('input', { type: 'text', id: 'gh-url', placeholder: 'https://github.com/dono/repositorio', 'aria-label': 'URL do repositório GitHub', maxlength: '200' }); const gRef = h('input', { type: 'text', id: 'gh-ref', placeholder: 'branch, tag ou commit (opcional)', 'aria-label': 'Referência', maxlength: '100' }); const dId = h('input', { type: 'text', id: 'dr-id', placeholder: 'ID da pasta do Drive', 'aria-label': 'ID da pasta do Google Drive', maxlength: '80' });
+    const remoteForms = canWrite ? h('div', { class: 'cards' }, h('section', { class: 'panel', id: 'remote-git' }, h('h3', {}, 'Importar do GitHub'), h('div', { class: 'inline' }, h('label', {}, 'Repositório', gUrl), h('label', {}, 'Referência', gRef), h('button', { class: 'btn', id: 'gh-go', onclick: () => doRemote('git', { url: gUrl.value, ref: gRef.value || undefined }) }, 'Gerar prévia'))),
+      h('section', { class: 'panel', id: 'remote-drive' }, h('h3', {}, 'Importar do Google Drive'), h('div', { class: 'inline' }, h('label', {}, 'Pasta', dId), h('button', { class: 'btn', id: 'dr-go', onclick: () => doRemote('drive', { folderId: dId.value }) }, 'Gerar prévia')))) : null;
     return [h('h1', {}, 'Importação universal'), h('p', { class: 'lead' }, 'Primeiro a prévia (classificação, licença, duplicados, bloqueios); só depois a confirmação. Arquivos com aparência de segredo são barrados e nunca gravados.'),
-      src, canWrite ? [drop, h('div', { class: 'inline' }, h('label', {}, 'Nome', label), h('button', { class: 'btn primary', id: 'imp-preview', disabled: I.busy || !I.files.length ? '' : null, onclick: doPreview }, I.busy ? 'Gerando prévia…' : 'Gerar prévia'), I.files.length ? h('span', { class: 'muted' }, `${I.files.length} arquivo(s), ${fmt(I.files.reduce((a, f) => a + f.size, 0))}`) : null)] : h('p', { class: 'muted' }, 'Seu perfil não importa arquivos.'),
+      src, remoteForms, canWrite ? [drop, h('div', { class: 'inline' }, h('label', {}, 'Nome', label), h('button', { class: 'btn primary', id: 'imp-preview', disabled: I.busy || !I.files.length ? '' : null, onclick: doPreview }, I.busy ? 'Gerando prévia…' : 'Gerar prévia'), I.files.length ? h('span', { class: 'muted' }, `${I.files.length} arquivo(s), ${fmt(I.files.reduce((a, f) => a + f.size, 0))}`) : null)] : h('p', { class: 'muted' }, 'Seu perfil não importa arquivos.'),
       I.preview ? previewBox(I.preview, canWrite) : null, h('h2', {}, 'Histórico de importações'), history.length ? h('div', { class: 'rows' }, history.map((j) => h('div', { class: 'row' }, h('span', { class: 'grow' }, j.label, h('small', {}, `${j.source} · ${j.total} arquivo(s)${j.error ? ` · ${j.error}` : ''}`)), h('span', { class: 'state' }, led(ST[j.status]?.[0] === 'ok' ? 'ok' : ST[j.status]?.[0] === 'bad' ? 'bad' : 'idle'), ST[j.status]?.[1] ?? j.status)))) : h('p', { class: 'muted' }, 'Nenhuma importação ainda.')];
   }
   function previewBox(p, canWrite) {
@@ -115,6 +125,8 @@ export function createTreeViews({ h, api, S, act, flash, led, go }) {
         h('dt', {}, 'Duplicados'), h('dd', {}, `${m.duplicates.files} arquivo(s)${m.duplicates.sameSetAs ? ` · conjunto idêntico a ${m.duplicates.sameSetAs}` : ''}`), h('dt', {}, 'Hash do conjunto'), h('dd', {}, m.setHash.slice(0, 16))),
       m.blocked.length ? h('div', { class: 'callout bad', role: 'alert' }, h('strong', {}, `${m.blocked.length} arquivo(s) barrados por parecerem segredo:`), h('ul', {}, m.blocked.map((b) => h('li', {}, `${b.path} — ${b.reason}`)))) : null,
       m.ignored.length ? h('p', { class: 'muted' }, `${m.ignored.length} item(ns) ignorados (dependências/controle de versão).`) : null,
+      m.remote ? h('p', { class: 'muted', id: 'imp-remote' }, `Fonte remota: ${m.remote.source === 'git' ? `${m.remote.owner}/${m.remote.repo}${m.remote.ref ? `@${m.remote.ref}` : ''}` : `pasta do Drive ${String(m.remote.folderId).slice(0, 8)}…`} · credencial ${m.remote.usedCredential ? 'do cofre usada' : 'não usada'}`) : null,
+      m.skipped?.length ? h('details', {}, h('summary', {}, `${m.skipped.length} item(ns) não trazidos`), h('ul', {}, m.skipped.map((x) => h('li', {}, `${x.path} — ${x.reason}`)))) : null,
       h('details', {}, h('summary', {}, 'Arquivos da prévia'), h('ul', { class: 'flist' }, m.files.slice(0, 200).map((f) => h('li', {}, `${f.path} · ${fmt(f.size)} · ${f.class}`)))),
       canWrite ? h('div', { class: 'inline' }, h('label', {}, 'Destino', dest), h('label', {}, 'Nome do registro', name), h('label', {}, 'Ambiente', env),
         h('button', { class: 'btn primary', id: 'imp-confirm', onclick: () => act(async () => { const j = await api('POST', `/api/imports/${p.id}/confirm`, { dest: { kind: dest.value, name: name.value, environment: env.value || undefined } }); I.preview = null; I.files = []; flash(j.status === 'done' ? 'Importação concluída.' : 'Importação enfileirada.'); watch(); }) }, 'Confirmar importação'),
@@ -132,8 +144,8 @@ export function createTreeViews({ h, api, S, act, flash, led, go }) {
     if (!S.token) { stop(); if (box) box.hidden = true; return; }
     let list = []; try { list = await api('GET', '/api/imports'); } catch { return; }
     const active = list.filter((j) => ['queued', 'running'].includes(j.status));
-    const recent = list.filter((j) => j.status !== 'previewed' && (active.includes(j) || Date.now() - new Date(j.updatedAt).getTime() < 120000)).slice(0, 5);
-    const b = ensureBox(); b.hidden = !recent.length;
+    const recent = list.filter((j) => j.status !== 'previewed' && (active.includes(j) || Date.now() - new Date(j.updatedAt).getTime() < 30000)).slice(0, 5);
+    const b = ensureBox(); b.hidden = !recent.length; document.body.classList.toggle('has-transfers', recent.length > 0); document.body.classList.toggle('tr-min', minimized);
     b.replaceChildren(h('header', {}, h('strong', {}, active.length ? `Transferências (${active.length} em andamento)` : 'Transferências'), h('button', { class: 'btn', id: 'tr-min', 'aria-expanded': String(!minimized), onclick: () => { minimized = !minimized; pollTransfers(); } }, minimized ? 'Expandir' : 'Minimizar')),
       minimized ? null : h('ul', {}, recent.map((j) => h('li', { 'data-import': j.id }, h('span', { class: 'grow' }, `${j.label}`), h('progress', { max: String(j.total || 1), value: String(j.progress) }), h('small', {}, `${j.progress}/${j.total} · ${ST[j.status]?.[1] ?? j.status}`),
         ['queued', 'running'].includes(j.status) ? h('button', { class: 'btn', onclick: async () => { try { await api('POST', `/api/imports/${j.id}/cancel`); } catch (e) { flash(e.message); } pollTransfers(); } }, 'Cancelar') : null))));
@@ -141,6 +153,6 @@ export function createTreeViews({ h, api, S, act, flash, led, go }) {
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
   function watch() { pollTransfers(); if (!timer) timer = setInterval(pollTransfers, 1200); }
-  const hide = () => { stop(); if (box) { box.hidden = true; box.replaceChildren(); } };
+  const hide = () => { stop(); document.body.classList.remove('has-transfers', 'tr-min'); if (box) { box.hidden = true; box.replaceChildren(); } };
   return { ptree, import: vImport, watch, hide };
 }

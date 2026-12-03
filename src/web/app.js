@@ -6,6 +6,7 @@ import { createStudio2 } from '/studio2.js';
 import { createRouter } from '/router.js';
 import { createNavViews } from '/nav-views.js';
 import { createTreeViews } from '/tree-views.js';
+import { createProjectViews } from '/project-views.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
@@ -33,6 +34,8 @@ const MENU = [
   { g: 'Desenvolvimento', items: [
     { t: 'Projetos e módulos', cap: 'TDC-CAP-01-05', subs: [['projects', 'Registro']] },
     { t: 'Product Tree', cap: 'TDC-CAP-01-06', subs: [['ptree', 'Árvore de produtos']] },
+    { t: 'Code Workspace', cap: 'TDC-CAP-02-02', subs: [['workspace', 'Estação de código']] },
+    { t: 'Project Factory', cap: 'TDC-CAP-02-04', subs: [['factory', 'Novo projeto']] },
     { t: 'Work Center', cap: 'TDC-CAP-03-07', subs: [['work', 'Trabalhos'], ['new', 'Novo trabalho']] },
     { t: 'Testing Center', cap: 'TDC-CAP-07-07', subs: [['tests', 'Matriz de testes']] }] },
   { g: 'Estúdios', items: [
@@ -181,11 +184,11 @@ async function vProjects() {
   const name = h('input', { id: 'pj-name', type: 'text', maxlength: '80', 'aria-label': 'Nome' });
   const kind = h('select', { id: 'pj-kind', 'aria-label': 'Tipo' }, Object.entries(KINDS).map(([v, l]) => h('option', { value: v }, l)));
   const real = h('input', { id: 'pj-real', type: 'checkbox' });
-  return [h('h1', {}, 'Projetos e módulos'), h('p', { class: 'lead' }, 'Projetos, módulos, ferramentas, plugins, integrações e tecnologias próprias são registros distintos.'),
+  return [h('h1', {}, 'Projetos e módulos'), h('p', { class: 'lead' }, 'Projetos, módulos, ferramentas, plugins, integrações e tecnologias próprias são registros distintos.'), h('div', { class: 'inline' }, h('button', { class: 'btn primary', id: 'new-project', onclick: () => R.navigate(R.nav.aliases.factory) }, 'Novo projeto (Project Factory)'), h('button', { class: 'btn', onclick: () => R.navigate(R.nav.aliases.import) }, 'Importar projeto')),
     h('div', { class: 'inline' }, h('label', {}, 'Nome', name), h('label', {}, 'Tipo', kind), h('label', { class: 'check' }, real, 'Contém dados reais (promoção fica bloqueada até a homologação)'),
       h('button', { class: 'btn primary', onclick: () => act(async () => { await api('POST', '/api/projects', { name: name.value, kind: kind.value, synthetic: !real.checked }); name.value = ''; flash('Registrado.'); }) }, 'Registrar')),
     h('h2', {}, 'Registro'),
-    projects.length ? h('div', { class: 'rows' }, projects.map((p) => h('div', { class: 'row' }, h('span', { class: 'grow' }, p.name, h('small', {}, `${KINDS[p.kind]}${p.synthetic ? '' : ' com dados reais'}`)),
+    projects.length ? h('div', { class: 'rows' }, projects.map((p) => h('div', { class: 'row', 'data-project': p.id }, h('span', { class: 'grow' }, p.name, h('small', {}, `${KINDS[p.kind]}${p.synthetic ? '' : ' com dados reais'}`)), h('button', { class: 'btn open-project', onclick: () => R.navigate(`${R.nav.aliases.projects}/${p.id}`) }, 'Abrir'),
       Object.entries(ENVS).map(([e, l]) => h('span', { class: 'state' }, h('span', { class: `led ${p.placements[e] ? 'led-ok' : 'led-idle'}`, 'aria-hidden': 'true' }), p.placements[e] ? `${l} ${p.placements[e].version}` : `${l} vazio`))))) : h('p', { class: 'muted' }, 'Nenhum item registrado ainda.')];
 }
 
@@ -422,10 +425,11 @@ async function vSecurity() {
     h('h2', {}, 'Eventos'), h('div', { class: 'rows' }, log.map((e) => h('div', { class: 'row' }, h('span', { class: 'mono' }, time(e.at)), led(e.decision === 'allow' ? 'ok' : e.decision === 'deny' ? 'bad' : 'idle', e.decision === 'allow' ? 'permitido' : e.decision === 'deny' ? 'negado' : 'registro'), h('span', { class: 'grow' }, e.action, h('small', {}, `${e.actor}${e.reason ? `, ${e.reason}` : ''}`)))))];
 }
 
-let STUDIO = null; let STUDIO2 = null; let TREEV = null;
+let STUDIO = null; let STUDIO2 = null; let TREEV = null; let PV = null;
 const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
 for (const k of ['cs-home', 'cs-projects', 'cs-editor', 'cs-themes', 'cs-integrations']) VIEWS[k] = () => (STUDIO ??= createStudio({ h, api, S, act, flash, go, led, time }))[k]();
 for (const k of ['cs-checkout', 'cs-apps', 'ds-home']) VIEWS[k] = () => (STUDIO2 ??= createStudio2({ h, api, S, act, flash, go, led, time }))[k]();
+PV = createProjectViews({ h, api, S, flash, led, R }); Object.assign(VIEWS, { factory: PV.factory, workspace: () => PV.workspace(S.rest[0]) }); const projectsList = VIEWS.projects; VIEWS.projects = () => (S.rest[0] ? PV.detail(S.rest[0], S.rest[1]) : projectsList());
 TREEV = createTreeViews({ h, api, S, act, flash, led, go }); Object.assign(VIEWS, { ptree: TREEV.ptree, import: TREEV.import });
 NAVV = createNavViews({ h, api, S, act, flash, led, time, R, ENVS, promoteFormFor }); Object.assign(VIEWS, { cap: NAVV.cap, central: NAVV.central, centrals: NAVV.centrals, blocked: NAVV.blocked, notfound: NAVV.notfound, env: NAVV.env });
 async function refresh(fresh = false) {
@@ -436,6 +440,7 @@ async function refresh(fresh = false) {
     if (busy && S.timer) return; // nao interrompe quem esta digitando
     if (!VIEWS[S.view]) throw new Error('Página sem tela.');
     const nodes = await VIEWS[S.view]();
+    if (nodes === 'KEEP') return; // estacao com estado proprio (editor): nao remonta
     $('view').replaceChildren(...[nodes].flat(Infinity).filter(Boolean));
   } catch (e) { if (e.status !== 401) flash(e.message); }
 }

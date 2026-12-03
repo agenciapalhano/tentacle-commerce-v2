@@ -204,3 +204,16 @@ test('[PRJ-01] detalhe do projeto: vinculos reais por tipo, tipos nao ligados re
 });
 import crypto from 'node:crypto';
 const require_sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+test('[WS-05] editor vendorizado: servido so de dentro da pasta, tipos fixos, CSP propria, hashes batem com o MANIFEST', async () => {
+  const { a } = await setup();
+  try {
+    const l = await a.call('GET', '/vendor/monaco/vs/loader.js'); assert.equal(l.status, 200); assert.match(l.headers.get('content-type'), /javascript/); assert.match(l.headers.get('content-security-policy'), /worker-src 'self'/); assert.doesNotMatch(l.text, /sourceMappingURL=\.\.\/\.\./);
+    const e = await a.call('GET', '/editor.html'); assert.equal(e.status, 200); assert.match(e.headers.get('content-security-policy'), /frame-ancestors 'self'/); assert.match(e.headers.get('content-security-policy'), /connect-src 'self'/);
+    const main = await a.call('GET', '/'); assert.doesNotMatch(main.headers.get('content-security-policy'), /worker-src|unsafe-inline/, 'o painel principal mantem a CSP restrita');
+    for (const p of ['/vendor/monaco/vs/../../../../package.json', '/vendor/monaco/vs/%2e%2e/%2e%2e/package.json', '/vendor/monaco/vs/nope.js', '/vendor/monaco/vs/editor/', '/vendor/monaco/MANIFEST.json', '/vendor/monaco/vs/loader.html', '/vendor/monaco/vs/..%2f..%2fsrc%2fengine.js']) assert.equal((await a.call('GET', p)).status, 404, p);
+    const man = JSON.parse(fs.readFileSync(new URL('../src/web/vendor/monaco/MANIFEST.json', import.meta.url), 'utf8')); assert.equal(man.license, 'MIT');
+    for (const k of ['vs/loader.js', 'vs/editor/editor.main.js', 'vs/base/worker/workerMain.js']) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(`../src/web/vendor/monaco/${k}`, import.meta.url))).digest('hex'), man.files[k], k);
+    assert.ok(fs.existsSync(new URL('../src/web/vendor/monaco/LICENSE', import.meta.url)));
+  } finally { await a.close(); }
+});

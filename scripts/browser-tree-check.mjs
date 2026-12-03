@@ -28,8 +28,8 @@ try {
     await p.goto(`${a.base}/tdc/painel/import`); await login(p, label === 'desktop' ? 'owner-a' : 'member-a');
     await p.locator('#view h1', { hasText: 'Importação universal' }).waitFor();
     ok(L('import-deep-link-autenticado'), url(p) === '/tdc/painel/import', url(p));
-    const srcs = await p.locator('.src').evaluateAll((els) => els.map((e) => [e.dataset.source, e.innerText.includes('Bloqueada')]));
-    ok(L('fontes-drive-git-bloqueadas-com-causa'), JSON.stringify(srcs) === JSON.stringify([['computer', false], ['drive', true], ['git', true]]) && /conector|credencial/i.test(await p.locator('[data-source=drive]').innerText()), JSON.stringify(srcs));
+    const srcs = await p.locator('.src').evaluateAll((els) => els.map((e) => [e.dataset.source, e.dataset.state]));
+    ok(L('fontes-remotas-com-estado-honesto'), JSON.stringify(srcs) === JSON.stringify([['computer', 'available'], ['git', 'implemented_unproven'], ['drive', 'needs_credential']]) && /google-drive\.token/.test(await p.locator('[data-source=drive]').innerText()) && /sem prova real/.test(await p.locator('[data-source=git]').innerText()), JSON.stringify(srcs));
     await p.setInputFiles('#imp-dir', dir); await p.locator('#imp-preview:not([disabled])').waitFor();
     await p.click('#imp-preview'); await p.locator('#imp-preview-box').waitFor();
     const txt = await p.locator('#imp-preview-box').innerText();

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T12:38:24.214Z",
+  "generatedAt": "2026-12-03T13:04:50.959Z",
   "synthetic": true,
   "checks": [
     {
@@ -8,9 +8,9 @@
       "detail": "/tdc/painel/import"
     },
     {
-      "id": "desktop-fontes-drive-git-bloqueadas-com-causa",
+      "id": "desktop-fontes-remotas-com-estado-honesto",
       "pass": true,
-      "detail": "[[\"computer\",false],[\"drive\",true],[\"git\",true]]"
+      "detail": "[[\"computer\",\"available\"],[\"git\",\"implemented_unproven\"],[\"drive\",\"needs_credential\"]]"
     },
     {
       "id": "desktop-previa-classifica-licenca-e-barra-segredo",
@@ -71,14 +71,14 @@
       "detail": "/tdc/painel/import"
     },
     {
-      "id": "mobile-fontes-drive-git-bloqueadas-com-causa",
+      "id": "mobile-fontes-remotas-com-estado-honesto",
       "pass": true,
-      "detail": "[[\"computer\",false],[\"drive\",true],[\"git\",true]]"
+      "detail": "[[\"computer\",\"available\"],[\"git\",\"implemented_unproven\"],[\"drive\",\"needs_credential\"]]"
     },
     {
       "id": "mobile-previa-classifica-licenca-e-barra-segredo",
       "pass": true,
-      "detail": "Prévia: importação Arquivos aceitos 3 (110 B) Classificação sugerida project Licença MIT Duplicados 3 arquivo(s) · conjunto idêntico a imp_a3f75a46d4b5 Hash do "
+      "detail": "Prévia: importação Arquivos aceitos 3 (110 B) Classificação sugerida project Licença MIT Duplicados 3 arquivo(s) · conjunto idêntico a imp_db97d88eed9f Hash do "
     },
     {
       "id": "mobile-previa-nao-gravou-registro",

@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-12-03T13:03:06.479Z",
+  "synthetic": true,
+  "githubSource": "servidor simulado local (sem prova contra o GitHub real)",
+  "checks": [
+    {
+      "id": "desktop-factory-deep-link-autenticado",
+      "pass": true,
+      "detail": "/tdc/code/project-factory"
+    },
+    {
+      "id": "desktop-factory-cria-e-abre-detalhe-do-projeto",
+      "pass": true,
+      "detail": "/tdc/painel/project-registry/prj_cecac68270b9"
+    },
+    {
+      "id": "desktop-detalhe-mostra-posicao-na-product-tree-e-plano-honesto",
+      "pass": true
+    },
+    {
+      "id": "desktop-sem-rolagem-horizontal-detalhe",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "desktop-abas-do-detalhe-tem-rota-propria-e-conteudo",
+      "pass": true
+    },
+    {
+      "id": "desktop-deep-link-da-aba-restaura-destino",
+      "pass": true
+    },
+    {
+      "id": "desktop-vinculo-de-modulo-pela-interface",
+      "pass": true
+    },
+    {
+      "id": "desktop-monaco-abre-arquivo-da-arvore",
+      "pass": true
+    },
+    {
+      "id": "desktop-edicao-marca-arquivo-nao-salvo",
+      "pass": true
+    },
+    {
+      "id": "desktop-sair-com-alteracao-pede-confirmacao",
+      "pass": true,
+      "detail": "Há texto não enviado nesta página. Sair mesmo assim?"
+    },
+    {
+      "id": "desktop-comparar-abre-diff-do-monaco",
+      "pass": true
+    },
+    {
+      "id": "desktop-salvar-cria-commit-versionado",
+      "pass": true,
+      "detail": "edição pelo workspace"
+    },
+    {
+      "id": "desktop-conteudo-salvo-confere",
+      "pass": true
+    },
+    {
+      "id": "desktop-terminal-executa-teste-real-do-modelo",
+      "pass": true
+    },
+    {
+      "id": "desktop-terminal-node-check-valida-sintaxe",
+      "pass": true
+    },
+    {
+      "id": "desktop-terminal-recusa-comando-fora-da-lista",
+      "pass": true,
+      "detail": "Comando não autorizado. comando \"rm\" não autorizado. Use help."
+    },
+    {
+      "id": "desktop-tarefa-salva-executa-pelo-terminal",
+      "pass": true
+    },
+    {
+      "id": "desktop-versoes-mostram-diff-do-commit",
+      "pass": true
+    },
+    {
+      "id": "desktop-sem-rolagem-horizontal-workspace",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "desktop-publicar-e-preview-ficam-desabilitados-com-motivo",
+      "pass": true
+    },
+    {
+      "id": "desktop-ambiente-sandbox-continua-independente",
+      "pass": true
+    },
+    {
+      "id": "desktop-importar-github-gera-previa-com-fonte-e-segredo-barrado",
+      "pass": true,
+      "detail": "Prévia: acme/demo@main Arquivos aceitos 2 (31 B) Classificação sugerida project Licença não identificada Duplicados 0 arquivo(s) Hash do con"
+    },
+    {
+      "id": "desktop-import-github-entra-no-workspace-versionado",
+      "pass": true,
+      "detail": "index.js,package.json"
+    },
+    {
+      "id": "mobile-factory-deep-link-autenticado",
+      "pass": true,
+      "detail": "/tdc/code/project-factory"
+    },
+    {
+      "id": "mobile-factory-cria-e-abre-detalhe-do-projeto",
+      "pass": true,
+      "detail": "/tdc/painel/project-registry/prj_170ed1161047"
+    },
+    {
+      "id": "mobile-detalhe-mostra-posicao-na-product-tree-e-plano-honesto",
+      "pass": true
+    },
+    {
+      "id": "mobile-sem-rolagem-horizontal-detalhe",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile-abas-do-detalhe-tem-rota-propria-e-conteudo",
+      "pass": true
+    },
+    {
+      "id": "mobile-deep-link-da-aba-restaura-destino",
+      "pass": true
+    },
+    {
+      "id": "mobile-vinculo-de-modulo-pela-interface",
+      "pass": true
+    },
+    {
+      "id": "mobile-monaco-abre-arquivo-da-arvore",
+      "pass": true
+    },
+    {
+      "id": "mobile-edicao-marca-arquivo-nao-salvo",
+      "pass": true
+    },
+    {
+      "id": "mobile-sair-com-alteracao-pede-confirmacao",
+      "pass": true,
+      "detail": "Há texto não enviado nesta página. Sair mesmo assim?"
+    },
+    {
+      "id": "mobile-comparar-abre-diff-do-monaco",
+      "pass": true
+    },
+    {
+      "id": "mobile-salvar-cria-commit-versionado",
+      "pass": true,
+      "detail": "edição pelo workspace"
+    },
+    {
+      "id": "mobile-conteudo-salvo-confere",
+      "pass": true
+    },
+    {
+      "id": "mobile-terminal-executa-teste-real-do-modelo",
+      "pass": true
+    },
+    {
+      "id": "mobile-terminal-node-check-valida-sintaxe",
+      "pass": true
+    },
+    {
+      "id": "mobile-terminal-recusa-comando-fora-da-lista",
+      "pass": true,
+      "detail": "Comando não autorizado. comando \"rm\" não autorizado. Use help."
+    },
+    {
+      "id": "mobile-tarefa-salva-executa-pelo-terminal",
+      "pass": true
+    },
+    {
+      "id": "mobile-versoes-mostram-diff-do-commit",
+      "pass": true
+    },
+    {
+      "id": "mobile-sem-rolagem-horizontal-workspace",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile-publicar-e-preview-ficam-desabilitados-com-motivo",
+      "pass": true
+    },
+    {
+      "id": "mobile-ambiente-sandbox-continua-independente",
+      "pass": true
+    },
+    {
+      "id": "sem-erros-de-pagina-ou-csp",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

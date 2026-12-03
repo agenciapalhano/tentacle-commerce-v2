@@ -50,10 +50,10 @@ export function classify(files) {
   return { suggested, alternatives, signals };
 }
 
-export function previewImport(engine, principal, { source, label, files, idempotencyKey }) {
+export function previewImport(engine, principal, { source, label, files, idempotencyKey, remote = null, skipped = [] }) {
   engine._assert(principal, 'import.write', { orgId: principal.orgId });
   const src = SOURCES.find((s) => s.id === source); if (!src) throw bad('BAD_REQUEST', 'source');
-  if (src.state === 'blocked') throw bad('SOURCE_BLOCKED', src.cause);
+  if (!remote && src.state === 'blocked') throw bad('SOURCE_BLOCKED', src.cause); // cliente nao pode se declarar Drive/Git: so o servidor busca fontes remotas
   if (typeof label !== 'string' || !label.trim() || label.length > 120) throw bad('BAD_REQUEST', 'label');
   if (!Array.isArray(files) || files.length === 0 || files.length > LIMITS.files) throw bad('LIMIT_EXCEEDED', `de 1 a ${LIMITS.files} arquivos`);
   const db = engine.db; const org = principal.orgId;
@@ -78,7 +78,7 @@ export function previewImport(engine, principal, { source, label, files, idempot
   const dupHashes = new Set(db.prepare("SELECT DISTINCT f.sha256 FROM import_files f JOIN imports i ON i.id=f.import_id WHERE i.org_id=? AND i.status='done'").all(org).map((r) => r.sha256));
   const sameSet = done.find((d) => JSON.parse(db.prepare('SELECT manifest FROM imports WHERE id=?').get(d.id).manifest).setHash === setHash);
   const id = newId('imp'); const at = nowIso();
-  const manifest = { files: ok.map(({ content, ...m }) => m), ignored, blocked, setHash, license: licenseOf(ok), duplicates: { files: ok.filter((f) => dupHashes.has(f.sha256)).length, sameSetAs: sameSet?.id ?? null }, tree: [...new Set(ok.map((f) => f.path.split('/')[0] + (f.path.includes('/') ? '/' : '')))].sort() };
+  const manifest = { files: ok.map(({ content, ...m }) => m), ignored, blocked, ...(remote ? { remote, skipped } : {}), setHash, license: licenseOf(ok), duplicates: { files: ok.filter((f) => dupHashes.has(f.sha256)).length, sameSetAs: sameSet?.id ?? null }, tree: [...new Set(ok.map((f) => f.path.split('/')[0] + (f.path.includes('/') ? '/' : '')))].sort() };
   tx(db, () => {
     db.prepare("INSERT INTO imports(id,org_id,source,status,label,manifest,classification,total,bytes,idem,created_by,created_at,updated_at) VALUES (?,?,?,'previewed',?,?,?,?,?,?,?,?,?)").run(id, org, source, label.trim(), JSON.stringify(manifest), JSON.stringify(classify(ok)), ok.length, total, idempotencyKey ? String(idempotencyKey).slice(0, 120) : null, principal.id, at, at);
     const ins = db.prepare('INSERT INTO import_files(import_id,path,sha256,size,class,content) VALUES (?,?,?,?,?,?)'); for (const f of ok) ins.run(id, f.path, f.sha256, f.size, f.class, f.content);
@@ -157,3 +157,14 @@ export async function runImport(engine, principal, id) {
 
 // Reinicio do servidor: jobs que estavam em andamento nao continuam sozinhos; ficam falhos e legiveis (sem apagar historico).
 export function recoverImports(db) { db.prepare("UPDATE imports SET status='failed', error='INTERRUPTED: o servidor reiniciou durante a importação; reenvie', updated_at=? WHERE status IN ('queued','running')").run(nowIso()); }
+
+// Fonte remota (GitHub/Drive): o servidor busca, e o resultado passa pelo MESMO preflight (hash, segredos, licenca, duplicados).
+import { pullGithub, pullDrive } from './sources.js';
+export async function previewRemote(engine, principal, { source, label, idempotencyKey, ...params }) {
+  engine._assert(principal, 'import.write', { orgId: principal.orgId });
+  if (!['git', 'drive'].includes(source)) throw bad('BAD_REQUEST', 'source remota: git ou drive');
+  if (idempotencyKey) { const prior = engine.db.prepare('SELECT id FROM imports WHERE org_id=? AND idem=?').get(principal.orgId, String(idempotencyKey).slice(0, 120)); if (prior) return { ...getImport(engine, principal, prior.id), replayed: true }; }
+  const got = source === 'git' ? await pullGithub(engine, principal, params) : await pullDrive(engine, principal, params);
+  const files = got.files.map((f) => ({ path: f.path, content: f.content.toString('base64'), encoding: 'base64', sha256: sha(f.content) }));
+  return previewImport(engine, principal, { source, label: (typeof label === 'string' && label.trim() ? label : got.label).slice(0, 120), files, idempotencyKey, remote: got.remote, skipped: got.skipped });
+}
