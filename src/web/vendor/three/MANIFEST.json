@@ -1,0 +1,8 @@
+{
+  "name": "three (bundle com GLTFLoader, OrbitControls, TransformControls)",
+  "version": "0.170.0",
+  "license": "MIT",
+  "sha256": "c736dcc2505d20c2b80af0c5c4046230a98a4cd146bb42c479d1aeda5e8bf047",
+  "build": "esbuild 0.24.0 --bundle --format=esm --minify --legal-comments=none; entry exporta * de three + GLTFLoader/OrbitControls/TransformControls de three/examples/jsm",
+  "note": "gerado uma vez fora do runtime; o servidor continua sem dependencias npm"
+}

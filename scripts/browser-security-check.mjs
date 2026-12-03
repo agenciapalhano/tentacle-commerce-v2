@@ -18,7 +18,7 @@ const checks = [];
 const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
 
 const a = await bootApi({ serverOpts: { background: true }, envOpts: { limits: { maxTokensPerCall: 30000, maxTokensPerSession: 400000 } } });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2, colorScheme: 'dark' });
 const page = await ctx.newPage();
 const consoleMsgs = []; const pageErrors = [];
@@ -261,6 +261,17 @@ try {
   await shot('painel-18-design.png');
   await page.click('#ds-back'); await page.selectOption('#ds-env', 'DS-10'); await page.fill('#ds-title', 'Audio do navegador'); await page.click('#ds-create'); await page.locator('#ds-preview svg').waitFor({ timeout: 8000 });
   ok('design-audio-forma-de-onda-no-navegador', (await page.locator('#ds-preview svg rect').count()) === 32, 'documento de audio abre com forma de onda calculada no servidor (32 colunas)');
+  await page.click('#ds-back'); await page.selectOption('#ds-env', 'DS-09'); await page.fill('#ds-title', 'Cena 3D do navegador'); await page.click('#ds-create'); await page.locator('#ds-3d-canvas[data-ready="1"]').waitFor({ timeout: 20000 });
+  const nObj = Number(await page.locator('#ds-3d-canvas').getAttribute('data-objects')); await page.waitForTimeout(600); const lit = await page.evaluate(() => document.getElementById('ds-3d').__viewer.pixels());
+  ok('design-3d-viewport-renderiza-glb-exportado', nObj >= 1 && lit > 200 && (await page.locator('#ds-3d-canvas').getAttribute('data-error')) === null, `viewport WebGL carregou o GLB do servidor (${nObj} objeto(s)) e desenhou ${lit} amostras fora do fundo`);
+  const firstId = JSON.parse(a.db.prepare("SELECT v.data FROM design_docs d JOIN design_versions v ON v.doc_id=d.id AND v.version=d.cursor WHERE d.title='Cena 3D do navegador'").get().data).objects[0].id;
+  const pos = await page.evaluate((id) => document.getElementById('ds-3d').__viewer.screenOf(id), firstId); await page.mouse.click(pos.x, pos.y); await page.waitForTimeout(400);
+  ok('design-3d-selecao-por-clique', (await page.locator('#ds-3d-canvas').getAttribute('data-selected')) === firstId, `clique no objeto ${firstId} selecionou pelo raycast`);
+  await page.locator('#ds-3d-canvas').focus(); await page.keyboard.press('e'); ok('design-3d-modo-girar-por-teclado', (await page.locator('#ds-3d-canvas').getAttribute('data-mode')) === 'rotate', 'tecla E ativa o modo girar');
+  const before3 = JSON.parse(a.db.prepare("SELECT v.data FROM design_docs d JOIN design_versions v ON v.doc_id=d.id AND v.version=d.cursor WHERE d.title='Cena 3D do navegador'").get().data).objects[0].position[0];
+  await page.evaluate((id) => document.getElementById('ds-3d').__viewer.nudge(id, 'x', 1.5), firstId); await page.waitForTimeout(1200);
+  const after3 = JSON.parse(a.db.prepare("SELECT v.data FROM design_docs d JOIN design_versions v ON v.doc_id=d.id AND v.version=d.cursor WHERE d.title='Cena 3D do navegador'").get().data).objects[0].position[0];
+  ok('design-3d-manipulacao-persistida-no-servidor', Math.abs(after3 - before3 - 1.5) < 1e-6, `mover no viewport virou comando versionado (x ${before3} -> ${after3})`);
   await page.click('#ds-back');
 
   // revogacao pelo servidor com a interface aberta

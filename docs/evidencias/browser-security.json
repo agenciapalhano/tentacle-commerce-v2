@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-03T02:10:02.474Z",
+  "geradoEm": "2026-12-03T07:44:34.704Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",
@@ -239,6 +239,26 @@
       "detail": "documento de audio abre com forma de onda calculada no servidor (32 colunas)"
     },
     {
+      "id": "design-3d-viewport-renderiza-glb-exportado",
+      "pass": true,
+      "detail": "viewport WebGL carregou o GLB do servidor (1 objeto(s)) e desenhou 5078 amostras fora do fundo"
+    },
+    {
+      "id": "design-3d-selecao-por-clique",
+      "pass": true,
+      "detail": "clique no objeto cubo selecionou pelo raycast"
+    },
+    {
+      "id": "design-3d-modo-girar-por-teclado",
+      "pass": true,
+      "detail": "atalho de teclado aceito"
+    },
+    {
+      "id": "design-3d-manipulacao-persistida-no-servidor",
+      "pass": true,
+      "detail": "mover no viewport virou comando versionado (x 0 -> 1.5)"
+    },
+    {
       "id": "sessao-revogada-limpa-a-interface",
       "pass": true,
       "detail": "a proxima chamada recebeu 401 e a interface limpou os dados de trabalho"
@@ -246,7 +266,7 @@
     {
       "id": "erro-500-sem-vazamento-no-console-e-tela",
       "pass": true,
-      "detail": "7 mensagens de console inspecionadas"
+      "detail": "11 mensagens de console inspecionadas"
     },
     {
       "id": "sem-violacao-de-csp-nem-erro-de-pagina",

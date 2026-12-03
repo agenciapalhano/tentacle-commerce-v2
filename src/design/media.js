@@ -174,6 +174,12 @@ export function buildGltf(scene) {
   return { asset: { version: '2.0', generator: 'Tentacle Design Studio' }, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }], nodes, meshes, materials, accessors, bufferViews: views, buffers: [{ byteLength: bin.length, uri: `data:application/octet-stream;base64,${bin.toString('base64')}` }], cameras: [{ type: 'perspective', perspective: { yfov: (cam.fov * Math.PI) / 180, znear: 0.1, zfar: 1000, aspectRatio: 1.7778 } }] };
 }
 function eulerToQuat([x, y, z]) { const r = (d) => (d * Math.PI) / 360; const cx = Math.cos(r(x)); const sx = Math.sin(r(x)); const cy = Math.cos(r(y)); const sy = Math.sin(r(y)); const cz = Math.cos(r(z)); const sz = Math.sin(r(z)); return [sx * cy * cz - cx * sy * sz, cx * sy * cz + sx * cy * sz, cx * cy * sz - sx * sy * cz, cx * cy * cz + sx * sy * sz]; }
+// glTF binario (GLB): cabecalho + chunk JSON (padding espacos) + chunk BIN (padding zeros). O buffer embutido (data URI) vira o chunk BIN.
+export function toGlb(g) {
+  const bin = Buffer.from(g.buffers[0].uri.split(',')[1], 'base64'); const j = { ...g, buffers: [{ byteLength: bin.length }] }; let jb = Buffer.from(JSON.stringify(j)); jb = Buffer.concat([jb, Buffer.alloc((4 - (jb.length % 4)) % 4, 0x20)]); const bb = Buffer.concat([bin, Buffer.alloc((4 - (bin.length % 4)) % 4)]);
+  const h = Buffer.alloc(12); h.writeUInt32LE(0x46546c67, 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(12 + 8 + jb.length + 8 + bb.length, 8); const c1 = Buffer.alloc(8); c1.writeUInt32LE(jb.length, 0); c1.writeUInt32LE(0x4e4f534a, 4); const c2 = Buffer.alloc(8); c2.writeUInt32LE(bb.length, 0); c2.writeUInt32LE(0x004e4942, 4);
+  return Buffer.concat([h, c1, jb, c2, bb]);
+}
 // Verificador independente de glTF (limites de acessores/bufferViews/indices) usado pelos testes e pelo export.
 export function checkGltf(g) {
   const errs = []; const bin = Buffer.from(g.buffers[0].uri.split(',')[1], 'base64'); if (bin.length !== g.buffers[0].byteLength) errs.push('byteLength');

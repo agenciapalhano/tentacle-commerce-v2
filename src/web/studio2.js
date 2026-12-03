@@ -168,7 +168,15 @@ export function createStudio2({ h, api, S, act, flash, go, led, time }) {
       else if (doc.env === 'DS-04') { const r = await api('GET', `${base}/contrast`); prev.replaceChildren(h('p', {}, r.items.length ? r.items.map((c) => `${c.item}: ${c.ratio}:1 ${c.passesAA ? '(passa AA)' : '(falha AA)'}`).join(' · ') : 'Nenhum texto para verificar.')); }
       else prev.replaceChildren(h('p', { class: 'muted' }, 'Use Exportar para gerar o arquivo deste ambiente.')); };
     run().catch((e) => prev.replaceChildren(h('p', { class: 'muted' }, `Prévia indisponível: ${e.message}`)));
-    return h('div', {}, h('p', { class: 'muted' }, 'Edite a estrutura do documento. O servidor valida tudo (tipos, limites, links) e cada aplicação cria uma versão que pode ser desfeita.'), ta, h('div', { class: 'actions' }, h('button', { class: 'btn primary', id: 'ds-apply', onclick: apply }, 'Aplicar')), prev);
+    const viewer = kind === 'scene3d' ? (() => {
+      const host = h('div', { id: 'ds-3d', class: 'panel' }); const info = h('p', { class: 'muted', id: 'ds-3d-info' }, 'Carregando viewport…'); const ds = ST.ds; let cur = null;
+      (async () => { try { const r = await api('GET', `${base}/export?format=glb`); const m = await import('/viewer3d.js'); cur = m.mountViewer(host, { glbBase64: r.dataBase64, doc, selected: ds.sel3d, onSelect: (id) => { ds.sel3d = id; info.textContent = id ? `Selecionado: ${id} (W mover · E girar · R escalar)` : 'Nada selecionado.'; },
+        onTransform: (id, v) => send([{ op: 'update', id, props: v }], `transformar ${id}`) }); info.textContent = 'Arraste para orbitar, role para aproximar, clique para selecionar.'; } catch (e) { info.textContent = `Viewport indisponível: ${e.message}`; } })();
+      const file = h('input', { type: 'file', id: 'ds-3d-file', accept: '.glb,.gltf', 'aria-label': 'Conferir modelo GLB/glTF local' });
+      file.addEventListener('change', async () => { const f = file.files?.[0]; if (!f) return; try { const r = await host.__viewer.loadLocal(f); info.textContent = `Modelo local carregado só para conferência (${r.meshes} malha(s)); não é salvo no documento.`; } catch (e) { info.textContent = `Falha ao ler o modelo: ${e.message}`; } });
+      const modes = h('div', { class: 'actions' }, [['translate', 'Mover'], ['rotate', 'Girar'], ['scale', 'Escalar']].map(([m, l]) => h('button', { class: 'btn small', id: `ds-3d-${m}`, onclick: () => host.__viewer?.setMode(m) }, l)), file);
+      return h('div', {}, modes, host, info); })() : null;
+    return h('div', {}, viewer, h('p', { class: 'muted' }, 'Edite a estrutura do documento. O servidor valida tudo (tipos, limites, links) e cada aplicação cria uma versão que pode ser desfeita.'), ta, h('div', { class: 'actions' }, h('button', { class: 'btn primary', id: 'ds-apply', onclick: apply }, 'Aplicar')), prev);
   }
   return { 'cs-checkout': csCheckout, 'cs-apps': csApps, 'ds-home': dsHome };
 }

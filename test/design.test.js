@@ -325,3 +325,15 @@ print(json.dumps({'parts': len(names), 'texts1': s1.count('<a:t>'), 'sp1': s1.co
     assert.ok((r.warnings ?? []).some((x) => /PPTX_NOTES_NOT_EXPORTED/.test(x)), 'limite de notas declarado no export');
   } finally { await a.close(); }
 });
+
+test('[DS-09b] 3D: export GLB binario valido (cabecalho, chunks JSON/BIN, acessores dentro do buffer) e coerente com o glTF', async () => {
+  const { a, d, mk, exp } = await setup();
+  try {
+    const doc = await mk('DS-09', 'Cena GLB', { objects: [{ id: 'cubo', type: 'box', position: [1, 0, 0], material: { color: '#ff0000' } }, { id: 'bola', type: 'sphere', position: [-1, 0, 0], scale: [2, 2, 2] }, { id: 'chao', type: 'plane' }], camera: { position: [0, 2, 6], fov: 40 }, lights: [{ id: 'l1', intensity: 2 }] });
+    const glb = (await exp(doc.id, 'format=glb')).bytes; const gltf = JSON.parse((await exp(doc.id, 'format=gltf')).bytes.toString());
+    assert.equal(glb.readUInt32LE(0), 0x46546c67); assert.equal(glb.readUInt32LE(4), 2); assert.equal(glb.readUInt32LE(8), glb.length); assert.equal(glb.length % 4, 0);
+    const jl = glb.readUInt32LE(12); assert.equal(glb.readUInt32LE(16), 0x4e4f534a); const j = JSON.parse(glb.subarray(20, 20 + jl).toString()); const bo = 20 + jl; const bl = glb.readUInt32LE(bo); assert.equal(glb.readUInt32LE(bo + 4), 0x004e4942); assert.equal(bo + 8 + bl, glb.length);
+    assert.equal(j.buffers[0].byteLength <= bl, true); assert.equal(j.buffers[0].uri, undefined); assert.equal(j.meshes.length, 3); assert.deepEqual(j.nodes.map((n) => n.name), gltf.nodes.map((n) => n.name));
+    for (const v of j.bufferViews) assert.ok(v.byteOffset + v.byteLength <= j.buffers[0].byteLength); assert.equal(j.materials[0].pbrMetallicRoughness.baseColorFactor[0], 1);
+  } finally { await a.close(); }
+});

@@ -1,6 +1,6 @@
 // Modelo de documentos do Design Studio: validacao por ambiente (DS-02..DS-15), render SVG, rasterizador simples e exportadores.
 // Documentos sao dados puros e versionaveis; nada aqui executa codigo do usuario. Cores aceitam token de marca ($brand.nome).
-import { encodePng, decodePng, applyRasterOps, solid, gradient, RASTER_OPS, mixWav, toSrt, toVtt, writePdf, buildGltf, checkGltf } from './media.js';
+import { encodePng, decodePng, applyRasterOps, solid, gradient, RASTER_OPS, mixWav, toSrt, toVtt, writePdf, buildGltf, checkGltf, toGlb } from './media.js';
 import { cleanPage } from '../builder.js';
 
 export const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
@@ -218,4 +218,4 @@ export function prototypeHtml(doc) { // navegavel com CSS :target (sem JavaScrip
 export function prototypeReport(doc) { const reach = new Set(doc.start ? [doc.start] : []); const q = [...reach]; while (q.length) { const cur = q.pop(); const s = doc.screens.find((x) => x.id === cur); for (const h of s?.hotspots ?? []) if (!reach.has(h.target)) { reach.add(h.target); q.push(h.target); } } return { reachable: [...reach], unreachable: doc.screens.filter((s) => !reach.has(s.id)).map((s) => s.id), deadEnds: doc.screens.filter((s) => !s.hotspots.length).map((s) => s.id), simulation: true }; }
 export function videoCues(doc) { return doc.tracks.filter((t) => t.type === 'caption').flatMap((t) => t.clips.filter((c) => c.kind === 'caption' && c.text)).sort((a, b) => a.start - b.start); }
 export const videoEdl = (doc) => ({ fps: doc.fps, size: [doc.w, doc.h], duration: Math.max(0, ...doc.tracks.flatMap((t) => t.clips.map((c) => c.start + c.dur))), tracks: doc.tracks });
-export { mixWav, toSrt, toVtt, writePdf, buildGltf, checkGltf, encodePng, decodePng };
+export { mixWav, toSrt, toVtt, writePdf, buildGltf, checkGltf, encodePng, decodePng, toGlb };

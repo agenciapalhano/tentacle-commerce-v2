@@ -143,3 +143,5 @@ details summary { cursor: pointer; font-size: .94rem; color: var(--mute); }
 textarea.mono{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .panel{border:1px solid var(--line,#d9d9d9);padding:12px;margin:12px 0}
 .cs-card.app{align-items:flex-start;text-align:left;cursor:default}
+
+.ds-3d{display:block;max-width:100%;height:auto;border:1px solid var(--line,#ccc);border-radius:8px;cursor:grab;touch-action:none}.ds-3d:focus-visible{outline:2px solid var(--accent,#1f6feb)}
