@@ -24,7 +24,8 @@ x-common: &common
     NODE_ENV: production
     NODE_OPTIONS: --disable-warning=ExperimentalWarning
     TDC_BUILD_ID: ${TDC_COMMIT:?TDC_COMMIT ausente}
-  volumes: [ "tdc-app:/app:ro", "tdc-data:/data", "./entry.sh:/entry.sh:ro" ]
+  volumes: [ "tdc-app:/app:ro", "tdc-data:/data" ]
+  configs: [ { source: entry, target: /entry.sh, mode: 0555 } ]
   entrypoint: [ "/bin/sh", "/entry.sh" ]
   depends_on: { fetch: { condition: service_completed_successfully } }
 
@@ -32,25 +33,28 @@ services:
   fetch:
     image: node:22.12-bookworm
     restart: "no"
-    user: "1000:1000"
+    user: "0:0"                          # só este passo único: grava no volume novo (root) e entrega /data ao usuário 1000
     read_only: true
     tmpfs: [ /tmp ]
     cap_drop: [ ALL ]
+    cap_add: [ CHOWN ]
     security_opt: [ "no-new-privileges:true" ]
     environment:
-      GH_READ_TOKEN: ${GH_READ_TOKEN:?GH_READ_TOKEN ausente (defina no hPanel, somente leitura)}
+      GH_READ_TOKEN: ${GH_READ_TOKEN:-}
       TDC_COMMIT: ${TDC_COMMIT:?TDC_COMMIT ausente}
-    volumes: [ "tdc-app:/app" ]
+    volumes: [ "tdc-app:/app", "tdc-data:/data" ]
     entrypoint: [ "/bin/sh", "-c" ]
     command:
       - |
         set -e
+        [ -n "$$GH_READ_TOKEN" ] || { echo "GH_READ_TOKEN ausente: defina no hPanel (somente leitura) e reinicie o projeto"; exit 1; }
+        chown 1000:1000 /data
         curl -fsSL -H "Authorization: Bearer $$GH_READ_TOKEN" -H "Accept: application/vnd.github+json" \
           -o /tmp/src.tgz "https://api.github.com/repos/agenciapalhano/tentacle-digital/tarball/$$TDC_COMMIT"
         unset GH_READ_TOKEN
         mkdir -p /tmp/x && tar -xzf /tmp/src.tgz -C /tmp/x
         top=$$(ls /tmp/x); case "$$top" in *"$$(echo $$TDC_COMMIT | cut -c1-7)"*) ;; *) echo "commit divergente"; exit 1;; esac
-        rm -rf /app/* ; cp -R /tmp/x/$$top/package.json /tmp/x/$$top/package-lock.json /tmp/x/$$top/src /tmp/x/$$top/scripts /tmp/x/$$top/fixtures /tmp/x/$$top/config /app/
+        cp -R /tmp/x/$$top/package.json /tmp/x/$$top/package-lock.json /tmp/x/$$top/src /tmp/x/$$top/scripts /tmp/x/$$top/fixtures /tmp/x/$$top/config /app/
         node -e "const p=require('/app/package.json'); if(Object.keys(p.dependencies||{}).length) process.exit(1)"
         echo "codigo extraido: $$top"
   web:
@@ -90,6 +94,15 @@ services:
     cpus: 0.25
     pids_limit: 128
 
+configs:
+  entry:
+    content: |
+      #!/bin/sh
+      set -e
+      mkdir -p /data/secret
+      if [ ! -s /data/secret/vault.key ]; then umask 077; node /app/src/cli.js vault:key > /data/secret/vault.key; fi
+      TDC_VAULT_KEY="$$(cat /data/secret/vault.key)"; export TDC_VAULT_KEY
+      exec "$$@"
 volumes:
   tdc-app: {}
   tdc-data: {}
