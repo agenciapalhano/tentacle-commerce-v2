@@ -68,7 +68,13 @@ const ROWS = [
   ['09-04', 'Theme Studio', P, 'src/themelab.js', 'adaptadores Twig/Stencil, regressão visual, aprovação estética das famílias (src/families.js)', 'P1'],
   ['09-05', 'Store Builder', P, 'src/builder.js', 'páginas por rota ligadas ao tema, vitrines com dados reais da loja, publicação em destino de teste', 'P2'],
   ['09-06', 'Commerce App Store', P, 'src/apps.js', 'Q37 (planos mínimos) e envio real de mensagens (exige provedor)', 'P2'],
-  ...['Marketing Factory', 'Brand Center', 'Creative Studio', 'Analytics', 'SEO e conteúdo', 'CRM e relacionamento', 'Mídia e publicidade'].map((n, i) => [`10-${String(i + 1).padStart(2, '0')}`, n, A, '', '', 'P3']),
+  ['10-01', 'Marketing Factory', P, 'src/marketing.js', 'integração real com provedores (publicação/envio/gasto ficam bloqueados por política N1), pesquisa de mercado automatizada', 'P2'],
+  ['10-02', 'Brand Center', P, 'src/marketing.js', 'distribuição automática ao Design Studio e verificação visual do kit', 'P2'],
+  ['10-03', 'Creative Studio', P, 'src/marketing.js', 'geração de criativos por IA (depende de chave OpenRouter) e edição visual', 'P2'],
+  ['10-04', 'Analytics', P, 'src/marketing.js', 'conectores de API dos provedores (hoje só importação CSV) e atribuição multi-toque', 'P2'],
+  ['10-05', 'SEO e conteúdo', P, 'src/marketing.js', 'rastreamento externo, ranqueamento e velocidade (hoje auditoria de HTML fornecido)', 'P2'],
+  ['10-06', 'CRM e relacionamento', P, 'src/marketing.js', 'envio real de mensagens (hoje simulado, com consentimento e opt-out aplicados)', 'P2'],
+  ['10-07', 'Mídia e publicidade', P, 'src/marketing.js', 'contas de anúncio conectadas e gasto real (bloqueados; verba proposta ≠ autorizada ≠ gasta)', 'P2'],
 ];
 
 export const CAPABILITIES = ROWS.map(([id, name, state, evidence, next, priority]) => ({ id: `TDC-CAP-${id}`, family: FAMILIES[id.slice(0, 2)], name, as_is: state, evidence, next_increment: next, priority }));

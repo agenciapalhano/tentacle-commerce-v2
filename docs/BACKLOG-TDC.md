@@ -2,19 +2,19 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 60 parciais · 34 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 67 parciais · 27 ausentes · 0 não verificadas.
 
-## Marketing (0 de 7 com alguma implementação)
+## Marketing (7 de 7 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-10-01 | Marketing Factory | ausente | - | - | P3 |
-| TDC-CAP-10-02 | Brand Center | ausente | - | - | P3 |
-| TDC-CAP-10-03 | Creative Studio | ausente | - | - | P3 |
-| TDC-CAP-10-04 | Analytics | ausente | - | - | P3 |
-| TDC-CAP-10-05 | SEO e conteúdo | ausente | - | - | P3 |
-| TDC-CAP-10-06 | CRM e relacionamento | ausente | - | - | P3 |
-| TDC-CAP-10-07 | Mídia e publicidade | ausente | - | - | P3 |
+| TDC-CAP-10-01 | Marketing Factory | parcial | `src/marketing.js` | integração real com provedores (publicação/envio/gasto ficam bloqueados por política N1), pesquisa de mercado automatizada | P2 |
+| TDC-CAP-10-02 | Brand Center | parcial | `src/marketing.js` | distribuição automática ao Design Studio e verificação visual do kit | P2 |
+| TDC-CAP-10-03 | Creative Studio | parcial | `src/marketing.js` | geração de criativos por IA (depende de chave OpenRouter) e edição visual | P2 |
+| TDC-CAP-10-04 | Analytics | parcial | `src/marketing.js` | conectores de API dos provedores (hoje só importação CSV) e atribuição multi-toque | P2 |
+| TDC-CAP-10-05 | SEO e conteúdo | parcial | `src/marketing.js` | rastreamento externo, ranqueamento e velocidade (hoje auditoria de HTML fornecido) | P2 |
+| TDC-CAP-10-06 | CRM e relacionamento | parcial | `src/marketing.js` | envio real de mensagens (hoje simulado, com consentimento e opt-out aplicados) | P2 |
+| TDC-CAP-10-07 | Mídia e publicidade | parcial | `src/marketing.js` | contas de anúncio conectadas e gasto real (bloqueados; verba proposta ≠ autorizada ≠ gasta) | P2 |
 
 ## Core (8 de 9 com alguma implementação)
 

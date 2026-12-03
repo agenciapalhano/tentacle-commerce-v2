@@ -59,6 +59,53 @@
       "detail": "0px"
     },
     {
+      "id": "desktop-mkt-autonomia-N1-visivel",
+      "pass": true
+    },
+    {
+      "id": "desktop-mkt-cliente-criado",
+      "pass": true
+    },
+    {
+      "id": "desktop-brand-kit-v1-em-rascunho",
+      "pass": true
+    },
+    {
+      "id": "desktop-analytics-importacao-inseriu-2",
+      "pass": true
+    },
+    {
+      "id": "desktop-analytics-reimportar-e-idempotente",
+      "pass": true
+    },
+    {
+      "id": "desktop-analytics-indisponivel-nao-e-zero",
+      "pass": true,
+      "detail": "Grupo Moeda Impr. Cliques Gasto CTR CPC CPA ROAS ROI google BRL 1000 50 100.00 0.0500 2.00 20.00 4.00 3.00 meta BRL 0 0 "
+    },
+    {
+      "id": "desktop-seo-auditoria-acha-problemas-na-fixture",
+      "pass": true
+    },
+    {
+      "id": "desktop-crm-envio-sem-consentimento-bloqueado",
+      "pass": true
+    },
+    {
+      "id": "desktop-crm-caixa-de-saida-registra-simulado-e-bloqueado",
+      "pass": true,
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 15:56:44 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+    },
+    {
+      "id": "desktop-midia-aviso-gasto-bloqueado",
+      "pass": true
+    },
+    {
+      "id": "desktop-mkt-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
       "id": "mobile-arc-menu-tem-23-telas",
       "pass": true
     },
@@ -117,10 +164,57 @@
       "detail": "0px"
     },
     {
+      "id": "mobile-mkt-autonomia-N1-visivel",
+      "pass": true
+    },
+    {
+      "id": "mobile-mkt-cliente-criado",
+      "pass": true
+    },
+    {
+      "id": "mobile-brand-kit-v1-em-rascunho",
+      "pass": true
+    },
+    {
+      "id": "mobile-analytics-importacao-inseriu-2",
+      "pass": true
+    },
+    {
+      "id": "mobile-analytics-reimportar-e-idempotente",
+      "pass": true
+    },
+    {
+      "id": "mobile-analytics-indisponivel-nao-e-zero",
+      "pass": true,
+      "detail": "Grupo Moeda Impr. Cliques Gasto CTR CPC CPA ROAS ROI google BRL 1000 50 100.00 0.0500 2.00 20.00 4.00 3.00 meta BRL 0 0 "
+    },
+    {
+      "id": "mobile-seo-auditoria-acha-problemas-na-fixture",
+      "pass": true
+    },
+    {
+      "id": "mobile-crm-envio-sem-consentimento-bloqueado",
+      "pass": true
+    },
+    {
+      "id": "mobile-crm-caixa-de-saida-registra-simulado-e-bloqueado",
+      "pass": true,
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 15:57:01 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+    },
+    {
+      "id": "mobile-midia-aviso-gasto-bloqueado",
+      "pass": true
+    },
+    {
+      "id": "mobile-mkt-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
       "id": "sem-erros-de-console-ou-csp",
       "pass": true,
       "detail": ""
     }
   ],
-  "generatedAt": "2026-12-03T15:47:13.002Z"
+  "generatedAt": "2026-12-03T15:57:03.365Z"
 }

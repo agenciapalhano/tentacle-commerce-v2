@@ -1,8 +1,10 @@
 // Rotas do Bloco 3 (Architecture Center, Marketing Factory, Integration Center, custodia, infraestrutura, seguranca, estudios).
 import * as ARC from './arch.js';
+import * as MK from './marketing.js';
 
 const AR = '/api/architecture';
 export const routes4 = (R) => [
+  ...routesMkt(R),
   R('POST', `${AR}/discover`, ({ engine, principal, b }) => ARC.discover(engine, principal, { scope: b.scope })),
   R('GET', `${AR}/screens`, () => ARC.SCREENS.map(([id, name]) => ({ id, name }))),
   R('GET', `${AR}/overview`, ({ engine, principal }) => ARC.overview(engine, principal)),
@@ -36,4 +38,28 @@ export const routes4 = (R) => [
   R('GET', `${AR}/settings`, ({ engine, principal }) => ARC.settings(engine, principal)),
   R('POST', `${AR}/settings`, ({ engine, principal, b }) => ARC.saveSettings(engine, principal, b)),
   R('GET', `${AR}/settings/history`, ({ engine, principal }) => ARC.settingsHistory(engine, principal)),
+];
+
+const MP = '/api/marketing'; const K = '([a-z][a-z0-9-]{1,47})'; const KD = '([a-z][a-z0-9.-]{1,120})';
+export const routesMkt = (R) => [
+  R('GET', `${MP}/overview`, ({ engine, principal }) => MK.overview(engine, principal)),
+  R('GET', `${MP}/clients`, ({ engine, principal }) => MK.clients(engine, principal)), R('POST', `${MP}/clients/${K}`, ({ engine, principal, m, b }) => MK.putClient(engine, principal, m[1], b)),
+  R('GET', `${MP}/briefs`, ({ engine, principal }) => MK.briefs(engine, principal)), R('POST', `${MP}/briefs/${K}`, ({ engine, principal, m, b }) => MK.putBrief(engine, principal, m[1], b)), R('POST', `${MP}/briefs/${K}/advance`, ({ engine, principal, m, b }) => MK.advanceBrief(engine, principal, m[1], b.to)),
+  R('GET', `${MP}/strategies`, ({ engine, principal }) => MK.strategies(engine, principal)), R('POST', `${MP}/strategies/${K}`, ({ engine, principal, m, b }) => MK.putStrategy(engine, principal, m[1], b)),
+  R('GET', `${MP}/campaigns`, ({ engine, principal }) => MK.campaigns(engine, principal)), R('POST', `${MP}/campaigns/${K}`, ({ engine, principal, m, b }) => MK.putCampaign(engine, principal, m[1], b)), R('POST', `${MP}/campaigns/${K}/advance`, ({ engine, principal, m, b }) => MK.advanceCampaign(engine, principal, m[1], b.to)),
+  R('POST', `${MP}/campaigns/${K}/calendar`, ({ engine, principal, m, b }) => MK.scheduleItem(engine, principal, m[1], b)), R('POST', `${MP}/campaigns/${K}/publish`, ({ engine, principal, m, b }) => MK.publishIntent(engine, principal, m[1], b)),
+  R('POST', `${MP}/campaigns/${K}/budget`, ({ engine, principal, m, b }) => MK.proposeBudget(engine, principal, m[1], b)), R('POST', `${MP}/campaigns/${K}/budget/authorize`, ({ engine, principal, m, b }) => MK.authorizeBudget(engine, principal, m[1], b)), R('POST', `${MP}/campaigns/${K}/spend`, ({ engine, principal, m, b }) => MK.trySpend(engine, principal, m[1], b)), R('GET', `${MP}/campaigns/${K}/history`, ({ engine, principal, m }) => MK.campaignHistory(engine, principal, m[1])),
+  R('GET', `${MP}/brands`, ({ engine, principal }) => MK.brands(engine, principal)), R('POST', `${MP}/brands/${K}`, ({ engine, principal, m, b }) => MK.putBrand(engine, principal, m[1], b)), R('POST', `${MP}/brands/${K}/kits`, ({ engine, principal, m, b }) => MK.newKit(engine, principal, m[1], b)), R('GET', `${MP}/brands/${K}/kit`, ({ engine, principal, m }) => (() => { const k = MK.currentKit(engine, principal, m[1]); if (!k) { const er = new Error('kit aprovado não encontrado'); er.code = 'NOT_FOUND'; throw er; } return k; })()),
+  R('GET', `${MP}/kits`, ({ engine, principal }) => MK.kits(engine, principal)), R('POST', `${MP}/kits/${KD}/approve`, ({ engine, principal, m }) => MK.approveKit(engine, principal, m[1])), R('POST', `${MP}/kits/${KD}/distribute`, ({ engine, principal, m, b }) => MK.distributeKit(engine, principal, m[1], b.consumer)),
+  R('GET', `${MP}/contents`, ({ engine, principal }) => MK.contents(engine, principal)), R('POST', `${MP}/contents/${K}`, ({ engine, principal, m, b }) => MK.putContent(engine, principal, m[1], b)), R('POST', `${MP}/contents/${K}/variants`, ({ engine, principal, m, b }) => MK.addVariant(engine, principal, m[1], b)), R('POST', `${MP}/contents/${K}/approve`, ({ engine, principal, m, b }) => MK.approveContent(engine, principal, m[1], b.channel)),
+  R('GET', `${MP}/datasets`, ({ engine, principal }) => MK.datasets(engine, principal)), R('POST', `${MP}/datasets/${K}`, ({ engine, principal, m, b }) => MK.putDataset(engine, principal, m[1], b)), R('POST', `${MP}/datasets/${K}/import`, ({ engine, principal, m, b }) => MK.importCsv(engine, principal, m[1], b.csv), 3_000_000), R('POST', `${MP}/datasets/${K}/reconcile`, ({ engine, principal, m, b }) => MK.reconcile(engine, principal, m[1], b.declared)),
+  R('GET', `${MP}/metrics`, ({ engine, principal, q }) => MK.metrics(engine, principal, Object.fromEntries([...q.entries()]))),
+  R('POST', `${MP}/seo/audit`, ({ engine, principal, b }) => MK.seoAudit(engine, principal, b), 600_000), R('POST', `${MP}/seo/sitemap`, ({ engine, principal, b }) => MK.parseSitemap(b.xml), 1_200_000), R('POST', `${MP}/seo/clusters`, ({ engine, principal, b }) => MK.keywordClusters(engine, principal, b.keywords)),
+  R('GET', `${MP}/editorial`, ({ engine, principal }) => MK.editorial(engine, principal)), R('POST', `${MP}/editorial/${K}`, ({ engine, principal, m, b }) => MK.putEditorial(engine, principal, m[1], b)),
+  R('GET', `${MP}/contacts`, ({ engine, principal }) => MK.contacts(engine, principal)), R('POST', `${MP}/contacts`, ({ engine, principal, b }) => MK.putContact(engine, principal, b)), R('POST', `${MP}/contacts/(ct-[0-9a-f]+)/consent`, ({ engine, principal, m, b }) => MK.setConsent(engine, principal, m[1], b)), R('POST', `${MP}/contacts/(ct-[0-9a-f]+)/optout`, ({ engine, principal, m, b }) => MK.optOutAll(engine, principal, m[1], b.channel)),
+  R('GET', `${MP}/contacts/(ct-[0-9a-f]+)/export`, ({ engine, principal, m }) => MK.exportContact(engine, principal, m[1])), R('POST', `${MP}/contacts/(ct-[0-9a-f]+)/erase`, ({ engine, principal, m }) => MK.eraseContact(engine, principal, m[1])), R('POST', `${MP}/send`, ({ engine, principal, b }) => MK.simulateSend(engine, principal, b)), R('GET', `${MP}/outbox`, ({ engine, principal }) => MK.outbox(engine, principal)),
+  R('GET', `${MP}/segments`, ({ engine, principal }) => MK.segments(engine, principal)), R('POST', `${MP}/segments/${K}`, ({ engine, principal, m, b }) => MK.segment(engine, principal, m[1], b)), R('GET', `${MP}/segments/${K}/members`, ({ engine, principal, m }) => MK.segmentMembers(engine, principal, m[1])),
+  R('GET', `${MP}/opportunities`, ({ engine, principal }) => MK.opportunities(engine, principal)), R('POST', `${MP}/opportunities/${K}`, ({ engine, principal, m, b }) => MK.putOpportunity(engine, principal, m[1], b)), R('POST', `${MP}/opportunities/${K}/activities`, ({ engine, principal, m, b }) => MK.addActivity(engine, principal, m[1], b)), R('GET', `${MP}/funnel`, ({ engine, principal }) => MK.funnel(engine, principal)),
+  R('GET', `${MP}/ad-accounts`, ({ engine, principal }) => MK.adAccounts(engine, principal)), R('POST', `${MP}/ad-accounts/${K}`, ({ engine, principal, m, b }) => MK.putAdAccount(engine, principal, m[1], b)), R('POST', `${MP}/utm`, ({ engine, principal, b }) => MK.buildUtm(engine, principal, b)),
+  R('POST', `${MP}/ab/assign`, ({ engine, principal, b }) => MK.abAssign(engine, principal, b.test, b.unit, b.variants)), R('POST', `${MP}/ab/analyze`, ({ engine, principal, b }) => MK.abAnalyze(engine, principal, b)), R('GET', `${MP}/media`, ({ engine, principal }) => MK.mediaOverview(engine, principal)),
 ];

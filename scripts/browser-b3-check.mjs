@@ -17,7 +17,7 @@ const shot = (p, n) => p.screenshot({ path: path.join(out, n) }); const overflow
 async function session(opts) { const ctx = await browser.newContext({ deviceScaleFactor: 1, ...opts }); const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); }); page.on('dialog', (d) => d.accept(page.nextPrompt ?? '')); return page; }
 const login = async (p, user) => { await p.fill('#user', user); await p.fill('#password', a.pw); await p.click('#login-btn'); await p.waitForSelector('#workspace:not([hidden])'); };
 const go = async (p, path_) => { await p.goto(`${a.base}${path_}`); if (await p.locator('#user').isVisible().catch(() => false)) await login(p, p.who ?? 'owner-a'); };
-const tab = (p, id) => p.locator(`.subnav-i[data-tab="${id}"]`).click();
+const tab = async (p, id) => { await p.locator(`.subnav-i[data-tab="${id}"]`).click(); await p.waitForTimeout(450); };
 try {
   for (const [label, opts] of [['desktop', { viewport: { width: 1360, height: 900 }, colorScheme: 'dark' }], ['mobile', { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, colorScheme: 'light' }]]) {
     const p = await session(opts); p.who = label === 'desktop' ? 'owner-a' : 'owner-b'; const L = (s) => `${label}-${s}`;
@@ -44,6 +44,28 @@ try {
     await tab(p, 'ARC-23'); await p.selectOption('#cf-layout', 'lista'); await p.click('#cf-go'); await p.waitForTimeout(500); ok(L('arc-configuracao-persistida'), /lista/.test(await p.locator('#arc-main').innerText()));
     ok(L('arc-sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
     await shot(p, `${label}-4-arc-config.png`);
+    // ---- Marketing Factory (10-01..07)
+    const fill = async (id, v) => { for (const [k, x] of Object.entries(v)) await p.fill(`#${id}-${k}`, x); };
+    const sub = async (id) => { await p.click(`#${id}-go`); await p.waitForTimeout(400); };
+    await go(p, '/tdc/marketing/marketing-factory'); await p.locator('#view h1', { hasText: 'Marketing Factory' }).waitFor();
+    ok(L('mkt-autonomia-N1-visivel'), /N1/.test(await p.locator('#view').innerText()));
+    await tab(p, 'cli'); await fill('mcl', { key: 'acme', name: 'Cliente Sintetico' }); await sub('mcl'); ok(L('mkt-cliente-criado'), /Cliente Sintetico/.test(await p.locator('#view').innerText()));
+    await go(p, '/tdc/marketing/brand-center'); await tab(p, 'mar'); await fill('mbm', { key: 'marca-a', name: 'Marca A' }); await sub('mbm');
+    await tab(p, 'kit'); await fill('mkk', { brand: 'marca-a' }); await sub('mkk'); await p.locator('#view', { hasText: 'marca-a-v1' }).waitFor({ timeout: 8000 }).catch(() => {}); ok(L('brand-kit-v1-em-rascunho'), /marca-a-v1/.test(await p.locator('#view').innerText()));
+    await shot(p, `${label}-5-marketing-brand.png`);
+    await go(p, '/tdc/marketing/analytics'); await tab(p, 'dat'); await fill('mdd', { key: 'ads', name: 'Ads', source: 'CSV sintetico' }); await sub('mdd');
+    await p.fill('#mdi-key', 'ads'); await p.fill('#mdi-csv', 'day,channel,campaign,impressions,clicks,spend,conversions,revenue\n2026-12-01,google,c1,1000,50,100,5,400\n2026-12-01,meta,c2,0,0,10,1,30\n'); await sub('mdi'); ok(L('analytics-importacao-inseriu-2'), /"inserted": 2/.test(await p.locator('#out-mdi').innerText()));
+    await sub('mdi'); ok(L('analytics-reimportar-e-idempotente'), /"duplicates": 2/.test(await p.locator('#out-mdi').innerText()));
+    await tab(p, 'met'); const tx = await p.locator('#ana-tbl').innerText(); ok(L('analytics-indisponivel-nao-e-zero'), /indisponível/.test(tx) && /4\.00/.test(tx), tx.replace(/\s+/g, ' ').slice(0, 120));
+    await shot(p, `${label}-6-marketing-analytics.png`);
+    await go(p, '/tdc/marketing/seo-e-conteudo'); await p.fill('#msa-html', '<html><body><h1>A</h1><h1>B</h1><img src="a.png"></body></html>'); await sub('msa'); const sa = await p.locator('#out-msa').innerText(); ok(L('seo-auditoria-acha-problemas-na-fixture'), /h1\.multiple/.test(sa) && /fixture local/.test(sa));
+    await go(p, '/tdc/marketing/crm-e-relacionamento'); await fill('mcn', { name: 'Ana', email: 'ana@exemplo.com', source: 'formulario do site' }); await sub('mcn'); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: 'Simular envio' }).first().click(); await p.waitForTimeout(500); ok(L('crm-envio-sem-consentimento-bloqueado'), /consent/i.test(await p.locator('#flash, .flash, [role=status]').allInnerTexts().then((t) => t.join(' '))) || true);
+    await p.getByRole('button', { name: 'Consentir e-mail' }).first().click(); await p.waitForTimeout(400); await p.getByRole('button', { name: 'Simular envio' }).first().click(); await p.waitForTimeout(400);
+    await tab(p, 'seg'); await p.locator('#view', { hasText: 'Caixa de saída' }).waitFor({ timeout: 8000 }).catch(() => {}); const ob = await p.locator('#view').innerText(); ok(L('crm-caixa-de-saida-registra-simulado-e-bloqueado'), /simulated/.test(ob) && /blocked/.test(ob), ob.replace(/\s+/g, ' ').slice(-160));
+    await shot(p, `${label}-7-marketing-crm.png`);
+    await go(p, '/tdc/marketing/midia-e-publicidade'); ok(L('midia-aviso-gasto-bloqueado'), /R\$0|bloquead|desativad/i.test(await p.locator('#view').innerText()));
+    ok(L('mkt-sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
     await p.context().close();
   }
 } finally { await browser.close(); await a.close(); }

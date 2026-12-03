@@ -786,63 +786,63 @@
     "id": "TDC-CAP-10-01",
     "family": "Marketing",
     "name": "Marketing Factory",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "integração real com provedores (publicação/envio/gasto ficam bloqueados por política N1), pesquisa de mercado automatizada",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-02",
     "family": "Marketing",
     "name": "Brand Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "distribuição automática ao Design Studio e verificação visual do kit",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-03",
     "family": "Marketing",
     "name": "Creative Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "geração de criativos por IA (depende de chave OpenRouter) e edição visual",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-04",
     "family": "Marketing",
     "name": "Analytics",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "conectores de API dos provedores (hoje só importação CSV) e atribuição multi-toque",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-05",
     "family": "Marketing",
     "name": "SEO e conteúdo",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "rastreamento externo, ranqueamento e velocidade (hoje auditoria de HTML fornecido)",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-06",
     "family": "Marketing",
     "name": "CRM e relacionamento",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "envio real de mensagens (hoje simulado, com consentimento e opt-out aplicados)",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-10-07",
     "family": "Marketing",
     "name": "Mídia e publicidade",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/marketing.js",
+    "next_increment": "contas de anúncio conectadas e gasto real (bloqueados; verba proposta ≠ autorizada ≠ gasta)",
+    "priority": "P2"
   }
 ]
