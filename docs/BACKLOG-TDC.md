@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 85 parciais · 9 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 94 parciais · 0 ausentes · 0 não verificadas.
 
 ## Marketing (7 de 7 com alguma implementação)
 
@@ -26,27 +26,27 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-01-04 | Organization Registry | parcial | `src/center.js` | convites, papéis por projeto, suspensão/retomada pela interface | P1 |
 | TDC-CAP-01-05 | Project Registry | parcial | `src/registry.js` | importação, vínculo com repositório/Drive, Product Tree | P1 |
 | TDC-CAP-01-06 | Product Tree | parcial | `src/producttree.js` | permissões por nó e templates de árvore; homologação | P2 |
-| TDC-CAP-01-07 | Design System | parcial | `src/web/style.css` | catálogo de componentes e tokens documentados; originais aprovados ainda não anexados | P2 |
-| TDC-CAP-01-08 | Event Engine | parcial | `src/audit.js` | barramento de eventos com consumidores e confirmação de entrega | P1 |
+| TDC-CAP-01-07 | Design System | parcial | `src/studios3.js` | comparação visual com os originais aprovados (não anexados), biblioteca de componentes navegável com pré-visualização | P2 |
+| TDC-CAP-01-08 | Event Engine | parcial | `src/events.js` | consumidores externos (webhook de saída) e política de retenção de eventos | P2 |
 | TDC-CAP-01-09 | Audit Engine | parcial | `src/secops.js` | assinatura/encadeamento de hash dos eventos e exportação agendada | P2 |
 
-## Desenvolvimento (6 de 13 com alguma implementação)
+## Desenvolvimento (13 de 13 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
-| TDC-CAP-02-01 | AI Workspace | ausente | - | conversa ampla com texto/voz/anexos e ferramentas autorizadas | P2 |
+| TDC-CAP-02-01 | AI Workspace | parcial | `src/studios3.js` | execução da conversa com o provedor (depende de chave do proprietário), voz e anexos | P2 |
 | TDC-CAP-02-02 | Code Workspace | parcial | `src/workspace.js` | chat contextual comprovado com provedor real; terminal interativo em container; homologação | P1 |
-| TDC-CAP-02-03 | Manual Development Studio | ausente | - | - | P3 |
+| TDC-CAP-02-03 | Manual Development Studio | parcial | `src/studios3.js` | execução de testes do ticket em isolamento e revisão por diff | P3 |
 | TDC-CAP-02-04 | Project Factory | parcial | `src/factory.js` | modelos adicionais, repositório remoto privado criado de fato, homologação | P2 |
-| TDC-CAP-02-05 | System Builder | ausente | - | - | P3 |
+| TDC-CAP-02-05 | System Builder | parcial | `src/studios3.js` | implantação do pacote gerado em ambiente (hoje só gera e assina) | P3 |
 | TDC-CAP-02-06 | Panel Studio | parcial | `src/studios.js` | widgets avançados, dados reais por API, edição visual; homologação | P3 |
 | TDC-CAP-02-07 | Module Studio | parcial | `src/studios.js` | execução/empacotamento de módulos e registro de eventos; homologação | P3 |
-| TDC-CAP-02-08 | Plugin Studio | ausente | - | - | P3 |
+| TDC-CAP-02-08 | Plugin Studio | parcial | `src/studios3.js` | sandbox endurecida para código não confiável e catálogo de permissões | P3 |
 | TDC-CAP-02-09 | Chat Studio | parcial | `src/ai.js` | comprovar chamada real ao provedor (chave do proprietário); streaming; voz | P3 |
 | TDC-CAP-02-10 | API Studio | parcial | `src/studios.js` | mock server dedicado e testes de contrato executados contra o serviço; homologação | P3 |
-| TDC-CAP-02-11 | Database Studio | ausente | - | - | P3 |
-| TDC-CAP-02-12 | Automation Studio | ausente | - | - | P3 |
-| TDC-CAP-02-13 | Workflow Studio | ausente | - | editor visual sobre o grafo de tarefas já existente | P3 |
+| TDC-CAP-02-11 | Database Studio | parcial | `src/studios3.js` | execução de migrações em banco real (somente após backup verificado) | P3 |
+| TDC-CAP-02-12 | Automation Studio | parcial | `src/events.js` | gatilhos externos (webhook de entrada) e calendário por horário/fuso | P3 |
+| TDC-CAP-02-13 | Workflow Studio | parcial | `src/events.js` | editor visual de grafo, ações com conectores aprovados e tempo-limite de aprovação | P3 |
 
 ## Profissionais (8 de 8 com alguma implementação)
 
@@ -104,18 +104,18 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-06-06 | Prompt Center | parcial | `src/custody.js` | execução do prompt em modelo e avaliação automática (hoje versão, aprovação e renderização) | P2 |
 | TDC-CAP-06-07 | Intranet | parcial | `src/custody.js` | comentários, busca por página e navegação em árvore | P3 |
 
-## Gestão e qualidade (6 de 8 com alguma implementação)
+## Gestão e qualidade (8 de 8 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-07-01 | Painel central | parcial | `src/overview.js` | filtros por projeto/departamento, gráficos e cronograma | P1 |
-| TDC-CAP-07-02 | Painel executivo | ausente | - | cronograma, estimativas por capacidade e previsão dinâmica | P2 |
+| TDC-CAP-07-02 | Painel executivo | parcial | `src/studios3.js` | estimativa por capacidade e previsão dinâmica dependem de tarefas registradas no Architecture Center | P2 |
 | TDC-CAP-07-03 | Architecture Center | parcial | `src/arch.js` | telemetria OpenTelemetry (dependências observadas em runtime), layout automático ELK, renderer interativo com zoom/pan e PDF | P2 |
 | TDC-CAP-07-04 | Security Center | parcial | `src/secops.js` | varredura de vulnerabilidades de dependências (sem base offline) e integração com SIEM | P1 |
 | TDC-CAP-07-05 | Sandbox | parcial | `src/runtime.js` | isolamento de rede por container, URL por subdomínio do ambiente, cotas de CPU | P1 |
 | TDC-CAP-07-06 | Staging | parcial | `src/runtime.js` | dados e banco próprios do ambiente, URL por subdomínio, janela de promoção | P1 |
 | TDC-CAP-07-07 | Testing Center | parcial | `src/testing.js` | execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados | P1 |
-| TDC-CAP-07-08 | Publish Center | ausente | - | - | P2 |
+| TDC-CAP-07-08 | Publish Center | parcial | `src/studios3.js` | publicação externa real (bloqueada: Q50 NO-GO), gates com evidências de homologação | P1 |
 
 ## Criação (15 de 15 com alguma implementação)
 

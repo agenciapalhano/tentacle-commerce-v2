@@ -178,5 +178,8 @@ export function createStudio2({ h, api, S, act, flash, go, led, time }) {
       return h('div', {}, modes, host, info); })() : null;
     return h('div', {}, viewer, h('p', { class: 'muted' }, 'Edite a estrutura do documento. O servidor valida tudo (tipos, limites, links) e cada aplicação cria uma versão que pode ser desfeita.'), ta, h('div', { class: 'actions' }, h('button', { class: 'btn primary', id: 'ds-apply', onclick: apply }, 'Aplicar')), prev);
   }
-  return { 'cs-checkout': csCheckout, 'cs-apps': csApps, 'ds-home': dsHome };
+  // Uma tela por capacidade do Design & Creative Factory: o mesmo núcleo, já posicionado no ambiente correspondente.
+  const envView = (id, name) => async () => { if (!ST.docId) ST.ds.env = id; const r = await dsHome(); if (!ST.docId && Array.isArray(r) && r[0]?.tagName === 'H1') r[0].textContent = name; return r; };
+  const DS_ENVS = [['DS-02', 'Brand Studio'], ['DS-03', 'Graphic Studio'], ['DS-05', 'Image Studio'], ['DS-06', 'Web Design'], ['DS-07', 'Video Studio'], ['DS-08', 'Motion Studio'], ['DS-09', '3D Studio'], ['DS-10', 'Audio Studio'], ['DS-11', 'Social Design'], ['DS-12', 'Presentation Studio'], ['DS-13', 'Campaign Studio'], ['DS-14', 'Template Studio'], ['DS-15', 'Prototype Studio']];
+  return { 'cs-checkout': csCheckout, 'cs-apps': csApps, 'ds-home': dsHome, ...Object.fromEntries(DS_ENVS.map(([id, n]) => [`ds-${id.toLowerCase()}`, envView(id, n)])) };
 }

@@ -94,7 +94,7 @@
     {
       "id": "desktop-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:14:36 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:50:18 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "desktop-midia-aviso-gasto-bloqueado",
@@ -180,6 +180,67 @@
     },
     {
       "id": "desktop-ops-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "desktop-workflow-teste-registra-execucao-concluida",
+      "pass": true
+    },
+    {
+      "id": "desktop-evento-publicado-aparece-no-fluxo",
+      "pass": true
+    },
+    {
+      "id": "desktop-database-studio-gera-ddl-do-modelo",
+      "pass": true
+    },
+    {
+      "id": "desktop-plugin-testado-em-sandbox-passou",
+      "pass": true
+    },
+    {
+      "id": "desktop-ticket-aberto-listado",
+      "pass": true
+    },
+    {
+      "id": "desktop-system-builder-bloqueia-componente-inexistente",
+      "pass": true
+    },
+    {
+      "id": "desktop-ai-workspace-monta-contexto-com-citacao",
+      "pass": true
+    },
+    {
+      "id": "desktop-design-system-lista-tokens-reais",
+      "pass": true
+    },
+    {
+      "id": "desktop-design-system-csp-sem-style-inline",
+      "pass": true
+    },
+    {
+      "id": "desktop-executivo-consolida-modulos",
+      "pass": true
+    },
+    {
+      "id": "desktop-publish-center-mostra-gates-medidos",
+      "pass": true
+    },
+    {
+      "id": "desktop-publish-center-declara-q50",
+      "pass": true
+    },
+    {
+      "id": "desktop-design-audio-studio-abre-no-ambiente-DS-10",
+      "pass": true
+    },
+    {
+      "id": "desktop-design-presentation-studio-abre-no-ambiente-DS-12",
+      "pass": true
+    },
+    {
+      "id": "desktop-estudios-sem-rolagem-horizontal",
       "pass": true,
       "detail": "0px"
     },
@@ -277,7 +338,7 @@
     {
       "id": "mobile-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:15:07 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:51:04 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "mobile-midia-aviso-gasto-bloqueado",
@@ -367,10 +428,71 @@
       "detail": "0px"
     },
     {
+      "id": "mobile-workflow-teste-registra-execucao-concluida",
+      "pass": true
+    },
+    {
+      "id": "mobile-evento-publicado-aparece-no-fluxo",
+      "pass": true
+    },
+    {
+      "id": "mobile-database-studio-gera-ddl-do-modelo",
+      "pass": true
+    },
+    {
+      "id": "mobile-plugin-testado-em-sandbox-passou",
+      "pass": true
+    },
+    {
+      "id": "mobile-ticket-aberto-listado",
+      "pass": true
+    },
+    {
+      "id": "mobile-system-builder-bloqueia-componente-inexistente",
+      "pass": true
+    },
+    {
+      "id": "mobile-ai-workspace-monta-contexto-com-citacao",
+      "pass": true
+    },
+    {
+      "id": "mobile-design-system-lista-tokens-reais",
+      "pass": true
+    },
+    {
+      "id": "mobile-design-system-csp-sem-style-inline",
+      "pass": true
+    },
+    {
+      "id": "mobile-executivo-consolida-modulos",
+      "pass": true
+    },
+    {
+      "id": "mobile-publish-center-mostra-gates-medidos",
+      "pass": true
+    },
+    {
+      "id": "mobile-publish-center-declara-q50",
+      "pass": true
+    },
+    {
+      "id": "mobile-design-audio-studio-abre-no-ambiente-DS-10",
+      "pass": true
+    },
+    {
+      "id": "mobile-design-presentation-studio-abre-no-ambiente-DS-12",
+      "pass": true
+    },
+    {
+      "id": "mobile-estudios-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
       "id": "sem-erros-de-console-ou-csp",
       "pass": true,
       "detail": ""
     }
   ],
-  "generatedAt": "2026-12-03T16:15:24.209Z"
+  "generatedAt": "2026-12-03T16:51:36.313Z"
 }

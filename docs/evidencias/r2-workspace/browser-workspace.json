@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T14:10:29.709Z",
+  "generatedAt": "2026-12-03T16:52:32.299Z",
   "synthetic": true,
   "githubSource": "servidor simulado local (sem prova contra o GitHub real)",
   "checks": [
@@ -11,7 +11,7 @@
     {
       "id": "desktop-factory-cria-e-abre-detalhe-do-projeto",
       "pass": true,
-      "detail": "/tdc/painel/project-registry/prj_0fbc716e4bcf"
+      "detail": "/tdc/painel/project-registry/prj_752658765773"
     },
     {
       "id": "desktop-detalhe-mostra-posicao-na-product-tree-e-plano-honesto",
@@ -112,7 +112,7 @@
     {
       "id": "mobile-factory-cria-e-abre-detalhe-do-projeto",
       "pass": true,
-      "detail": "/tdc/painel/project-registry/prj_4a79d3d34276"
+      "detail": "/tdc/painel/project-registry/prj_f15c88576cc1"
     },
     {
       "id": "mobile-detalhe-mostra-posicao-na-product-tree-e-plano-honesto",

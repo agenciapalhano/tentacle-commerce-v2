@@ -69,8 +69,8 @@ try {
   await shot(d, 'nav-5-capacidade-version-center.png');
 
   // abrir destino especificado e Voltar contextual
-  await d.locator('.menu .mi.sub', { hasText: 'Organização e segurança' }).first().click(); await d.locator('.card', { hasText: 'Event Engine' }).click(); await d.locator('#view h1', { hasText: 'Event Engine' }).waitFor();
-  const origem = url(d); const abrir = d.locator('.nav-entry .btn.primary').first();
+  await d.locator('.menu .mi.sub', { hasText: 'Infraestrutura' }).first().click(); await d.locator('.card', { hasText: 'Cloud Terminal Engine' }).click(); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
+  const origem = url(d); if (await d.locator('#cap-filter').count()) await d.fill('#cap-filter', ''); const abrir = d.locator('.nav-entry .btn.primary').first(); await abrir.waitFor({ timeout: 6000 }).catch(() => {});
   if (await abrir.count()) { await abrir.click(); await d.waitForFunction((o) => location.pathname !== o, origem); const destino = url(d); await d.click('#nav-back'); await d.waitForFunction((o) => location.pathname === o, origem); ok('nav-abrir-destino-e-voltar-contextual', destino !== origem && url(d) === origem, `${origem} → ${destino} → voltar`); }
   else ok('nav-abrir-destino-e-voltar-contextual', false, `nenhum destino navegável em ${url(d)}: ${await d.locator('.nav-entry').count()} entradas`);
 

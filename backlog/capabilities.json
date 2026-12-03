@@ -58,8 +58,8 @@
     "family": "Core",
     "name": "Design System",
     "as_is": "parcial",
-    "evidence": "src/web/style.css",
-    "next_increment": "catálogo de componentes e tokens documentados; originais aprovados ainda não anexados",
+    "evidence": "src/studios3.js",
+    "next_increment": "comparação visual com os originais aprovados (não anexados), biblioteca de componentes navegável com pré-visualização",
     "priority": "P2"
   },
   {
@@ -67,9 +67,9 @@
     "family": "Core",
     "name": "Event Engine",
     "as_is": "parcial",
-    "evidence": "src/audit.js",
-    "next_increment": "barramento de eventos com consumidores e confirmação de entrega",
-    "priority": "P1"
+    "evidence": "src/events.js",
+    "next_increment": "consumidores externos (webhook de saída) e política de retenção de eventos",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-01-09",
@@ -84,9 +84,9 @@
     "id": "TDC-CAP-02-01",
     "family": "Desenvolvimento",
     "name": "AI Workspace",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "conversa ampla com texto/voz/anexos e ferramentas autorizadas",
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "execução da conversa com o provedor (depende de chave do proprietário), voz e anexos",
     "priority": "P2"
   },
   {
@@ -102,9 +102,9 @@
     "id": "TDC-CAP-02-03",
     "family": "Desenvolvimento",
     "name": "Manual Development Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "execução de testes do ticket em isolamento e revisão por diff",
     "priority": "P3"
   },
   {
@@ -120,9 +120,9 @@
     "id": "TDC-CAP-02-05",
     "family": "Desenvolvimento",
     "name": "System Builder",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "implantação do pacote gerado em ambiente (hoje só gera e assina)",
     "priority": "P3"
   },
   {
@@ -147,9 +147,9 @@
     "id": "TDC-CAP-02-08",
     "family": "Desenvolvimento",
     "name": "Plugin Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "sandbox endurecida para código não confiável e catálogo de permissões",
     "priority": "P3"
   },
   {
@@ -174,27 +174,27 @@
     "id": "TDC-CAP-02-11",
     "family": "Desenvolvimento",
     "name": "Database Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "execução de migrações em banco real (somente após backup verificado)",
     "priority": "P3"
   },
   {
     "id": "TDC-CAP-02-12",
     "family": "Desenvolvimento",
     "name": "Automation Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/events.js",
+    "next_increment": "gatilhos externos (webhook de entrada) e calendário por horário/fuso",
     "priority": "P3"
   },
   {
     "id": "TDC-CAP-02-13",
     "family": "Desenvolvimento",
     "name": "Workflow Studio",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "editor visual sobre o grafo de tarefas já existente",
+    "as_is": "parcial",
+    "evidence": "src/events.js",
+    "next_increment": "editor visual de grafo, ações com conectores aprovados e tempo-limite de aprovação",
     "priority": "P3"
   },
   {
@@ -534,9 +534,9 @@
     "id": "TDC-CAP-07-02",
     "family": "Gestão e qualidade",
     "name": "Painel executivo",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "cronograma, estimativas por capacidade e previsão dinâmica",
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "estimativa por capacidade e previsão dinâmica dependem de tarefas registradas no Architecture Center",
     "priority": "P2"
   },
   {
@@ -588,10 +588,10 @@
     "id": "TDC-CAP-07-08",
     "family": "Gestão e qualidade",
     "name": "Publish Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P2"
+    "as_is": "parcial",
+    "evidence": "src/studios3.js",
+    "next_increment": "publicação externa real (bloqueada: Q50 NO-GO), gates com evidências de homologação",
+    "priority": "P1"
   },
   {
     "id": "TDC-CAP-08-01",
