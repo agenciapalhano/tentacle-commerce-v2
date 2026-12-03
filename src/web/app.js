@@ -3,10 +3,12 @@
 import { createDraftStore } from '/draft.js';
 import { createStudio } from '/studio.js';
 import { createStudio2 } from '/studio2.js';
+import { createRouter } from '/router.js';
+import { createNavViews } from '/nav-views.js';
 
 const $ = (id) => document.getElementById(id);
 const drafts = createDraftStore(sessionStorage);
-const S = { token: null, me: null, view: 'overview', sessionId: null, agent: null, timer: null, submitKey: null };
+const S = { token: null, me: null, path: null, route: null, rest: [], dirty: null, view: 'overview', sessionId: null, agent: null, timer: null, submitKey: null };
 
 const TASK = {
   done: ['ok', 'Concluída'], running: ['run', 'Em execução'], awaiting_approval: ['warn', 'Aguardando você'], failed: ['bad', 'Falhou'],
@@ -81,26 +83,47 @@ async function login() {
     if (!r.ok) throw new Error('login');
     S.token = (await r.json()).token; S.me = await api('GET', '/api/me');
     drafts.clear(); // troca de conta
-    $('login').hidden = true; $('workspace').hidden = false; $('logout').hidden = false; $('menu').hidden = false;
+    $('login').hidden = true; $('logout').hidden = false; $('menu').hidden = false;
     $('who').textContent = S.me.id; $('login-error').textContent = ''; $('user').value = '';
     if (matchMedia('(max-width: 960px)').matches) { $('menu').classList.add('collapsed'); $('toggle-menu').setAttribute('aria-expanded', 'false'); } // celular: menu recolhido
-    S.view = 'overview'; drawMenu(); go('overview');
+    await R.init(); const want = location.pathname.startsWith('/tdc') && R.match(location.pathname) ? location.pathname : '/tdc/painel'; R.navigate(want, { replace: true, force: true }); await S.rendering; $('workspace').hidden = false; // a pagina aparece ja com dados
   } catch { S.token = null; $('login-error').textContent = 'Usuário ou senha inválidos.'; }
 }
 function logout() {
   if (S.token) fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${S.token}` } }).catch(() => {});
   clearInterval(S.timer); Object.assign(S, { token: null, me: null, sessionId: null, agent: null, submitKey: null });
   drafts.clear(); // limpeza na saida
+  R.clearCtx(); S.path = null; S.route = null; history.replaceState(null, '', '/'); // sessao encerrada: navegacao e contexto limpos
   $('view').replaceChildren(); $('menu').replaceChildren(); $('menu').hidden = true;
-  $('workspace').hidden = true; $('mfa').hidden = true; $('login').hidden = false; $('logout').hidden = true; $('who').textContent = ''; flash('');
+  $('nav-back').hidden = true; $('nav-home').hidden = true; $('workspace').hidden = true; $('mfa').hidden = true; $('login').hidden = false; $('logout').hidden = true; $('who').textContent = ''; flash('');
 }
 
 // ---------- navegacao ----------
-function go(view, extra = {}) { S.view = view; Object.assign(S, extra); clearInterval(S.timer); S.timer = null; drawMenu(); refresh(); if (['overview', 'envs', 'approvals', 'work', 'team'].includes(view)) S.timer = setInterval(refresh, 3000); }
-function drawMenu() {
-  $('menu').replaceChildren(...MENU.map((g) => h('div', { class: 'group' }, h('div', { class: 'gname' }, g.g),
-    g.items.map((it) => [h('div', { class: 'mi', 'aria-hidden': 'true' }, it.t), it.subs.map(([id, label]) => h('button', { class: `mi sub${S.view === id ? ' on' : ''}`, title: it.cap ?? '', onclick: () => go(id, { sessionId: id === 'work' ? null : S.sessionId }) }, label))]))));
+// go(view): compatibilidade com as visoes legadas. Cada visao tem caminho canonico no registro; a navegacao e feita pelo roteador (historico real).
+function go(view, extra = {}) {
+  Object.assign(S, extra);
+  const p = R.ready() ? R.pathOf(view) : null;
+  if (p) { R.navigate(p, { ctx: extra }); return; }
+  S.view = view; render();
 }
+const ICON = { painel: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z', ambientes: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', escudo: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', codigo: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16', chat: 'M4 4h16v12H9l-5 4z', equipe: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 11a2.5 2.5 0 100-5M17 14c3 0 4 2 4 5', plug: 'M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3', servidor: 'M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01', cofre: 'M4 5h16v14H4zM12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M20 9v6', mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', paleta: 'M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-4-11-8-11z', site: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', loja: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2', megafone: 'M4 10v4h3l8 4V6L7 10zM18 9v6' };
+function icon(name) {
+  const NS = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'ico');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICON[name] ?? ICON.painel); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); svg.append(p); return svg;
+}
+function drawMenu() {
+  if (S.route?.env && NAVV) { NAVV.envMenu($('menu')); return; } // ambiente independente: menu vertical proprio
+  const open = S.route?.central ?? null; const inView = (id) => S.view === id;
+  const central = (c) => { const p = c.key === 'painel' ? '/tdc/painel' : c.key === 'ambientes' ? '/tdc/ambientes' : `/tdc/${c.key}`; return h('button', { class: `mi sub${open === c.key && !S.route.env ? ' on' : ''}`, title: `${c.caps.length} capacidade(s)`, 'aria-label': c.name, onclick: () => R.navigate(p) }, icon(c.icon), ' ', c.name); };
+  $('menu').replaceChildren(
+    h('div', { class: 'group' }, h('div', { class: 'gname' }, 'Ambientes independentes'), ...Object.entries(ENVS).map(([k, l]) => h('button', { class: 'mi sub', 'aria-label': `Ambiente ${l}`, onclick: () => R.navigate(`/tdc/ambientes/${k}`) }, icon('ambientes'), ' ', l))),
+    ...MENU.map((g) => h('div', { class: 'group' }, h('div', { class: 'gname' }, g.g),
+      g.items.map((it) => [h('div', { class: 'mi', 'aria-hidden': 'true' }, it.t), it.subs.map(([id, label]) => h('button', { class: `mi sub${inView(id) ? ' on' : ''}`, title: it.cap ?? '', onclick: () => go(id, { sessionId: id === 'work' ? null : S.sessionId }) }, label))]))),
+    h('div', { class: 'group' }, h('div', { class: 'gname' }, 'Todas as centrais'), ...(R.nav?.centrals ?? []).filter((c) => !['ambientes'].includes(c.key)).map(central), h('button', { class: 'mi sub', onclick: () => R.navigate('/tdc') }, 'Mapa das centrais')));
+}
+const R = createRouter({ S, api, onChange: () => render(), confirmLeave: () => confirm('Há texto não enviado nesta página. Sair mesmo assim?') });
+function render() { clearInterval(S.timer); S.timer = null; drawMenu(); $('nav-back').hidden = $('nav-home').hidden = !S.token || !S.route; const here = S.path === R.entry(); $('nav-home').hidden = $('nav-home').hidden || here; S.rendering = refresh(true); if (['overview', 'envs', 'approvals', 'work', 'team'].includes(S.view)) S.timer = setInterval(refresh, 3000); }
+let NAVV = null;
 
 // ---------- visoes ----------
 function wall(envs) {
@@ -137,6 +160,13 @@ async function promoteForm(projects) {
   const ver = h('input', { id: 'pm-version', type: 'text', value: S.pm.version ?? 'v1', 'aria-label': 'Versão' }); ver.addEventListener('input', () => { S.pm.version = ver.value; });
   return h('div', { class: 'inline' }, h('label', {}, 'Projeto', proj), h('label', {}, 'Ambiente', env), h('label', {}, 'Versão', ver),
     h('button', { class: 'btn primary', onclick: () => act(async () => { const r = await api('POST', `/api/projects/${proj.value}/promote`, { environment: env.value, version: ver.value }, { 'Idempotency-Key': crypto.randomUUID() }); flash(r.replayed ? 'Já estava neste ambiente: nada foi alterado.' : `Promovido para ${ENVS[env.value]}.`); }) }, 'Promover'));
+}
+async function promoteFormFor(projects, env, pid) {
+  const proj = h('select', { id: 'pm-project', 'aria-label': 'Projeto' }, projects.map((p) => h('option', { value: p.id, ...(p.id === pid ? { selected: true } : {}) }, `${p.name} (${KINDS[p.kind]})`)));
+  const ver = h('input', { id: 'pm-version', type: 'text', value: S.pm?.version ?? 'v1', 'aria-label': 'Versão' }); ver.addEventListener('input', () => { (S.pm ??= {}).version = ver.value; });
+  const to2 = h('select', { id: 'pm-env', 'aria-label': 'Ambiente de destino' }, Object.entries(ENVS).map(([v, l]) => h('option', { value: v, ...(v === env ? { selected: true } : {}) }, l)));
+  return h('div', { class: 'inline' }, h('label', {}, 'Projeto', proj), h('label', {}, 'Destino', to2), h('label', {}, 'Versão', ver),
+    h('button', { class: 'btn primary', onclick: () => act(async () => { const r = await api('POST', `/api/projects/${proj.value}/promote`, { environment: to2.value, version: ver.value }, { 'Idempotency-Key': crypto.randomUUID() }); flash(r.replayed ? 'Já estava promovido.' : 'Promovido.'); }) }, 'Promover'));
 }
 async function vEnvs() {
   const [envs, projects] = await Promise.all([api('GET', '/api/environments'), api('GET', '/api/projects')]);
@@ -338,6 +368,7 @@ async function vNew() {
   const ta = h('textarea', { id: 'briefing', rows: '7', 'aria-label': 'Briefing', placeholder: 'Descreva o trabalho. Use linhas como Fato:, Requisito:, Restrição:, Decisão: e Pendência:.' });
   ta.value = drafts.load(S.me.id);
   ta.addEventListener('input', () => { S.submitKey ??= crypto.randomUUID(); drafts.save(S.me.id, ta.value); });
+  S.dirty = () => document.body.contains(ta) && ta.value.trim().length > 0;
   const flow = h('select', { id: 'flow', 'aria-label': 'Fluxo' }, h('option', { value: 'team' }, 'Equipe de 8 agentes'), h('option', { value: 'pilot' }, 'Piloto de 4 papéis'));
   const project = h('input', { id: 'project', type: 'text', value: 'PRJ-A', 'aria-label': 'Projeto' });
   const env = h('select', { id: 'env', 'aria-label': 'Ambiente de destino' }, Object.entries(ENVS).map(([v, l]) => h('option', { value: v }, l)));
@@ -349,7 +380,7 @@ async function vNew() {
         const text = ta.value;
         const body = { briefing: text, projectId: project.value, targetEnv: env.value, title: title.value || text.split('\n')[0].slice(0, 60), flow: flow.value, backlogItem: { id: 'BL-USR', title: title.value || 'Item', briefing: text, as_is: 'nao_verificado' } };
         const out = await api('POST', '/api/sessions', body, { 'Idempotency-Key': key });
-        drafts.clear(); S.submitKey = null; go('work', { sessionId: out.sessionId });
+        drafts.clear(); S.submitKey = null; ta.value = ''; go('work', { sessionId: out.sessionId });
       }) }, 'Enviar briefing')))];
 }
 
@@ -393,17 +424,22 @@ let STUDIO = null; let STUDIO2 = null;
 const VIEWS = { overview: vOverview, envs: vEnvs, projects: vProjects, work: () => (S.sessionId ? vWorkDetail() : vWorkList()), new: vNew, team: vTeam, skills: vSkills, approvals: vApprovals, security: vSecurity, org: vOrg, vault: vVault, repos: vRepos, integrations: vIntegrations, tests: vTests, runtime: vRuntime, commerce: vCommerce };
 for (const k of ['cs-home', 'cs-projects', 'cs-editor', 'cs-themes', 'cs-integrations']) VIEWS[k] = () => (STUDIO ??= createStudio({ h, api, S, act, flash, go, led, time }))[k]();
 for (const k of ['cs-checkout', 'cs-apps', 'ds-home']) VIEWS[k] = () => (STUDIO2 ??= createStudio2({ h, api, S, act, flash, go, led, time }))[k]();
-async function refresh() {
+NAVV = createNavViews({ h, api, S, act, flash, led, time, R, ENVS, promoteFormFor }); Object.assign(VIEWS, { cap: NAVV.cap, central: NAVV.central, centrals: NAVV.centrals, blocked: NAVV.blocked, notfound: NAVV.notfound, env: NAVV.env });
+async function refresh(fresh = false) {
   if (!S.token) return;
   try {
+    if (fresh) $('view').replaceChildren(h('p', { class: 'muted', role: 'status' }, 'Carregando…')); // estado de carregamento ao trocar de pagina
     const busy = document.activeElement && ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName) && $('view').contains(document.activeElement);
     if (busy && S.timer) return; // nao interrompe quem esta digitando
+    if (!VIEWS[S.view]) throw new Error('Página sem tela.');
     const nodes = await VIEWS[S.view]();
     $('view').replaceChildren(...[nodes].flat(Infinity).filter(Boolean));
   } catch (e) { if (e.status !== 401) flash(e.message); }
 }
 
 window.addEventListener('unhandledrejection', (ev) => { ev.preventDefault(); flash('Não foi possível concluir a ação.'); });
+R.listen();
+$('nav-back').addEventListener('click', () => R.back()); $('nav-home').addEventListener('click', () => R.navigate(R.entry())); document.querySelector('.brand').addEventListener('click', () => { if (S.token) R.home(); });
 $('login-btn').addEventListener('click', login);
 $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
 $('logout').addEventListener('click', logout);

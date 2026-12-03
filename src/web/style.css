@@ -145,3 +145,22 @@ textarea.mono{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-
 .cs-card.app{align-items:flex-start;text-align:left;cursor:default}
 
 .ds-3d{display:block;max-width:100%;height:auto;border:1px solid var(--line,#ccc);border-radius:8px;cursor:grab;touch-action:none}.ds-3d:focus-visible{outline:2px solid var(--accent,#1f6feb)}
+
+/* ---- navegacao: roteador, centrais, capacidades e ambientes independentes ---- */
+.crumbs { font-size: .9rem; color: var(--mute); margin: 0 0 8px; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+.crumbs a:hover, .crumbs a:focus-visible { text-decoration: underline; }
+.bar { margin: 0 0 12px; align-items: center; }
+.ico { vertical-align: -2px; margin-right: 4px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 12px 0 24px; }
+.card { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--panel); color: var(--ink); text-decoration: none; min-height: 88px; }
+.card:hover, .card:focus-visible { background: var(--raise); box-shadow: inset 3px 0 0 var(--accent); }
+.card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.callout { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--raise); border-radius: 6px; margin: 12px 0; }
+.nav-entry { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--panel); }
+.nav-entry header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.nav-entry header h3 { margin: 0; flex: 1 1 auto; }
+.states .gauge b { font-size: .98rem; }
+.small { font-size: .85rem; }
+details > summary { cursor: pointer; padding: 6px 0; }
+.brand { cursor: pointer; }

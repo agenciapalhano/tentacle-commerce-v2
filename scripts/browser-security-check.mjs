@@ -12,7 +12,7 @@ import { totpAt } from '../src/totp.js';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const out = path.join(root, 'docs/evidencias');
+const out = process.env.EVIDENCE_DIR ? path.resolve(process.env.EVIDENCE_DIR) : path.join(root, 'docs/evidencias');
 import httpMod from 'node:http';
 const checks = [];
 const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
@@ -24,6 +24,7 @@ const page = await ctx.newPage();
 const consoleMsgs = []; const pageErrors = [];
 page.on('console', (m) => consoleMsgs.push(`${m.type()}: ${m.text()}`));
 page.on('pageerror', (e) => pageErrors.push(e.message));
+page.on('dialog', (d) => d.accept()); // guarda de trabalho nao salvo (roteador): aqui a jornada confirma a saida; o comportamento da guarda e provado em browser-nav-check.mjs
 
 const login = async (user) => { await page.fill('#user', user); await page.fill('#password', a.pw); await page.click('#login-btn'); await page.waitForSelector('#workspace:not([hidden])'); };
 const nav = async (label) => { await page.locator('.menu .mi.sub', { hasText: label }).first().click(); };

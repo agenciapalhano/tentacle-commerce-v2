@@ -1,0 +1,111 @@
+{
+ "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
+ "viewport": [
+  "1360x900 desktop",
+  "390x844 celular"
+ ],
+ "geradoEm": "2026-12-03T12:27:31.081Z",
+ "resultado": "PASS",
+ "checks": [
+  {
+   "id": "nav-login-abre-painel-geral-em-rota-real",
+   "pass": true,
+   "detail": "URL /tdc/painel"
+  },
+  {
+   "id": "nav-ambiente-sandbox-tem-rota-e-menu-proprios",
+   "pass": true,
+   "detail": "menu vertical do ambiente substitui o menu global"
+  },
+  {
+   "id": "nav-historico-voltar-e-avancar-do-navegador",
+   "pass": true,
+   "detail": "back/forward restauram a página do ambiente"
+  },
+  {
+   "id": "nav-testing-tem-itens-proprios-e-sandbox-nao",
+   "pass": true,
+   "detail": "Casos e matriz existe só no ambiente Testing"
+  },
+  {
+   "id": "nav-visao-legada-vive-sob-caminho-canonico",
+   "pass": true,
+   "detail": "matriz de testes preservada, agora em rota própria"
+  },
+  {
+   "id": "nav-deep-link-sem-sessao-pede-login-sem-expor-dados",
+   "pass": true,
+   "detail": "a página de login aparece; nenhum dado do destino é carregado"
+  },
+  {
+   "id": "nav-recarregar-e-link-direto-restauram-o-destino",
+   "pass": true,
+   "detail": "após entrar, abre exatamente o endereço pedido"
+  },
+  {
+   "id": "nav-capacidade-separa-implementacao-interface-teste-homologacao",
+   "pass": true,
+   "detail": "4 dimensões separadas; nenhuma capacidade aparece homologada"
+  },
+  {
+   "id": "nav-filtro-preservado-ao-voltar",
+   "pass": true,
+   "detail": "filtro \"comparar\" restaurado (1 entrada)"
+  },
+  {
+   "id": "nav-abrir-destino-e-voltar-contextual",
+   "pass": true,
+   "detail": "/tdc/organizacao/identity-core → /tdc/organizacao/security-center → voltar"
+  },
+  {
+   "id": "nav-endereco-inexistente-informa-e-nao-redireciona",
+   "pass": true,
+   "detail": "mensagem clara, URL preservada, sem troca silenciosa de projeto"
+  },
+  {
+   "id": "nav-guarda-de-trabalho-nao-salvo",
+   "pass": true,
+   "detail": "cancelar mantém o texto e a página; confirmar sai"
+  },
+  {
+   "id": "nav-tema-claro-escuro-persiste-entre-rotas",
+   "pass": true,
+   "detail": "tema light mantido"
+  },
+  {
+   "id": "nav-logout-limpa-caminho-e-contexto",
+   "pass": true,
+   "detail": "URL volta à raiz; contexto removido"
+  },
+  {
+   "id": "nav-menu-operavel-por-teclado",
+   "pass": true,
+   "detail": "foco no primeiro item do menu e Enter abrem /tdc/ambientes/sandbox"
+  },
+  {
+   "id": "nav-celular-menu-recolhivel-e-ambiente-abre",
+   "pass": true,
+   "detail": "menu começa recolhido; item abre o ambiente"
+  },
+  {
+   "id": "nav-celular-sem-rolagem-horizontal-ambiente",
+   "pass": true,
+   "detail": "excesso 0px"
+  },
+  {
+   "id": "nav-celular-sem-rolagem-horizontal-capacidade",
+   "pass": true,
+   "detail": "excesso 0px"
+  },
+  {
+   "id": "nav-celular-controles-com-nome-acessivel",
+   "pass": true,
+   "detail": "0 sem nome"
+  },
+  {
+   "id": "nav-sem-violacao-de-csp-nem-erro-de-pagina",
+   "pass": true,
+   "detail": "console sem violação de CSP; sem pageerror"
+  }
+ ]
+}

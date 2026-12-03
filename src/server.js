@@ -5,6 +5,7 @@
 // responsavel, status, erro publico, evidencia por nome/hash), e descricao publica do profissional
 // (id, versao, status). NUNCA: prompts mestres, missao/limites internos, regras de orquestracao, segredos,
 // configuracao de provedor, diagnostico interno. Ver docs/CONTRATO-PUBLICO.md.
+import { navigationFor, capabilityNav, resolvePath } from './navigation.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,7 +56,7 @@ const JS = 'text/javascript; charset=utf-8';
 // Editor visual: documento proprio, CSP propria (estilos inline sao necessarios ao editor; script continua somente 'self'; sem rede).
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS],
+  '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS], '/router.js': ['router.js', JS], '/nav-views.js': ['nav-views.js', JS],
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/viewer3d.js': ['viewer3d.js', JS], '/vendor/three/three-bundle.js': ['vendor/three/three-bundle.js', JS], '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
@@ -148,6 +149,10 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         res.writeHead(200, { ...baseHeaders(req), ...extra, 'Content-Type': type });
         return res.end(fs.readFileSync(path.join(WEB, file)));
       }
+      if (req.method === 'GET' && (p === '/tdc' || p.startsWith('/tdc/')) && /^\/tdc(\/[A-Za-z0-9][A-Za-z0-9._-]*)*\/?$/.test(p)) { // deep link: a pagina e a mesma; quem decide acesso e a API (sessao)
+        res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(fs.readFileSync(path.join(WEB, 'index.html')));
+      }
       if (req.method === 'GET' && p === '/api/build') return send(req, res, 200, build);
       if (req.method === 'GET' && p === '/healthz') { db.prepare('SELECT 1').get(); return send(req, res, 200, { ok: true }); } // sem detalhes internos
 
@@ -208,6 +213,9 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       }
 
       // ---- Painel Geral: registro de projetos, ambientes, visao geral, equipe, aprovacoes ----
+      if (req.method === 'GET' && p === '/api/navigation') return send(req, res, 200, navigationFor(principal));
+      if (req.method === 'GET' && p === '/api/navigation/resolve') { const r = resolvePath(url.searchParams.get('path')); if (!r || !navigationFor(principal).routes.find((x) => x.routeKey === r.route.routeKey)?.allowed) return fail(req, res, 'NOT_FOUND', corr); return send(req, res, 200, { routeKey: r.route.routeKey, path: r.route.path, rest: r.rest, central: r.route.central, capabilityId: r.route.capabilityId ?? null }); }
+      if (req.method === 'GET' && (m = /^\/api\/navigation\/capabilities\/(TDC-CAP-\d\d-\d\d)$/.exec(p))) { const c = capabilityNav(principal, m[1]); return c && c.route.allowed ? send(req, res, 200, c) : fail(req, res, 'NOT_FOUND', corr); }
       if (req.method === 'GET' && p === '/api/overview') { engine._assert(principal, 'overview.read', { orgId: principal.orgId }); return send(req, res, 200, overview(engine, principal)); }
       if (req.method === 'GET' && p === '/api/team') { engine._assert(principal, 'overview.read', { orgId: principal.orgId }); return send(req, res, 200, team(engine, principal)); }
       if (req.method === 'GET' && p === '/api/approvals') { engine._assert(principal, 'overview.read', { orgId: principal.orgId }); return send(req, res, 200, approvals(engine, principal)); }
