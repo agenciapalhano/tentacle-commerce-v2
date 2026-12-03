@@ -17,7 +17,13 @@ test('[ENT-01] exatamente seis planos e limites literais da R02 (Q31-Q34, Q22/23
   assert.deepEqual(Object.values(LIMITS.users), [1, 3, 5, 15, 30, Infinity]);
   assert.deepEqual(Object.values(LIMITS.externalGateways), [0, 0, 5, 10, 20, 30]);
   assert.deepEqual(Object.values(LIMITS.aiCredits), [50, 200, 500, 1500, 5000, 15000]);
-  for (const c of ['visual.full', 'code.css', 'code.html', 'components.custom']) assert.ok(Object.values(CAPS[c]).every((v) => v === false), `${c} segue negado ate decisao do proprietario`);
+  const prog = (c) => PLANS.map((p) => CAPS[c][p]);
+  assert.deepEqual(prog('visual.basic'), [true, true, true, true, true, true]); assert.deepEqual(prog('visual.full'), [false, true, true, true, true, true]);
+  assert.deepEqual(prog('code.css'), [false, false, true, true, true, true]); assert.deepEqual(prog('code.html'), [false, false, false, true, true, true]);
+  assert.deepEqual(prog('components.custom'), [false, false, false, false, true, true]); assert.deepEqual(prog('dev.full'), [false, false, false, false, false, true]);
+  assert.deepEqual(prog('checkout.brand'), [false, true, true, true, true, true]); assert.deepEqual(prog('checkout.orderbump'), [false, false, true, true, true, true]);
+  assert.deepEqual(prog('checkout.upsell'), [false, false, false, true, true, true]); assert.deepEqual(prog('checkout.models'), [false, false, false, false, true, true]); assert.deepEqual(prog('checkout.journeys'), [false, false, false, false, false, true]);
+  assert.deepEqual(Object.values(LIMITS.marketplaceSellers), [0, 0, 10, 50, 250, Infinity]);
 });
 
 test('[ENT-02] plano aplicado no backend: cota de produtos, plano muda so com MFA do dono, Master sem limite comercial', async () => {
@@ -35,7 +41,7 @@ test('[ENT-02] plano aplicado no backend: cota de produtos, plano muda so com MF
     assert.equal((await a.call('POST', `/api/stores/${sid}/plan`, { token: T.owner, body: { plan: 'essential' } })).status, 200);
     assert.equal((await mk(101)).status, 201, 'Essential comporta 500 produtos');
     const ent = J(await a.call('GET', `/api/stores/${sid}/entitlements`, { token: T.member }));
-    assert.equal(ent.plan, 'essential'); assert.equal(ent.capabilities['api.products'].allowed, true); assert.equal(ent.capabilities['code.html'].allowed, false); assert.equal(ent.limits.products, 500);
+    assert.equal(ent.plan, 'essential'); assert.equal(ent.capabilities['api.products'].allowed, true); assert.equal(ent.capabilities['code.html'].allowed, false); assert.equal(ent.capabilities['code.css'].allowed, false); assert.equal(ent.capabilities['visual.full'].allowed, true); assert.equal(ent.limits.products, 500);
     // Master: sem plano, sem limite comercial, e nao e um setimo plano
     const m = await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Projeto Master', master: true } });
     assert.equal(m.status, 201); assert.equal(m.json.plan, null); assert.equal(m.json.master, true);
@@ -45,17 +51,32 @@ test('[ENT-02] plano aplicado no backend: cota de produtos, plano muda so com MF
   } finally { await a.close(); }
 });
 
-test('[ENT-03] edicao de codigo no construtor depende do plano da loja e e barrada no servidor; Master pode', async () => {
+test('[ENT-03] Q27 cumulativo no construtor: Free so textos, Essential estrutura, Plus CSS, Business HTML; Master tudo', async () => {
   const { a, T } = await setup();
   try {
-    const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Loja Plus', plan: 'plus' } })).id;
-    const mid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Master X', master: true } })).id;
-    const b1 = J(await a.call('POST', '/api/builds', { token: T.member, body: { kind: 'store', name: 'Tema da Plus', storeId: sid } })).id;
-    const b2 = J(await a.call('POST', '/api/builds', { token: T.member, body: { kind: 'store', name: 'Tema Master', storeId: mid } })).id;
-    const body = (mode) => ({ name: 'v', html: '<h1>x</h1>', css: '', mode, seo: { title: 't', description: 'd' } });
-    assert.equal((await a.call('POST', `/api/builds/${b1}/versions`, { token: T.member, body: body('visual') })).status, 201);
-    const denied = await a.call('POST', `/api/builds/${b1}/versions`, { token: T.member, body: body('code') });
-    assert.equal(denied.status, 403); assert.equal(denied.json.error.code, 'PLAN_LIMIT');
-    assert.equal((await a.call('POST', `/api/builds/${b2}/versions`, { token: T.member, body: body('code') })).status, 201);
+    const mkStore = async (name, plan, master = false) => J(await a.call('POST', '/api/stores', { token: T.member, body: master ? { name, master: true } : { name, plan } })).id;
+    const mkBuild = async (sid, name) => J(await a.call('POST', '/api/builds', { token: T.member, body: { kind: 'store', name, storeId: sid } })).id;
+    const save = (b, mode, html, css = '') => a.call('POST', `/api/builds/${b}/versions`, { token: T.member, body: { name: 'v', html, css, mode, seo: { title: 't', description: 'd' } } });
+    const base = '<h1>Titulo</h1><p>Texto</p>';
+    // Free: primeira versao livre; depois so mexe em texto
+    const free = await mkBuild(await mkStore('Loja Free', 'free'), 'p1'); assert.equal((await save(free, 'visual', base)).status, 201);
+    assert.equal((await save(free, 'visual', '<h1>Outro titulo</h1><p>Outro texto</p>')).status, 201, 'texto muda');
+    const s1 = await save(free, 'visual', `${base}<section><p>novo bloco</p></section>`); assert.equal(s1.status, 403); assert.equal(s1.json.error.code, 'PLAN_LIMIT');
+    assert.equal((await save(free, 'css', base, 'h1{color:red}')).status, 403, 'Free nao edita CSS');
+    // Essential: estrutura visual sim, CSS nao
+    const ess = await mkBuild(await mkStore('Loja Essential', 'essential'), 'p2'); await save(ess, 'visual', base);
+    assert.equal((await save(ess, 'visual', `${base}<section><p>novo bloco</p></section>`)).status, 201);
+    assert.equal((await save(ess, 'css', `${base}<section><p>novo bloco</p></section>`, 'h1{color:red}')).status, 403);
+    // Plus: CSS sim (HTML igual), HTML via modo css nao, codigo nao
+    const plus = await mkBuild(await mkStore('Loja Plus', 'plus'), 'p3'); await save(plus, 'visual', base);
+    assert.equal((await save(plus, 'css', base, 'h1{color:red}')).status, 201);
+    assert.equal((await save(plus, 'css', `${base}<p>extra</p>`, 'h1{color:red}')).status, 403, 'mudar HTML pelo modo CSS exige Business');
+    assert.equal((await save(plus, 'code', `${base}<p>extra</p>`)).status, 403);
+    // Business: codigo HTML/CSS/JS (JS e removido pelo higienizador, CSP continua)
+    const biz = await mkBuild(await mkStore('Loja Business', 'business'), 'p4'); await save(biz, 'visual', base);
+    const bz = await save(biz, 'code', `${base}<p>extra</p><script>alert(1)</script>`); assert.equal(bz.status, 201); assert.equal(bz.json.sanitized, true);
+    // Master: sem limite comercial
+    const mst = await mkBuild(await mkStore('Projeto Master', null, true), 'p5'); await save(mst, 'visual', base);
+    assert.equal((await save(mst, 'code', `${base}<p>extra</p>`)).status, 201);
   } finally { await a.close(); }
 });

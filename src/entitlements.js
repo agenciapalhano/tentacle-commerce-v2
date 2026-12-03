@@ -15,20 +15,30 @@ export const LIMITS = Object.freeze({
   aiCredits: row(50, 200, 500, 1500, 5000, 15000),                // Q36 (custos e validade pendentes)
   externalGateways: row(0, 0, 5, 10, 20, 30),                     // Q22 (Tentacle Pay fora da contagem)
   externalCarriers: row(0, 0, 5, 10, 20, INF),                    // Q23 (Tentacle Envios fora da contagem)
+  stockLocations: row(1, 1, 3, 10, 30, INF),                      // Q44 (Free/Essential nao fixado: minimo operacional 1)
+  pdvs: row(1, 1, 3, 10, 30, INF),                                // Q47 (mesma progressao)
+  marketplaceSellers: row(0, 0, 10, 50, 250, INF),                // Q48
 });
-// Capacidades booleanas por plano. Somente o que a R02 afirma; o resto e negado ate haver matriz aprovada.
+// Capacidades por plano, CUMULATIVAS (R01 secao 3 / CHECK-10): Q27 codigo do tema, Q29 APIs comerciais e Q38 checkout sao politicas distintas.
+// idx do plano minimo: free0 essential1 plus2 business3 corporate4 enterprise5. Tudo que nao esta mapeado fica NEGADO (default deny).
+const from = (min) => row(...PLANS.map((_, i) => i >= min));
 export const CAPS = Object.freeze({
-  'visual.basic': row(true, true, true, true, true, true),        // personalizar logotipo/cores/textos: base de todos os planos
-  'api.products': row(false, true, true, true, true, true),       // Q29: Essential em diante
-  'api.webhooks': row(false, false, true, true, true, true),      // Q29: Plus em diante (webhooks/OAuth)
-  'api.batch': row(false, false, false, false, true, true),       // Q29: Corporate em diante (lote/sandbox)
-  // PENDENTES (Q27/Q28): sem fonte aprovada => negado a lojista em todos os planos
-  'visual.full': row(false, false, false, false, false, false),
-  'code.css': row(false, false, false, false, false, false),
-  'code.html': row(false, false, false, false, false, false),
-  'components.custom': row(false, false, false, false, false, false),
+  // Q27 - edicao do tema
+  'visual.basic': from(0), 'visual.full': from(1), 'code.css': from(2), 'code.html': from(3), 'components.custom': from(4), 'dev.full': from(5),
+  // Q29 - APIs comerciais (a UI usa APIs internas sem depender disto)
+  'api.own': from(1), 'api.products': from(1), 'api.webhooks': from(2), 'api.advanced': from(3), 'api.batch': from(4), 'api.custom_limits': from(5),
+  // Q38 - checkout
+  'checkout.onestep': from(0), 'checkout.brand': from(1),
+  'checkout.fields': from(2), 'checkout.orderbump': from(2), 'checkout.trust': from(2), 'checkout.external_homologated': from(2),
+  'checkout.upsell': from(3), 'checkout.downsell': from(3), 'checkout.ab': from(3), 'checkout.postpurchase': from(3),
+  'checkout.models': from(4), 'checkout.rules': from(4), 'checkout.segmentation': from(4), 'checkout.optimize': from(4),
+  'checkout.api': from(5), 'checkout.components': from(5), 'checkout.journeys': from(5),
+  // Q37 (marketing progressivo) usado onde um app o mapeia
+  'marketing.cart_recovery': from(1), 'marketing.reviews': from(2), 'marketing.loyalty_cashback': from(3),
 });
-export const PENDING_CAPS = Object.freeze(['visual.full', 'code.css', 'code.html', 'components.custom']);
+// Sem fonte aprovada: nenhum recurso de lojista fica "pendente" por Q27 agora; pendencias restantes sao quantitativas/tarifarias.
+export const PENDING_CAPS = Object.freeze([]);
+export const PENDING_NOTES = Object.freeze(['locais de estoque e PDVs dos planos Free/Essential: "nao fixado" no caderno (minimo operacional 1)', 'valores/comissoes/tarifas (Q12, Q28) e custo/validade de creditos de IA (Q36)', 'plano minimo dos apps sem mapeamento em Q37/Q38: so Master ate decisao do proprietario']);
 
 export const planOf = (store) => (PLANS.includes(store.plan) ? store.plan : 'free');
 export const limitOf = (store, key) => (store.master ? INF : LIMITS[key][planOf(store)]);
@@ -57,5 +67,5 @@ export function requireQuota(engine, principal, store, key, used, adding = 1) {
 export function entitlementsOf(store) {
   const caps = Object.fromEntries(Object.keys(CAPS).map((c) => [c, entitled(store, c)]));
   const limits = Object.fromEntries(Object.keys(LIMITS).map((k) => [k, limitOf(store, k) === INF ? 'ilimitado' : limitOf(store, k)]));
-  return { plan: store.master ? null : planOf(store), master: Boolean(store.master), capabilities: caps, limits, pendingDecision: PENDING_CAPS };
+  return { plan: store.master ? null : planOf(store), master: Boolean(store.master), capabilities: caps, limits, pendingDecision: PENDING_NOTES };
 }

@@ -100,12 +100,19 @@ export function listBuilds(engine, principal, kind) {
   const rows = engine.db.prepare('SELECT b.*, a.version active FROM builds b LEFT JOIN build_active a ON a.build_id=b.id WHERE b.org_id=? ORDER BY b.created_at DESC, b.id').all(principal.orgId);
   return rows.filter((r) => !kind || r.kind === kind).map((r) => ({ ...shape(r), active: r.active ?? null, versions: engine.db.prepare('SELECT COUNT(*) c FROM build_versions WHERE build_id=?').get(r.id).c }));
 }
+const signature = (html) => (String(html).match(/<\/?[a-z][a-z0-9-]*/gi) ?? []).join('').toLowerCase();
 export function saveVersion(engine, principal, id, { name, html, css = '', seo = {}, mode = 'visual' }) {
   const b = build(engine, principal, id, 'build.write');
-  if (!['visual', 'code'].includes(mode)) throw bad('BAD_REQUEST', 'mode');
-  if (b.store_id) { // projeto ligado a uma loja: o plano da loja decide o que pode ser feito (no servidor)
+  if (!['visual', 'css', 'code'].includes(mode)) throw bad('BAD_REQUEST', 'mode');
+  if (b.store_id) { // projeto ligado a uma loja: o plano da loja decide o que pode ser feito (no servidor, Q27 cumulativo)
     const st = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(b.store_id);
-    requireCap(engine, principal, st, mode === 'code' ? 'code.html' : 'visual.basic');
+    requireCap(engine, principal, st, mode === 'code' ? 'code.html' : mode === 'css' ? 'code.css' : 'visual.basic');
+    const prev = engine.db.prepare('SELECT data FROM build_versions WHERE build_id=? ORDER BY version DESC LIMIT 1').get(b.id);
+    if (prev && typeof html === 'string') {
+      const before = JSON.parse(prev.data); const sameStructure = signature(cleanPage({ html, css: '' }).html) === signature(before.html);
+      if (mode === 'css' && cleanPage({ html, css: '' }).html !== before.html) requireCap(engine, principal, st, 'code.html'); // modo CSS nao muda HTML: mudou => exige o nivel acima
+      if (mode === 'visual' && !sameStructure) requireCap(engine, principal, st, 'visual.full'); // visual basico: textos/atributos, sem mudar a estrutura
+    }
   }
   if (typeof html !== 'string' || html.length > MAX_HTML * 2 || typeof css !== 'string' || css.length > MAX_CSS * 2) throw bad('BAD_REQUEST', 'conteudo');
   if (typeof name !== 'string' || !name.trim() || name.length > 80) throw bad('BAD_REQUEST', 'name');
