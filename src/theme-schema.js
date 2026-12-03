@@ -3,6 +3,7 @@
 // - Validacao feita no servidor (e reaplicada na renderizacao). Sem dependencias externas (Zod/AJV nao instalados: validador proprio).
 import crypto from 'node:crypto';
 import { cleanPage, safeUrl } from './builder.js';
+import { EXTRA, CATEGORIES } from './sections.js';
 
 export const SCHEMA_VERSION = '1';
 export const PAGE_TYPES = Object.freeze(['home', 'collection', 'product', 'cart', 'checkout', 'search', 'content', 'account']);
@@ -19,7 +20,7 @@ const LIST = (item, max = 12) => ({ type: 'array', item, max, def: [] });
 const productsOf = (data, props, limit) => (data.products ?? []).slice(0, limit ?? props.limit ?? 4);
 const card = (p, cur) => `<article class="pc"><div class="pc-img" role="img" aria-label="${esc(p.title)}"></div><h3>${esc(p.title)}</h3><p class="pc-price">${money(p.priceCents, cur)}</p><button type="button">Comprar</button></article>`;
 
-export const COMPONENTS = Object.freeze({
+const BASE = {
   header: { props: { brand: S(60, 'Minha marca'), links: LIST({ label: S(40), href: S(200, '#') }, 8), sticky: BOOL(true), showSearch: BOOL(true), showCart: BOOL(true) }, caps: [],
     render: (p) => `<header class="sec hd${p.sticky ? ' sticky' : ''}"><strong class="brand">${esc(p.brand)}</strong><nav aria-label="Principal">${(p.links ?? []).map((l) => `<a href="${esc(url(l.href))}">${esc(l.label)}</a>`).join('')}</nav>${p.showSearch ? '<span class="ico" role="img" aria-label="Busca"></span>' : ''}${p.showCart ? '<span class="ico" role="img" aria-label="Carrinho"></span>' : ''}</header>` },
   'mega-menu': { props: { columns: LIST({ title: S(40), links: LIST({ label: S(40), href: S(200, '#') }, 8) }, 6), featureTitle: S(60) }, caps: [],
@@ -50,8 +51,12 @@ export const COMPONENTS = Object.freeze({
     render: (p) => `<section class="sec chk" data-model="${esc(p.model)}"><h1>${esc(p.title)}</h1><p class="muted">Valores, frete, descontos e estoque são calculados e validados no servidor.</p></section>` },
   footer: { props: { brand: S(60, 'Minha marca'), text: S(200, 'Todos os direitos reservados.'), links: LIST({ label: S(40), href: S(200, '#') }, 10) }, caps: [],
     render: (p) => `<footer class="sec ft"><p><strong>${esc(p.brand)}</strong> — ${esc(p.text)}</p><nav aria-label="Rodapé">${(p.links ?? []).map((l) => `<a href="${esc(url(l.href))}">${esc(l.label)}</a>`).join('')}</nav></footer>` },
-});
-export const componentRegistry = () => Object.entries(COMPONENTS).map(([type, c]) => ({ type, version: '1.0.0', propsSchema: c.props, requiredCapabilities: c.caps, permissions: ['theme.edit'], exporters: ['tentacle-json'] }));
+};
+const CAT0 = { header: 'cabecalho', 'mega-menu': 'navegacao', hero: 'banner', 'promo-banner': 'banner', 'benefits-bar': 'confianca', 'product-grid': 'vitrine', 'collection-list': 'vitrine', 'product-detail': 'produto', reviews: 'prova-social', richtext: 'editorial', faq: 'faq', newsletter: 'formulario', 'cart-summary': 'carrinho', 'checkout-summary': 'checkout', footer: 'rodape' };
+for (const [k, c] of Object.entries(BASE)) { c.category = CAT0[k]; c.version = '1.0.0'; c.platforms = ['tentacle', 'shopify', 'nuvemshop', 'bigcommerce', 'woocommerce']; }
+export const COMPONENTS = Object.freeze({ ...BASE, ...EXTRA });
+export const componentRegistry = () => Object.entries(COMPONENTS).map(([type, c]) => ({ type, version: c.version, category: c.category, propsSchema: c.props, requiredCapabilities: c.caps, permissions: ['theme.edit'], exporters: ['tentacle-json'], platforms: c.platforms, responsive: true, interactive: c.interactive !== false, readsData: c.caps.length > 0 }));
+export { CATEGORIES };
 
 // ---------- validacao ----------
 const bad = (m) => Object.assign(new Error(m), { code: 'BAD_REQUEST' });
@@ -69,7 +74,7 @@ const COLOR = /^#[0-9a-fA-F]{6}$/;
 export function validateTheme(t) {
   if (!t || typeof t !== 'object' || t.schemaVersion !== SCHEMA_VERSION) throw bad('schemaVersion');
   if (!Array.isArray(t.pages) || !t.pages.length || t.pages.length > 30) throw bad('pages');
-  const tokens = { colors: { bg: '#ffffff', fg: '#111111', accent: '#1f6feb', muted: '#6b7280', ...(t.tokens?.colors ?? {}) }, font: { body: 'system-ui', heading: 'system-ui', ...(t.tokens?.font ?? {}) }, radius: Number.isFinite(t.tokens?.radius) ? Math.max(0, Math.min(32, t.tokens.radius)) : 8 };
+  const tokens = { colors: { bg: '#ffffff', fg: '#111111', accent: '#1f6feb', muted: '#6b7280', ...(t.tokens?.colors ?? {}) }, font: { body: 'system-ui', heading: 'system-ui', ...(t.tokens?.font ?? {}) }, radius: Number.isFinite(t.tokens?.radius) ? Math.max(0, Math.min(32, t.tokens.radius)) : 8, mobile: { breakpoint: Number.isInteger(t.tokens?.mobile?.breakpoint) ? Math.max(320, Math.min(1024, t.tokens.mobile.breakpoint)) : 700, fontScale: Number.isFinite(t.tokens?.mobile?.fontScale) ? Math.max(0.8, Math.min(1.4, t.tokens.mobile.fontScale)) : 1, spacingScale: Number.isFinite(t.tokens?.mobile?.spacingScale) ? Math.max(0.5, Math.min(1.5, t.tokens.mobile.spacingScale)) : 1, menu: ['inline', 'drawer', 'bottom-bar'].includes(t.tokens?.mobile?.menu) ? t.tokens.mobile.menu : 'drawer', header: ['sticky', 'static'].includes(t.tokens?.mobile?.header) ? t.tokens.mobile.header : 'sticky' } };
   for (const [k, v] of Object.entries(tokens.colors)) if (!COLOR.test(v)) throw bad(`tokens.colors.${k}`);
   for (const [k, v] of Object.entries(tokens.font)) if (typeof v !== 'string' || !/^[\w ,'-]{2,80}$/.test(v)) throw bad(`tokens.font.${k}`);
   const routes = new Set(); let total = 0;
@@ -87,7 +92,15 @@ export function validateTheme(t) {
       const props = Object.fromEntries(Object.entries(c.props).map(([k, sp]) => [k, checkProp(k, sp, s.props?.[k], `${at}.props`)]));
       for (const k of Object.keys(s.props ?? {})) if (!c.props[k]) throw bad(`${at}.props.${k}`);
       const vis = { desktop: s.visibility?.desktop !== false, mobile: s.visibility?.mobile !== false };
-      return { id: s.id, type: s.type, props, visibility: vis };
+      const out = { id: s.id, type: s.type, props, visibility: vis };
+      const rm = s.responsive?.mobile;
+      if (rm != null) {
+        if (typeof rm !== 'object') throw bad(`${at}.responsive`);
+        const ov = {}; for (const [k, v] of Object.entries(rm.props ?? {})) { if (!c.props[k]) throw bad(`${at}.responsive.mobile.props.${k}`); ov[k] = checkProp(k, c.props[k], v, `${at}.responsive.mobile.props`); }
+        if (rm.order != null && !(Number.isInteger(rm.order) && rm.order >= 0 && rm.order <= 99)) throw bad(`${at}.responsive.mobile.order`);
+        out.responsive = { mobile: { props: ov, order: rm.order ?? null } };
+      }
+      return out;
     });
     return { route: pg.route, type: pg.type, sections };
   });
@@ -107,15 +120,21 @@ const BASE_CSS = `*{box-sizing:border-box}body{margin:0;font-family:var(--font-b
 .pdp{display:grid;grid-template-columns:1fr 1fr;gap:32px}.var{display:flex;gap:8px;margin:12px 0}.mega{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.ft{border-top:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}.ft nav{display:flex;gap:16px;flex-wrap:wrap}
 @media (max-width:700px){.grid.c3,.grid.c4{grid-template-columns:repeat(2,1fr)}.pdp{grid-template-columns:1fr}.hd nav{display:none}.sticky-m{position:fixed;left:12px;right:12px;bottom:12px;text-align:center;z-index:3}.hide-m{display:none!important}}
 @media (min-width:701px){.hide-d{display:none!important}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
-export function renderPage(theme, route, data = {}) {
+const EXTRA_CSS = `.chips{list-style:none;display:flex;gap:8px;flex-wrap:wrap;padding:0}.chips li{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:99px;padding:4px 12px}.fld{border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);border-radius:var(--radius);padding:10px;margin:8px 0}.lbl{color:var(--muted)}.badge{background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px}.slide{padding:24px;border:1px solid color-mix(in srgb,var(--fg) 15%,transparent);border-radius:var(--radius);margin:8px 0}.cta{text-align:center}.cta.t-dark{background:var(--fg);color:var(--bg);max-width:none}.cta.t-accent{background:var(--accent);color:#fff;max-width:none}.ed{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}.ed.s-left img{order:-1}.ed img{max-width:100%}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent);padding:8px;text-align:left}.sts{display:flex;gap:32px;flex-wrap:wrap}.thumbs{list-style:none;display:flex;gap:8px;padding:0}.thumbs img{width:64px;height:64px;object-fit:cover}.only-m{display:none}.bc a+a::before{content:' / '}@media (max-width:700px){.ed{grid-template-columns:1fr}.only-m{display:block}}`;
+export function renderPage(theme, route, data = {}, { device = null } = {}) {
   const { theme: t } = validateTheme(theme); const pg = t.pages.find((p) => p.route === route); if (!pg) throw Object.assign(new Error('pagina'), { code: 'NOT_FOUND' });
-  const body = pg.sections.map((s) => {
-    const html = COMPONENTS[s.type].render(s.props, data);
+  const mob = device === 'mobile'; const dev = device === 'mobile' || device === 'desktop';
+  let list = pg.sections;
+  if (dev) list = list.filter((s) => s.visibility[device]);
+  if (mob) list = list.map((s, i) => ({ s, i })).sort((a, b) => (a.s.responsive?.mobile?.order ?? a.i) - (b.s.responsive?.mobile?.order ?? b.i) || (b.s.responsive?.mobile?.order != null) - (a.s.responsive?.mobile?.order != null) || a.i - b.i).map((x) => x.s);
+  const body = list.map((s) => {
+    const html = COMPONENTS[s.type].render(mob ? { ...s.props, ...(s.responsive?.mobile?.props ?? {}) } : s.props, data);
     const cls = [!s.visibility.desktop ? 'hide-d' : '', !s.visibility.mobile ? 'hide-m' : ''].filter(Boolean).join(' ');
-    return cls ? `<div class="${cls}">${html}</div>` : html;
+    return cls && !dev ? `<div class="${cls}">${html}</div>` : html;
   }).join('');
   const vars = `:root{--bg:${t.tokens.colors.bg};--fg:${t.tokens.colors.fg};--accent:${t.tokens.colors.accent};--muted:${t.tokens.colors.muted};--font-body:${t.tokens.font.body};--font-heading:${t.tokens.font.heading};--radius:${t.tokens.radius}px}`;
-  const page = cleanPage({ html: body, css: vars + BASE_CSS });
+  const m = t.tokens.mobile; const mq = `@media (max-width:${m.breakpoint}px){body{font-size:${Math.round(16 * m.fontScale * 100) / 100}px}.sec{padding:${Math.round(32 * m.spacingScale)}px ${Math.round(24 * m.spacingScale)}px}${m.header === 'static' ? '.hd.sticky{position:static}' : ''}}`;
+  const page = cleanPage({ html: body, css: vars + BASE_CSS + EXTRA_CSS + mq });
   return { route, type: pg.type, html: page.html, css: page.css };
 }
 

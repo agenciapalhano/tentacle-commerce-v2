@@ -21,6 +21,7 @@ import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, 
 import { respondOffer, startSession, getSession, quote as checkoutQuote, confirm as checkoutConfirm, receiveWebhook, fixtureDeliver, reconcile as checkoutReconcile, listAttempts, webhookInbox, refundOrder, getLedger, assignExperiment, createCoupon, saveLayout, layoutState, approveLayout, activateLayout, rollbackLayout, previewLayout, shippingQuote, compatibilityMatrix } from './checkout.js';
 import { catalog as appCatalog, listInstalled, install as appInstall, configure as appConfigure, setEnabled as appSetEnabled, upgrade as appUpgrade, rollbackApp, uninstall as appUninstall, revoke as appRevoke, appLogs, walletOf, submitReview, moderateReview, listReviews, subscribeRestock, runCartRecovery, outbox } from './apps.js';
 import * as DS from './design.js';
+import * as PDP from './pdp.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
@@ -372,6 +373,26 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         else if (area === 'compat' && req.method === 'GET') return send(req, res, 200, compatibilityMatrix());
         else if (area === 'shipping' && req.method === 'GET') return send(req, res, 200, shippingQuote(url.searchParams.get('cep') ?? '', Number(url.searchParams.get('qty') ?? 1)));
         else if (area === 'experiments' && req.method === 'POST') return send(req, res, 200, assignExperiment(engine, principal, sid, await readBody(req)));
+      }
+      m = /^\/api\/stores\/([\w]+)\/(pdp|mobile)(?:\/(\w+))?$/.exec(p);
+      if (m) {
+        const [, sid, kind, act] = m; const q = new URL(req.url, 'http://x').searchParams;
+        if (kind === 'pdp') {
+          if (!act && req.method === 'GET') return send(req, res, 200, PDP.pdpState(engine, principal, sid));
+          if (act === 'versions' && req.method === 'GET') return send(req, res, 200, PDP.getPdpVersion(engine, principal, sid, { scopeType: q.get('scopeType') ?? 'default', scopeKey: q.get('scopeKey') ?? '*', version: q.get('version') }));
+          if (act === 'render' && req.method === 'GET') return send(req, res, 200, PDP.renderProduct(engine, principal, sid, q.get('sku'), { device: q.get('device') ?? 'desktop', cep: q.get('cep'), qty: Number(q.get('qty') ?? 1) }));
+          if (req.method === 'POST') { const b = await readBody(req, 500_000);
+            if (!act) return send(req, res, 201, PDP.savePdp(engine, principal, sid, { scopeType: b.scopeType, scopeKey: b.scopeKey, config: b.config }));
+            if (act === 'activate') return send(req, res, 200, PDP.activatePdp(engine, principal, sid, { scopeType: b.scopeType, scopeKey: b.scopeKey, version: b.version }));
+            if (act === 'rollback') return send(req, res, 200, PDP.rollbackPdp(engine, principal, sid, { scopeType: b.scopeType, scopeKey: b.scopeKey }));
+            if (act === 'draft') return send(req, res, 200, PDP.renderProduct(engine, principal, sid, b.sku, { device: b.device, cep: b.cep, draft: b.config })); }
+        } else {
+          if (!act && req.method === 'GET') return send(req, res, 200, PDP.mobileState(engine, principal, sid));
+          if (req.method === 'POST') { const b = await readBody(req, 100_000);
+            if (!act) return send(req, res, 201, PDP.saveMobile(engine, principal, sid, b.config));
+            if (act === 'activate') return send(req, res, 200, PDP.activateMobile(engine, principal, sid, b.version));
+            if (act === 'rollback') return send(req, res, 200, PDP.rollbackMobile(engine, principal, sid)); }
+        }
       }
       m = /^\/api\/stores\/([\w]+)\/(products|orders|stock|theme|plan|entitlements)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
       if (m) {
