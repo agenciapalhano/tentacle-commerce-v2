@@ -5,6 +5,7 @@
 import { newId, nowIso } from './db.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
+import { onRestock } from './apps.js';
 import { PLANS, planOf, requireQuota, entitlementsOf } from './entitlements.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
@@ -137,6 +138,7 @@ export function adjustStock(engine, principal, storeId, { sku, delta, eventId, r
     db.prepare('UPDATE variants SET stock=stock+? WHERE store_id=? AND sku=?').run(delta, s.id, sku);
     db.prepare('INSERT INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)').run(s.id, eventId, sku, delta, String(reason).slice(0, 80), nowIso()); db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
+  if (v.stock === 0 && delta > 0) onRestock(engine, s, sku); // avise-me: enfileira (nao envia)
   return { replayed: false, ...stockOf(db, s.id, sku) };
 }
 const stockOf = (db, storeId, sku) => ({ sku, stock: db.prepare('SELECT stock FROM variants WHERE store_id=? AND sku=?').get(storeId, sku)?.stock ?? null });

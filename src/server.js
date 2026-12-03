@@ -18,7 +18,8 @@ import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
 import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, runtimeLogs, rollbackRuntime } from './runtime.js';
-import { startSession, getSession, quote as checkoutQuote, confirm as checkoutConfirm, receiveWebhook, fixtureDeliver, reconcile as checkoutReconcile, listAttempts, webhookInbox, refundOrder, getLedger, assignExperiment, createCoupon, saveLayout, layoutState, approveLayout, activateLayout, rollbackLayout, previewLayout, shippingQuote, compatibilityMatrix } from './checkout.js';
+import { respondOffer, startSession, getSession, quote as checkoutQuote, confirm as checkoutConfirm, receiveWebhook, fixtureDeliver, reconcile as checkoutReconcile, listAttempts, webhookInbox, refundOrder, getLedger, assignExperiment, createCoupon, saveLayout, layoutState, approveLayout, activateLayout, rollbackLayout, previewLayout, shippingQuote, compatibilityMatrix } from './checkout.js';
+import { catalog as appCatalog, listInstalled, install as appInstall, configure as appConfigure, setEnabled as appSetEnabled, upgrade as appUpgrade, rollbackApp, uninstall as appUninstall, revoke as appRevoke, appLogs, walletOf, submitReview, moderateReview, listReviews, subscribeRestock, runCartRecovery, outbox } from './apps.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
@@ -256,6 +257,31 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
       if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
       if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency, plan: b.plan, master: b.master === true })); }
+      // ---- Commerce App Store ----
+      m = /^\/api\/stores\/([\w]+)\/(apps|wallet|reviews|restock|recovery|outbox|offers)(?:\/([^/]{1,200}))?(?:\/([\w.\-]+))?$/.exec(p);
+      if (m) {
+        const [, sid, area, a1, a2] = m;
+        if (area === 'apps') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, { catalog: appCatalog(engine, principal, sid), installed: listInstalled(engine, principal, sid) });
+          if (a1 === 'logs' && req.method === 'GET') return send(req, res, 200, { items: appLogs(engine, principal, sid, a2 ?? null) });
+          if (a1 && !a2 && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, appInstall(engine, principal, sid, a1, b.config ?? {})); }
+          if (a1 && !a2 && req.method === 'DELETE') return send(req, res, 200, appUninstall(engine, principal, sid, a1));
+          if (a1 && a2 === 'config' && req.method === 'PUT') { const b = await readBody(req); return send(req, res, 200, appConfigure(engine, principal, sid, a1, b.config)); }
+          if (a1 && a2 === 'enable' && req.method === 'POST') return send(req, res, 200, appSetEnabled(engine, principal, sid, a1, true));
+          if (a1 && a2 === 'disable' && req.method === 'POST') return send(req, res, 200, appSetEnabled(engine, principal, sid, a1, false));
+          if (a1 && a2 === 'upgrade' && req.method === 'POST') return send(req, res, 200, appUpgrade(engine, principal, sid, a1));
+          if (a1 && a2 === 'rollback' && req.method === 'POST') return send(req, res, 200, rollbackApp(engine, principal, sid, a1));
+          if (a1 && a2 === 'revoke' && req.method === 'POST') return send(req, res, 200, appRevoke(engine, principal, sid, a1));
+        } else if (area === 'wallet' && a1 && req.method === 'GET') return send(req, res, 200, walletOf(engine, principal, sid, decodeURIComponent(a1)));
+        else if (area === 'reviews') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, listReviews(engine, principal, sid, { sku: url.searchParams.get('sku') ?? undefined, status: url.searchParams.get('status') ?? 'approved' }));
+          if (!a1 && req.method === 'POST') return send(req, res, 201, submitReview(engine, principal, sid, await readBody(req)));
+          if (a1 && a2 === 'moderate' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, moderateReview(engine, principal, sid, a1, b.decision)); }
+        } else if (area === 'restock' && !a1 && req.method === 'POST') return send(req, res, 201, subscribeRestock(engine, principal, sid, await readBody(req)));
+        else if (area === 'recovery' && a1 === 'run' && req.method === 'POST') return send(req, res, 200, runCartRecovery(engine, principal, sid));
+        else if (area === 'outbox' && !a1 && req.method === 'GET') return send(req, res, 200, { items: outbox(engine, principal, sid) });
+        else if (area === 'offers' && a1 && req.method === 'POST') return send(req, res, 200, respondOffer(engine, principal, sid, a1, await readBody(req)));
+      }
       // ---- Checkout Studio: sessao -> cotacao -> pagamento -> webhook; layouts versionados ----
       m = /^\/api\/stores\/([\w]+)\/checkout\/(sessions|coupons|layouts|ledger|webhooks|compat|shipping|experiments|attempts|refunds)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
       if (m) {

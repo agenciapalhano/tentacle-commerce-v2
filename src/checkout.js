@@ -5,7 +5,8 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
-import { requireCap, requireQuota } from './entitlements.js';
+import { requireCap } from './entitlements.js';
+import { evaluate as evalApps, appConfig, onOrderPaid, onRefund } from './apps.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const QUOTE_TTL_MS = 15 * 60_000; const RESERVATION_TTL_MS = 15 * 60_000; const PIX_TTL_MS = 30 * 60_000; const BOLETO_TTL_MS = 3 * 24 * 3600_000;
@@ -102,6 +103,7 @@ export function startSession(engine, principal, storeId, { items, customer = {} 
     return { sku: v.sku, qty: it.qty, unitCents: v.price_cents };
   });
   const cust = {}; for (const k of ['email', 'name', 'document', 'phone']) if (customer[k] != null) { if (typeof customer[k] !== 'string' || customer[k].length > 120) throw bad('BAD_REQUEST', k); cust[k] = customer[k]; }
+  if (customer.consent === true) cust.consent = true; // consentimento explicito para contato de recuperacao
   const id = newId('cks'); const now = ts(engine);
   engine.db.prepare("INSERT INTO checkout_sessions(id,store_id,state,lines,customer,cart_hash,quote_id,order_id,created_by,created_at,expires_at) VALUES (?,?,'draft',?,?,?,NULL,NULL,?,?,?)").run(id, s.id, JSON.stringify(lines), JSON.stringify(cust), cartHash(lines), principal.id, now, now + 60 * 60_000);
   return shapeSession(sessionOf(engine, s, id));
@@ -116,27 +118,33 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   const base = JSON.parse(sess.lines);
   // preco recalculado SEMPRE do catalogo (cliente nao decide)
   const lines = base.map((l) => { const v = engine.db.prepare('SELECT price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, l.sku); if (!v) throw bad('NOT_FOUND', `sku ${l.sku}`); return { sku: l.sku, qty: l.qty, unitCents: v.price_cents }; });
+  const cust0 = JSON.parse(sess.customer);
+  if (cust0.offer) for (const l of lines) { l.unitCents -= pctOf(l.unitCents, cust0.offer.bps); l.bump = `offer:${cust0.offer.kind}`; } // oferta pos-compra aceita com consentimento
   // Order Bump: opt-in explicito, ofertas definidas no layout ativo, exige o plano (Q38 Plus)
   const layout = activeLayout(engine, s);
   for (const id of bumps) {
     requireCap(engine, principal, s, 'checkout.orderbump');
-    const b = layout?.data?.orderBumps?.find((x) => x.id === id); if (!b) throw bad('BAD_REQUEST', 'BUMP_UNKNOWN');
+    const b = [...(layout?.data?.orderBumps ?? []), ...(appConfig(engine, s, 'order-bump')?.bumps ?? [])].find((x) => x.id === id); if (!b) throw bad('BAD_REQUEST', 'BUMP_UNKNOWN');
     const v = engine.db.prepare('SELECT price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, b.sku); if (!v) throw bad('NOT_FOUND', `sku ${b.sku}`);
     lines.push({ sku: b.sku, qty: 1, unitCents: v.price_cents - pctOf(v.price_cents, b.discountBps ?? 0), bump: id });
   }
   for (const l of lines) { const av = availability(engine, s, l.sku, sess.id); if (av < l.qty) throw bad('CONFLICT', `INSUFFICIENT_STOCK ${l.sku}`); }
   const subtotal = lines.reduce((a, l) => a + l.unitCents * l.qty, 0);
-  const { discount, coupon: appliedCoupon } = applyCoupon(engine, s, coupon, subtotal);
+  const { discount: couponDiscount, coupon: appliedCoupon } = applyCoupon(engine, s, coupon, subtotal);
+  const apps = evalApps(engine, s, lines, subtotal);
+  // descontos de apps: "exclusive" (desconto progressivo sem empilhar) nao soma com cupom; total nunca passa do subtotal
+  let appDiscount = apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).reduce((a, d) => a + d.cents, 0);
+  const discount = Math.min(subtotal, couponDiscount + appDiscount); appDiscount = discount - couponDiscount;
   let shipping = 0; let shippingOpt = null;
   if (cep != null) {
     const sq = shippingQuote(cep, lines.reduce((a, l) => a + l.qty, 0)); shippingOpt = sq.options.find((o) => o.id === shippingId) ?? null;
-    if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = shippingOpt.cents;
+    if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = apps.freeShipping && shippingOpt.id !== 'pickup-fixture' ? 0 : shippingOpt.cents;
   }
   const total = subtotal - discount + shipping;
   const alloc = allocate(discount, lines.map((l) => l.unitCents * l.qty)); // desconto rateado por linha, deterministico
   const priorVer = engine.db.prepare('SELECT COALESCE(MAX(version),0) v FROM checkout_quotes WHERE session_id=?').get(sess.id).v;
   const qid = newId('qte'); const now = ts(engine);
-  const body = { lines: lines.map((l, i) => ({ ...l, discountCents: alloc[i], lineTotalCents: l.unitCents * l.qty - alloc[i] })), subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, totalCents: total, coupon: appliedCoupon, shipping: shippingOpt ? { id: shippingOpt.id, name: shippingOpt.name, days: shippingOpt.days, source: 'fixture' } : null, cep: cep ?? null, currency: s.currency };
+  const body = { lines: lines.map((l, i) => ({ ...l, discountCents: alloc[i], lineTotalCents: l.unitCents * l.qty - alloc[i] })), subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, totalCents: total, coupon: appliedCoupon, appDiscounts: apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).map((d) => ({ app: d.app, label: d.label, cents: d.cents })), couponDiscountCents: couponDiscount, messages: apps.messages, suggestions: apps.suggestions, shipping: shippingOpt ? { id: shippingOpt.id, name: shippingOpt.name, days: shippingOpt.days, source: 'fixture' } : null, cep: cep ?? null, currency: s.currency };
   const hash = cartHash(lines);
   engine.db.exec('BEGIN IMMEDIATE'); try {
     engine.db.prepare("UPDATE inventory_reservations SET status='released' WHERE session_id=? AND status='active'").run(sess.id);
@@ -231,6 +239,7 @@ function applyPaymentEvent(engine, s, { eventId, attemptId, kind, seq = 0, sourc
         const oid = newId('ord'); const at = nowIso();
         db.prepare("INSERT INTO orders(id,store_id,idem_key,status,total_cents,items,provider,created_by,created_at,updated_at) VALUES (?,?,?,'paid',?,?,'psp-fixture',?,?,?)").run(oid, s.id, `checkout:${sess.id}`, q.body.totalCents, JSON.stringify(items.map((l) => ({ sku: l.sku, qty: l.qty, unitCents: l.unitCents }))), sess.created_by, at, at);
         db.prepare("INSERT INTO ledger(id,store_id,order_id,kind,amount_cents,ref,at) VALUES (?,?,?,'capture',?,?,?)").run(newId('led'), s.id, oid, q.body.totalCents, a.psp_ref, at);
+        onOrderPaid(engine, s, { orderId: oid, totalCents: q.body.totalCents, customerEmail: JSON.parse(sess.customer).email });
         if (q.body.coupon) db.prepare('UPDATE coupons SET used=used+1 WHERE store_id=? AND code=?').run(s.id, q.body.coupon);
         db.prepare("UPDATE payment_attempts SET status='captured', last_seq=? WHERE id=?").run(Math.max(seq, a.last_seq), a.id);
         db.prepare("UPDATE checkout_sessions SET state='completed', order_id=? WHERE id=?").run(oid, sess.id);
@@ -296,6 +305,7 @@ export function refundOrder(engine, principal, storeId, orderId, { amountCents }
   if (refunded + amountCents > o.total_cents) throw bad('CONFLICT', 'REFUND_EXCEEDS_PAID');
   engine.db.exec('BEGIN IMMEDIATE'); try {
     engine.db.prepare("INSERT INTO ledger(id,store_id,order_id,kind,amount_cents,ref,at) VALUES (?,?,?,'refund',?,?,?)").run(newId('led'), s.id, o.id, amountCents, `idem:${idemKey}`, nowIso());
+    onRefund(engine, s, { orderId: o.id, refundCents: amountCents, totalCents: o.total_cents });
     if (refunded + amountCents === o.total_cents) engine.db.prepare("UPDATE orders SET status='refunded', updated_at=? WHERE id=?").run(nowIso(), o.id);
     engine.db.exec('COMMIT');
   } catch (e) { engine.db.exec('ROLLBACK'); throw e; }
@@ -439,4 +449,21 @@ export function compatibilityMatrix() {
     row('nuvemshop checkout', 'unknown', 'Sem conta de teste; nenhuma homologacao reivindicada.'),
     row('checkout externo homologado', 'requires_permission', 'Exige homologacao por fornecedor e plano Plus+.'),
   ] };
+}
+
+// ---------------- upsell/downsell pos-compra (consentimento explicito; downsell so depois de recusar o upsell) ----------------
+export function respondOffer(engine, principal, storeId, orderId, { kind, decision, consent }) {
+  const s = store(engine, principal, storeId, 'commerce.write');
+  if (!['upsell', 'downsell'].includes(kind) || !['accepted', 'declined'].includes(decision)) throw bad('BAD_REQUEST', 'oferta');
+  requireCap(engine, principal, s, kind === 'upsell' ? 'checkout.upsell' : 'checkout.downsell');
+  const app = appConfig(engine, s, kind); if (!app) throw bad('CONFLICT', 'APP_NOT_ENABLED');
+  const o = engine.db.prepare("SELECT * FROM orders WHERE id=? AND store_id=? AND status='paid'").get(orderId, s.id); if (!o) throw bad('NOT_FOUND', 'pedido pago');
+  if (engine.db.prepare('SELECT 1 FROM offer_events WHERE store_id=? AND order_id=? AND kind=?').get(s.id, o.id, kind)) throw bad('CONFLICT', 'OFFER_ALREADY_ANSWERED');
+  if (kind === 'downsell') { const up = engine.db.prepare("SELECT decision FROM offer_events WHERE store_id=? AND order_id=? AND kind='upsell'").get(s.id, o.id); if (up?.decision !== 'declined') throw bad('CONFLICT', 'DOWNSELL_REQUIRES_UPSELL_DECLINED'); }
+  if (decision === 'accepted' && consent !== true) throw bad('BAD_REQUEST', 'CONSENT_REQUIRED'); // nunca aceita por padrao
+  engine.db.prepare('INSERT INTO offer_events(store_id,order_id,kind,decision,at) VALUES (?,?,?,?,?)').run(s.id, o.id, kind, decision, nowIso());
+  if (decision === 'declined') return { kind, decision };
+  const sess = startSession(engine, principal, storeId, { items: [{ sku: app.sku, qty: 1 }] });
+  engine.db.prepare('UPDATE checkout_sessions SET customer=? WHERE id=?').run(JSON.stringify({ offer: { kind, bps: app.discountBps ?? 0 } }), sess.id);
+  return { kind, decision, sessionId: sess.id, offer: { sku: app.sku, label: app.label, discountBps: app.discountBps ?? 0 } };
 }

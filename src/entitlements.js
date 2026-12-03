@@ -34,10 +34,11 @@ export const CAPS = Object.freeze({
   'checkout.models': from(4), 'checkout.rules': from(4), 'checkout.segmentation': from(4), 'checkout.optimize': from(4),
   'checkout.api': from(5), 'checkout.components': from(5), 'checkout.journeys': from(5),
   // Q37 (marketing progressivo) usado onde um app o mapeia
+  'apps.unmapped': from(99), // apps sem fonte aprovada em Q37: negado ao lojista (somente projeto Master) ate decisao do proprietario
   'marketing.cart_recovery': from(1), 'marketing.reviews': from(2), 'marketing.loyalty_cashback': from(3),
 });
 // Sem fonte aprovada: nenhum recurso de lojista fica "pendente" por Q27 agora; pendencias restantes sao quantitativas/tarifarias.
-export const PENDING_CAPS = Object.freeze([]);
+export const PENDING_CAPS = Object.freeze(['apps.unmapped']);
 export const PENDING_NOTES = Object.freeze(['locais de estoque e PDVs dos planos Free/Essential: "nao fixado" no caderno (minimo operacional 1)', 'valores/comissoes/tarifas (Q12, Q28) e custo/validade de creditos de IA (Q36)', 'plano minimo dos apps sem mapeamento em Q37/Q38: so Master ate decisao do proprietario']);
 
 export const planOf = (store) => (PLANS.includes(store.plan) ? store.plan : 'free');
