@@ -245,6 +245,13 @@ CREATE TABLE IF NOT EXISTS theme_imports(id TEXT PRIMARY KEY, org_id TEXT NOT NU
 CREATE TABLE IF NOT EXISTS design_render_frames(render_id TEXT NOT NULL REFERENCES design_renders(id), n INTEGER NOT NULL, png BLOB NOT NULL, PRIMARY KEY(render_id, n));
 CREATE TABLE IF NOT EXISTS checkout_layouts(store_id TEXT NOT NULL REFERENCES stores(id), version INTEGER NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','approved')), created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(store_id, version));
 CREATE TABLE IF NOT EXISTS checkout_layout_active(store_id TEXT PRIMARY KEY REFERENCES stores(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
+-- Product Tree (TDC-CAP-01-06): classificacao LOGICA (empresa > familia > produto > projeto/modulo). Mover nos nao move arquivos nem projetos.
+CREATE TABLE IF NOT EXISTS product_nodes(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, parent_id TEXT, kind TEXT NOT NULL CHECK(kind IN ('company','family','product','project','module')), name TEXT NOT NULL, project_id TEXT, position INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_product_nodes_name ON product_nodes(org_id, COALESCE(parent_id,''), name);
+-- Importador universal (TDC-CAP-07-01 / 06-01): preflight -> fila -> job com progresso real. Arquivos importados nunca sao executados.
+CREATE TABLE IF NOT EXISTS imports(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('previewed','queued','running','done','failed','cancelled')), label TEXT NOT NULL, manifest TEXT NOT NULL, classification TEXT NOT NULL, dest TEXT, progress INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0, error TEXT, result TEXT, idem TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_imports_idem ON imports(org_id, idem) WHERE idem IS NOT NULL;
+CREATE TABLE IF NOT EXISTS import_files(import_id TEXT NOT NULL, path TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL, class TEXT NOT NULL, content BLOB NOT NULL, PRIMARY KEY(import_id,path));
 `;
 
 export function openDb(file = ':memory:') {

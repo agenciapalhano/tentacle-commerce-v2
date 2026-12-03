@@ -5,6 +5,8 @@
 // responsavel, status, erro publico, evidencia por nome/hash), e descricao publica do profissional
 // (id, versao, status). NUNCA: prompts mestres, missao/limites internos, regras de orquestracao, segredos,
 // configuracao de provedor, diagnostico interno. Ver docs/CONTRATO-PUBLICO.md.
+import { listTree, createNode, renameNode, moveNode, deleteNode } from './producttree.js';
+import { SOURCES, previewImport, getImport as getUniImport, listImports as listUniImports, confirmImport, cancelImport, runImport, recoverImports } from './importer.js';
 import { navigationFor, capabilityNav, resolvePath } from './navigation.js';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -61,8 +63,8 @@ const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['a
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/viewer3d.js': ['viewer3d.js', JS], '/vendor/three/three-bundle.js': ['vendor/three/three-bundle.js', JS], '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PROVIDER_AUTH: 502, PROVIDER_UNAVAILABLE: 502, CREDENTIAL_UNREADABLE: 500, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, REVISION_CONFLICT: 409, ITEM_LOCKED: 409, RIGHTS_UNVERIFIED: 409, NOTHING_TO_UNDO: 409, RENDER_BLOCKED: 409, NO_DISPATCH: 409, AI_UNAVAILABLE: 503, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
-const MESSAGE = { PROVIDER_AUTH: 'O provedor recusou a autorização.', PROVIDER_UNAVAILABLE: 'Provedor indisponível.', CREDENTIAL_UNREADABLE: 'Credencial ilegível.', BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', REVISION_CONFLICT: 'O documento mudou. Recarregue a versão atual.', ITEM_LOCKED: 'O item está bloqueado.', RIGHTS_UNVERIFIED: 'Há ativo sem direitos declarados.', NOTHING_TO_UNDO: 'Não há o que desfazer ou refazer.', RENDER_BLOCKED: 'O render não pode rodar neste ambiente.', NO_DISPATCH: 'Nenhum disparo ou publicação é permitido.', AI_UNAVAILABLE: 'IA indisponível: sem credencial no cofre. A edição manual continua disponível.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
+const STATUS = { SOURCE_BLOCKED: 409, DEST_NOT_WIRED: 409, BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PROVIDER_AUTH: 502, PROVIDER_UNAVAILABLE: 502, CREDENTIAL_UNREADABLE: 500, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, REVISION_CONFLICT: 409, ITEM_LOCKED: 409, RIGHTS_UNVERIFIED: 409, NOTHING_TO_UNDO: 409, RENDER_BLOCKED: 409, NO_DISPATCH: 409, AI_UNAVAILABLE: 503, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
+const MESSAGE = { SOURCE_BLOCKED: 'Esta fonte está bloqueada.', DEST_NOT_WIRED: 'Este destino ainda não tem central própria.', PROVIDER_AUTH: 'O provedor recusou a autorização.', PROVIDER_UNAVAILABLE: 'Provedor indisponível.', CREDENTIAL_UNREADABLE: 'Credencial ilegível.', BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', REVISION_CONFLICT: 'O documento mudou. Recarregue a versão atual.', ITEM_LOCKED: 'O item está bloqueado.', RIGHTS_UNVERIFIED: 'Há ativo sem direitos declarados.', NOTHING_TO_UNDO: 'Não há o que desfazer ou refazer.', RENDER_BLOCKED: 'O render não pode rodar neste ambiente.', NO_DISPATCH: 'Nenhum disparo ou publicação é permitido.', AI_UNAVAILABLE: 'IA indisponível: sem credencial no cofre. A edição manual continua disponível.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
@@ -78,7 +80,7 @@ function teamFlow(b) {
 }
 
 export function createServer({ engine, background = true, allowedOrigins = [], https = false, loginLimit = { max: 5, windowMs: 60_000 } }) {
-  const db = engine.db;
+  const db = engine.db; recoverImports(db); // jobs interrompidos por reinicio ficam falhos e legiveis
   let running = null;
   const kick = () => { if (running) return; running = engine.runUntilIdle().catch(() => {}).finally(() => { running = null; }); };
   const attempts = new Map();
@@ -213,6 +215,20 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       }
 
       // ---- Painel Geral: registro de projetos, ambientes, visao geral, equipe, aprovacoes ----
+      // ---- Product Tree e Importador universal (Painel Geral) ----
+      if (req.method === 'GET' && p === '/api/product-tree') return send(req, res, 200, listTree(engine, principal));
+      if (req.method === 'POST' && p === '/api/product-tree/nodes') { const b = await readBody(req); return send(req, res, 201, createNode(engine, principal, { parentId: b.parentId ?? null, kind: b.kind, name: b.name, projectId: b.projectId ?? null })); }
+      if (req.method === 'POST' && (m = /^\/api\/product-tree\/nodes\/(nod_[0-9a-f]+)\/(rename|move)$/.exec(p))) { const b = await readBody(req); return send(req, res, 200, m[2] === 'rename' ? renameNode(engine, principal, m[1], b.name) : moveNode(engine, principal, m[1], { parentId: b.parentId ?? null, position: b.position })); }
+      if (req.method === 'POST' && (m = /^\/api\/product-tree\/nodes\/(nod_[0-9a-f]+)\/delete$/.exec(p))) return send(req, res, 200, deleteNode(engine, principal, m[1]));
+      if (req.method === 'GET' && p === '/api/imports/sources') return send(req, res, 200, SOURCES);
+      if (req.method === 'GET' && p === '/api/imports') return send(req, res, 200, listUniImports(engine, principal));
+      if (req.method === 'POST' && p === '/api/imports') { const b = await readBody(req, 6 * 1024 * 1024); return send(req, res, 201, previewImport(engine, principal, { source: b.source, label: b.label, files: b.files, idempotencyKey: req.headers['idempotency-key'] })); }
+      if (req.method === 'GET' && (m = /^\/api\/imports\/(imp_[0-9a-f]+)$/.exec(p))) return send(req, res, 200, getUniImport(engine, principal, m[1]));
+      if (req.method === 'POST' && (m = /^\/api\/imports\/(imp_[0-9a-f]+)\/(confirm|cancel)$/.exec(p))) {
+        const b = m[2] === 'confirm' ? await readBody(req) : {}; const out = m[2] === 'confirm' ? confirmImport(engine, principal, m[1], { dest: b.dest }) : cancelImport(engine, principal, m[1]);
+        if (m[2] === 'confirm') { if (background) setImmediate(() => { runImport(engine, principal, m[1]).catch(() => {}); }); else await runImport(engine, principal, m[1]); return send(req, res, 202, getUniImport(engine, principal, m[1])); }
+        return send(req, res, 200, out);
+      }
       if (req.method === 'GET' && p === '/api/navigation') return send(req, res, 200, navigationFor(principal));
       if (req.method === 'GET' && p === '/api/navigation/resolve') { const r = resolvePath(url.searchParams.get('path')); if (!r || !navigationFor(principal).routes.find((x) => x.routeKey === r.route.routeKey)?.allowed) return fail(req, res, 'NOT_FOUND', corr); return send(req, res, 200, { routeKey: r.route.routeKey, path: r.route.path, rest: r.rest, central: r.route.central, capabilityId: r.route.capabilityId ?? null }); }
       if (req.method === 'GET' && (m = /^\/api\/navigation\/capabilities\/(TDC-CAP-\d\d-\d\d)$/.exec(p))) { const c = capabilityNav(principal, m[1]); return c && c.route.allowed ? send(req, res, 200, c) : fail(req, res, 'NOT_FOUND', corr); }
@@ -543,7 +559,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       return fail(req, res, 'NOT_FOUND', corr);
     } catch (e) {
       const code = e.code === 'FORBIDDEN' && e.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : e.code;
-      if (STATUS[code]) return fail(req, res, code, corr, undefined, ['BAD_REQUEST', 'PLAN_LIMIT', 'QUOTA_EXCEEDED'].includes(code) && e.detail && typeof e.detail === 'object' ? e.detail : undefined);
+      if (STATUS[code]) return fail(req, res, code, corr, undefined, ['BAD_REQUEST', 'PLAN_LIMIT', 'QUOTA_EXCEEDED', 'CONFLICT', 'LIMIT_EXCEEDED', 'SOURCE_BLOCKED', 'DEST_NOT_WIRED'].includes(code) && e.detail && typeof e.detail === 'object' ? e.detail : undefined);
       const incident = engine._restricted(`HTTP ${req.method} ${String(req.url).slice(0, 200)} :: ${e.stack ?? e.message}`);
       return fail(req, res, 'INTERNAL', corr, incident);
     }
