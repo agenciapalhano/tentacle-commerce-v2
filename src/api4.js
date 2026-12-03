@@ -5,10 +5,12 @@ import * as IG from './integ3.js';
 import * as IF from './infra.js';
 import * as CU from './custody.js';
 import * as SC from './secops.js';
+import * as EV from './events.js';
+import * as S3 from './studios3.js';
 
 const AR = '/api/architecture';
 export const routes4 = (R) => [
-  ...routesMkt(R), ...routesInt(R), ...routesOps(R),
+  ...routesMkt(R), ...routesInt(R), ...routesOps(R), ...routesStudios(R),
   R('POST', `${AR}/discover`, ({ engine, principal, b }) => ARC.discover(engine, principal, { scope: b.scope })),
   R('GET', `${AR}/screens`, () => ARC.SCREENS.map(([id, name]) => ({ id, name }))),
   R('GET', `${AR}/overview`, ({ engine, principal }) => ARC.overview(engine, principal)),
@@ -122,5 +124,29 @@ function routesOps(R) {
     R('GET', `${SP}/retention`, ({ engine, principal }) => SC.retentionRun(engine, principal, { dryRun: true })), R('POST', `${SP}/retention/run`, ({ engine, principal, b }) => SC.retentionRun(engine, principal, { dryRun: b.dryRun !== false })), R('POST', `${SP}/retention/${K}`, ({ engine, principal, m, b }) => SC.putRetention(engine, principal, m[1], b)),
     R('GET', `${SP}/privacy/ropa`, ({ engine, principal }) => SC.ropa(engine, principal)), R('POST', `${SP}/privacy/activities/${K}`, ({ engine, principal, m, b }) => SC.putActivity(engine, principal, m[1], b)),
     R('GET', `${SP}/privacy/requests`, ({ engine, principal }) => SC.dsrs(engine, principal)), R('POST', `${SP}/privacy/requests/${K}`, ({ engine, principal, m, b }) => SC.openDsr(engine, principal, m[1], b)), R('POST', `${SP}/privacy/requests/${K}/fulfil`, ({ engine, principal, m, b }) => SC.fulfilDsr(engine, principal, m[1], b)),
+  ];
+}
+
+const EP = '/api/events'; const WP = '/api/workflow'; const XP = '/api/studio3';
+function routesStudios(R) {
+  const L = (fn) => ({ engine, principal, m, b, q }) => fn(engine, principal, m, b, q);
+  return [
+    // ---- Event Engine ----
+    R('POST', `${EP}/publish`, L((e, p, m, b) => EV.publish(e, p, b.topic, b.payload, { idempotencyKey: b.idempotencyKey }))), R('GET', `${EP}/recent`, L((e, p, m, b, q) => EV.recent(e, p, { topic: q.get('topic') ?? undefined, limit: q.get('limit') ?? 50 }))),
+    R('GET', `${EP}/subscriptions`, L((e, p) => EV.subs(e, p))), R('POST', `${EP}/subscriptions/${K}`, L((e, p, m, b) => EV.putSub(e, p, m[1], b))),
+    R('GET', `${EP}/deliveries`, L((e, p, m, b, q) => EV.deliveries(e, p, { status: q.get('status') ?? undefined }))), R('POST', `${EP}/dispatch`, L((e, p, m, b) => EV.dispatch(e, p, { limit: b?.limit }))), R('POST', `${EP}/deliveries/([0-9a-z_-]+)/replay`, L((e, p, m) => EV.replay(e, p, m[1]))), R('GET', `${EP}/stats`, L((e, p) => EV.stats(e, p))),
+    // ---- Workflow / Automation ----
+    R('GET', `${WP}/definitions`, L((e, p) => EV.workflows(e, p))), R('POST', `${WP}/definitions/${K}/status`, L((e, p, m, b) => EV.setWorkflowStatus(e, p, m[1], b.status))), R('POST', `${WP}/definitions/${K}`, L((e, p, m, b) => EV.putWorkflow(e, p, m[1], b))),
+    R('POST', `${WP}/definitions/${K}/run`, L((e, p, m, b) => EV.startRun(e, p, m[1], { trigger: b?.trigger ?? {}, test: !!b?.test }))), R('GET', `${WP}/runs`, L((e, p) => EV.runs(e, p))), R('POST', `${WP}/runs/(run-[a-z0-9]+)/decide`, L((e, p, m, b) => EV.decideRun(e, p, m[1], !!b.approve))),
+    R('GET', `${WP}/automations`, L((e, p) => EV.automations(e, p))), R('POST', `${WP}/automations/${K}/status`, L((e, p, m, b) => EV.setAutomation(e, p, m[1], !!b.on))), R('POST', `${WP}/automations/${K}/run`, L((e, p, m) => EV.runAutomation(e, p, m[1]))), R('POST', `${WP}/automations/${K}`, L((e, p, m, b) => EV.putAutomation(e, p, m[1], b))), R('POST', `${WP}/tick`, L((e, p) => EV.tick(e, p))),
+    // ---- Estudios ----
+    R('GET', `${XP}/db/models`, L((e, p) => S3.models(e, p))), R('POST', `${XP}/db/models/${K}/verify`, L((e, p, m) => S3.verifyModel(e, p, m[1]))), R('POST', `${XP}/db/models/${K}/query`, L((e, p, m, b) => S3.queryModel(e, p, m[1], b.sql))), R('GET', `${XP}/db/models/${K}/ddl`, L((e, p, m, b, q) => S3.modelDdl(e, p, m[1], q.get('dialect') ?? 'sqlite'))), R('GET', `${XP}/db/models/${K}/diff`, L((e, p, m, b, q) => S3.modelDiff(e, p, m[1], q.get('from'), q.get('to')))), R('POST', `${XP}/db/models/${K}`, L((e, p, m, b) => S3.putModel(e, p, m[1], b))),
+    R('GET', `${XP}/plugins`, L((e, p) => S3.plugins(e, p))), R('POST', `${XP}/plugins/${K}/test`, L((e, p, m) => S3.testPlugin(e, p, m[1]))), R('POST', `${XP}/plugins/${K}/status`, L((e, p, m, b) => S3.advancePlugin(e, p, m[1], b.to))), R('POST', `${XP}/plugins/${K}/run`, L((e, p, m, b) => S3.runPlugin(e, p, m[1], b.hook ?? 'transform', b.input))), R('POST', `${XP}/plugins/${K}`, L((e, p, m, b) => S3.putPlugin(e, p, m[1], b))),
+    R('GET', `${XP}/systems`, L((e, p) => S3.systems(e, p))), R('GET', `${XP}/systems/${K}/readiness`, L((e, p, m) => S3.readiness(e, p, m[1]))), R('POST', `${XP}/systems/${K}/bundle`, L((e, p, m) => S3.bundle(e, p, m[1]))), R('POST', `${XP}/systems/${K}`, L((e, p, m, b) => S3.putSystem(e, p, m[1], b))),
+    R('GET', `${XP}/tickets`, L((e, p) => S3.tickets(e, p))), R('POST', `${XP}/tickets/${K}/check`, L((e, p, m) => S3.checkTicket(e, p, m[1]))), R('POST', `${XP}/tickets/${K}/criteria/(c\\d+)`, L((e, p, m, b) => S3.setCriterion(e, p, m[1], m[2], b))), R('POST', `${XP}/tickets/${K}/status`, L((e, p, m, b) => S3.advanceTicket(e, p, m[1], b.to))), R('POST', `${XP}/tickets/${K}`, L((e, p, m, b) => S3.putTicket(e, p, m[1], b)), 1_000_000),
+    R('GET', `${XP}/contexts`, L((e, p) => S3.contexts(e, p))), R('GET', `${XP}/contexts/${K}/assemble`, L((e, p, m) => S3.assemble(e, p, m[1]))), R('POST', `${XP}/contexts/${K}`, L((e, p, m, b) => S3.putContext(e, p, m[1], b))),
+    R('GET', `${XP}/design-system`, L((e, p) => S3.designSystem(e, p))), R('GET', `${XP}/executive`, L((e, p) => S3.executive(e, p))),
+    R('GET', `${XP}/publish/gates`, L((e, p) => S3.gates(e, p))), R('GET', `${XP}/publish/releases`, L((e, p) => S3.releases(e, p))), R('POST', `${XP}/publish/releases/${K}/approve`, L((e, p, m) => S3.approveRelease(e, p, m[1]))), R('POST', `${XP}/publish/releases/${K}`, L((e, p, m, b) => S3.proposeRelease(e, p, m[1], b))),
+    R('POST', `${XP}/agent-tools/seed`, L((e, p) => S3.seedAgentTools(e, p))),
   ];
 }

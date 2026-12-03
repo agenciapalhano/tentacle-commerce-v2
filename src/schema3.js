@@ -17,4 +17,9 @@ CREATE TABLE IF NOT EXISTS gw_calls(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, a
 CREATE INDEX IF NOT EXISTS gw_calls_k ON gw_calls(key_id, at_ms);
 CREATE TABLE IF NOT EXISTS metrics(id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT, name TEXT NOT NULL, value REAL NOT NULL, labels TEXT NOT NULL DEFAULT '{}', at_ms INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS metrics_n ON metrics(name, at_ms);
+CREATE TABLE IF NOT EXISTS ev_events(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, topic TEXT NOT NULL, payload TEXT NOT NULL, idem_key TEXT, depth INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL DEFAULT 'api', at_ms INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS ev_idem ON ev_events(org_id, idem_key) WHERE idem_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ev_topic ON ev_events(org_id, topic, at_ms);
+CREATE TABLE IF NOT EXISTS ev_deliveries(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, event_id TEXT NOT NULL, sub_key TEXT NOT NULL, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_at_ms INTEGER NOT NULL, last_error TEXT, updated_ms INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ev_del_s ON ev_deliveries(org_id, status, next_at_ms);
 `;

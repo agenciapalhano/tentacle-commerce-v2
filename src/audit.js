@@ -1,9 +1,11 @@
 // Trilha de auditoria (quem iniciou, autorizou, bloqueou, revogou, retomou) e alertas deterministicos.
+import { emit } from './evcore.js';
 import { nowIso } from './db.js';
 
 export function audit(db, { actor, orgId = null, action, resource = null, decision, reason = null, corr = null, now = Date.now() }) {
   db.prepare('INSERT INTO audit_events(at,at_ms,correlation_id,actor,org_id,action,resource,decision,reason) VALUES (?,?,?,?,?,?,?,?,?)')
     .run(nowIso(), now, corr, String(actor ?? 'desconhecido'), orgId, action, resource, decision, reason);
+  if (orgId && decision === 'allow') emit(db, orgId, `audit.${String(action).toLowerCase().replace(/[^a-z0-9._-]/g, '-')}`, { actor: String(actor ?? ''), resource, action }, { source: 'audit', now });
 }
 
 export function listAudit(db, orgId, { limit = 100 } = {}) {
