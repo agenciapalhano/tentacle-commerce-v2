@@ -1,7 +1,7 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
   "provider": "simulado",
-  "geradoEm": "2026-12-03T14:12:55.179Z",
+  "geradoEm": "2026-12-03T16:06:24.241Z",
   "checks": [
     {
       "id": "cabecalhos-no-navegador",

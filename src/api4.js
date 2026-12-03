@@ -1,10 +1,11 @@
 // Rotas do Bloco 3 (Architecture Center, Marketing Factory, Integration Center, custodia, infraestrutura, seguranca, estudios).
 import * as ARC from './arch.js';
 import * as MK from './marketing.js';
+import * as IG from './integ3.js';
 
 const AR = '/api/architecture';
 export const routes4 = (R) => [
-  ...routesMkt(R),
+  ...routesMkt(R), ...routesInt(R),
   R('POST', `${AR}/discover`, ({ engine, principal, b }) => ARC.discover(engine, principal, { scope: b.scope })),
   R('GET', `${AR}/screens`, () => ARC.SCREENS.map(([id, name]) => ({ id, name }))),
   R('GET', `${AR}/overview`, ({ engine, principal }) => ARC.overview(engine, principal)),
@@ -63,3 +64,26 @@ export const routesMkt = (R) => [
   R('GET', `${MP}/ad-accounts`, ({ engine, principal }) => MK.adAccounts(engine, principal)), R('POST', `${MP}/ad-accounts/${K}`, ({ engine, principal, m, b }) => MK.putAdAccount(engine, principal, m[1], b)), R('POST', `${MP}/utm`, ({ engine, principal, b }) => MK.buildUtm(engine, principal, b)),
   R('POST', `${MP}/ab/assign`, ({ engine, principal, b }) => MK.abAssign(engine, principal, b.test, b.unit, b.variants)), R('POST', `${MP}/ab/analyze`, ({ engine, principal, b }) => MK.abAnalyze(engine, principal, b)), R('GET', `${MP}/media`, ({ engine, principal }) => MK.mediaOverview(engine, principal)),
 ];
+
+const IP = '/api/integration';
+function routesInt(R) {
+  return [
+    R('GET', `${IP}/overview`, ({ engine, principal }) => IG.overview(engine, principal)),
+    // 04-03/04-04 API Center + Gateway
+    R('GET', `${IP}/apis`, ({ engine, principal }) => IG.apis(engine, principal)), R('POST', `${IP}/apis/${K}`, ({ engine, principal, m, b }) => IG.putApi(engine, principal, m[1], b)), R('POST', `${IP}/apis/${K}/status`, ({ engine, principal, m, b }) => IG.setApiStatus(engine, principal, m[1], b.to)),
+    R('GET', `${IP}/apis/${K}/openapi`, ({ engine, principal, m }) => IG.openapi(engine, principal, m[1])), R('GET', `${IP}/apis/${K}/usage`, ({ engine, principal, m }) => IG.usage(engine, principal, m[1])),
+    R('GET', `${IP}/keys`, ({ engine, principal, q }) => IG.listKeys(engine, principal, q.get('api'))), R('POST', `${IP}/apis/${K}/keys`, ({ engine, principal, m, b }) => IG.issueKey(engine, principal, m[1], b)),
+    R('POST', `${IP}/keys/(gk_[A-Za-z0-9_-]+)/revoke`, ({ engine, principal, m }) => IG.revokeKey(engine, principal, m[1])), R('POST', `${IP}/keys/(gk_[A-Za-z0-9_-]+)/rotate`, ({ engine, principal, m }) => IG.rotateKey(engine, principal, m[1])),
+    // 04-02 Connector Builder
+    R('GET', `${IP}/connectors`, ({ engine, principal }) => IG.connectors(engine, principal)), R('GET', `${IP}/connectors/${K}`, ({ engine, principal, m }) => IG.connector(engine, principal, m[1])), R('POST', `${IP}/connectors/${K}`, ({ engine, principal, m, b }) => IG.putConnector(engine, principal, m[1], b)),
+    R('POST', `${IP}/connectors/${K}/test`, ({ engine, principal, m, b }) => IG.testConnector(engine, principal, m[1], b)), R('POST', `${IP}/connectors/${K}/advance`, ({ engine, principal, m, b }) => IG.advanceConnector(engine, principal, m[1], b.to)),
+    // 04-06 MCP Gateway
+    R('GET', `${IP}/mcp/tools`, ({ engine, principal }) => IG.allTools(engine, principal)), R('POST', `${IP}/mcp/tools/${K}`, ({ engine, principal, m, b }) => IG.putTool(engine, principal, m[1], b)), R('POST', `${IP}/mcp/tools/${K}/grant`, ({ engine, principal, m, b }) => IG.grantTool(engine, principal, m[1], b)),
+    R('POST', `${IP}/mcp/grants/${KD}/revoke`, ({ engine, principal, m }) => IG.revokeGrant(engine, principal, m[1])), R('POST', '/api/mcp', ({ engine, principal, b }) => IG.mcpRpc(engine, principal, b)),
+    // 04-07 / 04-08 / 04-09
+    R('GET', `${IP}/tech`, ({ engine, principal }) => IG.techReport(engine, principal)), R('POST', `${IP}/tech/discover`, ({ engine, principal }) => IG.techDiscover(engine, principal)), R('POST', `${IP}/tech/${K}`, ({ engine, principal, m, b }) => IG.putTech(engine, principal, m[1], b)),
+    R('GET', `${IP}/library`, ({ engine, principal, q }) => IG.searchLib(engine, principal, { q: q.get('q') ?? '', kind: q.get('kind') ?? undefined })), R('POST', `${IP}/library/${K}`, ({ engine, principal, m, b }) => IG.putLib(engine, principal, m[1], b)), R('POST', `${IP}/library/${K}/use`, ({ engine, principal, m }) => IG.useLib(engine, principal, m[1])), R('GET', `${IP}/library/${K}/history`, ({ engine, principal, m }) => IG.libHistory(engine, principal, m[1])),
+    R('GET', `${IP}/marketplace`, ({ engine, principal }) => IG.listings(engine, principal)), R('POST', `${IP}/marketplace/${K}`, ({ engine, principal, m, b }) => IG.publishListing(engine, principal, m[1], b)), R('POST', `${IP}/marketplace/${K}/decide`, ({ engine, principal, m, b }) => IG.decideListing(engine, principal, m[1], b.approve === true)),
+    R('POST', `${IP}/marketplace/${K}/install`, ({ engine, principal, m, b }) => IG.installListing(engine, principal, m[1], b)), R('POST', `${IP}/marketplace/${K}/uninstall`, ({ engine, principal, m }) => IG.uninstallListing(engine, principal, m[1])),
+  ];
+}

@@ -30,5 +30,7 @@ export function createKit({ h, api, S, flash, led, refresh }) {
   const menu = (items, cur, pick, label = 'Seções') => h('nav', { class: 'subnav', 'aria-label': label }, items.map(([id, name]) => h('button', { class: `subnav-i${id === cur ? ' on' : ''}`, 'data-tab': id, ...(id === cur ? { 'aria-current': 'page' } : {}), onclick: () => pick(id) }, name)));
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); for (const k of kids) e.append(k); return e; };
-  return { h, api, S, flash, led, WHEN, has, canW, canDecide, run, post, get, redraw, box, pre, page, rows, chip, kv, tbl, form, btn, menu, el, errText };
+  const tabbed = (stateKey, title, lead, tabs) => async () => { const cur = S[stateKey] && tabs.some((t) => t[0] === S[stateKey]) ? S[stateKey] : tabs[0][0]; const body = await tabs.find((t) => t[0] === cur)[2](); return page(title, lead, h('div', { class: 'arc-layout' }, menu(tabs.map((t) => [t[0], t[1]]), cur, (id) => { S[stateKey] = id; redraw(); }, title), h('div', { class: 'arc-main' }, body))); };
+  const note = (t) => h('p', { class: 'callout', role: 'status' }, t);
+  return { tabbed, note, h, api, S, flash, led, WHEN, has, canW, canDecide, run, post, get, redraw, box, pre, page, rows, chip, kv, tbl, form, btn, menu, el, errText };
 }

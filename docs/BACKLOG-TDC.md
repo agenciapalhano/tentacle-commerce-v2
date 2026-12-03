@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 67 parciais · 27 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 74 parciais · 20 ausentes · 0 não verificadas.
 
 ## Marketing (7 de 7 com alguma implementação)
 
@@ -61,19 +61,19 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-03-07 | Work Center | parcial | `src/engine.js` | agenda, estimativas, capacidade e checkpoints na interface | P1 |
 | TDC-CAP-03-08 | AI Orchestrator | parcial | `src/ai.js` | chamada real ao OpenRouter ainda não comprovada neste ambiente; roteamento automático por custo/latência | P1 |
 
-## Integrações (2 de 9 com alguma implementação)
+## Integrações (9 de 9 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-04-01 | Integration Center | parcial | `src/integ2.js` | conexão real por parceiro (exige conta/app OAuth de teste); 98 provedores catalogados não são 98 integrações | P1 |
-| TDC-CAP-04-02 | Connector Builder | ausente | - | - | P3 |
-| TDC-CAP-04-03 | API Center | ausente | - | contrato OpenAPI da API própria e documentação interativa | P2 |
-| TDC-CAP-04-04 | API Gateway | ausente | - | - | P3 |
+| TDC-CAP-04-02 | Connector Builder | parcial | `src/integ3.js` | chamada live (sem egress/credencial homologada), importação de OpenAPI de terceiros e OAuth por conector | P2 |
+| TDC-CAP-04-03 | API Center | parcial | `src/integ3.js` | documentação interativa (Swagger UI) e versionamento paralelo de APIs | P2 |
+| TDC-CAP-04-04 | API Gateway | parcial | `src/integ3.js` | proxy para upstream externo, mTLS e cota por plano (hoje só handlers internos allowlisted) | P2 |
 | TDC-CAP-04-05 | Credential Engine | parcial | `src/vault.js` | chave-mestra em KMS/HSM, rotação agendada, expiração e escopo por projeto | P1 |
-| TDC-CAP-04-06 | MCP Gateway | ausente | - | - | P3 |
-| TDC-CAP-04-07 | Technology Center | ausente | - | catálogo de tecnologias com licença, versão e compatibilidade | P2 |
-| TDC-CAP-04-08 | Biblioteca universal | ausente | - | - | P3 |
-| TDC-CAP-04-09 | Marketplace privado | ausente | - | - | P3 |
+| TDC-CAP-04-06 | MCP Gateway | parcial | `src/integ3.js` | transporte stdio/SSE, ferramentas de escrita e servidores MCP externos | P2 |
+| TDC-CAP-04-07 | Technology Center | parcial | `src/integ3.js` | detecção de licença por SBOM e checagem de compatibilidade automatizada | P2 |
+| TDC-CAP-04-08 | Biblioteca universal | parcial | `src/integ3.js` | busca semântica e dependências entre itens | P2 |
+| TDC-CAP-04-09 | Marketplace privado | parcial | `src/integ3.js` | distribuição entre organizações e pacotes assinados (hoje catálogo privado por organização) | P3 |
 
 ## Infraestrutura (5 de 12 com alguma implementação)
 

@@ -282,28 +282,28 @@
     "id": "TDC-CAP-04-02",
     "family": "Integrações",
     "name": "Connector Builder",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "chamada live (sem egress/credencial homologada), importação de OpenAPI de terceiros e OAuth por conector",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-04-03",
     "family": "Integrações",
     "name": "API Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "contrato OpenAPI da API própria e documentação interativa",
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "documentação interativa (Swagger UI) e versionamento paralelo de APIs",
     "priority": "P2"
   },
   {
     "id": "TDC-CAP-04-04",
     "family": "Integrações",
     "name": "API Gateway",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "proxy para upstream externo, mTLS e cota por plano (hoje só handlers internos allowlisted)",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-04-05",
@@ -318,36 +318,36 @@
     "id": "TDC-CAP-04-06",
     "family": "Integrações",
     "name": "MCP Gateway",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "transporte stdio/SSE, ferramentas de escrita e servidores MCP externos",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-04-07",
     "family": "Integrações",
     "name": "Technology Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "catálogo de tecnologias com licença, versão e compatibilidade",
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "detecção de licença por SBOM e checagem de compatibilidade automatizada",
     "priority": "P2"
   },
   {
     "id": "TDC-CAP-04-08",
     "family": "Integrações",
     "name": "Biblioteca universal",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "busca semântica e dependências entre itens",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-04-09",
     "family": "Integrações",
     "name": "Marketplace privado",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
+    "as_is": "parcial",
+    "evidence": "src/integ3.js",
+    "next_increment": "distribuição entre organizações e pacotes assinados (hoje catálogo privado por organização)",
     "priority": "P3"
   },
   {

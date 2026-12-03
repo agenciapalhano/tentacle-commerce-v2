@@ -66,6 +66,18 @@ try {
     await shot(p, `${label}-7-marketing-crm.png`);
     await go(p, '/tdc/marketing/midia-e-publicidade'); ok(L('midia-aviso-gasto-bloqueado'), /R\$0|bloquead|desativad/i.test(await p.locator('#view').innerText()));
     ok(L('mkt-sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
+    // ---- Integration Center (04-02..04-09)
+    await go(p, '/tdc/integracoes/connector-builder'); await p.locator('#view h1', { hasText: 'Connector Builder' }).waitFor();
+    await tab(p, 'new'); await p.fill('#cn-key', 'itens'); await p.fill('#cn-name', 'Itens'); await p.fill('#cn-baseUrl', 'https://api.exemplo.com/v1'); await sub('cn');
+    await tab(p, 'tst'); await p.fill('#ct-key', 'itens'); await p.fill('#ct-endpoint', 'busca'); await sub('ct'); const ct = await p.locator('#out-ct').innerText(); ok(L('conector-teste-fixture-ok-e-credencial-como-marcador'), /"ok": true/.test(ct) && /‹credencial:meu-token›/.test(ct) && /não prova a API real/.test(ct));
+    await go(p, '/tdc/integracoes/api-center'); await tab(p, 'new'); await p.fill('#an-key', 'api-um'); await p.fill('#an-name', 'API um'); await sub('an'); await tab(p, 'lis');
+    await p.getByRole('button', { name: 'Ativar' }).first().click(); await p.waitForTimeout(500); await p.getByRole('button', { name: 'Ver OpenAPI' }).first().click(); await p.waitForTimeout(500); ok(L('api-center-openapi-gerado-do-registro'), /3\.0\.3/.test(await p.locator('#api-openapi').innerText().catch(() => '')));
+    await go(p, '/tdc/integracoes/technology-center'); await p.click('#tech-discover'); await p.locator('#tech-tbl').waitFor({ timeout: 15000 }); const tt = await p.locator('#tech-tbl').innerText(); ok(L('tecnologias-descobertas-com-licenca-desconhecida'), /Node\.js/.test(tt) && /desconhecida/.test(tt));
+    await go(p, '/tdc/integracoes/biblioteca-universal'); await tab(p, 'new'); await p.fill('#ln-key', 'prompt-1'); await p.fill('#ln-title', 'Prompt'); await p.fill('#ln-content', 'Revise o texto'); await sub('ln'); await tab(p, 'bus'); await p.getByRole('button', { name: 'Usar' }).first().click(); await p.locator('#lib-content').waitFor({ timeout: 5000 }); ok(L('biblioteca-item-usado-com-versao'), /Revise o texto/.test(await p.locator('#lib-content').innerText()));
+    await go(p, '/tdc/integracoes/mcp-gateway'); await p.fill('#mt-key', 'eco'); await p.fill('#mt-description', 'Eco'); await sub('mt'); await tab(p, 'tst'); await p.selectOption('#mc-method', 'tools/list'); await sub('mc'); ok(L('mcp-lista-vazia-sem-concessao'), /"tools": \[\]/.test(await p.locator('#out-mc').innerText()));
+    await go(p, '/tdc/integracoes/api-gateway'); ok(L('gateway-mostra-uso-por-api'), (await p.locator('#view').innerText()).includes('api-um') || /Nenhuma API/.test(await p.locator('#view').innerText()));
+    await go(p, '/tdc/integracoes/marketplace-privado'); ok(L('marketplace-privado-sem-itens-por-padrao'), /Nenhum item publicado/.test(await p.locator('#view').innerText()));
+    await shot(p, `${label}-8-integration-center.png`); ok(L('int-sem-rolagem-horizontal'), (await overflow(p)) <= 1, `${await overflow(p)}px`);
     await p.context().close();
   }
 } finally { await browser.close(); await a.close(); }

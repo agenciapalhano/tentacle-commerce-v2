@@ -94,7 +94,7 @@
     {
       "id": "desktop-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 15:56:44 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:03:05 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "desktop-midia-aviso-gasto-bloqueado",
@@ -102,6 +102,39 @@
     },
     {
       "id": "desktop-mkt-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "desktop-conector-teste-fixture-ok-e-credencial-como-marcador",
+      "pass": true
+    },
+    {
+      "id": "desktop-api-center-openapi-gerado-do-registro",
+      "pass": true
+    },
+    {
+      "id": "desktop-tecnologias-descobertas-com-licenca-desconhecida",
+      "pass": true
+    },
+    {
+      "id": "desktop-biblioteca-item-usado-com-versao",
+      "pass": true
+    },
+    {
+      "id": "desktop-mcp-lista-vazia-sem-concessao",
+      "pass": true
+    },
+    {
+      "id": "desktop-gateway-mostra-uso-por-api",
+      "pass": true
+    },
+    {
+      "id": "desktop-marketplace-privado-sem-itens-por-padrao",
+      "pass": true
+    },
+    {
+      "id": "desktop-int-sem-rolagem-horizontal",
       "pass": true,
       "detail": "0px"
     },
@@ -199,7 +232,7 @@
     {
       "id": "mobile-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 15:57:01 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:03:30 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "mobile-midia-aviso-gasto-bloqueado",
@@ -211,10 +244,43 @@
       "detail": "0px"
     },
     {
+      "id": "mobile-conector-teste-fixture-ok-e-credencial-como-marcador",
+      "pass": true
+    },
+    {
+      "id": "mobile-api-center-openapi-gerado-do-registro",
+      "pass": true
+    },
+    {
+      "id": "mobile-tecnologias-descobertas-com-licenca-desconhecida",
+      "pass": true
+    },
+    {
+      "id": "mobile-biblioteca-item-usado-com-versao",
+      "pass": true
+    },
+    {
+      "id": "mobile-mcp-lista-vazia-sem-concessao",
+      "pass": true
+    },
+    {
+      "id": "mobile-gateway-mostra-uso-por-api",
+      "pass": true
+    },
+    {
+      "id": "mobile-marketplace-privado-sem-itens-por-padrao",
+      "pass": true
+    },
+    {
+      "id": "mobile-int-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
       "id": "sem-erros-de-console-ou-csp",
       "pass": true,
       "detail": ""
     }
   ],
-  "generatedAt": "2026-12-03T15:57:03.365Z"
+  "generatedAt": "2026-12-03T16:03:40.735Z"
 }
