@@ -25,6 +25,7 @@ import * as PDP from './pdp.js';
 import * as LAB from './themelab.js';
 import * as CODE from './codefiles.js';
 import * as INT from './integ2.js';
+import * as FAM from './families.js';
 import { compare as perfCompare } from './perf.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
@@ -284,6 +285,8 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       // ---- Design Studio ----
       if (p === '/api/theme-imports' && req.method === 'POST') { const b = await readBody(req, 36_000_000); return send(req, res, 201, importThemeZip(engine, principal, { name: b.name, dataBase64: b.dataBase64 })); }
       if (p === '/api/theme-imports' && req.method === 'GET') return send(req, res, 200, { items: listImports(engine, principal), limits: ZIP_LIMITS });
+      if (p === '/api/theme-lab/families' && req.method === 'GET') return send(req, res, 200, { items: FAM.listFamilies() });
+      m = /^\/api\/theme-lab\/families\/([a-z0-9-]{1,40})\/instantiate$/.exec(p); if (m && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, FAM.instantiateFamily(engine, principal, m[1], b)); }
       if (p === '/api/theme-lab/adapters' && req.method === 'GET') return send(req, res, 200, LAB.ADAPTER_STATUS);
       if (p === '/api/theme-lab/analyses' && req.method === 'GET') return send(req, res, 200, { items: LAB.listAnalyses(engine, principal) });
       if (p === '/api/theme-lab/analyses' && req.method === 'POST') { const b = await readBody(req, 2_500_000); return send(req, res, 201, LAB.analyzeReference(engine, principal, b)); }

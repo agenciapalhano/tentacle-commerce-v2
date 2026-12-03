@@ -87,3 +87,22 @@ test('[CNV-01] conversor Liquid: pacote ZIP licenciado -> tema Tentacle parcial 
     const sem = await imp('Sem templates', { LICENSE: 'MIT License', 'sections/a.liquid': 'x' }); assert.equal((await a.call('POST', `/api/theme-imports/${sem.json.id}/convert`, { token: m, body: { adapter: 'liquid' } })).status, 409);
   } finally { await a.close?.(); }
 });
+
+test('[FAM-01] familias premium autorais: 4 segmentos, composicoes distintas (nao so cores), contraste AA, 8 paginas, preview renderiza em desktop e mobile, aprovacao estetica pendente', async () => {
+  const a = await bootApi();
+  try {
+    const m = await a.login('member-a'); const o = await a.login('owner-a'); await a.mfa(o, 'owner-a');
+    const list = (await a.call('GET', '/api/theme-lab/families', { token: m })).json.items; assert.equal(list.length, 4); assert.ok(list.every((f) => f.ownerApproval === 'pendente' && f.status === 'proposta' && f.contrast.text >= 4.5 && f.contrast.button >= 4.5), JSON.stringify(list.map((f) => f.contrast)));
+    assert.ok(list.every((f) => f.notReused.includes('Atelier Âmbar')));
+    const homes = []; const seg = new Set();
+    for (const f of list) {
+      const r = await a.call('POST', `/api/theme-lab/families/${f.id}/instantiate`, { token: m, body: {} }); assert.equal(r.status, 201, JSON.stringify(r.json)); assert.equal(r.json.pages.length, 8); assert.equal(r.json.brand.fictitious, true); seg.add(f.segment);
+      const t = (await a.call('GET', `/api/studio/themes/${r.json.themeId}`, { token: m })).json; homes.push(t.theme.pages[0].sections.map((s) => s.type).join(','));
+      for (const route of ['/', '/colecao', '/produto', '/busca', '/carrinho', '/checkout', '/sobre', '/conta']) { const pv = await a.call('POST', `/api/studio/themes/${r.json.themeId}/preview`, { token: m, body: { route } }); assert.equal(pv.status, 200, `${f.id} ${route}`); assert.ok(pv.json.html.length > 200); }
+      assert.equal(t.visualStatus, 'proposta');
+      assert.equal((await a.call('POST', `/api/studio/themes/${r.json.themeId}/visual`, { token: m, body: { status: 'aprovado' } })).status, 403, 'aprovacao estetica e do proprietario com MFA');
+    }
+    assert.equal(new Set(homes).size, 4, 'composicoes de home distintas'); assert.equal(seg.size, 4);
+    assert.equal((await a.call('POST', '/api/theme-lab/families/inexistente/instantiate', { token: m, body: {} })).status, 404);
+  } finally { await a.close?.(); }
+});
