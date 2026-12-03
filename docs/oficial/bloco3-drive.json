@@ -1,0 +1,268 @@
+{
+ "commit": "564a287",
+ "docs_folder": "1O-0NcdhHp2HzTOWjmIu3BLIcPcRDkoTw",
+ "evidence_folder": "1Ssclk5m3YLmY79PeKSRr7BxpK5DRpBfJ",
+ "zips": [
+  {
+   "name": "tdc-src-b3-564a287.zip",
+   "drive_id": "1ufrJrWFc3SWMqiPMSKKh1ZGUqNgm5KRj",
+   "bytes": 4688882,
+   "sha256": "bf251d8c9aade77fcba2552c8fe95d1a6834456eaf84e22ceb2abed394358f21"
+  },
+  {
+   "name": "tdc-evid-b3-564a287.zip",
+   "drive_id": "1AxDMhOBiWvsOoNeQcY3P24OdvDDeonVU",
+   "bytes": 2512603,
+   "sha256": "37f26edb63534ced0e60b61a5111e491f59bb835d4d959fc73cc96a781f5711b"
+  }
+ ],
+ "docs": [
+  {
+   "doc": "B3-00",
+   "drive_id": "1hRo_RmfQX1aASd0nuiUNZcGIA9yy4CLX6kwmPjTJeDI",
+   "sha256": "49653ac9c55bf9ab9e66373ad1789f5fb05791bc9569099dd26c3f28593558db"
+  },
+  {
+   "doc": "B3-01",
+   "drive_id": "1o1lSfanRW8Gz84cQjTxoNU0ipNdO8e5nwu6d4DAWP1w",
+   "sha256": "e1dc8d6ea66314cdf1d932a6e66a6009cae698e2b8f75f9ab8323f6039d21b9b"
+  },
+  {
+   "doc": "B3-02",
+   "drive_id": "10bapZ9HTRytHrBVtRJgzWkkAQFaEiWe6lUfj3ZpEgvU",
+   "sha256": "61129394b193629e2e85a251f8cfec76c8e30310bb15813cfb094b8887693e3d"
+  },
+  {
+   "doc": "B3-03",
+   "drive_id": "1We8WlIrZ0PiKktVlUZ73xULL6WLmJasbUQAZP8-WEL8",
+   "sha256": "474aa7ced1775476f4f88ce4b303d1e2a9110de044af7f7dcc32346c6005001c"
+  },
+  {
+   "doc": "B3-04",
+   "drive_id": "1lQNDfGUHYHWZPIa8FTSqu6oV6Cp03ERiouzXh-RhgLE",
+   "sha256": "213fd78a7a05cbc090c3f3e4a212903d41bd5fb386b502c690cbc2736d43d1f5"
+  },
+  {
+   "doc": "B3-05",
+   "drive_id": "1bb488dSespyZ5sVAOgH--etuSivtEHcT2RUu6ddtLfk",
+   "sha256": "6df31d092175c5d2cffbeca1b2af1f48317e70769431031d0e6b89756b5e42fa"
+  },
+  {
+   "doc": "B3-06",
+   "drive_id": "1hLl6n4xrtecCFYRh0RJvstEO23VGxN_iicQ-hmONL7w",
+   "sha256": "5203a640a074d9087b85dbb3307caa180630b4059bcee7e797cd13c9878c9d6e"
+  },
+  {
+   "doc": "B3-07",
+   "drive_id": "1mQLVw3gGYhjM0L7Uwo2559973BtY2uM7XAEQmopkglQ",
+   "sha256": "a8d09e4a02ca3247d852f3be2ad20d4ebe27cbd9121c77ce18fe110ad3963fb3"
+  },
+  {
+   "doc": "B3-08",
+   "drive_id": "19jUePY_bpHN3xaPQE8ycrEpPAxD_2Hv__KszU8waAXA",
+   "sha256": "a894c7b70b12b6419381dba6e9f4b2186a6cc343c09a5ed0ed71d2945f5ecc79"
+  },
+  {
+   "doc": "B3-09",
+   "drive_id": "1cLzV5XnOpRyhapd740oeSqxWJiZxni5lO-QC2uM4KTI",
+   "sha256": "5a81f9f78e747b4bd1594783fb869cdfbef9779bd236cd33aeb69ea1d608f177"
+  },
+  {
+   "doc": "B3-10",
+   "drive_id": "1GxlpST94lIvRgetMi3PBJoLBgL1Mm6NYNt80HKb4vHw",
+   "sha256": "4d31f772647b42729808d6fb8a95998f76fee0c117ed7f53f7e76bfee6266caa"
+  },
+  {
+   "doc": "B3-11",
+   "drive_id": "13hf_I7rGshFg2bHN785b97QnfXAQACARhBiATMWPQk8",
+   "sha256": "230263200f6b3179261ef69fad92652798d6b4d95b2a52edc7aa35f053efd0e0"
+  },
+  {
+   "doc": "B3-12",
+   "drive_id": "1P7u-4tb1PC4pl59oBfyeQnLs-cjXjEml0cVW6RScJXI",
+   "sha256": "19aba651b55af4fe827493973b1553c8c25da53ce56bb4b208def44a230d8a0c"
+  },
+  {
+   "doc": "B3-13",
+   "drive_id": "1fgMY3ErGox3Seh9r8VRkVVIkxpVKNefwu6xDSTokVPc",
+   "sha256": "75259a1314f534be10260abc01271a22a77f1179212bb45593e89b7b4bef348e"
+  },
+  {
+   "doc": "B3-14",
+   "drive_id": "16_ghn3zkPQLVz9u561YCLwQ1Pptv86kHwN2NKrZ8_S4",
+   "sha256": "323cc72cf040fb4f0bb6cd24d4c28cafa18c7d85fee61c6ebb3515e537ff1e47"
+  },
+  {
+   "doc": "B3-15",
+   "drive_id": "1R38PtHIBgyCfvUafw7S3rY1-2r0vYVRAR5hU1IABu_A",
+   "sha256": "790ce76162790f0610d30e84496ed31ff8875e31ad7f3ca6b83515c900af49b8"
+  },
+  {
+   "doc": "B3-16",
+   "drive_id": "1WPOdYE6qacVulP9VAhF_zuLuiuyCQMlDOHyaOorMzvY",
+   "sha256": "63664b0d7e583c6a4def861f1889f63d8665116f0d082ea9c9362e83b178c56e"
+  },
+  {
+   "doc": "B3-17",
+   "drive_id": "1qL2OgZk7Sb4kgMPp9Lqs2fshbuizZJdK3owP8_sBV18",
+   "sha256": "5b135cda6412b69b11dc3e580f2c62ffcb6dfd1da5e8aef7ba4e8c5dc978899b"
+  },
+  {
+   "doc": "B3-18",
+   "drive_id": "1gLQOFG2ke2mc1XwxtjX_kjrSSURCWmxEIqiqAQgJbyg",
+   "sha256": "6901b518c9bfebaecce82ed05c511351389cfded6e03abd9fb63389aa421bc41"
+  },
+  {
+   "doc": "B3-19",
+   "drive_id": "1ozz9AynP7YDGNnQVxiUCTiqG4xw3WOhEvMQS46BcuQI",
+   "sha256": "bea6a9e8ea12d2278b8148f86da1bcc9979f29a5ecc0429b013b1116d0c33ece"
+  },
+  {
+   "doc": "B3-20",
+   "drive_id": "1Bw6rE2KorMa2QPljVgOYfRrkn60O0ZcMulnAoOnfS78",
+   "sha256": "f7f1592120247f32ff5a2d84423259a09a332a792204259fbcbe3427187a1870"
+  },
+  {
+   "doc": "B3-21",
+   "drive_id": "1x6hs6xPZ5OpxgPAh5tfrBwygVHKLzKrgyifc-wu3Fd8",
+   "sha256": "4a1630027aeaa6902f6f8b3d96f2af1d4fe1a20c255c9927a597d7374bc7e031"
+  },
+  {
+   "doc": "B3-22",
+   "drive_id": "15ybkac9mPuZi7e8QJU4jASuT8V8WI9RvUgdcgNPz7eE",
+   "sha256": "d1b33f10251aab9479b03c0c976d074a9eb611a83b6de7db4ebdef6943dd32b1"
+  },
+  {
+   "doc": "B3-23",
+   "drive_id": "1MU4HUBgmydCIWdnBuG7xoEjfzUprMKL4Gbp895asP6s",
+   "sha256": "c3a612dc65036f2e7b632581670d003a5962b5f2db4f80f8f76566e426b78d34"
+  },
+  {
+   "doc": "B3-24",
+   "drive_id": "1qeGEnjVv29i0mTc-OgL2fV1s8xTossR6qb3LBD0gr3o",
+   "sha256": "1d43936825600add25441103d295d9849fb8f17923340bab7104946f9c816dff"
+  },
+  {
+   "doc": "B3-25",
+   "drive_id": "1rHRGuBZZPuUJaPJy4dY2hZJhxxNjGYHOldoCA627izg",
+   "sha256": "ced1150fd3fa2e90c3cb833d6752e91b0d302f917ee9a74fc9ad8ae2ae912e39"
+  },
+  {
+   "doc": "B3-26",
+   "drive_id": "18Pe9-6L9sJ4NcHzLasjha5wByI3ch5iR8SG-Suxx-XU",
+   "sha256": "65de28a3eb46d5ed0bc448ded74042969718b81acc022f8750983b52d4c461bc"
+  },
+  {
+   "doc": "B3-27",
+   "drive_id": "1eG1IWrbksJF8F8j4qY-vQwz2LUMazaNcinThObSTBRQ",
+   "sha256": "89d186b812b0f7c436cf94f51460977f5d88b41aefb4b3d7b55f23decc0e0c2d"
+  },
+  {
+   "doc": "B3-28",
+   "drive_id": "1WAACb-50uyDGQ-XYqg9_wc75uuwfiIlfeg0pBaWZbJc",
+   "sha256": "a06b1c2a71d3aa5d3f65cb45479634a05dccf0e9175e374c932db3d84f4a0205"
+  },
+  {
+   "doc": "B3-29",
+   "drive_id": "18G0ZZENf9I2XgbyI0Z5JPNxgOqrkMCmiQsQv2jUr9uE",
+   "sha256": "24c2d17b3a4119ecd3c554126497a5a2269bc293b8b161ff1c96771767643b20"
+  },
+  {
+   "doc": "B3-30",
+   "drive_id": "1G-CfGZ87N3bgEkHydfwEz5fJ4XTngL32M1rWmTsHJz8",
+   "sha256": "d30dbf6004b0f39e0be6a0638d8498329537635001baea9e0cd4f2aa7728be1d"
+  },
+  {
+   "doc": "B3-31",
+   "drive_id": "1zCLWSQ3aJv4WaPyeWnlOuZ2QQom5GjDJqIskpXVuaIk",
+   "sha256": "8ec29c6078dfd1c198ddfa5321f6ffa26e895857b413bfde956f5ce2efb4f2f3"
+  },
+  {
+   "doc": "B3-32",
+   "drive_id": "1PGVErO4ISXxzDe7yZe6ik1SpiWjS-PUm9FYYOdvUsS8",
+   "sha256": "9779959ca446a0cf2219d515096cfcb63ce75a5c7cb03a969cd0cee9b01ae871"
+  },
+  {
+   "doc": "B3-33",
+   "drive_id": "1zHFBQl-P70wRZybYpPlv-5944CxhL637utC1lO6S2vs",
+   "sha256": "c95fe2a4ebd2e7e08a6e474cff260ba874dd18b22f16870cfbe3905c57cb3a36"
+  },
+  {
+   "doc": "B3-34",
+   "drive_id": "1xcoPtdpIET4vTjkADHqYzThokDMpxHQdghO9HJtZ0a4",
+   "sha256": "04082130f835ffa8b7c87fe38ec961947957ee0c032f092bcc06b92e8818d853"
+  },
+  {
+   "doc": "B3-35",
+   "drive_id": "133u0RzwAO6uhIYoRkC55IBfQ3tx2F7RVdeHEEg_tzJY",
+   "sha256": "9a3529518b8ca6977bbcc9502b3b19b1a839df56b83f94783cb3f3fc2fe13c51"
+  },
+  {
+   "doc": "B3-36",
+   "drive_id": "1hJ4wH06a4uG-GMvTI0P-OTSnvt6Hbp79_MkOZ02hdnM",
+   "sha256": "9be72aa2dff8c1df29c852aef1d162ab1ffd570e5f3baae43d4d76476a82029a"
+  },
+  {
+   "doc": "B3-37",
+   "drive_id": "1ZugeLcQGEP7WOJ1rvuh2vg6lHapJsm27A_sTtERwyYA",
+   "sha256": "8c5fa205acbcce39c81230c0cbadc0b4f3931bdb7e44d2d7e220c07586f4fe9b"
+  },
+  {
+   "doc": "B3-38",
+   "drive_id": "11WCtAFOHp2iGzm-hwN_YRD6_xfy72FLOiT_IA2vmzHg",
+   "sha256": "e347077bbb9d4a49c718d86b272289421b9c5ef22c593e068d27a0b55d392396"
+  },
+  {
+   "doc": "B3-39",
+   "drive_id": "1ZxBxR0s-iX7qu5nHuanlnLJS185-U8APARuquAWeP3k",
+   "sha256": "22a903f768fbba9e950b97592041bdf5314c113bbc1b1d64ff1e5f85b98a7292"
+  },
+  {
+   "doc": "B3-40",
+   "drive_id": "1PBoEwtdYNHUk9w_YeFZzWwC6RGvdsTUXvIFo3BF0Vo4",
+   "sha256": "b66c7084c0a3bfb09017de6e642d18779fa86586621588421905c6db95f9124e"
+  },
+  {
+   "doc": "B3-41",
+   "drive_id": "1bt40gJHTEeuIcBMthzA5iVcrfc7inqIjsDNJ3doqMbo",
+   "sha256": "48849ed1aea1a60ffbf97f83308d3dff9da917253cef56a05eab2e7f1b9ea30d"
+  },
+  {
+   "doc": "B3-42",
+   "drive_id": "1JLAiAWFE4uMSelPbolxOckvirmlfasv4kdlUawCGfs0",
+   "sha256": "878d8505d67ada9b35cb850b6970054c7d549875fe556779a2b3fccc5f87e3f7"
+  },
+  {
+   "doc": "B3-43",
+   "drive_id": "1C0hJ0qJ0yf_ZyTp5lMkqtVlPC0V-V4vGtYdjDZvxTIU",
+   "sha256": "32e4b21ee95e3a5c2b3114ec48385b9942b22c2b2fc97b111dec988645d2ffaf"
+  },
+  {
+   "doc": "B3-44",
+   "drive_id": "1fXuDVan_LNZBkDSk20tT8za9AlArArDKO1-Az0Yy7xY",
+   "sha256": "4f4d6be30b78375bee04ca8fbaa1cff34b15122aa4033f84c0f0ec981c5aca59"
+  },
+  {
+   "doc": "B3-45",
+   "drive_id": "1wkPtc8KshHSnt5QlGkBvAi3TQG_icZxMMR86ri_7guU",
+   "sha256": "09516478510dc9f8351205c45478ade034c4d9cce6a0aa3f7c593113bbbc7034"
+  },
+  {
+   "doc": "B3-46",
+   "drive_id": "1FsPeY_-NWbWHZ-UTReIjpUt-EtdKnwQ3PtU9u2LP7w4",
+   "sha256": "343d05fc8559d0f19d39a925156c19463034b7f73ab683ea7a947d77f6e7bb4b"
+  },
+  {
+   "doc": "B3-47",
+   "drive_id": "1Ju4tRFZ6lg7CPFIBlP8HtQJHPfc7ZRtBTfYyR2Kz9UI",
+   "sha256": "7f619300ccea5ce2618d08ec74c4a791078e0dc14506fdd6a47b64f681446d4a"
+  },
+  {
+   "doc": "B3-48",
+   "drive_id": "1qate0vFoDyziwRAghVNj66LY_EMoXNkYmzOgFFqsCCA",
+   "sha256": "019dcfef18f07c22c18cebba62e9fd0bcc38594ee19fc7a5d9c068b4623edbd5"
+  }
+ ],
+ "verification": "SHA-256 do arquivo local conferido antes de cada envio; tamanho dos zips no Drive igual ao local; B3-20 e B3-48 relidos do Drive. Docs convertidos em Google Docs (hash do html nao recomputavel no Drive).",
+ "honesty": "Nao homologado. Q50 permanece NO-GO comercial."
+}
