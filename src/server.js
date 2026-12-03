@@ -18,6 +18,7 @@ import { audit, evaluateAlerts, listAudit } from './audit.js';
 import { createProject, listProjects, getProject, promote, environments } from './registry.js';
 import { overview, team, approvals } from './overview.js';
 import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, runtimeLogs, rollbackRuntime } from './runtime.js';
+import { startSession, getSession, quote as checkoutQuote, confirm as checkoutConfirm, receiveWebhook, fixtureDeliver, reconcile as checkoutReconcile, listAttempts, webhookInbox, refundOrder, getLedger, assignExperiment, createCoupon, saveLayout, layoutState, approveLayout, activateLayout, rollbackLayout, previewLayout, shippingQuote, compatibilityMatrix } from './checkout.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
@@ -50,7 +51,7 @@ const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['a
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
 const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
@@ -172,6 +173,12 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         return send(req, res, 200, out);
       }
 
+      // Webhook do PSP (fixture): publico, mas SO aceita corpo com assinatura HMAC valida; corpo cru e usado na verificacao.
+      m = /^\/api\/checkout\/webhook\/([\w]+)$/.exec(p);
+      if (m && req.method === 'POST') {
+        const raw = await new Promise((resolve, reject) => { let size = 0; const ch = []; req.on('data', (c) => { size += c.length; if (size > 100_000) { reject(Object.assign(new Error('too_large'), { code: 'BAD_REQUEST' })); req.destroy(); } else ch.push(c); }); req.on('end', () => resolve(Buffer.concat(ch).toString('utf8'))); req.on('error', reject); });
+        return send(req, res, 200, receiveWebhook(engine, m[1], raw, req.headers['x-psp-signature']));
+      }
       if (!p.startsWith('/api/')) return fail(req, res, 'NOT_FOUND', corr);
       const principal = principalOf(req);
       if (!principal) return fail(req, res, 'UNAUTHENTICATED', corr);
@@ -249,6 +256,33 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
       if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
       if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency, plan: b.plan, master: b.master === true })); }
+      // ---- Checkout Studio: sessao -> cotacao -> pagamento -> webhook; layouts versionados ----
+      m = /^\/api\/stores\/([\w]+)\/checkout\/(sessions|coupons|layouts|ledger|webhooks|compat|shipping|experiments|attempts|refunds)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
+      if (m) {
+        const [, sid, area, a1, a2] = m; const idem = req.headers['idempotency-key'];
+        if (area === 'sessions') {
+          if (!a1 && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, startSession(engine, principal, sid, b)); }
+          if (a1 && !a2 && req.method === 'GET') return send(req, res, 200, getSession(engine, principal, sid, a1));
+          if (a1 && a2 === 'quote' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, checkoutQuote(engine, principal, sid, a1, b)); }
+          if (a1 && a2 === 'confirm' && req.method === 'POST') { const b = await readBody(req); const out = checkoutConfirm(engine, principal, sid, a1, b, idem); return send(req, res, out.replayed ? 200 : 201, out); }
+          if (a1 && a2 === 'attempts' && req.method === 'GET') return send(req, res, 200, listAttempts(engine, principal, sid, a1));
+        } else if (area === 'coupons' && !a1 && req.method === 'POST') return send(req, res, 201, createCoupon(engine, principal, sid, await readBody(req)));
+        else if (area === 'layouts') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, layoutState(engine, principal, sid));
+          if (!a1 && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, saveLayout(engine, principal, sid, b.layout)); }
+          if (a1 === 'rollback' && req.method === 'POST') return send(req, res, 200, rollbackLayout(engine, principal, sid));
+          if (/^\d+$/.test(a1 ?? '') && a2 === 'approve' && req.method === 'POST') return send(req, res, 200, approveLayout(engine, principal, sid, a1));
+          if (/^\d+$/.test(a1 ?? '') && a2 === 'activate' && req.method === 'POST') return send(req, res, 200, activateLayout(engine, principal, sid, a1));
+          if (/^\d+$/.test(a1 ?? '') && a2 === 'preview' && req.method === 'GET') return send(req, res, 200, previewLayout(engine, principal, sid, a1, url.searchParams.get('state') ?? 'success'));
+        } else if (area === 'ledger' && a1 && req.method === 'GET') return send(req, res, 200, getLedger(engine, principal, sid, a1));
+        else if (area === 'refunds' && a1 && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, refundOrder(engine, principal, sid, a1, b, idem)); }
+        else if (area === 'webhooks' && !a1 && req.method === 'GET') return send(req, res, 200, { items: webhookInbox(engine, principal, sid) });
+        else if (area === 'webhooks' && a1 === 'simulate' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, fixtureDeliver(engine, principal, sid, b)); }
+        else if (area === 'attempts' && a1 && a2 === 'reconcile' && req.method === 'POST') return send(req, res, 200, checkoutReconcile(engine, principal, sid, a1));
+        else if (area === 'compat' && req.method === 'GET') return send(req, res, 200, compatibilityMatrix());
+        else if (area === 'shipping' && req.method === 'GET') return send(req, res, 200, shippingQuote(url.searchParams.get('cep') ?? '', Number(url.searchParams.get('qty') ?? 1)));
+        else if (area === 'experiments' && req.method === 'POST') return send(req, res, 200, assignExperiment(engine, principal, sid, await readBody(req)));
+      }
       m = /^\/api\/stores\/([\w]+)\/(products|orders|stock|theme|plan|entitlements)(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?(?:\/([\w.\-]+))?$/.exec(p);
       if (m) {
         const [, sid, area, a1, a2, a3] = m;

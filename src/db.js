@@ -201,6 +201,18 @@ CREATE TABLE IF NOT EXISTS studio_theme_versions(
 CREATE TABLE IF NOT EXISTS conversion_jobs(
   id TEXT PRIMARY KEY, org_id TEXT NOT NULL, theme_id TEXT NOT NULL, version INTEGER NOT NULL, target TEXT NOT NULL, report TEXT NOT NULL, exportable INTEGER NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS theme_active(store_id TEXT PRIMARY KEY REFERENCES stores(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
+
+-- Checkout Studio (R01 CHECK-04..12): sessoes, cotacoes imutaveis, reservas com TTL, tentativas de pagamento idempotentes, inbox de webhook, ledger.
+CREATE TABLE IF NOT EXISTS coupons(store_id TEXT NOT NULL, code TEXT NOT NULL, kind TEXT NOT NULL, value INTEGER NOT NULL, min_cents INTEGER NOT NULL DEFAULT 0, max_uses INTEGER, used INTEGER NOT NULL DEFAULT 0, expires_at TEXT, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(store_id, code));
+CREATE TABLE IF NOT EXISTS checkout_sessions(id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), state TEXT NOT NULL, lines TEXT NOT NULL, customer TEXT NOT NULL, cart_hash TEXT NOT NULL, quote_id TEXT, order_id TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS checkout_quotes(id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES checkout_sessions(id), version INTEGER NOT NULL, cart_hash TEXT NOT NULL, body TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, UNIQUE(session_id, version));
+CREATE TABLE IF NOT EXISTS inventory_reservations(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, session_id TEXT NOT NULL, sku TEXT NOT NULL, qty INTEGER NOT NULL, expires_at INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','released','consumed')));
+CREATE TABLE IF NOT EXISTS payment_attempts(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, session_id TEXT NOT NULL, quote_id TEXT NOT NULL, idem_key TEXT NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL, amount_cents INTEGER NOT NULL, psp_ref TEXT NOT NULL, expires_at INTEGER, error TEXT, ghost TEXT, last_seq INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, UNIQUE(store_id, idem_key));
+CREATE TABLE IF NOT EXISTS webhook_inbox(store_id TEXT NOT NULL, event_id TEXT NOT NULL, attempt_id TEXT, kind TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL, applied INTEGER NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY(store_id, event_id));
+CREATE TABLE IF NOT EXISTS ledger(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('capture','refund')), amount_cents INTEGER NOT NULL, ref TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS experiment_assignments(store_id TEXT NOT NULL, experiment TEXT NOT NULL, subject TEXT NOT NULL, variant TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(store_id, experiment, subject));
+CREATE TABLE IF NOT EXISTS checkout_layouts(store_id TEXT NOT NULL REFERENCES stores(id), version INTEGER NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','approved')), created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(store_id, version));
+CREATE TABLE IF NOT EXISTS checkout_layout_active(store_id TEXT PRIMARY KEY REFERENCES stores(id), version INTEGER NOT NULL, previous INTEGER, changed_at TEXT NOT NULL);
 `;
 
 export function openDb(file = ':memory:') {
