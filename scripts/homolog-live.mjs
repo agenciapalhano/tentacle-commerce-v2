@@ -29,6 +29,18 @@ if (want('runtime')) {
   line('integridade.zero-dependencias', Object.keys(pj.dependencies || {}).length === 0 ? 'PASS' : 'FAIL', 'dependencies=' + Object.keys(pj.dependencies || {}).length);
 }
 
+
+// D diagnostico do ambiente (causa exata de limites do runtime)
+if (want('diag')) {
+  const rd = (p) => { try { return fs.readFileSync(p, 'utf8').trim(); } catch (e) { return 'n/d(' + e.code + ')'; } };
+  const st = rd('/proc/self/status').split('\n').filter((l) => /^(Seccomp|NoNewPrivs|CapEff|CapBnd)/.test(l)).join(' ').replace(/\s+/g, ' ');
+  line('diag.proc-status', 'INFO', st);
+  line('diag.userns', 'INFO', 'max_user_namespaces=' + rd('/proc/sys/user/max_user_namespaces') + ' apparmor=' + rd('/proc/self/attr/current') + ' uid=' + process.getuid() + ' kernel=' + rd('/proc/sys/kernel/osrelease'));
+  const u = sh('unshare', ['-rn', 'sh', '-c', 'cat /proc/net/dev | tail -n +3 | wc -l; id -u']);
+  line('diag.unshare-rn', u.status === 0 ? 'INFO' : 'INFO', 'status=' + u.status + ' out=' + (u.stdout || '').trim().replace(/\n/g, ',') + ' err=' + (u.stderr || '').trim().slice(0, 160));
+  for (const t of ['ffmpeg -version', 'ffprobe -version', 'pdftotext -v', 'soffice --version', 'python3 --version', 'unshare --version']) { const [c, ...a] = t.split(' '); const r = sh(c, a, { timeout: 60000 }); line('diag.ferramenta:' + c, 'INFO', r.error ? 'ausente' : ((r.stdout || r.stderr || '').split('\n')[0]).slice(0, 80)); }
+}
+
 // copia gravavel para testes (o volume /app e somente leitura)
 if (!fs.existsSync(WORK)) fs.cpSync(APP, WORK, { recursive: true });
 process.env.HOME = process.env.HOME || '/tmp';
@@ -50,7 +62,12 @@ if (want('suite')) {
   const g = (k) => Number((new RegExp('^# ' + k + ' (\\d+)', 'm').exec(r.stdout) || [0, -1])[1]);
   const total = g('tests'), ok = g('pass'), bad = g('fail');
   line('suite.testes', bad === 0 && total > 0 && ok === total ? 'PASS' : 'FAIL', ok + '/' + total + ' aprovados, ' + bad + ' falhas, ' + Math.round((Date.now() - t) / 1000) + 's');
-  for (const m of (r.stdout.match(/^not ok .*/gm) || []).slice(0, 12)) line('suite.falha', 'FAIL', m);
+  const blocks = r.stdout.split(/^(?=not ok |ok )/m).filter((b) => b.startsWith('not ok '));
+  for (const b of blocks) {
+    line('suite.falha', 'FAIL', b.split('\n')[0]);
+    const info = b.split('\n').filter((l) => /^\s+(error|code|message|expected|actual|failureType|location):/.test(l) || /^\s+(at |Error|AssertionError)/.test(l)).slice(0, 5).map((l) => l.trim().slice(0, 240)).join(' ## ');
+    line('suite.causa', 'INFO', (b.match(/\[[A-Z0-9\/a-z-]+\]/) || ['?'])[0] + ' ' + info);
+  }
 }
 
 const http = async (url, opt = {}) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(opt.timeout || 15000), ...opt }); return { status: r.status, headers: r.headers, text: await r.text() }; } catch (e) { return { status: 0, text: String(e.message), headers: new Headers() }; } };

@@ -1,5 +1,4 @@
-# TDC - implantacao PRIVADA (tdc-private). Codigo entregue por upload unico, autenticado e verificado (SHA-256 + manifesto); sem token, sem URL publica.
-# Limite da API de projetos: 8192 caracteres por compose. O loader encerra apos receber o pacote correto (ou expira); homolog le /app/scripts.
+# TDC - implantacao PRIVADA (tdc-private). Codigo por upload unico autenticado (SHA-256 + manifesto); sem token, sem URL publica. Limite da API: 8192 caracteres.
 name: tdc-private
 
 x-common: &common
@@ -53,40 +52,41 @@ services:
       - node
       - -e
       - |
-        const fs = require('fs'), crypto = require('crypto'), cp = require('child_process'), E = process.env;
-        const APP = '/app', TMP = '/tmp', SEC = E.RECV_SECRET || '', WANT = (E.TDC_PKG_SHA256 || '').toLowerCase(), COMMIT = E.TDC_COMMIT || '', MARK = APP + '/.commit';
+        const fs = require('fs'), cr = require('crypto'), cp = require('child_process'), E = process.env, T = '/tmp', A = '/app', M = A + '/.commit';
+        const W = (E.TDC_PKG_SHA256 || '').toLowerCase(), C = E.TDC_COMMIT || '', S = E.RECV_SECRET || '';
         try { fs.chownSync('/data', 1000, 1000); } catch (e) {}
-        if (fs.existsSync(MARK) && fs.readFileSync(MARK, 'utf8').trim() === COMMIT) { console.log('codigo ja carregado: ' + COMMIT); process.exit(0); }
-        if (SEC.length < 32 || WANT.length !== 64 || /[^0-9a-f]/.test(WANT) || !COMMIT) { console.log('configuracao ausente'); process.exit(1); }
-        const secH = crypto.createHash('sha256').update(SEC).digest();
-        let attempts = 0;
-        require('http').createServer((req, res) => {
-          const reply = (c, o) => { res.writeHead(c, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-          const auth = String(req.headers.authorization || '');
-          const given = crypto.createHash('sha256').update(auth.startsWith('Bearer ') ? auth.slice(7) : '').digest();
-          if (!crypto.timingSafeEqual(given, secH)) { req.resume(); return reply(401, { erro: 'nao autorizado' }); }
-          if (req.method !== 'PUT' || req.url !== E.LOADER_PATH) { req.resume(); return reply(404, { erro: 'rota' }); }
-          const len = Number(req.headers['content-length'] || 0);
-          if (!len || len > 134217728) { req.resume(); return reply(413, { erro: 'tamanho' }); }
-          if (++attempts > 5) { req.resume(); reply(429, { erro: 'tentativas' }); return setTimeout(() => process.exit(1), 200); }
-          const out = fs.createWriteStream(TMP + '/pkg.tgz'), h = crypto.createHash('sha256'); let n = 0;
-          req.on('data', (c) => { n += c.length; h.update(c); }); req.pipe(out);
-          out.on('finish', () => {
-            const got = h.digest('hex');
-            if (got !== WANT) return reply(422, { erro: 'sha256 divergente', recebido: got });
+        if (fs.existsSync(M) && fs.readFileSync(M, 'utf8').trim() === C) { console.log('codigo ja carregado: ' + C); process.exit(0); }
+        if (S.length < 32 || W.length !== 64 || /[^0-9a-f]/.test(W) || !C) { console.log('configuracao ausente'); process.exit(1); }
+        const sh = (x) => cr.createHash('sha256').update(x).digest(), sH = sh(S); let n = 0;
+        require('http').createServer((q, r) => {
+          const re = (c, o) => { r.writeHead(c); r.end(JSON.stringify(o)); }, a = String(q.headers.authorization || '');
+          if (!cr.timingSafeEqual(sh(a.startsWith('Bearer ') ? a.slice(7) : ''), sH)) { q.resume(); return re(401, { erro: 'nao autorizado' }); }
+          if (q.method !== 'PUT' || q.url !== E.LOADER_PATH) { q.resume(); return re(404, {}); }
+          const len = Number(q.headers['content-length'] || 0);
+          if (!len || len > 134217728 || ++n > 5) { q.resume(); return re(413, {}); }
+          const o = fs.createWriteStream(T + '/p.tgz'), h = cr.createHash('sha256'); let b = 0;
+          q.on('data', (c) => { b += c.length; h.update(c); }); q.pipe(o);
+          o.on('finish', () => {
+            const g = h.digest('hex');
+            if (g !== W) return re(422, { erro: 'sha256 divergente', recebido: g });
             try {
-              const list = cp.execFileSync('tar', ['-tzf', TMP + '/pkg.tgz'], { encoding: 'utf8', maxBuffer: 67108864 }).split('\n').filter(Boolean);
-              if (list.some((p) => p.startsWith('/') || p.split('/').includes('..'))) throw new Error('caminho inseguro');
-              cp.execFileSync('tar', ['-xzf', TMP + '/pkg.tgz', '-C', APP, '--no-same-owner']);
-              cp.execFileSync('sha256sum', ['-c', '--quiet', 'MANIFEST-VPS.sha256'], { cwd: APP });
-              fs.writeFileSync(MARK, COMMIT + '\n');
-              reply(200, { ok: true, sha256: got, bytes: n, arquivos: list.length });
-              console.log('PACOTE_RECEBIDO_E_VERIFICADO sha256=' + got + ' bytes=' + n + ' entradas=' + list.length);
-              setTimeout(() => process.exit(0), 300);
-            } catch (e) { reply(500, { erro: String(e.message).slice(0, 200) }); }
+              const l = cp.execFileSync('tar', ['-tzf', T + '/p.tgz'], { encoding: 'utf8', maxBuffer: 67108864 }).split('\n').filter(Boolean);
+              if (l.some((p) => p.startsWith('/') || p.split('/').includes('..'))) throw new Error('caminho inseguro');
+              cp.execFileSync('tar', ['-xzf', T + '/p.tgz', '-C', A, '--no-same-owner']);
+              cp.execFileSync('sha256sum', ['-c', '--quiet', 'MANIFEST-VPS.sha256'], { cwd: A });
+              fs.writeFileSync(M, C + '\n'); re(200, { ok: true, sha256: g, bytes: b, arquivos: l.length });
+              console.log('PACOTE_RECEBIDO_E_VERIFICADO sha256=' + g + ' bytes=' + b + ' entradas=' + l.length); setTimeout(() => process.exit(0), 300);
+            } catch (e) { re(500, { erro: String(e.message).slice(0, 200) }); }
           });
         }).listen(8799, '0.0.0.0', () => console.log('LOADER_PRONTO'));
-        setTimeout(() => { console.log('loader expirou'); process.exit(1); }, 2400000);
+        setTimeout(() => process.exit(1), 2400000);
+  seed:
+    image: node:22-bookworm
+    restart: "no"
+    user: "0:0"
+    cap_drop: [ ALL ]
+    volumes: [ "tdc-app:/app:ro", "./:/host" ]
+    entrypoint: [ "/bin/sh", "-c", "until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done; cp /app/deploy/vps/seccomp-tdc.json /host/seccomp-tdc.json && echo SECCOMP_COPIADO" ]
   web:
     <<: *common
     command: ["node", "src/cli.js", "serve", "--no-inline-worker", "--port", "8787"]
@@ -126,16 +126,23 @@ services:
     pids_limit: 128
   homolog:
     <<: *common
+    image: tdc-homolog:media-1
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM node:22-bookworm
+        RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg poppler-utils python3 libreoffice-core libreoffice-writer libreoffice-impress libreoffice-draw fonts-dejavu-core fonts-liberation && rm -rf /var/lib/apt/lists/*
     restart: "no"
     working_dir: /tmp
-    tmpfs: [ "/tmp:size=1g" ]
+    tmpfs: [ "/tmp:size=2g" ]
+    security_opt: [ "no-new-privileges:true", "seccomp:./seccomp-tdc.json" ]
     volumes: [ "tdc-app:/app:ro" ]
     environment: { HOME: /tmp, OLLAMA_URL: "http://ollama:11434", HOM_WEB: "http://web:8787", NODE_OPTIONS: --disable-warning=ExperimentalWarning }
     entrypoint: [ "/bin/sh", "-c", "until grep -qx ${TDC_COMMIT} /app/.commit 2>/dev/null; do sleep 3; done; exec node /app/scripts/homolog-live.mjs" ]
     networks: [ proxy, agentnet ]
-    mem_limit: 2g
-    cpus: 1.5
-    pids_limit: 512
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 1024
 
 volumes:
   tdc-app: {}
