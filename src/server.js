@@ -67,7 +67,7 @@ const MONACO_ROOT = path.join(WEB, 'vendor', 'monaco');
 const MONACO_TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json; charset=utf-8' };
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS], '/router.js': ['router.js', JS], '/nav-views.js': ['nav-views.js', JS], '/tree-views.js': ['tree-views.js', JS], '/b2-views.js': ['b2-views.js', JS], '/project-views.js': ['project-views.js', JS],
+  '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS], '/router.js': ['router.js', JS], '/nav-views.js': ['nav-views.js', JS], '/tree-views.js': ['tree-views.js', JS], '/b2-views.js': ['b2-views.js', JS], '/b3-views.js': ['b3-views.js', JS], '/b3kit.js': ['b3kit.js', JS], '/b3-arch.js': ['b3-arch.js', JS], '/b3-more.js': ['b3-more.js', JS], '/project-views.js': ['project-views.js', JS],
   '/editor.html': ['editor.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': EDITOR_CSP }], '/editor.js': ['editor.js', JS, { 'Content-Security-Policy': EDITOR_CSP }], '/editor.css': ['editor.css', 'text/css; charset=utf-8'], '/editor-worker.js': ['editor-worker.js', JS, { 'Content-Security-Policy': EDITOR_CSP }],
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
@@ -591,7 +591,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         return send(req, res, 201, { url: `/d/${token}`, expiresAt: now + LINK_TTL_MS });
       }
 
-      { const r2 = match2(req.method, p); if (r2) { const b2 = req.method === 'POST' ? await readBody(req, r2.route.max) : {}; const out = await r2.route.run({ engine, principal, m: r2.m, b: b2, q: new URL(req.url, 'http://x').searchParams }); return send(req, res, req.method === 'POST' ? 201 : 200, out); } }
+      { const r2 = match2(req.method, p); if (r2) { const b2 = req.method === 'POST' ? await readBody(req, r2.route.max) : {}; const out = await r2.route.run({ engine, principal, m: r2.m, b: b2, q: new URL(req.url, 'http://x').searchParams }); if (out?.__raw) { res.writeHead(out.__raw.status, { 'X-Content-Type-Options': 'nosniff', ...out.__raw.headers }); return res.end(out.__raw.body); } return send(req, res, req.method === 'POST' ? 201 : 200, out); } }
       // ---- administracao (papel owner + MFA recente, validados no servidor) ----
       if (req.method === 'POST' && (p === '/api/admin/suspend' || p === '/api/admin/resume')) {
         const b = await readBody(req);

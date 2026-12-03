@@ -2,7 +2,7 @@
 
 Classificado pelo **código existente** (não pela documentação). "Parcial" aponta para um arquivo real do repositório. **Nenhuma capacidade está "funcional"**: nenhuma foi homologada com modelo real nem em ambiente de servidor.
 
-**Totais:** 94 capacidades · 0 funcionais · 59 parciais · 35 ausentes · 0 não verificadas.
+**Totais:** 94 capacidades · 0 funcionais · 60 parciais · 34 ausentes · 0 não verificadas.
 
 ## Marketing (0 de 7 com alguma implementação)
 
@@ -104,13 +104,13 @@ Classificado pelo **código existente** (não pela documentação). "Parcial" ap
 | TDC-CAP-06-06 | Prompt Center | parcial | `src/team/projectpack.js` | versionamento e edição com aprovação na interface | P2 |
 | TDC-CAP-06-07 | Intranet | ausente | - | - | P3 |
 
-## Gestão e qualidade (5 de 8 com alguma implementação)
+## Gestão e qualidade (6 de 8 com alguma implementação)
 
 | ID | Capacidade | Estado | Evidência no código | Próximo incremento | Prioridade |
 |---|---|---|---|---|---|
 | TDC-CAP-07-01 | Painel central | parcial | `src/overview.js` | filtros por projeto/departamento, gráficos e cronograma | P1 |
 | TDC-CAP-07-02 | Painel executivo | ausente | - | cronograma, estimativas por capacidade e previsão dinâmica | P2 |
-| TDC-CAP-07-03 | Architecture Center | ausente | - | - | P3 |
+| TDC-CAP-07-03 | Architecture Center | parcial | `src/arch.js` | telemetria OpenTelemetry (dependências observadas em runtime), layout automático ELK, renderer interativo com zoom/pan e PDF | P2 |
 | TDC-CAP-07-04 | Security Center | parcial | `src/audit.js` | vulnerabilidades, incidentes e políticas na interface | P1 |
 | TDC-CAP-07-05 | Sandbox | parcial | `src/runtime.js` | isolamento de rede por container, URL por subdomínio do ambiente, cotas de CPU | P1 |
 | TDC-CAP-07-06 | Staging | parcial | `src/runtime.js` | dados e banco próprios do ambiente, URL por subdomínio, janela de promoção | P1 |

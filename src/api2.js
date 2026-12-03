@@ -7,6 +7,7 @@ import * as TC from './termcenter.js';
 import * as PV from './preview.js';
 import * as DIST from './distribution.js';
 import { extraRoutes } from './api3.js';
+import { routes4 } from './api4.js';
 
 const kind = '(module|api|panel|ux)'; const P = '/api/projects/([\\w]+)';
 const R = (method, re, run, max) => ({ method, re: new RegExp(`^${re}$`), run, max });
@@ -37,6 +38,7 @@ export const ROUTES = [
   R('POST', '/api/distributions/(dst_[0-9a-f]+)/revoke', ({ engine, principal, m }) => DIST.revoke(engine, principal, m[1])),
   R('GET', '/api/distributions/(dst_[0-9a-f]+)/events', ({ engine, principal, m }) => DIST.events(engine, principal, m[1])),
   ...extraRoutes(R),
+  ...routes4(R),
 ];
 export function match(method, p) { for (const r of ROUTES) { if (r.method !== method) continue; const m = r.re.exec(p); if (m) return { route: r, m }; } return null; }
 // Download privado (autenticacao por token da distribuicao, nao por sessao).

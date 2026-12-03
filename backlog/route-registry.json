@@ -2714,14 +2714,16 @@
    "name": "Architecture Center",
    "host": "Sistema de arquitetura",
    "surface": "ambiente_proprio",
-   "homeView": null,
-   "component": "capability-page",
+   "homeView": "arch",
+   "component": "legado:arch",
    "env": null,
-   "legacyViews": [],
+   "legacyViews": [
+    "arch"
+   ],
    "api": [],
    "perm": "overview.read",
-   "implementation": "ausente",
-   "ui": "ausente",
+   "implementation": "parcial",
+   "ui": "existente",
    "test": "NOT_TESTED",
    "homologation": "nao_homologada",
    "returnTo": "/tdc/painel",
@@ -20792,6 +20794,7 @@
   "versions": "/tdc/custodia/version-center",
   "termc": "/tdc/infra/terminal-center",
   "aiorch": "/tdc/profissionais/ai-orchestrator",
+  "arch": "/tdc/arquitetura/architecture-center",
   "train": "/tdc/profissionais/training-center",
   "assign": "/tdc/profissionais/team-assignment",
   "superv": "/tdc/profissionais/supervision-center",
@@ -20804,7 +20807,7 @@
   "entries": 404,
   "controls": 832,
   "routes": 223,
-  "withLegacyView": 33,
+  "withLegacyView": 34,
   "entriesWithDest": 144
  }
 }

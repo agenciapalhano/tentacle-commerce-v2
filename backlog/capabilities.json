@@ -543,10 +543,10 @@
     "id": "TDC-CAP-07-03",
     "family": "Gestão e qualidade",
     "name": "Architecture Center",
-    "as_is": "ausente",
-    "evidence": "",
-    "next_increment": "",
-    "priority": "P3"
+    "as_is": "parcial",
+    "evidence": "src/arch.js",
+    "next_increment": "telemetria OpenTelemetry (dependências observadas em runtime), layout automático ELK, renderer interativo com zoom/pan e PDF",
+    "priority": "P2"
   },
   {
     "id": "TDC-CAP-07-04",

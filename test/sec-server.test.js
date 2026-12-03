@@ -188,7 +188,7 @@ test('[SEC-01][SEC-02] artefato entregue ao navegador: sem prompts mestres, sem 
     for (const t of board.tasks.filter((x) => x.agent)) assert.deepEqual(Object.keys(t.agent).sort(), ['id', 'registry', 'status', 'version']);
     assert.ok(!Object.keys(board.session).includes('briefing') && !Object.keys(board.session).includes('scenario'));
 
-    assert.deepEqual(fs.readdirSync(webDir).sort(), ['app.js', 'b2-views.js', 'builder.css', 'builder.html', 'builder.js', 'draft.js', 'editor-worker.js', 'editor.css', 'editor.html', 'editor.js', 'index.html', 'nav-views.js', 'preview.html', 'preview.js', 'project-views.js', 'router.js', 'studio.js', 'studio2.js', 'style.css', 'tree-views.js', 'vendor', 'viewer3d.js'], 'o diretorio publico tem so os arquivos esperados');
+    assert.deepEqual(fs.readdirSync(webDir).sort(), ['app.js', 'b2-views.js', 'b3-arch.js', 'b3-more.js', 'b3-views.js', 'b3kit.js', 'builder.css', 'builder.html', 'builder.js', 'draft.js', 'editor-worker.js', 'editor.css', 'editor.html', 'editor.js', 'index.html', 'nav-views.js', 'preview.html', 'preview.js', 'project-views.js', 'router.js', 'studio.js', 'studio2.js', 'style.css', 'tree-views.js', 'vendor', 'viewer3d.js'], 'o diretorio publico tem so os arquivos esperados');
     const vend = fs.readdirSync(new URL('vendor/grapesjs/', webDir.href ? (webDir.href.endsWith('/') ? webDir.href : webDir.href + '/') : webDir)).sort();
     assert.deepEqual(vend, ['LICENSE', 'MANIFEST.json', 'grapes.min.css', 'grapes.min.js'], 'o GrapesJS versionado nao traz source map nem arquivos extras');
     for (const [, r] of bodies.filter(([n]) => n.startsWith('/'))) assert.doesNotMatch(r.text, /sourceMappingURL/);

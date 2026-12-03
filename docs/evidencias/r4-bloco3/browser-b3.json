@@ -1,0 +1,126 @@
+{
+  "checks": [
+    {
+      "id": "desktop-arc-menu-tem-23-telas",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-vazio-honesto-antes-do-discovery",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-discovery-monta-planejado-observado-homologado",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-software-desenha-grafo-svg",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-detalhe-e-impacto-do-no",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-impacto-direto-e-transitivo",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-timeline-com-eventos-reais",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-horas-ausentes-nao-viram-zero",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-gantt-e-caminho-critico",
+      "pass": true,
+      "detail": "tad → tbd — 5 h"
+    },
+    {
+      "id": "desktop-arc-risco-registrado-com-score",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-relatorio-csv-exportado-e-reaberto",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-fluxos-vem-das-maquinas-de-estado",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-configuracao-persistida",
+      "pass": true
+    },
+    {
+      "id": "desktop-arc-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "mobile-arc-menu-tem-23-telas",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-vazio-honesto-antes-do-discovery",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-discovery-isolado-por-organizacao",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-software-desenha-grafo-svg",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-detalhe-e-impacto-do-no",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-impacto-direto-e-transitivo",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-timeline-com-eventos-reais",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-horas-ausentes-nao-viram-zero",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-gantt-e-caminho-critico",
+      "pass": true,
+      "detail": "tam → tbm — 5 h"
+    },
+    {
+      "id": "mobile-arc-risco-registrado-com-score",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-relatorio-csv-exportado-e-reaberto",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-fluxos-vem-das-maquinas-de-estado",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-configuracao-persistida",
+      "pass": true
+    },
+    {
+      "id": "mobile-arc-sem-rolagem-horizontal",
+      "pass": true,
+      "detail": "0px"
+    },
+    {
+      "id": "sem-erros-de-console-ou-csp",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "generatedAt": "2026-12-03T15:47:13.002Z"
+}

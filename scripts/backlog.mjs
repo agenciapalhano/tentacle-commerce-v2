@@ -57,7 +57,7 @@ const ROWS = [
   ['06-06', 'Prompt Center', P, 'src/team/projectpack.js', 'versionamento e edição com aprovação na interface', 'P2'], ['06-07', 'Intranet', A, '', '', 'P3'],
   ['07-01', 'Painel central', P, 'src/overview.js', 'filtros por projeto/departamento, gráficos e cronograma', 'P1'],
   ['07-02', 'Painel executivo', A, '', 'cronograma, estimativas por capacidade e previsão dinâmica', 'P2'],
-  ['07-03', 'Architecture Center', A, '', '', 'P3'], ['07-04', 'Security Center', P, 'src/audit.js', 'vulnerabilidades, incidentes e políticas na interface', 'P1'],
+  ['07-03', 'Architecture Center', P, 'src/arch.js', 'telemetria OpenTelemetry (dependências observadas em runtime), layout automático ELK, renderer interativo com zoom/pan e PDF', 'P2'], ['07-04', 'Security Center', P, 'src/audit.js', 'vulnerabilidades, incidentes e políticas na interface', 'P1'],
   ['07-05', 'Sandbox', P, 'src/runtime.js', 'isolamento de rede por container, URL por subdomínio do ambiente, cotas de CPU', 'P1'],
   ['07-06', 'Staging', P, 'src/runtime.js', 'dados e banco próprios do ambiente, URL por subdomínio, janela de promoção', 'P1'],
   ['07-07', 'Testing Center', P, 'src/testing.js', 'execução de testes pelo próprio ambiente (hoje só registro e importação do operador), testes de interface gravados', 'P1'], ['07-08', 'Publish Center', A, '', '', 'P2'],

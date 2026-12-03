@@ -223,3 +223,18 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: 12
 .chat-msg { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel); } .chat-msg.user { margin-left: 24px; } .chat-msg.assistant { margin-right: 24px; }
 .chat-msg p { margin: 4px 0; white-space: pre-wrap; }
 .pre { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; overflow: auto; max-height: 320px; }
+
+/* Bloco 3: abas verticais, tabelas, formularios, grafo */
+.arc-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.subnav{display:flex;flex-direction:column;gap:2px;position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line,#8884);border-radius:8px;padding:6px}
+.subnav-i{text-align:left;background:none;border:0;color:inherit;font:inherit;padding:7px 10px;border-radius:6px;cursor:pointer}
+.subnav-i:hover{background:#8881}.subnav-i.on{background:#0b5fff22;font-weight:600}.subnav-i:focus-visible{outline:2px solid #0b5fff}
+.arc-main{min-width:0}
+.arc-stage{overflow:auto;border:1px solid var(--line,#8884);border-radius:8px;padding:6px;max-height:60vh}
+.arc-svg{display:block;max-width:none}.arc-node{cursor:pointer}.arc-node:focus-visible circle,.arc-node:hover circle{stroke:currentColor;stroke-width:2}
+.arc-c{fill:#0b5fff}.arc-datastore{fill:#13875a}.arc-control,.arc-boundary{fill:#b3261e}.arc-capability{fill:#8a5cf5}.arc-project,.arc-organization{fill:#c27b00}.arc-agent,.arc-team{fill:#0f8aa8}
+.arc-bar{fill:#0b5fff88}.arc-crit{fill:#b3261e}
+.tblwrap{overflow-x:auto}.tbl{border-collapse:collapse;width:100%;font-size:14px}.tbl th,.tbl td{border-bottom:1px solid var(--line,#8883);padding:6px 8px;text-align:left;vertical-align:top}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0}
+.formgrid textarea,.formgrid input[type=text],.formgrid input[type=number],.formgrid input[type=datetime-local],.formgrid select{width:100%;box-sizing:border-box}
+@media (max-width:760px){.arc-layout{grid-template-columns:1fr}.subnav{position:static;flex-direction:row;overflow-x:auto;max-height:none}.subnav-i{white-space:nowrap}}
