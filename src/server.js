@@ -20,6 +20,7 @@ import { overview, team, approvals } from './overview.js';
 import { createRelease, listReleases, startRuntime, stopRuntime, runtimeStatus, runtimeLogs, rollbackRuntime } from './runtime.js';
 import { respondOffer, startSession, getSession, quote as checkoutQuote, confirm as checkoutConfirm, receiveWebhook, fixtureDeliver, reconcile as checkoutReconcile, listAttempts, webhookInbox, refundOrder, getLedger, assignExperiment, createCoupon, saveLayout, layoutState, approveLayout, activateLayout, rollbackLayout, previewLayout, shippingQuote, compatibilityMatrix } from './checkout.js';
 import { catalog as appCatalog, listInstalled, install as appInstall, configure as appConfigure, setEnabled as appSetEnabled, upgrade as appUpgrade, rollbackApp, uninstall as appUninstall, revoke as appRevoke, appLogs, walletOf, submitReview, moderateReview, listReviews, subscribeRestock, runCartRecovery, outbox } from './apps.js';
+import * as DS from './design.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
@@ -52,8 +53,8 @@ const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['a
   '/preview.html': ['preview.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/preview.js': ['preview.js', JS, { 'Content-Security-Policy': BUILDER_CSP }],
   '/vendor/grapesjs/grapes.min.js': ['vendor/grapesjs/grapes.min.js', JS], '/vendor/grapesjs/grapes.min.css': ['vendor/grapesjs/grapes.min.css', 'text/css; charset=utf-8'] };
 
-const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
-const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
+const STATUS = { BAD_REQUEST: 400, UNAUTHENTICATED: 401, FORBIDDEN: 403, MFA_REQUIRED: 403, NOT_FOUND: 404, CONFLICT: 409, LIMIT_EXCEEDED: 422, RATE_LIMITED: 429, REAL_DATA_BLOCKED: 409, VAULT_NOT_CONFIGURED: 503, PRIVATE_REQUIRED: 422, PLAN_LIMIT: 403, REVISION_CONFLICT: 409, ITEM_LOCKED: 409, RIGHTS_UNVERIFIED: 409, NOTHING_TO_UNDO: 409, RENDER_BLOCKED: 409, NO_DISPATCH: 409, AI_UNAVAILABLE: 503, SIGNATURE_INVALID: 403, QUOTA_EXCEEDED: 422, CREDENTIAL_MISSING: 409, CREDENTIAL_UNAVAILABLE: 409, NOT_PLACED: 409, RELEASE_MISSING: 409, UNHEALTHY: 502, NOTHING_TO_ROLLBACK: 409, RUNTIME_NOT_CONFIGURED: 503 };
+const MESSAGE = { BAD_REQUEST: 'Requisição inválida.', UNAUTHENTICATED: 'Autenticação necessária.', FORBIDDEN: 'Ação não autorizada.', MFA_REQUIRED: 'Verificação em duas etapas necessária.', NOT_FOUND: 'Recurso não encontrado.', CONFLICT: 'Conflito com o estado atual do recurso.', LIMIT_EXCEEDED: 'Limite excedido.', RATE_LIMITED: 'Muitas tentativas. Aguarde um momento.', REAL_DATA_BLOCKED: 'Dados reais permanecem bloqueados até a homologação dos controles de isolamento, revogação, contenção e restauração.', VAULT_NOT_CONFIGURED: 'O cofre de credenciais não está configurado neste ambiente.', PLAN_LIMIT: 'O plano desta loja não inclui este recurso.', REVISION_CONFLICT: 'O documento mudou. Recarregue a versão atual.', ITEM_LOCKED: 'O item está bloqueado.', RIGHTS_UNVERIFIED: 'Há ativo sem direitos declarados.', NOTHING_TO_UNDO: 'Não há o que desfazer ou refazer.', RENDER_BLOCKED: 'O render não pode rodar neste ambiente.', NO_DISPATCH: 'Nenhum disparo ou publicação é permitido.', AI_UNAVAILABLE: 'IA indisponível: sem credencial no cofre. A edição manual continua disponível.', QUOTA_EXCEEDED: 'O limite do plano desta loja foi atingido.', PRIVATE_REQUIRED: 'Somente repositórios privados podem ser registrados.', CREDENTIAL_MISSING: 'Cadastre a credencial no cofre antes de ativar a integração.', CREDENTIAL_UNAVAILABLE: 'Credencial ausente ou revogada.', NOT_PLACED: 'Promova o projeto a este ambiente antes de iniciar.', RELEASE_MISSING: 'Não há release para a versão implantada neste ambiente.', UNHEALTHY: 'O aplicativo não ficou saudável. Veja os logs do ambiente.', NOTHING_TO_ROLLBACK: 'Não há versão anterior neste ambiente.', RUNTIME_NOT_CONFIGURED: 'O ambiente executável não está configurado.', INTERNAL: 'Erro interno. Informe o número do incidente ao suporte.' };
 
 export function buildInfo(buildId = process.env.TDC_BUILD_ID ?? 'dev') {
   const assets = {};
@@ -257,6 +258,59 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
       if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
       if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency, plan: b.plan, master: b.master === true })); }
+      // ---- Design Studio ----
+      m = /^\/api\/design\/(catalog|brands|assets|briefs|docs|renders)(?:\/([\w]+))?(?:\/([\w-]+))?(?:\/([\w.-]+))?$/.exec(p);
+      if (m) {
+        const [, area, a1, a2, a3] = m;
+        if (area === 'catalog' && req.method === 'GET') return send(req, res, 200, { items: DS.catalog(), roles: DS.ROLES, exports: DS.EXPORTS });
+        if (area === 'brands') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, { items: DS.listBrands(engine, principal) });
+          if (!a1 && req.method === 'POST') return send(req, res, 201, DS.createBrand(engine, principal, await readBody(req)));
+          if (a1 && !a2 && req.method === 'PUT') return send(req, res, 200, DS.updateBrand(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'kit' && req.method === 'GET') return send(req, res, 200, DS.brandKit(engine, principal, a1));
+          if (a1 && a2 === 'restore' && a3 && req.method === 'POST') return send(req, res, 200, DS.restoreBrand(engine, principal, a1, a3));
+        } else if (area === 'assets') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, { items: DS.listAssets(engine, principal) });
+          if (!a1 && req.method === 'POST') { const b = await readBody(req, 3_500_000); const r = DS.uploadAsset(engine, principal, b); return send(req, res, r.duplicate ? 200 : 201, r); }
+          if (a1 && a2 === 'license' && req.method === 'POST') return send(req, res, 200, DS.setAssetLicense(engine, principal, a1, await readBody(req)));
+        } else if (area === 'briefs') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, { items: DS.listBriefs(engine, principal) });
+          if (!a1 && req.method === 'POST') return send(req, res, 201, DS.createBrief(engine, principal, await readBody(req)));
+          if (a1 && !a2 && req.method === 'GET') return send(req, res, 200, DS.briefState(engine, principal, a1));
+          if (a1 && a2 === 'route' && req.method === 'POST') return send(req, res, 201, DS.routeBrief(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'deliver' && req.method === 'POST') return send(req, res, 200, DS.deliverBrief(engine, principal, a1));
+        } else if (area === 'renders' && a1) {
+          if (!a2 && req.method === 'GET') return send(req, res, 200, DS.getRender(engine, principal, a1));
+          if (a2 === 'step' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, await DS.stepRender(engine, principal, a1, b.frames ?? 10)); }
+          if (a2 === 'cancel' && req.method === 'POST') return send(req, res, 200, DS.cancelRender(engine, principal, a1));
+          if (a2 === 'resume' && req.method === 'POST') return send(req, res, 200, DS.resumeRender(engine, principal, a1));
+          if (a2 === 'frames' && a3 && req.method === 'GET') return send(req, res, 200, DS.renderFrame(engine, principal, a1, a3));
+          if (a2 === 'result' && req.method === 'GET') return send(req, res, 200, DS.renderResult(engine, principal, a1));
+        } else if (area === 'docs') {
+          if (!a1 && req.method === 'GET') return send(req, res, 200, { items: DS.listDocs(engine, principal, { env: url.searchParams.get('env') ?? undefined }) });
+          if (!a1 && req.method === 'POST') return send(req, res, 201, DS.createDoc(engine, principal, await readBody(req, 1_500_000)));
+          if (a1 && !a2 && req.method === 'GET') return send(req, res, 200, DS.getDoc(engine, principal, a1, url.searchParams.get('version') ? Number(url.searchParams.get('version')) : null));
+          if (a1 && !a2 && req.method === 'PUT') return send(req, res, 200, DS.renameDoc(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'commands' && req.method === 'POST') return send(req, res, 200, DS.applyCommands(engine, principal, a1, await readBody(req, 1_500_000)));
+          if (a1 && a2 === 'undo' && req.method === 'POST') return send(req, res, 200, DS.undo(engine, principal, a1));
+          if (a1 && a2 === 'redo' && req.method === 'POST') return send(req, res, 200, DS.redo(engine, principal, a1));
+          if (a1 && a2 === 'versions' && !a3 && req.method === 'GET') return send(req, res, 200, DS.listVersions(engine, principal, a1));
+          if (a1 && a2 === 'versions' && a3 && req.method === 'POST') return send(req, res, 200, DS.restoreVersion(engine, principal, a1, a3));
+          if (a1 && a2 === 'comments' && !a3 && req.method === 'GET') return send(req, res, 200, { items: DS.listComments(engine, principal, a1) });
+          if (a1 && a2 === 'comments' && !a3 && req.method === 'POST') return send(req, res, 201, DS.addComment(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'comments' && a3 && req.method === 'POST') return send(req, res, 200, DS.resolveComment(engine, principal, a1, a3));
+          if (a1 && a2 === 'submit' && req.method === 'POST') return send(req, res, 200, DS.submitReview(engine, principal, a1));
+          if (a1 && a2 === 'decision' && req.method === 'POST') return send(req, res, 200, DS.decide(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'export' && req.method === 'GET') return send(req, res, 200, DS.exportDoc(engine, principal, a1, { format: url.searchParams.get('format'), version: url.searchParams.get('version') ? Number(url.searchParams.get('version')) : null, scale: url.searchParams.get('scale') ?? 1, variant: url.searchParams.get('variant'), time: url.searchParams.get('time') ?? 0 }));
+          if (a1 && a2 === 'instantiate' && req.method === 'POST') return send(req, res, 201, DS.instantiateTemplate(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'forward' && req.method === 'POST') return send(req, res, 201, DS.forwardDoc(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'renders' && req.method === 'POST') return send(req, res, 201, DS.createRender(engine, principal, a1, await readBody(req)));
+          if (a1 && a2 === 'prototype-check' && req.method === 'GET') return send(req, res, 200, DS.prototypeCheck(engine, principal, a1));
+          if (a1 && a2 === 'contrast' && req.method === 'GET') return send(req, res, 200, { items: DS.uiContrast(engine, principal, a1) });
+          if (a1 && a2 === 'dispatch' && req.method === 'POST') return DS.campaignDispatch();
+          if (a1 && a2 === 'ai' && req.method === 'POST') return DS.aiAssist();
+        }
+      }
       // ---- Commerce App Store ----
       m = /^\/api\/stores\/([\w]+)\/(apps|wallet|reviews|restock|recovery|outbox|offers)(?:\/([^/]{1,200}))?(?:\/([\w.\-]+))?$/.exec(p);
       if (m) {
