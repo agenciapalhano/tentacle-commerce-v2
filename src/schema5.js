@@ -136,3 +136,10 @@ CREATE TABLE IF NOT EXISTS digital_file_urls(store_id TEXT NOT NULL, sku TEXT NO
 CREATE TABLE IF NOT EXISTS cart_links(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, code TEXT NOT NULL UNIQUE, items TEXT NOT NULL, coupon TEXT, hits INTEGER NOT NULL DEFAULT 0, revoked INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS app_pins(store_id TEXT NOT NULL, app TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id, app));
 `;
+
+export const SCHEMA5R = `
+CREATE TABLE IF NOT EXISTS store_pay_messages(store_id TEXT PRIMARY KEY, decline_message TEXT NOT NULL DEFAULT '', review_message TEXT NOT NULL DEFAULT '', updated_by TEXT, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS credential_hints(org_id TEXT NOT NULL, name TEXT NOT NULL, version INTEGER NOT NULL, last4 TEXT NOT NULL, PRIMARY KEY(org_id, name, version));
+CREATE TABLE IF NOT EXISTS account_recovery(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, issued_by TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, used_at INTEGER, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_account_recovery_user ON account_recovery(user_id);
+`;
