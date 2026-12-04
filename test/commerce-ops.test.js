@@ -250,3 +250,38 @@ test('[PAY-01] pagamentos por loja: provedor externo bloqueado, roteamento por v
     for (const [m, p, body] of [['GET', `/api/stores/${s1}/payments/providers`], ['POST', `/api/stores/${s1}/payments/route`, { ref: 'z', amountCents: 1, method: 'pix' }], ['GET', `/api/stores/${s1}/payments/reconciliation`], ['GET', `/api/stores/${s1}/webhooks/deliveries`]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
   } finally { await a.close(); }
 });
+
+test('[SIT-01] loja virtual: previa so quando habilitada, escape total (XSS), paginas/menu/colecao, contato com honeypot, area de compras so com e-mail correto, isolamento', async () => {
+  const { a, TA, TB, s1, s2 } = await seed();
+  try {
+    const P = (T, sid, p, body, m = 'POST') => a.call(m, `/api/stores/${sid}/${p}`, { token: T, body });
+    assert.equal((await P(TA, s1, 'site', { previewEnabled: true }, 'PUT')).status, 400, 'titulo obrigatorio');
+    const site = J(await P(TA, s1, 'site', { slug: 'Loja Um', title: 'Loja <b>Um</b>', description: 'desc "x"' }, 'PUT')); assert.equal(site.slug, 'loja-um'); assert.equal(site.published, false);
+    assert.equal((await a.call('GET', '/api/public/shop/loja-um')).status, 404, 'previa desabilitada: nao existe');
+    assert.equal((await P(TA, s2, 'site', { slug: 'loja-um', title: 'x' }, 'PUT')).status, 409, 'slug global unico');
+    await P(TA, s1, 'site', { previewEnabled: true }, 'PUT');
+    await P(TA, s1, 'products/P1/seo', { slug: 'p-um', metaTitle: 'Meta <script>' }, 'PUT');
+    const prod = J(await a.call('GET', `/api/stores/${s1}/products`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${prod.id}`, { token: TA, body: { ...prod, title: '<img src=x onerror=alert(1)>', description: '<script>alert(1)</script>', status: 'active' } });
+    const col = J(await P(TA, s1, 'collections', { name: 'Vitrine', published: true })); await P(TA, s1, `collections/${col.id}/products`, { products: ['P1'] });
+    const pg = J(await P(TA, s1, 'site/pages', { title: 'Sobre nós', body: 'Primeiro <b>par</b>\n\nSegundo', published: true })); await P(TA, s1, 'site/pages', { title: 'Rascunho', body: 'x' });
+    assert.equal((await P(TA, s1, 'site/menu', { items: [{ label: 'Sobre', type: 'page', ref: pg.slug }, { label: 'X', type: 'url', ref: 'javascript:alert(1)' }] }, 'PUT')).status, 400);
+    await P(TA, s1, 'site/menu', { items: [{ label: 'Sobre', type: 'page', ref: pg.slug }, { label: 'Vitrine', type: 'collection', ref: col.id && 'vitrine' }] }, 'PUT');
+    const home = await a.call('GET', '/api/public/shop/loja-um'); assert.equal(home.status, 200); assert.match(home.headers.get('content-type'), /text\/html/);
+    assert.ok(!home.text.includes('<b>Um</b>') && home.text.includes('&lt;b&gt;Um&lt;/b&gt;'), 'titulo escapado'); assert.ok(!home.text.includes('<img src=x') && !/<script/i.test(home.text), 'nada executavel'); assert.match(home.headers.get('content-security-policy') ?? '', /default-src|script-src/);
+    assert.match(home.text, /Sobre/); assert.match(home.text, /noindex/);
+    const pdp = await a.call('GET', '/api/public/shop/loja-um/produto/p-um'); assert.equal(pdp.status, 200); assert.ok(!/<script/i.test(pdp.text) && !pdp.text.includes('onerror=alert') || pdp.text.includes('&lt;img'), 'descricao escapada');
+    assert.equal((await a.call('GET', '/api/public/shop/loja-um/c/vitrine')).status, 200); assert.equal((await a.call('GET', `/api/public/shop/loja-um/p/${pg.slug}`)).text.includes('&lt;b&gt;par&lt;/b&gt;'), true);
+    assert.equal((await a.call('GET', '/api/public/shop/loja-um/p/rascunho')).status, 404, 'pagina nao publicada'); assert.equal((await a.call('GET', '/api/public/shop/loja-um/produto/inexistente')).status, 404);
+    assert.ok([401, 404].includes((await a.call('GET', '/api/public/shop/..%2f..%2fetc')).status));
+    // contato
+    const ct = (body) => a.call('POST', '/api/public/shop/loja-um/contact', { body }); assert.equal((await ct({ name: 'A', email: 'ruim', message: 'oi' })).status, 400); assert.equal((await ct({ name: 'Bot', email: 'b@b.com', message: 'spam', website: 'x' })).status, 201);
+    assert.equal(J(await ct({ name: 'Ana', email: 'a@a.com', message: 'oi' })).emailSent, false); const msgs = J(await a.call('GET', `/api/stores/${s1}/site/contact-messages`, { token: TA })); assert.equal(msgs.length, 1, 'honeypot nao grava');
+    // area de compras
+    const oid = J(await a.call('POST', `/api/stores/${s1}/orders`, { token: TA, headers: { 'Idempotency-Key': 'sit1' }, body: { items: [{ sku: 'P1-A', qty: 1 }] } })).id;
+    a.db.prepare("INSERT INTO checkout_sessions(id,store_id,state,lines,customer,cart_hash,order_id,created_by,created_at,expires_at) VALUES ('cks_t',?,'completed','[]',?,'h',?,'x',1,2)").run(s1, JSON.stringify({ email: 'Cliente@Exemplo.com' }), oid);
+    const lk = (body) => a.call('POST', '/api/public/shop/loja-um/orders/lookup', { body }); assert.equal((await lk({ orderId: oid, email: 'outro@x.com' })).status, 404); assert.equal((await lk({ orderId: 'ord_nada', email: 'cliente@exemplo.com' })).status, 404);
+    const ok = await lk({ orderId: oid, email: 'cliente@exemplo.com' }); assert.equal(ok.status, 200); assert.deepEqual(Object.keys(ok.json).sort(), ['createdAt', 'items', 'orderId', 'status', 'totalCents', 'tracking']);
+    assert.equal((await a.call('POST', '/api/public/shop/outra-loja/orders/lookup', { body: { orderId: oid, email: 'cliente@exemplo.com' } })).status, 404);
+    for (const [m, p, body] of [['GET', `/api/stores/${s1}/site`], ['PUT', `/api/stores/${s1}/site`, { title: 'hack' }], ['GET', `/api/stores/${s1}/site/contact-messages`]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
+  } finally { await a.close(); }
+});
