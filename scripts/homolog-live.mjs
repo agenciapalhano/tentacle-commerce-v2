@@ -113,7 +113,7 @@ if (want('capacidades')) {
 
   const mat = JSON.parse(fs.readFileSync(WORK + '/docs/bloco4/MATRIZ-94-CAPACIDADES.json', 'utf8')).capacidades;
   const tests = fs.readdirSync(WORK + '/test').filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(WORK + '/test/' + f, 'utf8')).join('\n');
-  const modOk = {}; let capOk = 0; const capFail = [];
+  const modOk = {}; let capOk = 0; const capFail = [], capLines = [];
   for (const c of mat) {
     const modKey = c.modulo || 'deploy/install.sh';
     if (!(modKey in modOk)) {
