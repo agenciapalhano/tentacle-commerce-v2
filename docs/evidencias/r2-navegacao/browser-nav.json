@@ -4,7 +4,7 @@
   "1360x900 desktop",
   "390x844 celular"
  ],
- "geradoEm": "2026-12-03T16:49:58.562Z",
+ "geradoEm": "2026-12-04T17:00:16.411Z",
  "resultado": "PASS",
  "checks": [
   {
@@ -55,7 +55,7 @@
   {
    "id": "nav-abrir-destino-e-voltar-contextual",
    "pass": true,
-   "detail": "/tdc/infra/cloud-terminal-engine → /tdc/organizacao/audit-engine → voltar"
+   "detail": "/tdc/infra/cloud-terminal-engine/especificacao → /tdc/organizacao/audit-engine → voltar"
   },
   {
    "id": "nav-endereco-inexistente-informa-e-nao-redireciona",

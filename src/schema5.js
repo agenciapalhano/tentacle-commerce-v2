@@ -90,3 +90,7 @@ CREATE TABLE IF NOT EXISTS privacy_settings(org_id TEXT PRIMARY KEY, dpo_contact
 CREATE TABLE IF NOT EXISTS checkout_library(id TEXT NOT NULL, version INTEGER NOT NULL, name TEXT NOT NULL, config TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','published')), min_plan TEXT NOT NULL DEFAULT 'corporate', created_by TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(id,version));
 CREATE TABLE IF NOT EXISTS store_domains(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, hostname TEXT NOT NULL UNIQUE, kind TEXT NOT NULL CHECK(kind IN ('subdomain','custom')), status TEXT NOT NULL CHECK(status IN ('pending_dns','verified','failed')), token TEXT NOT NULL, ssl_status TEXT NOT NULL DEFAULT 'none', created_at TEXT NOT NULL);
 `;
+export const SCHEMA5M = `
+CREATE TABLE IF NOT EXISTS connector_instances(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, connector TEXT NOT NULL, status TEXT NOT NULL, scopes TEXT NOT NULL, secret_ref TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id, connector));
+CREATE TABLE IF NOT EXISTS connector_runs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, instance_id TEXT NOT NULL, kind TEXT NOT NULL, event_id TEXT NOT NULL, status TEXT NOT NULL, payload_hash TEXT NOT NULL, report TEXT NOT NULL, at TEXT NOT NULL, UNIQUE(instance_id, event_id));
+`;

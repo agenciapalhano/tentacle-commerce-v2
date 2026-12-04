@@ -94,7 +94,7 @@
     {
       "id": "desktop-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:50:18 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 04/12/2026, 16:58:02 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "desktop-midia-aviso-gasto-bloqueado",
@@ -338,7 +338,7 @@
     {
       "id": "mobile-crm-caixa-de-saida-registra-simulado-e-bloqueado",
       "pass": true,
-      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 03/12/2026, 16:51:04 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
+      "detail": "mulated fixture local: nenhuma mensagem real foi enviada 04/12/2026, 16:58:48 ct-840d9902bc6853 blocked sem consentimento registrado para o canal e a finalidade"
     },
     {
       "id": "mobile-midia-aviso-gasto-bloqueado",
@@ -494,5 +494,5 @@
       "detail": ""
     }
   ],
-  "generatedAt": "2026-12-03T16:51:36.313Z"
+  "generatedAt": "2026-12-04T16:59:20.825Z"
 }

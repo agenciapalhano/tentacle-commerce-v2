@@ -8,7 +8,7 @@ async function seed() {
   return { ...w, TA, s1, M, O };
 }
 
-test('[ADM-05/06/07] planos, precos so apos decisao do proprietario, faturamento simulado, inadimplencia, suspensao e reativacao sem apagar dados', async () => {
+test('[ADM-05] planos, precos so apos decisao do proprietario, faturamento simulado, inadimplencia, suspensao e reativacao sem apagar dados', async () => {
   const { a, TA, s1, M, O } = await seed();
   try {
     const pl = J(await M('GET', 'plans')); assert.equal(pl.plans.length, 6); assert.match(JSON.stringify(pl.plans[0].price), /pendente/);
@@ -35,7 +35,7 @@ test('[ADM-05/06/07] planos, precos so apos decisao do proprietario, faturamento
   } finally { await a.close(); }
 });
 
-test('[ADM-12/13/14/09/15/17] suporte, comunicacao simulada, governanca de IA, biblioteca de checkout, dominios simulados e privacidade (isolados por loja)', async () => {
+test('[ADM-12] suporte, comunicacao simulada, governanca de IA, biblioteca de checkout, dominios simulados e privacidade (isolados por loja)', async () => {
   const { a, TA, s1, M, O, org, store } = await seed();
   try {
     const TB = await org('org-p', 'owner-p'); const b1 = await store(TB, 'Loja P'); await a.mfa(TB, 'owner-p');
@@ -66,5 +66,20 @@ test('[ADM-12/13/14/09/15/17] suporte, comunicacao simulada, governanca de IA, b
     const rq2 = J(await O('POST', 'privacy/requests', { email: 'titular@x.com', kind: 'erase' })); assert.equal(J(await O('POST', `privacy/requests/${rq2.id}/fulfill`, {})).erased, true); assert.equal((await O('POST', `privacy/requests/${rq2.id}/fulfill`, {})).status, 409);
     assert.equal(J(await O('GET', 'customers?q=titular')).items?.length ?? J(await O('GET', 'customers?q=titular')).length ?? 0, 0);
     assert.equal((await a.call('GET', `/api/stores/${s1}/privacy/requests`, { token: TB })).status, 404);
+  } finally { await a.close(); }
+});
+
+test('[INT-02] conectores ERP/apps: reais bloqueados, fixture valida contrato sem rede, segredo recusado, escopos, idempotencia e isolamento', async () => {
+  const { a, TA, s1, M, O, org, store } = await seed();
+  try {
+    const TB = await org('org-r', 'owner-r'); const b1 = await store(TB, 'Loja R'); await a.mfa(TB, 'owner-r');
+    assert.equal((await O('POST', 'connectors', { connector: 'erp_fixture', scopes: ['orders.export'] })).status, 403, 'plano free sem API propria');
+    await M('POST', `stores/${s1}/plan`, { plan: 'plus', reason: 'teste de conectores' });
+    assert.equal((await O('POST', 'connectors', { connector: 'erp_fixture', scopes: ['orders.export'], apiKey: 'sk-123' })).status, 400, 'segredo nao aceito');
+    assert.equal((await O('POST', 'connectors', { connector: 'erp_fixture', scopes: ['invoice.issue'] })).status, 400);
+    const live = J(await O('POST', 'connectors', { connector: 'erp_bling', scopes: ['orders.export'], secretRef: 'vault:bling' })); assert.equal(live.status, 'blocked_no_credentials'); assert.equal((await O('POST', `connectors/${live.id}/test`, {})).status, 409); assert.equal((await O('POST', `connectors/${live.id}/export-orders`, { eventId: 'e1' })).status, 409);
+    const fx = J(await O('POST', 'connectors', { connector: 'erp_fixture', scopes: ['orders.export'] })); assert.equal(J(await O('POST', `connectors/${fx.id}/test`, {})).passed, true);
+    const e1 = J(await O('POST', `connectors/${fx.id}/export-orders`, { eventId: 'ev-1' })); assert.equal(e1.status, 'simulated'); assert.match(e1.report.transport, /nada foi enviado/); assert.equal(J(await O('POST', `connectors/${fx.id}/export-orders`, { eventId: 'ev-1' })).replayed, true); assert.equal(J(await O('GET', `connectors/${fx.id}/runs`)).length, 1);
+    assert.equal((await a.call('GET', `/api/stores/${s1}/connectors`, { token: TB })).status, 404); assert.equal(J(await a.call('GET', `/api/stores/${b1}/connectors`, { token: TB })).length, 0);
   } finally { await a.close(); }
 });

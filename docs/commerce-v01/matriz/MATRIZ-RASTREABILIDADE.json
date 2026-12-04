@@ -2,29 +2,28 @@
  "total": 163,
  "contagem": {
   "Q": {
-   "PARCIAL": 28,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 2,
+   "PARCIAL": 30,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 3,
    "BLOQUEADO": 9,
    "EXISTENTE-VERIFICADO": 3,
-   "AUSENTE": 8
+   "AUSENTE": 5
   },
   "NUV": {
-   "BLOQUEADO": 6,
-   "AUSENTE": 13,
-   "PARCIAL": 13,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 3
+   "BLOQUEADO": 5,
+   "AUSENTE": 6,
+   "PARCIAL": 14,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 10
   },
   "ADM": {
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 5,
-   "AUSENTE": 9,
-   "PARCIAL": 3
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 13,
+   "PARCIAL": 4
   },
   "ARTIGO": {
-   "AUSENTE": 28,
-   "PARCIAL": 11,
+   "AUSENTE": 10,
+   "PARCIAL": 12,
    "BLOQUEADO": 13,
-   "EXISTENTE-VERIFICADO": 2,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 7
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 24,
+   "EXISTENTE-VERIFICADO": 2
   }
  },
  "itens": [
@@ -77,9 +76,11 @@
    "status": "PARCIAL",
    "testes": [
     "COM-01",
-    "COM-03"
+    "COM-03",
+    "CAT-02",
+    "DRP-01"
    ],
-   "nota": "B2C básico; B2B/D2C/marketplace/dropshipping/digitais ausentes"
+   "nota": "B2C; digitais (somente metadados) e dropshipping com fixture; B2B/marketplace ausentes"
   },
   {
    "id": "Q06",
@@ -206,9 +207,10 @@
    "titulo": "Cinco pagos oferecem mensal/trimestral/semestral/anual; Free não gera fatura de assinatura.",
    "status": "PARCIAL",
    "testes": [
-    "ENT-01"
+    "ENT-01",
+    "ADM-05"
    ],
-   "nota": "periodicidades no catálogo; faturas ausentes"
+   "nota": "periodicidade e faturas SIMULADAS (billing/run); sem cobrança real"
   },
   {
    "id": "Q19",
@@ -270,9 +272,10 @@
    "status": "PARCIAL",
    "testes": [
     "COM-02",
-    "IMP-01"
+    "IMP-01",
+    "CAT-01"
    ],
-   "nota": "importação CSV; clientes/pedidos/SEO/redirects ausentes"
+   "nota": "importação/exportação CSV de catálogo e clientes; redirects/SEO de origem ausentes"
   },
   {
    "id": "Q26",
@@ -312,9 +315,10 @@
    "status": "PARCIAL",
    "testes": [
     "APP-01",
-    "INT-01"
+    "INT-01",
+    "API-01"
    ],
-   "nota": "APIs por plano parciais; webhooks/OAuth ausentes"
+   "nota": "chaves de API com escopo, OpenAPI e webhooks simulados; OAuth ausente"
   },
   {
    "id": "Q30",
@@ -356,9 +360,10 @@
    "titulo": "Pedidos/mês 100/500/2000/10000/50000/ilimitado; adicional e contagem independente Hub; duplicata não consome duas vezes.",
    "status": "PARCIAL",
    "testes": [
-    "ENT-01"
+    "ENT-01",
+    "ADM-05"
    ],
-   "nota": "limite literal; contagem mensal de pedidos não aplicada"
+   "nota": "contagem de pedidos usada na simulação de troca de plano; bloqueio mensal em tempo real ausente"
   },
   {
    "id": "Q34",
@@ -376,9 +381,10 @@
    "titulo": "Conferir progressão meta/URL/sitemap/robots, GSC/estruturados/canonical/redirect, auditoria/keywords/Merchant, IA/concorrentes/lote, automação/internacional/GEO/AEO, APIs/relatórios.",
    "status": "PARCIAL",
    "testes": [
-    "MKT-04"
+    "MKT-04",
+    "ANA-03"
    ],
-   "nota": "SEO local de fixture; sem GSC/Merchant"
+   "nota": "feeds Google/Meta locais; sem GSC/Merchant reais"
   },
   {
    "id": "Q36",
@@ -395,9 +401,10 @@
    "status": "PARCIAL",
    "testes": [
     "MKT-05",
-    "MKT-01"
+    "MKT-01",
+    "COM-06"
    ],
-   "nota": "CRM/consentimento; carrinho/e-mail reais ausentes"
+   "nota": "jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes"
   },
   {
    "id": "Q38",
@@ -406,9 +413,10 @@
    "status": "PARCIAL",
    "testes": [
     "CHK-01",
-    "CHK-02"
+    "CHK-02",
+    "PRM-01"
    ],
-   "nota": "One Step existente; upsell/A-B/regras ausentes"
+   "nota": "One Step, bump/upsell/downsell e biblioteca (ADM-09); A/B e regras avançadas ausentes"
   },
   {
    "id": "Q39",
@@ -416,9 +424,10 @@
    "titulo": "Conferir indicadores básicos, ticket/conversão, GA4/funil/exportação, CAC/LTV/ROAS/coortes, previsão/multicanal, BI/API/warehouse; reconciliar com dados de referência.",
    "status": "PARCIAL",
    "testes": [
-    "MKT-03"
+    "MKT-03",
+    "ANA-03"
    ],
-   "nota": "métricas determinísticas; GA4/BI ausentes"
+   "nota": "funil, atribuição e relatórios internos; GA4/BI ausentes"
   },
   {
    "id": "Q40",
@@ -432,9 +441,11 @@
    "id": "Q41",
    "grupo": "Q",
    "titulo": "IA primeira camada, chamados, prioridade, especialista, SLA e dedicado conforme plano; escalonamento registrado; SLA numérico pendente.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "suporte/SLA inexistente (ADM-12)"
+   "status": "PARCIAL",
+   "testes": [
+    "ADM-12"
+   ],
+   "nota": "chamados com resposta e nota interna; SLA e canais externos ausentes"
   },
   {
    "id": "Q42",
@@ -452,9 +463,11 @@
    "id": "Q43",
    "grupo": "Q",
    "titulo": "Vencimento, suspensão após tolerância aprovada, preservação, migração Free elegível, pagamento conciliado e novo ciclo único, upgrade/downgrade/cancelamento/exportação; tolerância e reembolso pendentes.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "inadimplência/ciclo de vida de assinatura inexistente (ADM-07)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-05"
+   ],
+   "nota": "ciclo de vida: past_due/grace/suspended/reativação com dados preservados (simulado, sem cobrança)"
   },
   {
    "id": "Q44",
@@ -502,9 +515,11 @@
    "id": "Q49",
    "grupo": "Q",
    "titulo": "Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; links temporários, revogação e ciclos; sem promessa anticópia absoluta.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "digitais/serviços ausentes"
+   "status": "PARCIAL",
+   "testes": [
+    "CAT-02"
+   ],
+   "nota": "produtos digitais: metadados, concessão de download e chaves; sem armazenamento de arquivos"
   },
   {
    "id": "Q50",
@@ -570,25 +585,31 @@
    "id": "NUV-007",
    "grupo": "NUV",
    "titulo": "Roteamento financeiro por valor, modalidade e capacidade. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "roteamento financeiro"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "roteamento por regra/valor com contingência (provedores fixture)"
   },
   {
    "id": "NUV-008",
    "grupo": "NUV",
    "titulo": "Contingência de PSP com reconciliação e idempotência. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "contingência de PSP"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "contingência de provedor por saúde (fixture)"
   },
   {
    "id": "NUV-009",
    "grupo": "NUV",
    "titulo": "Seleção granular de payload de webhook. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "seleção de payload de webhook"
+   "status": "PARCIAL",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "webhooks de saída assinados e simulados; seleção fina de payload ausente"
   },
   {
    "id": "NUV-010",
@@ -596,9 +617,10 @@
    "titulo": "Jornadas de recuperação comercial com consentimento e dedup. DOC.",
    "status": "PARCIAL",
    "testes": [
-    "MKT-05"
+    "MKT-05",
+    "COM-06"
    ],
-   "nota": "consentimento/dedup; jornadas reais ausentes"
+   "nota": "jornadas/consentimento; envio real ausente"
   },
   {
    "id": "NUV-011",
@@ -612,9 +634,11 @@
    "id": "NUV-012",
    "grupo": "NUV",
    "titulo": "Live View de comércio com eventos minimizados. OBS.",
-   "status": "PARCIAL",
-   "testes": [],
-   "nota": "Live View marcada PLANEJADO no painel"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ANA-03"
+   ],
+   "nota": "Live View baseada em eventos locais"
   },
   {
    "id": "NUV-013",
@@ -664,17 +688,21 @@
    "id": "NUV-018",
    "grupo": "NUV",
    "titulo": "Mapeamento de SKU/variantes de fornecedores. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "mapeamento SKU fornecedor"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "DRP-01"
+   ],
+   "nota": "mapeamento SKU fornecedor/variantes (fixture CJ)"
   },
   {
    "id": "NUV-019",
    "grupo": "NUV",
    "titulo": "Encaminhamento de pedidos com aprovação e dedup. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "encaminhamento de pedidos"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "DRP-01"
+   ],
+   "nota": "encaminhamento SIMULADO com aprovação separada"
   },
   {
    "id": "NUV-020",
@@ -688,11 +716,12 @@
    "id": "NUV-021",
    "grupo": "NUV",
    "titulo": "Sincronização de rastreio e edição em massa. OBS/DOC.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ORD-01"
+    "ORD-01",
+    "SHP-02"
    ],
-   "nota": "rastreio por pedido; sincronização/massa ausentes"
+   "nota": "rastreio individual, em massa (CSV) e sincronização do fornecedor fixture"
   },
   {
    "id": "NUV-022",
@@ -710,9 +739,10 @@
    "titulo": "Portal de integração de terceiros, OpenAPI/versionamento próprios. OBS/CAND.",
    "status": "PARCIAL",
    "testes": [
-    "STU-01"
+    "STU-01",
+    "API-01"
    ],
-   "nota": "API Studio/OpenAPI; portal de terceiros ausente"
+   "nota": "OpenAPI e chaves por loja; portal de terceiros ausente"
   },
   {
    "id": "NUV-024",
@@ -726,9 +756,11 @@
    "id": "NUV-025",
    "grupo": "NUV",
    "titulo": "Assistente contextual e encaminhamento humano. OBS/DOC.",
-   "status": "BLOQUEADO",
-   "testes": [],
-   "nota": "assistente IA bloqueado"
+   "status": "PARCIAL",
+   "testes": [
+    "KRA-10"
+   ],
+   "nota": "contratos, ferramentas tipadas, permissões e testes; inferência real bloqueada (sem modelo autorizado)"
   },
   {
    "id": "NUV-026",
@@ -784,9 +816,11 @@
    "id": "NUV-031",
    "grupo": "NUV",
    "titulo": "Billing de comissão/ciclos, estorno e status de inadimplência. OBS/CAND.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "billing de comissão"
+   "status": "PARCIAL",
+   "testes": [
+    "ADM-05"
+   ],
+   "nota": "faturamento simulado; comissão por venda ausente (percentuais pendentes)"
   },
   {
    "id": "NUV-032",
@@ -804,9 +838,11 @@
    "id": "NUV-033",
    "grupo": "NUV",
    "titulo": "Biblioteca de notificações/push e status operacional. OBS/CAND.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "biblioteca de notificações (apenas outbox ORD)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "COM-06"
+   ],
+   "nota": "templates/jornadas/histórico com envio simulado"
   },
   {
    "id": "NUV-034",
@@ -877,25 +913,31 @@
    "id": "ADM-05",
    "grupo": "ADM",
    "titulo": "Planos e limites",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "planos e limites (apenas limite de lojas por org)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-05"
+   ],
+   "nota": "planos, preços só após decisão registrada, simulação de troca de plano"
   },
   {
    "id": "ADM-06",
    "grupo": "ADM",
    "titulo": "Financeiro da operadora",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "financeiro da operadora"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-05"
+   ],
+   "nota": "MRR/GMV/faturas simulados; sem gateway nem cobrança"
   },
   {
    "id": "ADM-07",
    "grupo": "ADM",
    "titulo": "Inadimplência e ciclo de vida",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "inadimplência"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-05"
+   ],
+   "nota": "dunning idempotente, grace, suspensão e reativação"
   },
   {
    "id": "ADM-08",
@@ -911,9 +953,11 @@
    "id": "ADM-09",
    "grupo": "ADM",
    "titulo": "Biblioteca de checkout",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "biblioteca de checkout"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-12"
+   ],
+   "nota": "biblioteca versionada de modelos de checkout; aplica como rascunho"
   },
   {
    "id": "ADM-10",
@@ -939,33 +983,42 @@
    "id": "ADM-12",
    "grupo": "ADM",
    "titulo": "Suporte",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "suporte"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-12"
+   ],
+   "nota": "suporte com notas internas e isolamento por loja"
   },
   {
    "id": "ADM-13",
    "grupo": "ADM",
    "titulo": "Comunicação",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "comunicação"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-12"
+   ],
+   "nota": "avisos da operadora registrados como queued_simulated"
   },
   {
    "id": "ADM-14",
    "grupo": "ADM",
    "titulo": "IA",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "IA"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-12",
+    "KRA-10"
+   ],
+   "nota": "chave geral, ferramentas desligáveis e teto de créditos"
   },
   {
    "id": "ADM-15",
    "grupo": "ADM",
    "titulo": "Infraestrutura",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "infraestrutura"
+   "status": "PARCIAL",
+   "testes": [
+    "ADM-12"
+   ],
+   "nota": "domínios/DNS/SSL contratos simulados; infraestrutura real ausente"
   },
   {
    "id": "ADM-16",
@@ -981,9 +1034,11 @@
    "id": "ADM-17",
    "grupo": "ADM",
    "titulo": "Privacidade e configurações",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "privacidade/solicitações"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ADM-12"
+   ],
+   "nota": "solicitações de titular (exportar/apagar) e configurações"
   },
   {
    "id": "PG-01",
@@ -1023,9 +1078,11 @@
    "id": "PG-05",
    "grupo": "ARTIGO",
    "titulo": "Catálogo e solicitação de provedor",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "catálogo de provedor"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "catálogo de provedores fixture/bloqueados"
   },
   {
    "id": "PG-06",
@@ -1049,9 +1106,11 @@
    "id": "PG-08",
    "grupo": "ARTIGO",
    "titulo": "Retentativa e high-ticket",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "retentativa"
+   "status": "PARCIAL",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "política de retentativa/contingência; reprocessamento real ausente"
   },
   {
    "id": "PRO-01",
@@ -1103,17 +1162,21 @@
    "id": "PRO-06",
    "grupo": "ARTIGO",
    "titulo": "Coleções e contagem zero",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "coleções"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "CAT-01"
+   ],
+   "nota": "coleções manuais e por regra"
   },
   {
    "id": "PRO-07",
    "grupo": "ARTIGO",
    "titulo": "Edição em massa",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "edição em massa"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "CAT-01"
+   ],
+   "nota": "edição em massa com prévia e idempotência"
   },
   {
    "id": "CHK-01",
@@ -1121,9 +1184,10 @@
    "titulo": "Upsell após pagamento",
    "status": "PARCIAL",
    "testes": [
-    "CHK-01"
+    "CHK-01",
+    "PRM-01"
    ],
-   "nota": "upsell pós-pagamento ausente"
+   "nota": "bump/upsell; upsell pós-pagamento ausente"
   },
   {
    "id": "CHK-02",
@@ -1139,17 +1203,21 @@
    "id": "CHK-03",
    "grupo": "ARTIGO",
    "titulo": "Cupons",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "cupons"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PRM-01"
+   ],
+   "nota": "cupons/promoções com prévia e ativação confirmada"
   },
   {
    "id": "CHK-04",
    "grupo": "ARTIGO",
    "titulo": "Order bump",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "order bump"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PRM-01"
+   ],
+   "nota": "order bump/upsell/downsell"
   },
   {
    "id": "MA-01",
@@ -1179,11 +1247,12 @@
    "id": "MA-04",
    "grupo": "ARTIGO",
    "titulo": "UTM e Utmify",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "MKT-06"
+    "MKT-06",
+    "ANA-03"
    ],
-   "nota": "UTM"
+   "nota": "atribuição UTM por evento"
   },
   {
    "id": "MA-05",
@@ -1221,9 +1290,11 @@
    "id": "PED-01",
    "grupo": "ARTIGO",
    "titulo": "Frete manual e regional",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "frete manual/regional"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "SHP-01"
+   ],
+   "nota": "zonas por UF/CEP, tarifas e transportadoras manuais"
   },
   {
    "id": "PED-02",
@@ -1250,17 +1321,22 @@
    "id": "PED-04",
    "grupo": "ARTIGO",
    "titulo": "Frete grátis, brindes e mínimo",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "frete grátis/brindes"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PRM-01"
+   ],
+   "nota": "frete grátis e brindes por promoção"
   },
   {
    "id": "PED-05",
    "grupo": "ARTIGO",
    "titulo": "Clientes e histórico",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "clientes e histórico (CSV pendente)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "CUS-01",
+    "CUS-02"
+   ],
+   "nota": "clientes, histórico, busca, deduplicação, CSV e apagamento"
   },
   {
    "id": "PED-06",
@@ -1274,25 +1350,31 @@
    "id": "PED-07",
    "grupo": "ARTIGO",
    "titulo": "Conciliação Pix pendente",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "conciliação Pix"
+   "status": "PARCIAL",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "conciliação com fixture; Pix real ausente"
   },
   {
    "id": "PED-08",
    "grupo": "ARTIGO",
    "titulo": "Relatórios e funil",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "relatórios/funil"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ANA-03"
+   ],
+   "nota": "relatórios de vendas/clientes e funil"
   },
   {
    "id": "PED-09",
    "grupo": "ARTIGO",
    "titulo": "Webhooks de loja",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "webhooks de loja"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PAY-01"
+   ],
+   "nota": "webhooks de saída HMAC simulados"
   },
   {
    "id": "PED-10",
@@ -1314,16 +1396,20 @@
    "id": "LOJ-02",
    "grupo": "ARTIGO",
    "titulo": "Páginas institucionais",
-   "status": "AUSENTE",
-   "testes": [],
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "SIT-01"
+   ],
    "nota": "páginas institucionais"
   },
   {
    "id": "LOJ-03",
    "grupo": "ARTIGO",
    "titulo": "Menu da vitrine",
-   "status": "AUSENTE",
-   "testes": [],
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "SIT-01"
+   ],
    "nota": "menu da vitrine"
   },
   {
@@ -1360,9 +1446,11 @@
    "id": "LOJ-07",
    "grupo": "ARTIGO",
    "titulo": "Live View e modo TV",
-   "status": "PARCIAL",
-   "testes": [],
-   "nota": "Live View PLANEJADO"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ANA-03"
+   ],
+   "nota": "Live View local"
   },
   {
    "id": "LOJ-08",
@@ -1376,9 +1464,11 @@
    "id": "LOJ-09",
    "grupo": "ARTIGO",
    "titulo": "Formulário de contato",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "formulário de contato"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "SIT-01"
+   ],
+   "nota": "formulário de contato com honeypot"
   },
   {
    "id": "LOJ-10",
@@ -1421,9 +1511,11 @@
    "id": "ACC-03",
    "grupo": "ARTIGO",
    "titulo": "Cobrança SaaS",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "cobrança SaaS"
+   "status": "PARCIAL",
+   "testes": [
+    "ADM-05"
+   ],
+   "nota": "cobrança SaaS simulada; nada é cobrado"
   },
   {
    "id": "ACC-04",
@@ -1495,17 +1587,21 @@
    "id": "COM-01",
    "grupo": "ARTIGO",
    "titulo": "E-mails automáticos",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "e-mails automáticos (apenas outbox)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "COM-06"
+   ],
+   "nota": "e-mails automáticos simulados (queued_simulated)"
   },
   {
    "id": "COM-02",
    "grupo": "ARTIGO",
    "titulo": "Recuperação de carrinhos",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "carrinho abandonado"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "COM-06"
+   ],
+   "nota": "recuperação de carrinho com consentimento (simulado)"
   },
   {
    "id": "COM-03",

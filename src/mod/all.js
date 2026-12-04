@@ -12,3 +12,4 @@ import './drop.js';
 import './kraken.js';
 import './operator.js';
 import './infra.js';
+import './connectors.js';

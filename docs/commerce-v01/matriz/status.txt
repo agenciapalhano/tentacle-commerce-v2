@@ -4,7 +4,7 @@ Q01|PA|ENT-01|catálogo de planos em src/entitlements; comparação com R03 pend
 Q02|IN|TEN-03,TEN-04|onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41)
 Q03|PA|TEN-01,TEN-07|organização merchant/operator; jornada corporativa sem SSO
 Q04|PA|COM-01|modalidades configuráveis só no nível de catálogo/pedido
-Q05|PA|COM-01,COM-03|B2C básico; B2B/D2C/marketplace/dropshipping/digitais ausentes
+Q05|PA|COM-01,COM-03,CAT-02,DRP-01|B2C; digitais (somente metadados) e dropshipping com fixture; B2B/marketplace ausentes
 Q06|PA|COM-01|BRL/pt-BR apenas; configuração regional independente ausente
 Q07|PA|ENT-01|catálogo de planos sem receitas segregadas completas
 Q08|PA|ENT-01|17 fontes de receita R03 não conciliadas
@@ -17,38 +17,38 @@ Q14|BL|INT-01|Envios: transportadora real bloqueada
 Q15|BL||Cloud central/DNS/SSL reais sem contrato; apenas simulação
 Q16|EV|ENT-01|exatamente seis planos; criação dinâmica recusada
 Q17|EV|ENT-01|nomes Free..Enterprise
-Q18|PA|ENT-01|periodicidades no catálogo; faturas ausentes
+Q18|PA|ENT-01,ADM-05|periodicidade e faturas SIMULADAS (billing/run); sem cobrança real
 Q19|BL||descontos dependem de custos/margens e aprovação registrada
 Q20|BL||percentuais de comissão pendentes de decisão
 Q21|BL||percentuais pendentes de decisão
 Q22|PA|ENT-01,CEN-04|limites literais 0/0/5/10/20/30; ativação exige homologação; contagem completa ausente
 Q23|PA|ENT-01|limites literais; homologação de transportadora ausente
 Q24|BL||Hub de marketplace externo sem benefícios aprovados
-Q25|PA|COM-02,IMP-01|importação CSV; clientes/pedidos/SEO/redirects ausentes
+Q25|PA|COM-02,IMP-01,CAT-01|importação/exportação CSV de catálogo e clientes; redirects/SEO de origem ausentes
 Q26|PA|THM-02|biblioteca R05; venda avulsa pendente
 Q27|EV|ENT-03|gradação cumulativa verificada no construtor
 Q28|PA|APP-01,APP-02|apps homologados em teste; comissão pendente
-Q29|PA|APP-01,INT-01|APIs por plano parciais; webhooks/OAuth ausentes
+Q29|PA|APP-01,INT-01,API-01|chaves de API com escopo, OpenAPI e webhooks simulados; OAuth ausente
 Q30|IN|TEN-01,TEN-02|duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente
 Q31|PA|ENT-01,ENT-02,TEN-07|limites literais; MFA/papéis/auditoria presentes
 Q32|PA|ENT-01,ENT-02|cota de produtos aplicada; variantes/mídia separadas ausentes
-Q33|PA|ENT-01|limite literal; contagem mensal de pedidos não aplicada
+Q33|PA|ENT-01,ADM-05|contagem de pedidos usada na simulação de troca de plano; bloqueio mensal em tempo real ausente
 Q34|PA|ENT-01|limites literais; alertas 70/85/95/100 ausentes
-Q35|PA|MKT-04|SEO local de fixture; sem GSC/Merchant
+Q35|PA|MKT-04,ANA-03|feeds Google/Meta locais; sem GSC/Merchant reais
 Q36|BL||IA/OpenRouter 401; créditos sem custo definido
-Q37|PA|MKT-05,MKT-01|CRM/consentimento; carrinho/e-mail reais ausentes
-Q38|PA|CHK-01,CHK-02|One Step existente; upsell/A-B/regras ausentes
-Q39|PA|MKT-03|métricas determinísticas; GA4/BI ausentes
+Q37|PA|MKT-05,MKT-01,COM-06|jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes
+Q38|PA|CHK-01,CHK-02,PRM-01|One Step, bump/upsell/downsell e biblioteca (ADM-09); A/B e regras avançadas ausentes
+Q39|PA|MKT-03,ANA-03|funil, atribuição e relatórios internos; GA4/BI ausentes
 Q40|AU||módulo fiscal inexistente
-Q41|AU||suporte/SLA inexistente (ADM-12)
+Q41|PA|ADM-12|chamados com resposta e nota interna; SLA e canais externos ausentes
 Q42|PA|CEN-01,TEN-04,TEN-05|MFA, auditoria, isolamento; SSO/restauração isolada ausentes
-Q43|AU||inadimplência/ciclo de vida de assinatura inexistente (ADM-07)
+Q43|IN|ADM-05|ciclo de vida: past_due/grace/suspended/reativação com dados preservados (simulado, sem cobrança)
 Q44|PA|COM-03|movimentos de estoque idempotentes; locais/transferências ausentes
 Q45|AU||B2B/atacado ausente
 Q46|AU||multi-idioma/moeda ausente
 Q47|AU||PDV ausente
 Q48|AU||marketplace próprio ausente
-Q49|AU||digitais/serviços ausentes
+Q49|PA|CAT-02|produtos digitais: metadados, concessão de download e chaves; sem armazenamento de arquivos
 Q50|BL||NO-GO comercial mantido; piloto/publicação exigem autorização
 NUV-001|BL||conector exige API oficial autorizada
 NUV-002|BL|IMP-01|importador WBuy sem formato/direitos verificados
@@ -56,103 +56,103 @@ NUV-003|AU||extensão Chrome ausente
 NUV-004|PA|CHK-01|link de checkout por produto parcial
 NUV-005|AU||carrinho múltiplo por link
 NUV-006|AU||checkout digital
-NUV-007|AU||roteamento financeiro
-NUV-008|AU||contingência de PSP
-NUV-009|AU||seleção de payload de webhook
-NUV-010|PA|MKT-05|consentimento/dedup; jornadas reais ausentes
+NUV-007|IN|PAY-01|roteamento por regra/valor com contingência (provedores fixture)
+NUV-008|IN|PAY-01|contingência de provedor por saúde (fixture)
+NUV-009|PA|PAY-01|webhooks de saída assinados e simulados; seleção fina de payload ausente
+NUV-010|PA|MKT-05,COM-06|jornadas/consentimento; envio real ausente
 NUV-011|BL||WhatsApp real sem autorização
-NUV-012|PA||Live View marcada PLANEJADO no painel
+NUV-012|IN|ANA-03|Live View baseada em eventos locais
 NUV-013|AU||modo TV
 NUV-014|AU||geografia de visitas
 NUV-015|PA|COM-05|rascunho de IA só com revisão humana; diff visual ausente
 NUV-016|PA|COM-05|rollback de versão de tema; reversão por campo ausente
 NUV-017|BL||CJ/Tentacle Drop sujeito a contrato (DEC-01)
-NUV-018|AU||mapeamento SKU fornecedor
-NUV-019|AU||encaminhamento de pedidos
+NUV-018|IN|DRP-01|mapeamento SKU fornecedor/variantes (fixture CJ)
+NUV-019|IN|DRP-01|encaminhamento SIMULADO com aprovação separada
 NUV-020|BL||pagamento de fornecedor exige autorização
-NUV-021|PA|ORD-01|rastreio por pedido; sincronização/massa ausentes
+NUV-021|IN|ORD-01,SHP-02|rastreio individual, em massa (CSV) e sincronização do fornecedor fixture
 NUV-022|PA|APP-01|app com escopo/revogação; fixar no menu ausente
-NUV-023|PA|STU-01|API Studio/OpenAPI; portal de terceiros ausente
+NUV-023|PA|STU-01,API-01|OpenAPI e chaves por loja; portal de terceiros ausente
 NUV-024|AU||parcelamento/Pix consistente
-NUV-025|BL||assistente IA bloqueado
+NUV-025|PA|KRA-10|contratos, ferramentas tipadas, permissões e testes; inferência real bloqueada (sem modelo autorizado)
 NUV-026|IN|TEN-03|onboarding 7 etapas; adaptativo ausente
 NUV-027|PA|THM-02|catálogo de temas; segmento/instalação parciais
 NUV-028|PA|COM-05|editor de seções parcial
 NUV-029|PA|COM-05|prévia privada
 NUV-030|IN|TEN-03|confirmação = provisionamento privado idempotente
-NUV-031|AU||billing de comissão
+NUV-031|PA|ADM-05|faturamento simulado; comissão por venda ausente (percentuais pendentes)
 NUV-032|IN|TEN-01,TEN-02,TEN-07|controle multiloja com escopo
-NUV-033|AU||biblioteca de notificações (apenas outbox ORD)
+NUV-033|IN|COM-06|templates/jornadas/histórico com envio simulado
 NUV-034|PA|THM-01,THM-02,THM-03|temas autorais versionados
 NUV-035|PA|THM-03,IMP-01|manifesto de capacidades parcial
 ADM-01|IN|TEN-06|overview Master com indicadores reais; receita/GMV ausentes
 ADM-02|IN|TEN-06|lista/ficha de organizações; chamados ausentes
 ADM-03|IN|TEN-06|catálogo global de lojas com bloqueio
 ADM-04|IN|TEN-04,TEN-05,TEN-06|convites, suspensão, revogação; sessões ausentes
-ADM-05|AU||planos e limites (apenas limite de lojas por org)
-ADM-06|AU||financeiro da operadora
-ADM-07|AU||inadimplência
+ADM-05|IN|ADM-05|planos, preços só após decisão registrada, simulação de troca de plano
+ADM-06|IN|ADM-05|MRR/GMV/faturas simulados; sem gateway nem cobrança
+ADM-07|IN|ADM-05|dunning idempotente, grace, suspensão e reativação
 ADM-08|PA|THM-02|biblioteca de temas sem painel Master
-ADM-09|AU||biblioteca de checkout
+ADM-09|IN|ADM-12|biblioteca versionada de modelos de checkout; aplica como rascunho
 ADM-10|PA|CEN-04|integrações sem painel Master completo
 ADM-11|PA|APP-01|apps sem revisão Master
-ADM-12|AU||suporte
-ADM-13|AU||comunicação
-ADM-14|AU||IA
-ADM-15|AU||infraestrutura
+ADM-12|IN|ADM-12|suporte com notas internas e isolamento por loja
+ADM-13|IN|ADM-12|avisos da operadora registrados como queued_simulated
+ADM-14|IN|ADM-12,KRA-10|chave geral, ferramentas desligáveis e teto de créditos
+ADM-15|PA|ADM-12|domínios/DNS/SSL contratos simulados; infraestrutura real ausente
 ADM-16|IN|TEN-06|busca de auditoria com filtros
-ADM-17|AU||privacidade/solicitações
+ADM-17|IN|ADM-12|solicitações de titular (exportar/apagar) e configurações
 PG-01|AU||Pix real
 PG-02|PA|COM-04|recusado/aprovado sandbox
 PG-03|BL||gateway real
 PG-04|AU||alerta Pix
-PG-05|AU||catálogo de provedor
+PG-05|IN|PAY-01|catálogo de provedores fixture/bloqueados
 PG-06|PA|CEN-01|cofre nunca devolve segredo
 PG-07|BL||conexões reais
-PG-08|AU||retentativa
+PG-08|PA|PAY-01|política de retentativa/contingência; reprocessamento real ausente
 PRO-01|EV|COM-01|cadastro/variantes/estoque
 PRO-02|PA|COM-02|CSV; JSON ausente
 PRO-03|BL||CJ
 PRO-04|PA|IMP-01|migração parcial
 PRO-05|AU||avaliações
-PRO-06|AU||coleções
-PRO-07|AU||edição em massa
-CHK-01|PA|CHK-01|upsell pós-pagamento ausente
+PRO-06|IN|CAT-01|coleções manuais e por regra
+PRO-07|IN|CAT-01|edição em massa com prévia e idempotência
+CHK-01|PA|CHK-01,PRM-01|bump/upsell; upsell pós-pagamento ausente
 CHK-02|PA|CHK-02|editor de checkout parcial
-CHK-03|AU||cupons
-CHK-04|AU||order bump
+CHK-03|IN|PRM-01|cupons/promoções com prévia e ativação confirmada
+CHK-04|IN|PRM-01|order bump/upsell/downsell
 MA-01|BL||GA4 real
 MA-02|BL||Meta real
 MA-03|BL||pixels reais
-MA-04|PA|MKT-06|UTM
+MA-04|IN|MKT-06,ANA-03|atribuição UTM por evento
 MA-05|BL||catálogos reais
 MA-06|BL||Pinterest
 MA-07|AU||conversão paga
 MA-08|BL||Merchant/Meta
-PED-01|AU||frete manual/regional
+PED-01|IN|SHP-01|zonas por UF/CEP, tarifas e transportadoras manuais
 PED-02|IN|ORD-02|rastreio por pedido
 PED-03|IN|ORD-01,ORD-03|10 estados, efeitos idempotentes
-PED-04|AU||frete grátis/brindes
-PED-05|AU||clientes e histórico (CSV pendente)
+PED-04|IN|PRM-01|frete grátis e brindes por promoção
+PED-05|IN|CUS-01,CUS-02|clientes, histórico, busca, deduplicação, CSV e apagamento
 PED-06|BL||Melhor Envio real
-PED-07|AU||conciliação Pix
-PED-08|AU||relatórios/funil
-PED-09|AU||webhooks de loja
+PED-07|PA|PAY-01|conciliação com fixture; Pix real ausente
+PED-08|IN|ANA-03|relatórios de vendas/clientes e funil
+PED-09|IN|PAY-01|webhooks de saída HMAC simulados
 PED-10|AU||correção de e-mail
 LOJ-01|BL||DNS real
-LOJ-02|AU||páginas institucionais
-LOJ-03|AU||menu da vitrine
+LOJ-02|IN|SIT-01|páginas institucionais
+LOJ-03|IN|SIT-01|menu da vitrine
 LOJ-04|PA|COM-05|tema/editor
 LOJ-05|IN|TEN-03|checklist = onboarding
 LOJ-06|IN|TEN-03|identidade na etapa 5
-LOJ-07|PA||Live View PLANEJADO
+LOJ-07|IN|ANA-03|Live View local
 LOJ-08|AU||verificação Google
-LOJ-09|AU||formulário de contato
+LOJ-09|IN|SIT-01|formulário de contato com honeypot
 LOJ-10|AU||vídeos/stories
 LOJ-11|AU||widgets
 ACC-01|IN|TEN-04,TEN-05|funcionários, convites, perfis
 ACC-02|PA|SEC-01|login/MFA
-ACC-03|AU||cobrança SaaS
+ACC-03|PA|ADM-05|cobrança SaaS simulada; nada é cobrado
 ACC-04|PA|SEC-01|alteração de credenciais
 ACC-05|AU||indicações
 ACC-06|IN|TEN-01,TEN-02|multiloja
@@ -160,6 +160,6 @@ ACC-07|BL||assistente/suporte humano
 ACC-08|IN|TEN-05,TEN-06|bloqueio e suspensão
 ACC-09|AU||taxa Pix
 ACC-10|EV|SEC-01|2FA TOTP
-COM-01|AU||e-mails automáticos (apenas outbox)
-COM-02|AU||carrinho abandonado
+COM-01|IN|COM-06|e-mails automáticos simulados (queued_simulated)
+COM-02|IN|COM-06|recuperação de carrinho com consentimento (simulado)
 COM-03|BL||WhatsApp real
