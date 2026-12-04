@@ -188,14 +188,14 @@ test('[SEC-01][SEC-02] artefato entregue ao navegador: sem prompts mestres, sem 
     for (const t of board.tasks.filter((x) => x.agent)) assert.deepEqual(Object.keys(t.agent).sort(), ['id', 'registry', 'status', 'version']);
     assert.ok(!Object.keys(board.session).includes('briefing') && !Object.keys(board.session).includes('scenario'));
 
-    assert.deepEqual(fs.readdirSync(webDir).sort(), ['app.js', 'b2-views.js', 'b3-arch.js', 'b3-int.js', 'b3-more.js', 'b3-ops.js', 'b3-studios.js', 'b3-views.js', 'b3kit.js', 'b4-views.js', 'builder.css', 'builder.html', 'builder.js', 'draft.js', 'editor-worker.js', 'editor.css', 'editor.html', 'editor.js', 'index.html', 'loja-ext.js', 'loja-ext2.js', 'loja-ext3.js', 'loja.css', 'loja.html', 'loja.js', 'nav-views.js', 'preview.html', 'preview.js', 'project-views.js', 'router.js', 'studio.js', 'studio2.js', 'style.css', 'tree-views.js', 'vendor', 'viewer3d.js'], 'o diretorio publico tem so os arquivos esperados');
+    assert.deepEqual(fs.readdirSync(webDir).sort(), ['app.js', 'b2-views.js', 'b3-arch.js', 'b3-int.js', 'b3-more.js', 'b3-ops.js', 'b3-studios.js', 'b3-views.js', 'b3kit.js', 'b4-views.js', 'builder.css', 'builder.html', 'builder.js', 'draft.js', 'editor-worker.js', 'editor.css', 'editor.html', 'editor.js', 'index.html', 'loja-ext.js', 'loja-ext2.js', 'loja-ext3.js', 'loja-ext4.js', 'loja.css', 'loja.html', 'loja.js', 'nav-views.js', 'preview.html', 'preview.js', 'project-views.js', 'router.js', 'studio.js', 'studio2.js', 'style.css', 'tree-views.js', 'vendor', 'viewer3d.js'], 'o diretorio publico tem so os arquivos esperados');
     const vend = fs.readdirSync(new URL('vendor/grapesjs/', webDir.href ? (webDir.href.endsWith('/') ? webDir.href : webDir.href + '/') : webDir)).sort();
     assert.deepEqual(vend, ['LICENSE', 'MANIFEST.json', 'grapes.min.css', 'grapes.min.js'], 'o GrapesJS versionado nao traz source map nem arquivos extras');
     for (const [, r] of bodies.filter(([n]) => n.startsWith('/'))) assert.doesNotMatch(r.text, /sourceMappingURL/);
     for (const p of ['/app.js.map', '/.env', '/src/engine.js', '/package.json', '/config/staging.json', '/../package.json', '/%2e%2e/package.json', '/.git/config', '/fixtures/target-skeleton/package.json']) {
       assert.equal((await a.call('GET', p)).status, 404, p);
     }
-    for (const f of ['app.js', 'draft.js', 'studio.js', 'loja.js', 'loja-ext.js', 'loja-ext2.js', 'loja-ext3.js', 'index.html']) assert.doesNotMatch(fs.readFileSync(new URL(f, webDir), 'utf8'), /process\.env|rolePrompt|SHARED_INSTRUCTION|\bsk-[A-Za-z0-9]{10}|Bearer [0-9a-f]{20}/);
+    for (const f of ['app.js', 'draft.js', 'studio.js', 'loja.js', 'loja-ext.js', 'loja-ext2.js', 'loja-ext3.js', 'loja-ext4.js', 'index.html']) assert.doesNotMatch(fs.readFileSync(new URL(f, webDir), 'utf8'), /process\.env|rolePrompt|SHARED_INSTRUCTION|\bsk-[A-Za-z0-9]{10}|Bearer [0-9a-f]{20}/);
   } finally { delete process.env.TDC_SENTINEL_SECRET; delete process.env.TDC_AI_PROVIDER_KEY; await a.close(); }
 });
 

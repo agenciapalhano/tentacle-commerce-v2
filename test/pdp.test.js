@@ -1,3 +1,4 @@
+import { seedPlan } from './seed-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootApi } from './api-helper.js';
@@ -8,7 +9,7 @@ async function setup(plan = 'essential') {
   const a = await bootApi();
   const T = { owner: await a.login('owner-a'), member: await a.login('member-a'), viewer: await a.login('viewer-a'), other: await a.login('owner-b') };
   await a.mfa(T.owner, 'owner-a');
-  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Loja PDP', environment: 'sandbox', plan } })).id;
+  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Loja PDP', environment: 'sandbox' } })).id; if (plan && plan !== 'free') seedPlan(a.db, sid, plan);
   const mk = (sku, title, cat, vs) => a.call('POST', `/api/stores/${sid}/products`, { token: T.member, body: { sku, title, priceCents: 5990, category: cat, status: 'active', description: 'Descricao real', variants: vs } });
   assert.equal((await mk('CAM', 'Camiseta', 'moda', [{ sku: 'CAM-P', option: 'P', priceCents: 5990, stock: 5 }, { sku: 'CAM-M', option: 'M', priceCents: 6490, stock: 0 }])).status, 201);
   assert.equal((await mk('BON', 'Bone', 'moda', [{ sku: 'BON-U', option: 'U', priceCents: 3990, stock: 9 }])).status, 201);

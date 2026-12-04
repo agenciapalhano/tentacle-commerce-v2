@@ -56,4 +56,17 @@
 - Migração: manifesto e relatório de perdas (`migration2.js`). Dashboard (`dashboard.js`). Assentos (`seats.js`). Modalidades (`modalities.js`).
 - Cotas: usuários (Q31), produtos (Q32), gateways/transportadoras externos (Q22/Q23), pedidos (Q33).
 - Schema: `SCHEMA5R` (store_pay_messages, credential_hints, account_recovery, dashboard_prefs, store_seat_grants, store_modalities).
-- Docs: `PROPOSTA-Q44-Q49.md`, `matriz/CLASSIFICACAO-FINAL`. Testes: 357; Chromium: 463 (11 scripts, incl. `browser-final-check.mjs`).
+- Docs: `PROPOSTA-Q44-Q49.md`, `matriz/CLASSIFICACAO-FINAL`. Testes: 357; Chromium: 463 (11 scripts, incl. `browser-final-check.mjs`) — vide correção crítica abaixo (369 testes, 482 Chromium).
+
+## Correção crítica de segurança comercial (04/12/2026) — atribuição indevida de planos
+- Vulnerabilidade: `POST /api/stores/:sid/plan` (e `POST /api/stores {plan}`) permitia ao proprietário atribuir/elevar o próprio plano; `POST /api/stores {master:true}` permitia a um lojista criar projeto Master sem limites. **Corrigido**: `setStorePlan` sempre nega (403 `PLAN_CHANGE_REQUIRES_MASTER`, auditado); criação de loja só nasce Gratuita (403 `PLAN_NOT_SELF_ASSIGNABLE`); `master:true` só na organização operadora (403 `MASTER_STORE_OPERATOR_ONLY`); UI do estúdio sem seleção de plano.
+- Motor de assinaturas (`src/subscription-core.js`, `src/mod/subscriptions.js`, tabelas aditivas `store_subscriptions`, `plan_requests`, `plan_changes`, `commercial_grants`, `billing_events`): estados gratuito, aguardando pagamento, ativo, demonstração, pagamento pendente, suspenso, cancelado, expirado; `stores.plan` é o plano EFETIVO, escrito só pelo motor; versão otimista contra concorrência; expiração automática.
+- Lojista: consulta plano, compara os seis planos, solicita upgrade/downgrade (idempotente, uma solicitação aberta), vê limites/consumo e solicitações. Solicitar não ativa.
+- Master (operadora + `master.admin` + MFA recente): atribuir plano, demonstração, concessões promocionais/limites/exceções (justificativa, validade ≤ 1 ano, revogação), suspender/reativar, decidir/autorizar solicitações, histórico completo.
+- Pagamento: eventos autenticados (HMAC, janela de 5 min, idempotência por origem+evento, preço aprovado, valor conferido); sem segredo/gateway: 423 `BILLING_BLOCKED`. Nenhum pagamento simulado como real.
+- Separação `realm` test/demo/production: demonstração nunca vale em produção comercial; sem Corporate como atalho.
+- Revisão complementar (item 08): achados 1–3 acima corrigidos; `/api/master/*`, `setOrgLimit`, assentos, preços de planos e faturas verificados sem falha equivalente.
+- Cotas no servidor: usuários, produtos, pedidos, gateways, transportadoras, créditos de IA, apps/integrações (por capacidade); exceções do Master via `limit_overrides`. Armazenamento em MB não medido; locais de estoque/PDV/sellers sem funcionalidade a limitar (documentado).
+- Interface: `src/web/loja-ext4.js` (Planos e Taxas do lojista; "Assinaturas e exceções" do Master), sem redesenho.
+- Testes: SUB-01..12 (+12). Suíte: **369/369**. Chromium: **482/482** (12 scripts, incl. `browser-plans-check.mjs` 19). Varredura de segredos da árvore e do histórico: sem indícios.
+- Rollback: reverter o commit; tabelas/colunas (`realm`, `limit_overrides`) são aditivas. Q50 NO-GO mantido; nada publicado, cobrado ou enviado.

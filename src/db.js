@@ -284,19 +284,21 @@ CREATE TABLE IF NOT EXISTS distribution_events(id TEXT PRIMARY KEY, distribution
 `;
 
 import { SCHEMA3, SCHEMA4 } from './schema3.js';
-import { SCHEMA5, SCHEMA5B, SCHEMA5C, SCHEMA5D, SCHEMA5E, SCHEMA5F, SCHEMA5G, SCHEMA5H, SCHEMA5I, SCHEMA5J, SCHEMA5K, SCHEMA5L, SCHEMA5M, SCHEMA5N, SCHEMA5O, SCHEMA5P, SCHEMA5Q, SCHEMA5R } from './schema5.js';
+import { SCHEMA5, SCHEMA5B, SCHEMA5C, SCHEMA5D, SCHEMA5E, SCHEMA5F, SCHEMA5G, SCHEMA5H, SCHEMA5I, SCHEMA5J, SCHEMA5K, SCHEMA5L, SCHEMA5M, SCHEMA5N, SCHEMA5O, SCHEMA5P, SCHEMA5Q, SCHEMA5R, SCHEMA5S } from './schema5.js';
 export function openDb(file = ':memory:') {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
-  db.exec(SCHEMA3); db.exec(SCHEMA4); db.exec(SCHEMA5); db.exec(SCHEMA5B); db.exec(SCHEMA5C); db.exec(SCHEMA5D); db.exec(SCHEMA5E); db.exec(SCHEMA5F); db.exec(SCHEMA5G); db.exec(SCHEMA5H); db.exec(SCHEMA5I); db.exec(SCHEMA5J); db.exec(SCHEMA5K); db.exec(SCHEMA5L); db.exec(SCHEMA5M); db.exec(SCHEMA5N); db.exec(SCHEMA5O); db.exec(SCHEMA5P); db.exec(SCHEMA5Q); db.exec(SCHEMA5R);
+  db.exec(SCHEMA3); db.exec(SCHEMA4); db.exec(SCHEMA5); db.exec(SCHEMA5B); db.exec(SCHEMA5C); db.exec(SCHEMA5D); db.exec(SCHEMA5E); db.exec(SCHEMA5F); db.exec(SCHEMA5G); db.exec(SCHEMA5H); db.exec(SCHEMA5I); db.exec(SCHEMA5J); db.exec(SCHEMA5K); db.exec(SCHEMA5L); db.exec(SCHEMA5M); db.exec(SCHEMA5N); db.exec(SCHEMA5O); db.exec(SCHEMA5P); db.exec(SCHEMA5Q); db.exec(SCHEMA5R); db.exec(SCHEMA5S);
   const cols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!cols.includes('flow')) db.exec("ALTER TABLE sessions ADD COLUMN flow TEXT NOT NULL DEFAULT 'pilot'");
   if (!cols.includes('backlog_item')) db.exec("ALTER TABLE sessions ADD COLUMN backlog_item TEXT NOT NULL DEFAULT '{}'");
   const sc = db.prepare('PRAGMA table_info(stores)').all().map((c) => c.name);
   if (!sc.includes('plan')) db.exec("ALTER TABLE stores ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'");
   if (!sc.includes('master')) db.exec('ALTER TABLE stores ADD COLUMN master INTEGER NOT NULL DEFAULT 0');
+  if (!sc.includes('realm')) db.exec("ALTER TABLE stores ADD COLUMN realm TEXT NOT NULL DEFAULT 'test' CHECK(realm IN ('test','demo','production'))");
+  if (!sc.includes('limit_overrides')) db.exec("ALTER TABLE stores ADD COLUMN limit_overrides TEXT NOT NULL DEFAULT '{}'");
   return db;
 }
 

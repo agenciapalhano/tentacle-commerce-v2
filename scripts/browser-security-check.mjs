@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bootApi } from '../test/api-helper.js';
+import { seedPlan } from '../test/seed-plan.js';
 import { SYNTHETIC_BRIEFING } from '../test/helpers.js';
 import { totpAt } from '../src/totp.js';
 
@@ -235,7 +236,7 @@ try {
   ok('editor-ativacao-com-mfa', a.db.prepare('SELECT version v FROM build_active').get().v === 1, 'versao 1 ativa apos confirmacao em duas etapas');
 
   // --- Checkout Studio, App Store e Design Studio: jornadas reais no navegador
-  const mkStore = await a.call('POST', '/api/stores', { token: ownTok, body: { name: 'Loja checkout UI', environment: 'sandbox', plan: 'plus' } }); const csid = mkStore.json.id;
+  const mkStore = await a.call('POST', '/api/stores', { token: ownTok, body: { name: 'Loja checkout UI', environment: 'sandbox' } }); const csid = mkStore.json.id; seedPlan(a.db, csid, 'plus');
   await a.call('POST', `/api/stores/${csid}/products`, { token: ownTok, body: { sku: 'UI-1', title: 'Produto UI', priceCents: 5000, status: 'active', variants: [{ sku: 'UI-1-V', option: '', priceCents: 5000, stock: 5 }] } });
   await nav('Checkout Studio'); await page.locator('h1', { hasText: 'Checkout Studio' }).waitFor(); await page.selectOption('#s2-store', { label: 'Loja checkout UI (plus)' }); await page.locator('#ck-save').waitFor();
   await page.fill('#ck-primary', '#112233'); await page.fill('#ck-trust', 'Compra segura'); await page.click('#ck-save'); await page.locator('#flash', { hasText: 'Versão 1 salva' }).waitFor({ timeout: 8000 });

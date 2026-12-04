@@ -33,9 +33,11 @@
    "titulo": "Comparar política com R03; modelo personalizado sem substituição por pacote genérico.",
    "status": "PARCIAL",
    "testes": [
-    "ENT-01"
+    "ENT-01",
+    "SUB-01",
+    "SUB-12"
    ],
-   "nota": "catálogo de planos em src/entitlements; comparação com R03 pendente de homologação"
+   "nota": "catálogo de planos em src/entitlements; comparação com R03 pendente de homologação; plano só muda por Master/pagamento autenticado (correção crítica)"
   },
   {
    "id": "Q02",
@@ -119,9 +121,11 @@
    "titulo": "Cadastro inicial segue Q10; nenhuma contratação paga automática sem consentimento.",
    "status": "PARCIAL",
    "testes": [
-    "TEN-03"
+    "TEN-03",
+    "SUB-04",
+    "SUB-09"
    ],
-   "nota": "cadastro sem contratação paga automática (nada é cobrado)"
+   "nota": "cadastro sem contratação paga automática (nada é cobrado); pagamento real bloqueado (423) sem gateway"
   },
   {
    "id": "Q10",
@@ -131,9 +135,11 @@
    "testes": [
     "LIM-10",
     "TEN-03",
-    "COM-04"
+    "COM-04",
+    "SUB-05",
+    "SUB-10"
    ],
-   "nota": "Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário"
+   "nota": "Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário; demonstração só em ambiente não comercial, expira sozinha"
   },
   {
    "id": "Q11",
@@ -246,7 +252,8 @@
    "testes": [
     "LIM-22",
     "ENT-01",
-    "CEN-04"
+    "CEN-04",
+    "SUB-11"
    ],
    "nota": "limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais"
   },
@@ -257,7 +264,8 @@
    "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "LIM-22",
-    "ENT-01"
+    "ENT-01",
+    "SUB-11"
    ],
    "nota": "limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa"
   },
@@ -346,7 +354,8 @@
     "LIM-31",
     "ENT-01",
     "ENT-02",
-    "TEN-07"
+    "TEN-07",
+    "SUB-11"
    ],
    "nota": "limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço)"
   },
@@ -358,7 +367,8 @@
    "testes": [
     "LIM-32",
     "ENT-01",
-    "ENT-02"
+    "ENT-02",
+    "SUB-11"
    ],
    "nota": "cota de produtos aplicada e auditada; variantes e mídia não consomem a cota"
   },
@@ -370,7 +380,8 @@
    "testes": [
     "LIM-33",
     "ENT-01",
-    "ADM-05"
+    "ADM-05",
+    "SUB-11"
    ],
    "nota": "excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão"
   },
@@ -940,9 +951,13 @@
    "titulo": "Planos e limites",
    "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ADM-05"
+    "ADM-05",
+    "SUB-02",
+    "SUB-03",
+    "SUB-06",
+    "SUB-08"
    ],
-   "nota": "planos, preços só após decisão registrada, simulação de troca de plano"
+   "nota": "planos, preços só após decisão registrada, simulação de troca de plano; atribuição manual, concessões, suspensão/reativação com MFA e auditoria"
   },
   {
    "id": "ADM-06",

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bootApi } from '../test/api-helper.js';
+import { seedPlan } from '../test/seed-plan.js';
 import { createUser } from '../test/identity-shim.js';
 import { registerOperatorOrg } from '../src/master.js';
 import { totpAt } from '../src/totp.js';
@@ -25,7 +26,7 @@ const M = await apiLogin('master'); await a.mfa(M, 'master');
 const mk = await a.call('POST', '/api/master/orgs', { token: M, body: { id: 'org-t', name: 'Org T', ownerId: 'dono-t' } });
 const owner = mk.json.owner; a.users['dono-t'] = { totpSecret: owner.totpSecret };
 const O = await apiLogin('dono-t', owner.temporaryPassword); await a.mfa(O, 'dono-t');
-const sid = (await a.call('POST', '/api/stores', { token: O, body: { name: 'Loja Pend', environment: 'sandbox', plan: 'corporate' } })).json.id;
+const sid = (await a.call('POST', '/api/stores', { token: O, body: { name: 'Loja Pend', environment: 'sandbox' } })).json.id; seedPlan(a.db, sid, 'corporate');
 await a.call('POST', `/api/stores/${sid}/products`, { token: O, body: { sku: 'CAM', title: 'Camiseta', priceCents: 5990, status: 'active', variants: [{ sku: 'CAM-M', option: 'M', priceCents: 5990, stock: 9 }] } });
 
 const slug = 'loja-final'; await a.call('PUT', `/api/stores/${sid}/site`, { token: O, body: { slug, title: 'Loja Final', description: 'Desc antiga', previewEnabled: true } });

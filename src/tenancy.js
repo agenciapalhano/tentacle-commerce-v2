@@ -47,8 +47,9 @@ export const needsMembership = (db, principal) => principal.roles.includes('staf
 
 // Ponto UNICO de resolucao de loja por papel + vinculo + permissao. Substitui os helpers locais de cada modulo.
 export function loadStore(engine, principal, storeId, action, area = 'catalog') {
-  const db = engine.db; const s = db.prepare('SELECT * FROM stores WHERE id=?').get(String(storeId));
+  const db = engine.db; let s = db.prepare('SELECT * FROM stores WHERE id=?').get(String(storeId));
   if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
+  s = reconcileStore(engine, s); // expira demonstracao/promocao/autorizacao vencidas e materializa o plano efetivo antes de qualquer decisao de cota/capacidade
   const gate = orgGate(db, s.org_id); if (gate) throw forbid(gate);
   if (db.prepare("SELECT 1 FROM store_state WHERE store_id=? AND status='blocked'").get(s.id)) throw forbid('STORE_BLOCKED');
   if (principal.apiKey) { // chave de API: presa a UMA loja e a escopos explicitos; nunca satisfaz MFA/aprovacao critica
@@ -73,8 +74,9 @@ export function loadStore(engine, principal, storeId, action, area = 'catalog') 
 }
 // Verifica uma permissao de loja sem acao legada (gestao de equipe/configuracao): owner da org ou vinculo ativo com a permissao.
 export function requireStorePerm(engine, principal, storeId, perm) {
-  const db = engine.db; const s = db.prepare('SELECT * FROM stores WHERE id=?').get(String(storeId));
+  const db = engine.db; let s = db.prepare('SELECT * FROM stores WHERE id=?').get(String(storeId));
   if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
+  s = reconcileStore(engine, s); // expira demonstracao/promocao/autorizacao vencidas e materializa o plano efetivo antes de qualquer decisao de cota/capacidade
   const gate = orgGate(db, s.org_id); if (gate) throw forbid(gate);
   if (principal.roles.includes('owner')) { engine._assert(principal, 'org.update', { orgId: s.org_id }); return s; }
   const m = db.prepare("SELECT * FROM store_members WHERE store_id=? AND user_id=? AND status='active'").get(s.id, principal.id);
@@ -89,8 +91,9 @@ export function myStoreIds(db, principal) {
   return all.filter((id) => mine.has(id));
 }
 export function myPermissions(engine, principal, storeId) {
-  const db = engine.db; const s = db.prepare('SELECT * FROM stores WHERE id=?').get(String(storeId));
+  const db = engine.db; let s = db.prepare('SELECT * FROM stores WHERE id=?').get(String(storeId));
   if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
+  s = reconcileStore(engine, s); // expira demonstracao/promocao/autorizacao vencidas e materializa o plano efetivo antes de qualquer decisao de cota/capacidade
   const gate = orgGate(db, s.org_id); if (gate) throw forbid(gate);
   if (db.prepare("SELECT 1 FROM store_state WHERE store_id=? AND status='blocked'").get(s.id)) throw forbid('STORE_BLOCKED');
   if (!needsMembership(db, principal)) return { storeId: s.id, profile: principal.roles.includes('owner') ? 'owner' : 'org-role', permissions: [...PERMS] };
@@ -147,6 +150,7 @@ export function revokeInvite(engine, principal, inviteId) {
   return inviteView({ ...i, status: 'revoked' }, engine.now());
 }
 // Aceite PUBLICO (sem sessao): o token e a prova. Uso unico; cria a identidade propria do colaborador (papel staff).
+import { reconcileStore } from './subscription-core.js';
 import { limitOf } from './entitlements.js';
 // Q31: limite de usuarios por plano INCLUINDO o titular; assentos adicionais so por concessao da operadora (sem preco: Q12/Q28 pendentes).
 export const seatsUsed = (db, storeId) => db.prepare("SELECT COUNT(*) c FROM store_members WHERE store_id=? AND status='active'").get(storeId).c + 1;

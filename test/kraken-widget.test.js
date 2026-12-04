@@ -1,3 +1,4 @@
+import { seedPlan } from './seed-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { J } from './world.js';
@@ -48,7 +49,7 @@ test('[KRA-13] promocoes pelo Kraken: criar, editar com diff, ativar/pausar com 
     // vigencia terminada nao ativa
     const old = await confirm(call, await k('promotions.create', { name: 'Velha', kind: 'fixed', value: 500 })); const oid = old.json.result.promotionId; a.db.prepare("UPDATE store_promos SET ends_at='2020-01-01T00:00:00Z' WHERE id=?").run(oid); assert.equal((await k('promotions.set_active', { id: oid, to: 'active' })).status, 409);
     // outra loja nao enxerga
-    const T2 = await org('org-k2', 'owner-k2'); const sid2 = J(await a.call('POST', '/api/stores', { token: T2, body: { name: 'Loja K2', environment: 'sandbox', plan: 'business' } })).id; assert.equal((await a.call('POST', `/api/stores/${sid2}/kraken/call`, { token: T2, body: { tool: 'promotions.performance', input: { id } } })).status, 404);
+    const T2 = await org('org-k2', 'owner-k2'); const sid2 = J(await a.call('POST', '/api/stores', { token: T2, body: { name: 'Loja K2', environment: 'sandbox' } })).id; seedPlan(a.db, sid2, 'business'); assert.equal((await a.call('POST', `/api/stores/${sid2}/kraken/call`, { token: T2, body: { tool: 'promotions.performance', input: { id } } })).status, 404);
   } finally { await a.close(); }
 });
 

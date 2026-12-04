@@ -42,7 +42,10 @@ export const PENDING_CAPS = Object.freeze(['apps.unmapped']);
 export const PENDING_NOTES = Object.freeze(['locais de estoque e PDVs dos planos Free/Essential: "nao fixado" no caderno (minimo operacional 1)', 'valores/comissoes/tarifas (Q12, Q28) e custo/validade de creditos de IA (Q36)', 'plano minimo dos apps sem mapeamento em Q37/Q38: so Master ate decisao do proprietario']);
 
 export const planOf = (store) => (PLANS.includes(store.plan) ? store.plan : 'free');
-export const limitOf = (store, key) => (store.master ? INF : LIMITS[key][planOf(store)]);
+const ovCache = new Map();
+const overrideOf = (store, key) => { const raw = store.limit_overrides; if (!raw || raw === '{}') return undefined; let o = ovCache.get(raw); if (!o) { try { o = JSON.parse(raw); } catch { o = {}; } if (ovCache.size > 500) ovCache.clear(); ovCache.set(raw, o); } return Object.hasOwn(o, key) ? o[key] : undefined; };
+// Limite de plano; excecoes comerciais vigentes (Master, com justificativa e validade) vem materializadas em store.limit_overrides (null = ilimitado).
+export const limitOf = (store, key) => { if (store.master) return INF; const ov = overrideOf(store, key); if (ov !== undefined) return ov === null ? INF : ov; return LIMITS[key][planOf(store)]; };
 
 export function entitled(store, cap) {
   if (store.master) return { allowed: true, reason: 'master' }; // Master: sem limite comercial; seguranca e permissoes corporativas continuam valendo

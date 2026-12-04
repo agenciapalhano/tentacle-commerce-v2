@@ -6,7 +6,7 @@ import { newId, nowIso } from './db.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
 import { onRestock } from './apps.js';
-import { loadStore, myStoreIds, orgProfile, needsMembership } from './tenancy.js';
+import { loadStore, myStoreIds, orgProfile, needsMembership, isOperator } from './tenancy.js';
 import { PLANS, planOf, requireQuota, entitlementsOf } from './entitlements.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
@@ -14,30 +14,39 @@ const SKU = /^[A-Za-z0-9][A-Za-z0-9._\-]{0,39}$/;
 const txt = (v, max, f, { empty = false } = {}) => { if (typeof v !== 'string' || (!empty && !v.trim()) || v.length > max) throw bad('BAD_REQUEST', f); return v.trim(); };
 const cents = (v, f) => { if (!Number.isInteger(v) || v < 0 || v > 100_000_000) throw bad('BAD_REQUEST', f); return v; };
 
+const STORE_ENVS = Object.freeze([...ENVIRONMENTS, 'demo', 'production']); // demonstracao e producao comercial sao ambientes distintos de sandbox/testing/staging
 const store = (engine, principal, id, action, area = 'catalog') => loadStore(engine, principal, id, action, area);
 
 export function createStore(engine, principal, { name, environment = 'sandbox', currency = 'BRL', plan = 'free', master = false }) {
   engine._assert(principal, 'commerce.write', { orgId: principal.orgId });
-  if (master) engine._assert(principal, 'studio.master', { orgId: principal.orgId });
+  if (master) { // projeto Master (sem limites comerciais) so existe na organizacao operadora; lojista nao cria nem se autodeclara Master
+    if (!isOperator(engine.db, principal.orgId)) { audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: 'commerce.store.create', decision: 'deny', reason: 'MASTER_STORE_OPERATOR_ONLY', now: engine.now() }); throw Object.assign(new Error('forbidden:MASTER_STORE_OPERATOR_ONLY'), { code: 'FORBIDDEN' }); }
+    engine._assert(principal, 'studio.master', { orgId: principal.orgId });
+  }
   if (!PLANS.includes(plan)) throw bad('BAD_REQUEST', 'plano');
-  if (!ENVIRONMENTS.includes(environment)) throw bad('BAD_REQUEST', 'ambiente');
+  if (plan !== 'free' && !master) { // plano nunca e escolhido na criacao: nasce Gratuito; elevacao so por pagamento autenticado ou autorizacao do Master
+    audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: 'commerce.store.create', decision: 'deny', reason: 'PLAN_NOT_SELF_ASSIGNABLE', now: engine.now() });
+    throw Object.assign(new Error('forbidden:PLAN_NOT_SELF_ASSIGNABLE'), { code: 'FORBIDDEN', detail: { hint: 'solicite o plano em /api/stores/:sid/subscription/requests' } });
+  }
+  if (!STORE_ENVS.includes(environment)) throw bad('BAD_REQUEST', 'ambiente');
+  const realm = environment === 'demo' || environment === 'production' ? environment : 'test'; if (realm !== 'test') environment = 'sandbox'; // execucao tecnica segue sandbox (Q50 NO-GO)
   if (!/^[A-Z]{3}$/.test(currency)) throw bad('BAD_REQUEST', 'currency');
   const id = newId('sto'); const db0 = engine.db; const lim = orgProfile(db0, principal.orgId).store_limit;
   db0.exec('BEGIN IMMEDIATE'); // limite de lojas aplicado de forma transacional (concorrencia)
   try {
     if (db0.prepare('SELECT COUNT(*) c FROM stores WHERE org_id=?').get(principal.orgId).c >= lim) throw Object.assign(new Error('QUOTA_EXCEEDED'), { code: 'QUOTA_EXCEEDED', detail: { quota: 'stores', limit: lim } });
-    db0.prepare('INSERT INTO stores(id,org_id,name,environment,currency,plan,master,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, txt(name, 80, 'name'), environment, currency, plan, master ? 1 : 0, principal.id, nowIso());
+    db0.prepare('INSERT INTO stores(id,org_id,name,environment,currency,plan,master,realm,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, txt(name, 80, 'name'), environment, currency, plan, master ? 1 : 0, realm, principal.id, nowIso());
     if (!principal.roles.includes('owner')) db0.prepare("INSERT OR IGNORE INTO store_members(store_id,user_id,profile,status,added_by,at) VALUES (?,?,'manager','active',?,?)").run(id, principal.id, principal.id, nowIso());
     db0.exec('COMMIT');
   } catch (e) { try { db0.exec('ROLLBACK'); } catch { /* ja encerrada */ } if (/UNIQUE/.test(String(e.message))) throw bad('CONFLICT', 'nome ja usado na organizacao'); throw e; }
   audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: 'commerce.store.create', resource: id, decision: 'allow', now: engine.now() });
-  return { id, name: name.trim(), environment, currency, plan: master ? null : plan, master: Boolean(master) };
+  return { id, name: name.trim(), environment: realm === 'test' ? environment : realm, currency, plan: master ? null : plan, master: Boolean(master) };
 }
 export function listStores(engine, principal) {
   if (needsMembership(engine.db, principal)) engine._assert({ ...principal, roles: ['viewer'] }, 'commerce.read', { orgId: principal.orgId }); else engine._assert(principal, 'commerce.read', { orgId: principal.orgId });
   const db = engine.db; const mine = new Set(myStoreIds(db, principal));
   return db.prepare('SELECT * FROM stores WHERE org_id=? ORDER BY created_at DESC, id').all(principal.orgId).filter((s) => mine.has(s.id)).map((s) => ({
-    id: s.id, name: s.name, environment: s.environment, currency: s.currency, plan: s.master ? null : planOf(s), master: Boolean(s.master),
+    id: s.id, name: s.name, environment: s.realm && s.realm !== 'test' ? s.realm : s.environment, currency: s.currency, plan: s.master ? null : planOf(s), master: Boolean(s.master),
     state: db.prepare('SELECT status FROM store_state WHERE store_id=?').get(s.id)?.status ?? 'active', onboarding: db.prepare('SELECT status FROM store_onboarding WHERE store_id=?').get(s.id)?.status ?? 'in_progress',
     products: db.prepare('SELECT COUNT(*) c FROM products WHERE store_id=?').get(s.id).c, orders: db.prepare('SELECT COUNT(*) c FROM orders WHERE store_id=?').get(s.id).c,
     paidCents: db.prepare("SELECT COALESCE(SUM(total_cents),0) c FROM orders WHERE store_id=? AND status='paid'").get(s.id).c,
@@ -230,13 +239,11 @@ export function rollbackTheme(engine, principal, storeId) {
   return { ...themeState(engine, principal, storeId), rolledBackFrom: a.version };
 }
 
-// Plano da loja: decisao interna de configuracao (nao altera cobranca). Mudanca = acao critica do dono com MFA.
+// O lojista NAO altera o proprio plano (correcao critica). A rota existe apenas para recusar e auditar a tentativa; pedidos de upgrade/downgrade
+// vao para /api/stores/:sid/subscription/requests e so o Master (ou evento de pagamento autenticado) ativa um plano.
 export function setStorePlan(engine, principal, storeId, plan) {
-  const s = store(engine, principal, storeId, 'commerce.read', 'settings'); engine._assert(principal, 'commerce.plan', { orgId: s.org_id, critical: true });
-  if (s.master) throw bad('BAD_REQUEST', 'projeto Master nao tem plano comercial');
-  if (!PLANS.includes(plan)) throw bad('BAD_REQUEST', 'plano');
-  engine.db.prepare('UPDATE stores SET plan=? WHERE id=?').run(plan, s.id);
-  audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.plan.set', resource: s.id, decision: 'allow', reason: `${planOf(s)}->${plan}`, now: engine.now() });
-  return entitlementsOf({ ...s, plan });
+  const s = store(engine, principal, storeId, 'commerce.read', 'settings');
+  audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.plan.set', resource: s.id, decision: 'deny', reason: `PLAN_CHANGE_REQUIRES_MASTER:${String(plan).slice(0, 20)}`, now: engine.now() });
+  throw Object.assign(new Error('forbidden:PLAN_CHANGE_REQUIRES_MASTER'), { code: 'FORBIDDEN', detail: { hint: 'use POST /api/stores/:sid/subscription/requests; a ativacao e do Master ou de pagamento autenticado' } });
 }
 export function storeEntitlements(engine, principal, storeId) { return entitlementsOf(store(engine, principal, storeId, 'commerce.read', 'settings')); }

@@ -18,10 +18,13 @@
    "categoria": "DEPENDENTE-DE-DECISAO",
    "statusMatriz": "PA",
    "tags": [
-    "ENT-01"
+    "ENT-01",
+    "SUB-01",
+    "SUB-12"
    ],
    "arquivosDeTeste": [
-    "entitlements.test.js"
+    "entitlements.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "catalogo de planos aplicado no backend | comparacao com a R03 depende de aceite do proprietario",
    "homologado": false
@@ -146,10 +149,13 @@
    "categoria": "PARCIALMENTE-IMPLEMENTADO",
    "statusMatriz": "PA",
    "tags": [
-    "TEN-03"
+    "TEN-03",
+    "SUB-04",
+    "SUB-09"
    ],
    "arquivosDeTeste": [
-    "tenancy.test.js"
+    "tenancy.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "nenhuma cobranca automatica existe | consentimento de contratacao paga depende de Q10/Q12",
    "homologado": false
@@ -163,12 +169,15 @@
    "tags": [
     "LIM-10",
     "TEN-03",
-    "COM-04"
+    "COM-04",
+    "SUB-05",
+    "SUB-10"
    ],
    "arquivosDeTeste": [
     "limits-q.test.js",
     "tenancy.test.js",
-    "commerce.test.js"
+    "commerce.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "Free/sandbox, sem demo publica, reativacao preservada (testado) | demo visual distinta e regra de acesso a esclarecer",
    "homologado": false
@@ -335,12 +344,14 @@
    "tags": [
     "LIM-22",
     "ENT-01",
-    "CEN-04"
+    "CEN-04",
+    "SUB-11"
    ],
    "arquivosDeTeste": [
     "limits-q.test.js",
     "entitlements.test.js",
-    "center.test.js"
+    "center.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais",
    "homologado": false
@@ -353,11 +364,13 @@
    "statusMatriz": "IN",
    "tags": [
     "LIM-22",
-    "ENT-01"
+    "ENT-01",
+    "SUB-11"
    ],
    "arquivosDeTeste": [
     "limits-q.test.js",
-    "entitlements.test.js"
+    "entitlements.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa",
    "homologado": false
@@ -488,12 +501,14 @@
     "LIM-31",
     "ENT-01",
     "ENT-02",
-    "TEN-07"
+    "TEN-07",
+    "SUB-11"
    ],
    "arquivosDeTeste": [
     "limits-q.test.js",
     "entitlements.test.js",
-    "tenancy.test.js"
+    "tenancy.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço)",
    "homologado": false
@@ -507,11 +522,13 @@
    "tags": [
     "LIM-32",
     "ENT-01",
-    "ENT-02"
+    "ENT-02",
+    "SUB-11"
    ],
    "arquivosDeTeste": [
     "limits-q.test.js",
-    "entitlements.test.js"
+    "entitlements.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "cota de produtos aplicada e auditada; variantes e mídia não consomem a cota",
    "homologado": false
@@ -525,12 +542,14 @@
    "tags": [
     "LIM-33",
     "ENT-01",
-    "ADM-05"
+    "ADM-05",
+    "SUB-11"
    ],
    "arquivosDeTeste": [
     "limits-q.test.js",
     "entitlements.test.js",
-    "operator.test.js"
+    "operator.test.js",
+    "subscriptions.test.js"
    ],
    "motivo": "limite mensal e replay idempotente (testado) | adicional pago e contagem independente do Hub dependem de decisao",
    "homologado": false
@@ -1378,12 +1397,17 @@
    "categoria": "IMPLEMENTADO-E-TESTADO",
    "statusMatriz": "IN",
    "tags": [
-    "ADM-05"
+    "ADM-05",
+    "SUB-02",
+    "SUB-03",
+    "SUB-06",
+    "SUB-08"
    ],
    "arquivosDeTeste": [
-    "operator.test.js"
+    "operator.test.js",
+    "subscriptions.test.js"
    ],
-   "motivo": "planos, preços só após decisão registrada, simulação de troca de plano",
+   "motivo": "planos, preços só após decisão registrada, simulação de troca de plano; atribuição manual, concessões, suspensão/reativação com MFA e auditoria",
    "homologado": false
   },
   {

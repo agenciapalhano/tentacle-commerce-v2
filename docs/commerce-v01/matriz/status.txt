@@ -1,6 +1,6 @@
 # id | status | testes (tags) | implementação / observação honesta
 # status: EV=EXISTENTE-VERIFICADO PA=PARCIAL AU=AUSENTE BL=BLOQUEADO IN=IMPLEMENTADO-NÃO-HOMOLOGADO HP=HOMOLOGADO-PRIVADO
-Q01|PA|ENT-01|catálogo de planos em src/entitlements; comparação com R03 pendente de homologação
+Q01|PA|ENT-01,SUB-01,SUB-12|catálogo de planos em src/entitlements; comparação com R03 pendente de homologação; plano só muda por Master/pagamento autenticado (correção crítica)
 Q02|IN|TEN-03,TEN-04|onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41)
 Q03|PA|TEN-01,TEN-07|organização merchant/operator; jornada corporativa sem SSO
 Q04|IN|LIM-04,COM-01|15 modalidades do Q05 listadas com estado real e evidência; só implementadas/parciais podem ser declaradas; demais bloqueadas
@@ -8,8 +8,8 @@ Q05|PA|COM-01,COM-03,CAT-02,DRP-01|B2C; digitais (somente metadados) e dropshipp
 Q06|PA|COM-01|BRL/pt-BR apenas; configuração regional independente ausente
 Q07|PA|ENT-01|catálogo de planos sem receitas segregadas completas
 Q08|PA|ENT-01|17 fontes de receita R03 não conciliadas
-Q09|PA|TEN-03|cadastro sem contratação paga automática (nada é cobrado)
-Q10|PA|LIM-10,TEN-03,COM-04|Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário
+Q09|PA|TEN-03,SUB-04,SUB-09|cadastro sem contratação paga automática (nada é cobrado); pagamento real bloqueado (423) sem gateway
+Q10|PA|LIM-10,TEN-03,COM-04,SUB-05,SUB-10|Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário; demonstração só em ambiente não comercial, expira sozinha
 Q11|PA|ENT-01|comissão Free histórica não aplicada
 Q12|PA|ENT-01|Free sem mensalidade/comissão; domínio Cloud/externo ausente
 Q13|BL|INT-01|Pay: PSP real bloqueado (sem contrato/credencial)
@@ -21,8 +21,8 @@ Q18|PA|ENT-01,ADM-05|periodicidade e faturas SIMULADAS (billing/run); sem cobran
 Q19|BL||descontos dependem de custos/margens e aprovação registrada
 Q20|BL||percentuais de comissão pendentes de decisão
 Q21|BL||percentuais pendentes de decisão
-Q22|IN|LIM-22,ENT-01,CEN-04|limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais
-Q23|IN|LIM-22,ENT-01|limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa
+Q22|IN|LIM-22,ENT-01,CEN-04,SUB-11|limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais
+Q23|IN|LIM-22,ENT-01,SUB-11|limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa
 Q24|BL||Hub de marketplace externo sem benefícios aprovados
 Q25|IN|COM-02,IMP-01,CAT-01,MIG-01|importação/exportação CSV de catálogo e clientes; migração com redirects 301 e SEO de origem (dry-run, desfazer)
 Q26|PA|THM-02|biblioteca R05; venda avulsa pendente
@@ -30,9 +30,9 @@ Q27|EV|ENT-03|gradação cumulativa verificada no construtor
 Q28|PA|APP-01,APP-02|apps homologados em teste; comissão pendente
 Q29|IN|APP-01,INT-01,API-01,NTF-01|chaves de API com escopo, OpenAPI, webhooks simulados e OAuth 2.0 (code+PKCE, escopos não administrativos, tokens de 1 h); sem portal público/marketplace de terceiros
 Q30|IN|TEN-01,TEN-02|duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente
-Q31|IN|LIM-31,ENT-01,ENT-02,TEN-07|limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço)
-Q32|IN|LIM-32,ENT-01,ENT-02|cota de produtos aplicada e auditada; variantes e mídia não consomem a cota
-Q33|PA|LIM-33,ENT-01,ADM-05|excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão
+Q31|IN|LIM-31,ENT-01,ENT-02,TEN-07,SUB-11|limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço)
+Q32|IN|LIM-32,ENT-01,ENT-02,SUB-11|cota de produtos aplicada e auditada; variantes e mídia não consomem a cota
+Q33|PA|LIM-33,ENT-01,ADM-05,SUB-11|excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão
 Q34|IN|ENT-01,USG-01|consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários)
 Q35|PA|MKT-04,ANA-03|feeds Google/Meta locais; sem GSC/Merchant reais
 Q36|BL||IA/OpenRouter 401; créditos sem custo definido
@@ -89,7 +89,7 @@ ADM-01|IN|TEN-06|overview Master com indicadores reais; receita/GMV ausentes
 ADM-02|IN|TEN-06|lista/ficha de organizações; chamados ausentes
 ADM-03|IN|TEN-06|catálogo global de lojas com bloqueio
 ADM-04|IN|TEN-04,TEN-05,TEN-06|convites, suspensão, revogação; sessões ausentes
-ADM-05|IN|ADM-05|planos, preços só após decisão registrada, simulação de troca de plano
+ADM-05|IN|ADM-05,SUB-02,SUB-03,SUB-06,SUB-08|planos, preços só após decisão registrada, simulação de troca de plano; atribuição manual, concessões, suspensão/reativação com MFA e auditoria
 ADM-06|IN|ADM-05|MRR/GMV/faturas simulados; sem gateway nem cobrança
 ADM-07|IN|ADM-05|dunning idempotente, grace, suspensão e reativação
 ADM-08|IN|TML-01|Master: ativar/desativar, plano mínimo, destaque por variação; motivo + MFA; instalações existentes preservadas

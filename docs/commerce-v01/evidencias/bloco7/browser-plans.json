@@ -1,0 +1,104 @@
+{
+  "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
+  "geradoEm": "2026-12-04T22:14:39.890Z",
+  "resultado": "PASS",
+  "total": 19,
+  "passaram": 19,
+  "checks": [
+    {
+      "id": "lojista-ve-plano-atual-e-estado",
+      "pass": true,
+      "detail": "Plano atual: Gratuito"
+    },
+    {
+      "id": "lojista-ve-cobranca-bloqueada",
+      "pass": true,
+      "detail": "nenhum pagamento simulado"
+    },
+    {
+      "id": "lojista-compara-os-seis-planos",
+      "pass": true,
+      "detail": "RECURSO | GRATUITO (ATUAL) | ESSENTIAL | PLUS | BUSINESS | CORPORATE | ENTERPRISE"
+    },
+    {
+      "id": "lojista-ve-limites-e-consumo",
+      "pass": true,
+      "detail": "tabela de consumo"
+    },
+    {
+      "id": "lojista-solicita-upgrade-sem-ativar",
+      "pass": true,
+      "detail": "plano no servidor: free"
+    },
+    {
+      "id": "lojista-nao-altera-plano-pela-api",
+      "pass": true,
+      "detail": "POST /plan -> 403"
+    },
+    {
+      "id": "lojista-nao-abre-segunda-solicitacao-nem-forca-estado",
+      "pass": true,
+      "detail": "-> 409"
+    },
+    {
+      "id": "lojista-nao-acessa-rotas-master",
+      "pass": true,
+      "detail": "-> 403"
+    },
+    {
+      "id": "master-ve-solicitacao-pendente",
+      "pass": true,
+      "detail": "lista de solicitacoes"
+    },
+    {
+      "id": "master-exige-justificativa",
+      "pass": true,
+      "detail": "justificativa curta recusada"
+    },
+    {
+      "id": "master-aprova-e-plano-continua-gratuito-ate-pagar",
+      "pass": true,
+      "detail": "aguardando pagamento"
+    },
+    {
+      "id": "master-atribui-plano-manual",
+      "pass": true,
+      "detail": "plano efetivo: plus"
+    },
+    {
+      "id": "master-concede-excecao-de-limite-com-validade",
+      "pass": true,
+      "detail": "limite excepcional vigente"
+    },
+    {
+      "id": "master-revoga-excecao",
+      "pass": true,
+      "detail": "volta ao limite do plano"
+    },
+    {
+      "id": "master-suspende-assinatura",
+      "pass": true,
+      "detail": "direitos pagos removidos"
+    },
+    {
+      "id": "master-reativa-assinatura",
+      "pass": true,
+      "detail": "plano restaurado"
+    },
+    {
+      "id": "master-historico-de-alteracoes",
+      "pass": true,
+      "detail": "11 registros (responsavel, organizacao, de/para, origem, justificativa)"
+    },
+    {
+      "id": "lojista-ve-plano-concedido-pelo-master",
+      "pass": true,
+      "detail": "estado active, plano plus"
+    },
+    {
+      "id": "sem-erros-de-pagina-nem-violacao-de-csp",
+      "pass": true,
+      "detail": "2 mensagens"
+    }
+  ]
+}

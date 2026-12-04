@@ -10,7 +10,7 @@ const measure = (c, s) => { const db = c.engine.db; const since = new Date(c.eng
   const gw = (() => { try { return db.prepare("SELECT COUNT(*) n FROM payment_connections WHERE store_id=? AND provider NOT LIKE 'tentacle%'").get(s.id).n; } catch { return 0; } })();
   return { products: db.prepare('SELECT COUNT(*) n FROM products WHERE store_id=?').get(s.id).n, ordersPerMonth: db.prepare('SELECT COUNT(*) n FROM orders WHERE store_id=? AND created_at>=?').get(s.id, since.toISOString()).n,
     users: db.prepare("SELECT COUNT(*) n FROM store_members WHERE store_id=? AND status='active'").get(s.id).n + 1, aiCredits: db.prepare('SELECT COALESCE(SUM(credits),0) n FROM ai_usage WHERE store_id=? AND at_ms>=?').get(s.id, sinceMs).n, externalGateways: gw }; };
-const report = (c, s) => { const m = measure(c, s); const items = Object.entries(m).map(([k, used]) => { const lim = limitOf(s, k); const unlimited = lim === Infinity; const pct = unlimited ? 0 : lim === 0 ? (used > 0 ? 100 : 0) : Math.floor((used / lim) * 100);
+export const report = (c, s) => { const m = measure(c, s); const items = Object.entries(m).map(([k, used]) => { const lim = limitOf(s, k); const unlimited = lim === Infinity; const pct = unlimited ? 0 : lim === 0 ? (used > 0 ? 100 : 0) : Math.floor((used / lim) * 100);
   return { resource: k, used, limit: unlimited ? 'ilimitado' : lim, percent: pct, level: unlimited ? null : LEVELS.find((l) => pct >= l) ?? null }; });
   return { plan: s.plan, items, notMeasured: ['storageMb'], note: 'armazenamento em MB nao e medido: a plataforma nao guarda arquivos binarios' }; };
 

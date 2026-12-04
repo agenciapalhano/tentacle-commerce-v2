@@ -35,7 +35,7 @@ CSP restritiva e sem `innerHTML` no painel; MFA TOTP; isolamento por organizaç�
 - Rollback de tema: reversão para a versão anterior publicada (THM-06). Migração de loja: "desfazer" por execução (MIG-01).
 
 ## 7. Roteiro de homologação (executa no servidor privado, sem publicar)
-1. `bash homologar.sh --offline` (testes, validação de deploy, varredura de segredos). 2. `npm test` (suíte completa incl. BKP-01 e JRN-01). 3. `node scripts/smoke.mjs`. 4. Scripts Chromium `scripts/browser-*-check.mjs` (11 scripts, incl. `browser-final-check.mjs`; 463 verificações). 5. Revisão humana visual das 20 variações de tema e dos fluxos (itens "não homologado" da matriz). 6. Registrar evidências em `docs/commerce-v01/evidencias/`.
+1. `bash homologar.sh --offline` (testes, validação de deploy, varredura de segredos). 2. `npm test` (suíte completa incl. BKP-01 e JRN-01). 3. `node scripts/smoke.mjs`. 4. Scripts Chromium `scripts/browser-*-check.mjs` (12 scripts, incl. `browser-final-check.mjs` e `browser-plans-check.mjs`; 482 verificações). 5. Revisão humana visual das 20 variações de tema e dos fluxos (itens "não homologado" da matriz). 6. Registrar evidências em `docs/commerce-v01/evidencias/`.
 
 ## 8. O que este pacote NÃO faz
 Não contrata, não ativa integrações reais, não cobra, não envia mensagens, não altera DNS, não publica e não migra para a `main`. Pendências: `docs/commerce-v01/BLOQUEIOS-E-DECISOES.md`; integrações: `docs/commerce-v01/INTEGRACOES.md`.
@@ -43,3 +43,6 @@ Não contrata, não ativa integrações reais, não cobra, não envia mensagens,
 
 ## Atualização — continuidade integral
 Novas tabelas idempotentes (`SCHEMA5R`, executado em `src/db.js`): store_pay_messages, credential_hints, account_recovery, dashboard_prefs, store_seat_grants, store_modalities. Novas rotas: `support/*`, `/api/me/password`, `/api/public/account/{login-help,recover}`, `dashboard`, `seats`, `modalities`, `migration/{manifest,loss-report}`, `POST /api/master/stores/:sid/seats`. Novo estático: `loja-ext3.js`. Testes: 357/357. Classificação: `matriz/CLASSIFICACAO-FINAL.md` (homologado 0; Q50 NO-GO). Zero dependências; sem mudança de infraestrutura.
+
+## Correção crítica de planos/assinaturas (04/12/2026)
+Novas tabelas aditivas (`SCHEMA5S`, em `src/db.js`): store_subscriptions, plan_requests, plan_changes, commercial_grants, billing_events; colunas `stores.realm` e `stores.limit_overrides`. Nova rota pública de eventos de pagamento (423 sem segredo; segredos só por nome de variável `TENTACLE_BILLING_SECRET_<ORIGEM>`). Novo estático `/loja-ext4.js`. Testes: 369; Chromium: 482 (12 scripts, incl. `browser-plans-check.mjs`). Cobrança real continua bloqueada; Q50 NO-GO.

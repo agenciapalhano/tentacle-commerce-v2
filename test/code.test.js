@@ -1,3 +1,4 @@
+import { seedPlan } from './seed-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootApi } from './api-helper.js';
@@ -7,7 +8,7 @@ import { measure, compare } from '../src/perf.js';
 const J = (r) => r.json;
 async function setup(plan) {
   const a = await bootApi(); const T = { owner: await a.login('owner-a'), member: await a.login('member-a'), viewer: await a.login('viewer-a'), other: await a.login('owner-b') }; await a.mfa(T.owner, 'owner-a');
-  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: `Loja ${plan}`, environment: 'sandbox', plan } })).id;
+  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: `Loja ${plan}`, environment: 'sandbox' } })).id; if (plan && plan !== 'free') seedPlan(a.db, sid, plan);
   const code = (m, p, body, t = T.member) => a.call(m, `/api/stores/${sid}/code${p}`, { token: t, body });
   return { a, T, sid, code };
 }
@@ -25,7 +26,7 @@ test('[COD-01] Q27 no backend: cada tipo de arquivo exige o plano minimo correto
 test('[COD-02] Master: ambiente completo (todas as linguagens), mas validacao de seguranca continua valendo', async () => {
   const a = await bootApi();
   try {
-    const m = await a.login('member-a'); const sid = J(await a.call('POST', '/api/stores', { token: m, body: { name: 'Master', environment: 'sandbox', master: true } })).id;
+    const m = await a.login('member-a'); const sid = J(await a.call('POST', '/api/stores', { token: m, body: { name: 'Master', environment: 'sandbox' } })).id; a.db.prepare('UPDATE stores SET master=1 WHERE id=?').run(sid);
     for (const [path, , content] of CASES) assert.equal((await a.call('POST', `/api/stores/${sid}/code`, { token: m, body: { path, content } })).status, 201, path);
     const r = await a.call('POST', `/api/stores/${sid}/code`, { token: m, body: { path: 'assets/theme.js', content: 'eval("1")' } }); assert.equal(r.status, 400); assert.ok(J(r).error.detail.diagnostics.some((d) => d.code === 'JS_EVAL'));
   } finally { await a.close?.(); }

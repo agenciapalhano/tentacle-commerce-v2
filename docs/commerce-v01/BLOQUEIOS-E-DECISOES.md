@@ -95,3 +95,7 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 | LOJ-11 | AUSENTE | widgets: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |
 | ACC-09 | BLOQUEADO | taxa Pix depende de decisão de preços do proprietário (Q12/Q28) |
 | NAV-24 | PARCIAL | simulado; valores/taxas dependem de decisao do proprietario; NADA e cobrado |
+
+## Planos e assinaturas (04/12/2026)
+- **Bloqueado por terceiros:** confirmação real de pagamento (gateway/PSP) — rota `/api/public/billing/events/:source` responde 423 sem segredo configurado; nenhum pagamento é simulado como real.
+- **Decisão do proprietário:** preços dos planos (Q12/Q28) — sem preço aprovado nenhum pagamento ativa plano; regra de demonstração visual (Q10); medição de armazenamento em MB; funcionalidades de locais de estoque/PDV/sellers (sem implementação, sem limite a aplicar).

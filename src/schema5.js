@@ -146,3 +146,14 @@ CREATE TABLE IF NOT EXISTS store_seat_grants(store_id TEXT PRIMARY KEY, extra IN
 CREATE TABLE IF NOT EXISTS store_modalities(store_id TEXT NOT NULL, modality TEXT NOT NULL, declared_by TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(store_id, modality));
 CREATE TABLE IF NOT EXISTS dashboard_prefs(store_id TEXT NOT NULL, user_id TEXT NOT NULL, guide_dismissed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id, user_id));
 `;
+
+export const SCHEMA5S = `
+CREATE TABLE IF NOT EXISTS store_subscriptions(store_id TEXT PRIMARY KEY, state TEXT NOT NULL CHECK(state IN ('free','awaiting_payment','active','trial','payment_pending','suspended','cancelled','expired')), plan TEXT NOT NULL DEFAULT 'free', demo_plan TEXT, demo_until_ms INTEGER, valid_until_ms INTEGER, authorization_ref TEXT, version INTEGER NOT NULL DEFAULT 1, updated_by TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS plan_requests(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, org_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('upgrade','downgrade')), from_plan TEXT NOT NULL, to_plan TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('requested','awaiting_payment','applied','rejected','cancelled')), reason TEXT NOT NULL DEFAULT '', idempotency_key TEXT, requested_by TEXT NOT NULL, created_at TEXT NOT NULL, decided_by TEXT, decided_at TEXT, decision_reason TEXT, UNIQUE(store_id, idempotency_key));
+CREATE INDEX IF NOT EXISTS idx_plan_requests_store ON plan_requests(store_id, created_at);
+CREATE TABLE IF NOT EXISTS plan_changes(id TEXT PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, org_id TEXT NOT NULL, store_id TEXT NOT NULL, from_plan TEXT, to_plan TEXT, origin TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', request_id TEXT, prev_state TEXT, new_state TEXT, commercial INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_plan_changes_store ON plan_changes(store_id, at);
+CREATE TABLE IF NOT EXISTS commercial_grants(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, org_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('promo','limit','exception')), plan TEXT, limits_json TEXT, reason TEXT NOT NULL, valid_from_ms INTEGER NOT NULL, valid_until_ms INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','revoked')), granted_by TEXT NOT NULL, created_at TEXT NOT NULL, revoked_by TEXT, revoked_at TEXT);
+CREATE TABLE IF NOT EXISTS billing_events(source TEXT NOT NULL, event_id TEXT NOT NULL, store_id TEXT, request_id TEXT, type TEXT, amount_cents INTEGER, outcome TEXT NOT NULL, received_at TEXT NOT NULL, PRIMARY KEY(source, event_id));
+`;
+

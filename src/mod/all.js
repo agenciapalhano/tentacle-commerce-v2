@@ -28,3 +28,4 @@ import './migration2.js';
 import './dashboard.js';
 import './seats.js';
 import './modalities.js';
+import './subscriptions.js';

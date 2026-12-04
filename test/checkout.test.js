@@ -1,3 +1,4 @@
+import { seedPlan } from './seed-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootApi } from './api-helper.js';
@@ -8,7 +9,7 @@ async function setup(plan = 'plus') {
   const a = await bootApi();
   const T = { owner: await a.login('owner-a'), member: await a.login('member-a'), viewer: await a.login('viewer-a'), other: await a.login('owner-b') };
   await a.mfa(T.owner, 'owner-a');
-  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Loja checkout', environment: 'sandbox', plan } })).id;
+  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Loja checkout', environment: 'sandbox' } })).id; if (plan && plan !== 'free') seedPlan(a.db, sid, plan);
   const p = await a.call('POST', `/api/stores/${sid}/products`, { token: T.member, body: { sku: 'CAM', title: 'Camiseta', priceCents: 5990, status: 'active', variants: [{ sku: 'CAM-P', option: 'P', priceCents: 5990, stock: 3 }, { sku: 'BUMP-1', option: '', priceCents: 1000, stock: 50 }] } });
   assert.equal(p.status, 201);
   const base = `/api/stores/${sid}/checkout`;

@@ -14,7 +14,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 
 | ID | Grupo | Categoria | Evidência (testes) | O que existe / o que falta |
 |---|---|---|---|---|
-| Q01 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | catalogo de planos aplicado no backend / comparacao com a R03 depende de aceite do proprietario |
+| Q01 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js, subscriptions.test.js | catalogo de planos aplicado no backend / comparacao com a R03 depende de aceite do proprietario |
 | Q02 | Q | IMPLEMENTADO-E-TESTADO | tenancy.test.js | onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41) |
 | Q03 | Q | PARCIALMENTE-IMPLEMENTADO | tenancy.test.js | jornadas individual/corporativa com permissoes / SSO e metas de escala nao definidos |
 | Q04 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, commerce.test.js | 15 modalidades do Q05 listadas com estado real e evidência; só implementadas/parciais podem ser declaradas; demais bloqueadas |
@@ -22,8 +22,8 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | Q06 | Q | PARCIALMENTE-IMPLEMENTADO | commerce.test.js | loja BR em BRL/pt-BR / configuracao regional adicional nao homologada (nao habilita outros paises) |
 | Q07 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | catalogo de planos / receitas segregadas dependem de Q08 e precos |
 | Q08 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | fontes de receita listadas / conciliacao das 17 fontes depende de precos/comissoes |
-| Q09 | Q | PARCIALMENTE-IMPLEMENTADO | tenancy.test.js | nenhuma cobranca automatica existe / consentimento de contratacao paga depende de Q10/Q12 |
-| Q10 | Q | DEPENDENTE-DE-DECISAO | limits-q.test.js, tenancy.test.js, commerce.test.js | Free/sandbox, sem demo publica, reativacao preservada (testado) / demo visual distinta e regra de acesso a esclarecer |
+| Q09 | Q | PARCIALMENTE-IMPLEMENTADO | tenancy.test.js, subscriptions.test.js | nenhuma cobranca automatica existe / consentimento de contratacao paga depende de Q10/Q12 |
+| Q10 | Q | DEPENDENTE-DE-DECISAO | limits-q.test.js, tenancy.test.js, commerce.test.js, subscriptions.test.js | Free/sandbox, sem demo publica, reativacao preservada (testado) / demo visual distinta e regra de acesso a esclarecer |
 | Q11 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | nenhuma comissao Free e aplicada / confirmacao de que Q12 prevalece e dos percentuais e do proprietario |
 | Q12 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | Free sem mensalidade/comissao / dominio Cloud/externo e precos dependem de decisao |
 | Q13 | Q | BLOQUEADO-POR-TERCEIROS | integ2.test.js, integ3.test.js | PSP real exige contrato/credencial |
@@ -35,8 +35,8 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | Q19 | Q | DEPENDENTE-DE-DECISAO | — | descontos dependem de custos/margens e aprovacao |
 | Q20 | Q | DEPENDENTE-DE-DECISAO | — | percentuais de comissao pendentes |
 | Q21 | Q | DEPENDENTE-DE-DECISAO | — | percentuais pendentes |
-| Q22 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, center.test.js | limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais |
-| Q23 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js | limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa |
+| Q22 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, center.test.js, subscriptions.test.js | limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais |
+| Q23 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, subscriptions.test.js | limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa |
 | Q24 | Q | DEPENDENTE-DE-DECISAO | — | beneficios do Hub nao aprovados (integracao real e de terceiros) |
 | Q25 | Q | IMPLEMENTADO-E-TESTADO | commerce.test.js, importer.test.js, commerce-ops.test.js, themeengine.test.js | importação/exportação CSV de catálogo e clientes; migração com redirects 301 e SEO de origem (dry-run, desfazer) |
 | Q26 | Q | DEPENDENTE-DE-DECISAO | themes.test.js | biblioteca de temas R05 / venda avulsa pendente |
@@ -44,9 +44,9 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | Q28 | Q | DEPENDENTE-DE-DECISAO | apps.test.js | apps em teste / comissao e cobranca pendentes |
 | Q29 | Q | IMPLEMENTADO-E-TESTADO | apps.test.js, integ2.test.js, integ3.test.js, commerce-ops.test.js, pending3.test.js | chaves de API com escopo, OpenAPI, webhooks simulados e OAuth 2.0 (code+PKCE, escopos não administrativos, tokens de 1 h); sem portal público/marketplace de terceiros |
 | Q30 | Q | IMPLEMENTADO-E-TESTADO | tenancy.test.js | duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente |
-| Q31 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, tenancy.test.js | limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço) |
-| Q32 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js | cota de produtos aplicada e auditada; variantes e mídia não consomem a cota |
-| Q33 | Q | PARCIALMENTE-IMPLEMENTADO | limits-q.test.js, entitlements.test.js, operator.test.js | limite mensal e replay idempotente (testado) / adicional pago e contagem independente do Hub dependem de decisao |
+| Q31 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, tenancy.test.js, subscriptions.test.js | limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço) |
+| Q32 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, subscriptions.test.js | cota de produtos aplicada e auditada; variantes e mídia não consomem a cota |
+| Q33 | Q | PARCIALMENTE-IMPLEMENTADO | limits-q.test.js, entitlements.test.js, operator.test.js, subscriptions.test.js | limite mensal e replay idempotente (testado) / adicional pago e contagem independente do Hub dependem de decisao |
 | Q34 | Q | IMPLEMENTADO-E-TESTADO | entitlements.test.js, pending4.test.js | consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários) |
 | Q35 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js | feeds, sitemap, robots, canonical e redirects locais / GSC/Merchant reais exigem contas |
 | Q36 | Q | BLOQUEADO-POR-TERCEIROS | — | provedor de IA nao autorizado (401); custo/validade de creditos indefinidos |
@@ -103,7 +103,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | ADM-02 | ADM | IMPLEMENTADO-E-TESTADO | operator-provision.test.js, tenancy.test.js | lista/ficha de organizações; chamados ausentes |
 | ADM-03 | ADM | IMPLEMENTADO-E-TESTADO | operator-provision.test.js, tenancy.test.js | catálogo global de lojas com bloqueio |
 | ADM-04 | ADM | IMPLEMENTADO-E-TESTADO | tenancy.test.js, operator-provision.test.js | convites, suspensão, revogação; sessões ausentes |
-| ADM-05 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js | planos, preços só após decisão registrada, simulação de troca de plano |
+| ADM-05 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js, subscriptions.test.js | planos, preços só após decisão registrada, simulação de troca de plano; atribuição manual, concessões, suspensão/reativação com MFA e auditoria |
 | ADM-06 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js | MRR/GMV/faturas simulados; sem gateway nem cobrança |
 | ADM-07 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js | dunning idempotente, grace, suspensão e reativação |
 | ADM-08 | ADM | IMPLEMENTADO-E-TESTADO | pending2.test.js | Master: ativar/desativar, plano mínimo, destaque por variação; motivo + MFA; instalações existentes preservadas |

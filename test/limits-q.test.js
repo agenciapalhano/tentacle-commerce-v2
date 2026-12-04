@@ -58,7 +58,7 @@ test('[LIM-10] cadastro gratuito: loja nasce no plano Free e em sandbox; plano s
     // todo ambiente e de teste (sandbox/testing/staging): nao ha producao nem cobranca; a troca de plano do titular e simulacao de direitos, auditada, e exige MFA
     assert.equal((await a.call('POST', '/api/stores', { token: T, body: { name: 'x', environment: 'producao' } })).status, 400, 'sem ambiente de producao');
     assert.equal((await a.call('POST', `/api/stores/${sid}/plan`, { token: undefined, body: { plan: 'business' } })).status, 401);
-    const sim = await a.call('POST', `/api/stores/${sid}/plan`, { token: T, body: { plan: 'essential' } }); assert.equal(sim.status, 200); assert.ok(a.db.prepare("SELECT 1 FROM audit_events WHERE action='commerce.plan.set' AND reason='free->essential'").get(), 'troca auditada');
+    const sim = await a.call('POST', `/api/stores/${sid}/plan`, { token: T, body: { plan: 'essential' } }); assert.equal(sim.status, 403); assert.ok(a.db.prepare("SELECT 1 FROM audit_events WHERE action='commerce.plan.set' AND decision='deny'").get(), 'tentativa auditada'); assert.equal(a.db.prepare('SELECT plan FROM stores WHERE id=?').get(sid).plan, 'free');
     assert.equal(a.db.prepare("SELECT COUNT(*) n FROM payment_attempts WHERE method='plan'").get().n, 0, 'nenhuma cobranca de plano existe');
     assert.equal((await a.call('POST', `/api/master/stores/${sid}/plan`, { token: T, body: { plan: 'business', reason: 'x' } })).status, 403, 'rota da operadora e negada ao lojista');
     // nao existe rota publica de demo sem cadastro

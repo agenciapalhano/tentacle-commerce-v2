@@ -45,12 +45,12 @@ export function createStudio({ h, api, S, act, flash, go, led, time }) {
   async function csProjects() {
     const stores = await api('GET', '/api/stores');
     const nm = input('cs-st-name', 'Nome do projeto', { maxlength: '80' });
-    const kind = h('select', { id: 'cs-st-kind', 'aria-label': 'Tipo' }, h('option', { value: 'master' }, 'Master (sem limite comercial)'), ...['free', 'essential', 'plus', 'business', 'corporate', 'enterprise'].map((p) => h('option', { value: p }, `Loja de lojista, plano ${p[0].toUpperCase()}${p.slice(1)}`)));
-    const create = () => act(async () => { const k = kind.value; await api('POST', '/api/stores', k === 'master' ? { name: nm.value, master: true } : { name: nm.value, plan: k }); nm.value = ''; flash('Projeto criado.'); });
+    const kind = h('select', { id: 'cs-st-kind', 'aria-label': 'Tipo' }, h('option', { value: 'master' }, 'Master (somente organização operadora)'), h('option', { value: 'store' }, 'Loja de lojista (nasce no plano Gratuito)'));
+    const create = () => act(async () => { const k = kind.value; await api('POST', '/api/stores', k === 'master' ? { name: nm.value, master: true } : { name: nm.value }); nm.value = ''; flash('Projeto criado.'); });
     const rows = await Promise.all(stores.map(async (s) => { const e = await api('GET', `/api/stores/${s.id}/entitlements`);
       return h('div', { class: 'row' }, h('span', { class: 'grow' }, s.name, h('small', {}, `${s.master ? 'Master' : `Plano ${s.plan}`}, ${s.products} produtos, limite de produtos: ${e.limits.products}`)),
         h('details', {}, h('summary', {}, 'Permissões'), h('ul', {}, Object.entries(e.capabilities).map(([c, v]) => h('li', {}, `${c}: ${v.allowed ? 'permitido' : `bloqueado (${v.reason === 'PENDING_OWNER_DECISION' ? 'aguarda decisão do proprietário' : 'plano'})`}`)))),
-        s.master ? null : h('select', { 'aria-label': `Plano de ${s.name}`, onchange: (ev) => act(async () => { await api('POST', `/api/stores/${s.id}/plan`, { plan: ev.target.value }); flash('Plano alterado.'); }) }, ['free', 'essential', 'plus', 'business', 'corporate', 'enterprise'].map((p) => h('option', { value: p, ...(p === s.plan ? { selected: true } : {}) }, p))),
+        s.master ? null : h('small', { class: 'muted' }, 'Plano alterado só pelo Master ou por pagamento autenticado.'),
         h('button', { class: 'btn small', onclick: () => { ST.storeId = s.id; go('cs-editor'); } }, 'Abrir no editor')); }));
     return [h('h1', {}, 'Projetos de loja'), h('p', { class: 'lead' }, 'O Master não é um plano: ele só ignora os limites comerciais. Os planos do lojista são aplicados no servidor, e o que ainda não tem decisão do proprietário fica bloqueado.'),
       h('div', { class: 'inline' }, nm, h('label', {}, 'Tipo', kind), h('button', { class: 'btn primary', onclick: create }, 'Criar projeto')),

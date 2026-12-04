@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T17:01:22.356Z",
+  "generatedAt": "2026-12-04T22:18:00.705Z",
   "synthetic": true,
   "checks": [
     {
@@ -78,7 +78,7 @@
     {
       "id": "mobile-previa-classifica-licenca-e-barra-segredo",
       "pass": true,
-      "detail": "Prévia: importação Arquivos aceitos 3 (110 B) Classificação sugerida project Licença MIT Duplicados 3 arquivo(s) · conjunto idêntico a imp_940951caa8d7 Hash do "
+      "detail": "Prévia: importação Arquivos aceitos 3 (110 B) Classificação sugerida project Licença MIT Duplicados 3 arquivo(s) · conjunto idêntico a imp_54d31349b2a3 Hash do "
     },
     {
       "id": "mobile-previa-nao-gravou-registro",

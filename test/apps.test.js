@@ -1,3 +1,4 @@
+import { seedPlan } from './seed-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootApi } from './api-helper.js';
@@ -7,7 +8,7 @@ async function setup({ plan = 'business', master = false } = {}) {
   const a = await bootApi();
   const T = { owner: await a.login('owner-a'), member: await a.login('member-a'), viewer: await a.login('viewer-a'), other: await a.login('owner-b') };
   await a.mfa(T.owner, 'owner-a');
-  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: master ? { name: 'Loja apps', master: true } : { name: 'Loja apps', environment: 'sandbox', plan } })).id;
+  const sid = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Loja apps', environment: 'sandbox' } })).id; if (master) a.db.prepare('UPDATE stores SET master=1 WHERE id=?').run(sid); else if (plan !== 'free') seedPlan(a.db, sid, plan);
   const mk = (sku, price, stock) => ({ sku, title: sku, priceCents: price, status: 'active', variants: [{ sku: `${sku}-V`, option: '', priceCents: price, stock }] });
   for (const p of [mk('A', 10000, 20), mk('B', 5000, 20), mk('C', 2000, 20), mk('OFR', 3000, 20), mk('ZERO', 1000, 0)]) assert.equal((await a.call('POST', `/api/stores/${sid}/products`, { token: T.member, body: p })).status, 201);
   const api = (m, path, body, t = T.member, headers) => a.call(m, `/api/stores/${sid}/${path}`, { token: t, body, headers });

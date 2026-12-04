@@ -1,3 +1,4 @@
+import { seedPlan } from './seed-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootApi } from './api-helper.js';
@@ -37,16 +38,17 @@ test('[ENT-02] plano aplicado no backend: cota de produtos, plano muda so com MF
     const over = await mk(101); assert.equal(over.status, 422); assert.equal(over.json.error.code, 'QUOTA_EXCEEDED');
     // membro nao muda plano; dono com MFA muda
     assert.equal((await a.call('POST', `/api/stores/${sid}/plan`, { token: T.member, body: { plan: 'essential' } })).status, 403);
-    assert.equal((await a.call('POST', `/api/stores/${sid}/plan`, { token: T.owner, body: { plan: 'setimo' } })).status, 400);
-    assert.equal((await a.call('POST', `/api/stores/${sid}/plan`, { token: T.owner, body: { plan: 'essential' } })).status, 200);
+    assert.equal((await a.call('POST', `/api/stores/${sid}/plan`, { token: T.owner, body: { plan: 'essential' } })).status, 403, 'nem o dono altera o proprio plano (correcao critica)');
+    seedPlan(a.db, sid, 'essential'); // equivale a atribuicao manual do Master
     assert.equal((await mk(101)).status, 201, 'Essential comporta 500 produtos');
     const ent = J(await a.call('GET', `/api/stores/${sid}/entitlements`, { token: T.member }));
     assert.equal(ent.plan, 'essential'); assert.equal(ent.capabilities['api.products'].allowed, true); assert.equal(ent.capabilities['code.html'].allowed, false); assert.equal(ent.capabilities['code.css'].allowed, false); assert.equal(ent.capabilities['visual.full'].allowed, true); assert.equal(ent.limits.products, 500);
     // Master: sem plano, sem limite comercial, e nao e um setimo plano
-    const m = await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Projeto Master', master: true } });
+    assert.equal((await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Projeto Master', master: true } })).status, 403, 'lojista nao cria projeto Master');
+    const m0 = J(await a.call('POST', '/api/stores', { token: T.member, body: { name: 'Projeto Master' } })); a.db.prepare('UPDATE stores SET master=1 WHERE id=?').run(m0.id); const m = { status: 201, json: { ...m0, plan: null, master: true } };
     assert.equal(m.status, 201); assert.equal(m.json.plan, null); assert.equal(m.json.master, true);
     const me = J(await a.call('GET', `/api/stores/${m.json.id}/entitlements`, { token: T.member })); assert.equal(me.limits.products, 'ilimitado'); assert.equal(me.capabilities['code.html'].allowed, true);
-    assert.equal((await a.call('POST', `/api/stores/${m.json.id}/plan`, { token: T.owner, body: { plan: 'free' } })).status, 400, 'Master nao recebe plano');
+    assert.equal((await a.call('POST', `/api/stores/${m.json.id}/plan`, { token: T.owner, body: { plan: 'free' } })).status, 403, 'ninguem altera plano de loja pela API do lojista');
     assert.equal((await a.call('GET', `/api/stores/${sid}/entitlements`, { token: T.other })).status, 404);
   } finally { await a.close(); }
 });
@@ -54,7 +56,7 @@ test('[ENT-02] plano aplicado no backend: cota de produtos, plano muda so com MF
 test('[ENT-03] Q27 cumulativo no construtor: Free so textos, Essential estrutura, Plus CSS, Business HTML; Master tudo', async () => {
   const { a, T } = await setup();
   try {
-    const mkStore = async (name, plan, master = false) => J(await a.call('POST', '/api/stores', { token: T.member, body: master ? { name, master: true } : { name, plan } })).id;
+    const mkStore = async (name, plan, master = false) => { const id = J(await a.call('POST', '/api/stores', { token: T.member, body: { name } })).id; if (master) a.db.prepare('UPDATE stores SET master=1 WHERE id=?').run(id); else seedPlan(a.db, id, plan); return id; };
     const mkBuild = async (sid, name) => J(await a.call('POST', '/api/builds', { token: T.member, body: { kind: 'store', name, storeId: sid } })).id;
     const save = (b, mode, html, css = '') => a.call('POST', `/api/builds/${b}/versions`, { token: T.member, body: { name: 'v', html, css, mode, seo: { title: 't', description: 'd' } } });
     const base = '<h1>Titulo</h1><p>Texto</p>';

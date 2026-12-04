@@ -1,6 +1,6 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
-  "geradoEm": "2026-12-04T19:58:55.867Z",
+  "geradoEm": "2026-12-04T22:17:02.407Z",
   "resultado": "PASS",
   "total": 34,
   "checks": [
@@ -92,7 +92,7 @@
     {
       "id": "checkout-produtos-e-links-gera-link",
       "pass": true,
-      "detail": "http://127.0.0.1:33425/api/public/shop/loja-final/cart/84bf61096a"
+      "detail": "http://127.0.0.1:34889/api/public/shop/loja-final/cart/cbcb2aee5d"
     },
     {
       "id": "kraken-tela-previa-antes-depois",
@@ -172,7 +172,7 @@
     {
       "id": "sem-erros-de-pagina-nem-violacao-de-csp",
       "pass": true,
-      "detail": "4 mensagens: error: Failed to load resource: the server responded with a status of 400 (Bad Request) | http 403 POST /api/stores/sto_fb768c29d080/checkout/layouts/1/approve | error: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      "detail": "4 mensagens: error: Failed to load resource: the server responded with a status of 400 (Bad Request) | http 403 POST /api/stores/sto_a198861e1cb9/checkout/layouts/1/approve | error: Failed to load resource: the server responded with a status of 403 (Forbidden)"
     }
   ]
 }
