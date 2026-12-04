@@ -346,7 +346,9 @@ export function assignExperiment(engine, principal, storeId, { experiment, subje
 }
 
 // ---------------- layouts do checkout (CHECK-01..03) ----------------
-export const MODELS = ['onestep', 'onepage', 'multistep', 'express', 'minimal', 'custom'];
+export const MODELS = ['onestep', 'onepage', 'multistep', 'digital', 'express', 'minimal', 'custom']; // 3 modelos fisicos (onestep/onepage/multistep) + 1 digital (sem endereco/frete)
+export const PAY_METHODS = ['pix', 'card', 'boleto'];
+const NO_SHIPPING_OK = ['cep', 'address']; // modelo digital pode omitir entrega
 export const REQUIRED_FIELDS = ['email', 'name', 'cep', 'address', 'payment']; // nao podem ser removidos de nenhum layout
 export const OPTIONAL_FIELDS = ['phone', 'document', 'company', 'complement', 'notes'];
 export const SLOTS = ['header', 'summary', 'trust', 'footer'];
@@ -358,10 +360,10 @@ export function validateLayout(engine, principal, s, layout) {
   if (!layout || typeof layout !== 'object') throw bad('BAD_REQUEST', 'layout');
   scanForbidden(layout);
   const model = layout.model ?? 'onestep'; if (!MODELS.includes(model)) throw bad('BAD_REQUEST', 'model');
-  if (model !== 'onestep' && model !== 'onepage') requireCap(engine, principal, s, 'checkout.models'); // modelos adicionais: Corporate+
+  if (!['onestep', 'onepage', 'digital'].includes(model)) requireCap(engine, principal, s, 'checkout.models'); // modelos adicionais: Corporate+
   const fields = layout.fields ?? [...REQUIRED_FIELDS];
   if (!Array.isArray(fields) || fields.some((f) => ![...REQUIRED_FIELDS, ...OPTIONAL_FIELDS].includes(f))) throw bad('BAD_REQUEST', 'FIELD_UNKNOWN');
-  for (const r of REQUIRED_FIELDS) if (!fields.includes(r)) throw bad('BAD_REQUEST', `REQUIRED_FIELD_REMOVED ${r}`);
+  for (const r of REQUIRED_FIELDS) if (!fields.includes(r) && !(model === 'digital' && NO_SHIPPING_OK.includes(r))) throw bad('BAD_REQUEST', `REQUIRED_FIELD_REMOVED ${r}`);
   const customFields = fields.some((f) => OPTIONAL_FIELDS.includes(f)) || (layout.fieldOrder != null);
   if (customFields) requireCap(engine, principal, s, 'checkout.fields');
   const brand = layout.brand ?? {};
@@ -394,7 +396,23 @@ export function validateLayout(engine, principal, s, layout) {
   }
   const slots = layout.slots ?? {}; for (const k of Object.keys(slots)) if (!SLOTS.includes(k)) throw bad('BAD_REQUEST', `slot ${k}`);
   for (const v of Object.values(slots)) if (typeof v !== 'string' || v.length > 200 || /[<>]/.test(v)) throw bad('BAD_REQUEST', 'slot texto puro'); // slot = texto puro, sem HTML/script
-  return { model, fields, fieldOrder: layout.fieldOrder ?? null, brand, trust, orderBumps: bumps.map((b) => ({ id: b.id, sku: b.sku, label: b.label, discountBps: b.discountBps ?? 0, defaultChecked: false })), postPurchase: offers, slots };
+  const plain = (v, max, k) => { if (v == null || v === '') return ''; if (typeof v !== 'string' || v.length > max || /[<>]/.test(v)) throw bad('BAD_REQUEST', `${k} texto puro ate ${max}`); return v; };
+  const button = layout.button ?? {}; if (typeof button !== 'object' || Array.isArray(button)) throw bad('BAD_REQUEST', 'button');
+  for (const k of Object.keys(button)) if (!['label', 'color'].includes(k)) throw bad('BAD_REQUEST', `button.${k}`);
+  if (button.color != null && !COLOR.test(button.color)) throw bad('BAD_REQUEST', 'button.color');
+  const announcement = plain(layout.announcement, 120, 'announcement');
+  const sh = layout.shippingSection ?? {}; for (const k of Object.keys(sh)) if (!['title', 'note', 'showEstimate'].includes(k)) throw bad('BAD_REQUEST', `shippingSection.${k}`);
+  if (model === 'digital' && Object.keys(sh).length) throw bad('BAD_REQUEST', 'modelo digital nao tem secao de entrega');
+  if (sh.showEstimate != null && typeof sh.showEstimate !== 'boolean') throw bad('BAD_REQUEST', 'showEstimate');
+  const pay = layout.paymentSection ?? {}; for (const k of Object.keys(pay)) if (!['methodsOrder', 'declineMessage', 'showInstallments', 'pixNote'].includes(k)) throw bad('BAD_REQUEST', `paymentSection.${k}`);
+  if (pay.methodsOrder != null && (!Array.isArray(pay.methodsOrder) || !pay.methodsOrder.length || new Set(pay.methodsOrder).size !== pay.methodsOrder.length || pay.methodsOrder.some((m) => !PAY_METHODS.includes(m)))) throw bad('BAD_REQUEST', 'methodsOrder');
+  if (pay.showInstallments != null && typeof pay.showInstallments !== 'boolean') throw bad('BAD_REQUEST', 'showInstallments');
+  const post = layout.postPayment ?? {}; for (const k of Object.keys(post)) if (!['thankYou', 'nextSteps'].includes(k)) throw bad('BAD_REQUEST', `postPayment.${k}`);
+  const sections = { button: { label: plain(button.label, 30, 'button.label'), color: button.color ?? null }, announcement,
+    shippingSection: { title: plain(sh.title, 60, 'shippingSection.title'), note: plain(sh.note, 160, 'shippingSection.note'), showEstimate: sh.showEstimate ?? true },
+    paymentSection: { methodsOrder: pay.methodsOrder ?? [...PAY_METHODS], declineMessage: plain(pay.declineMessage, 160, 'declineMessage'), showInstallments: pay.showInstallments ?? true, pixNote: plain(pay.pixNote, 80, 'pixNote') },
+    postPayment: { thankYou: plain(post.thankYou, 160, 'thankYou'), nextSteps: plain(post.nextSteps, 160, 'nextSteps') } };
+  return { model, fields, fieldOrder: layout.fieldOrder ?? null, ...sections, brand, trust, orderBumps: bumps.map((b) => ({ id: b.id, sku: b.sku, label: b.label, discountBps: b.discountBps ?? 0, defaultChecked: false })), postPurchase: offers, slots };
 }
 
 function activeLayout(engine, s) {
@@ -412,7 +430,7 @@ export function saveLayout(engine, principal, storeId, layout) {
 export function layoutState(engine, principal, storeId) {
   const s = store(engine, principal, storeId, 'commerce.read'); const a = engine.db.prepare('SELECT * FROM checkout_layout_active WHERE store_id=?').get(s.id);
   return { active: a?.version ?? null, previous: a?.previous ?? null, models: MODELS, requiredFields: REQUIRED_FIELDS, optionalFields: OPTIONAL_FIELDS, slots: SLOTS,
-    versions: engine.db.prepare('SELECT version,status,created_by createdBy,created_at createdAt FROM checkout_layouts WHERE store_id=? ORDER BY version DESC').all(s.id) };
+    payMethods: PAY_METHODS, versions: engine.db.prepare('SELECT version,status,created_by createdBy,created_at createdAt,data FROM checkout_layouts WHERE store_id=? ORDER BY version DESC').all(s.id).map((r) => ({ ...r, data: JSON.parse(r.data) })) };
 }
 export function approveLayout(engine, principal, storeId, version) {
   const s = store(engine, principal, storeId, 'commerce.read'); engine._assert(principal, 'commerce.publish', { orgId: s.org_id, critical: true });
@@ -448,7 +466,9 @@ export function previewLayout(engine, principal, storeId, version, state = 'succ
   const fields = d.fields.map((f) => `<label>${esc(f)}<input disabled aria-label="${esc(f)}"></label>`).join('');
   const bumps = d.orderBumps.map((x) => `<label><input type="checkbox" disabled> ${esc(x.label)}</label>`).join('');
   const trust = d.trust.map((t) => `<li>${esc(t)}</li>`).join('');
-  const html = `<section data-model="${esc(d.model)}" data-state="${esc(state)}"><header>${esc(d.slots?.header ?? '')}</header><p role="status">${esc(msg)}</p><form>${fields}${bumps}</form><ul>${trust}</ul><footer>${esc(d.slots?.footer ?? '')}</footer></section>`;
+  const ship = d.model === 'digital' ? '' : `<fieldset data-section="shipping"><legend>${esc(d.shippingSection?.title || 'Entrega')}</legend><p>${esc(d.shippingSection?.note ?? '')}</p></fieldset>`;
+  const pay = `<fieldset data-section="payment"><legend>Pagamento</legend><ol>${(d.paymentSection?.methodsOrder ?? PAY_METHODS).map((m) => `<li>${esc(m)}</li>`).join('')}</ol>${state === 'error' ? `<p role="alert">${esc(d.paymentSection?.declineMessage || 'Pagamento recusado.')}</p>` : ''}</fieldset>`;
+  const html = `<section data-model="${esc(d.model)}" data-state="${esc(state)}"><header>${esc(d.slots?.header ?? '')}</header>${d.announcement ? `<p data-section="announcement">${esc(d.announcement)}</p>` : ''}<p role="status">${esc(state === 'success' && d.postPayment?.thankYou ? d.postPayment.thankYou : msg)}</p><form>${fields}${ship}${pay}${bumps}<button type="button" disabled>${esc(d.button?.label || 'Finalizar compra')}</button></form><ul>${trust}</ul><footer>${esc(d.slots?.footer ?? '')}</footer></section>`;
   return { version: r.version, state, html, css: { '--ck-primary': b.primary ?? '#0b6e4f', '--ck-bg': b.background ?? '#ffffff', '--ck-text': b.text ?? '#1a1a1a' }, sample: true };
 }
 

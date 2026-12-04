@@ -2,6 +2,7 @@
 // aqui a interface apenas esconde o que o servidor negaria (perfil da loja ativa em /api/stores/:id/me). Sessao so em memoria.
 import { installExt } from '/loja-ext.js';
 import { installExt2 } from '/loja-ext2.js';
+import { installExt3 } from '/loja-ext3.js';
 const S = { token: null, me: null, stores: [], storeId: null, perm: new Set(), profile: '', path: '/loja', orderQ: {}, retry: null };
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (v == null || v === false) continue; if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'value') el.value = v; else el.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c))); return el; };
@@ -215,3 +216,4 @@ addEventListener('popstate', () => { if (S.token) { S.path = location.pathname; 
 if (/^\/loja\/convite\/?$/.test(location.pathname)) { $('gate').hidden = true; $('view').hidden = false; VIEWS.convite($('view')); }
 installExt({ S, h, api, act, VIEWS, MENU, table, field, money, go, flash });
 installExt2({ S, h, api, act, VIEWS, MENU, MASTER, table, field, money, go, flash });
+installExt3({ S, h, api, act, VIEWS, MENU, table, field, money, go, flash });
