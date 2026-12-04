@@ -58,6 +58,7 @@ export function listInstalled(engine, principal, storeId) {
 }
 export function install(engine, principal, storeId, appId, config = {}) {
   const s = store(engine, principal, storeId, 'commerce.write'); const m = byId(appId); if (!m) throw bad('NOT_FOUND', 'app');
+  if (engine.db.prepare("SELECT 1 FROM master_app_review WHERE app_id=? AND status='suspended'").get(appId)) throw bad('CONFLICT', 'APP_SUSPENDED_BY_OPERATOR');
   requireCap(engine, principal, s, m.cap);
   const cur = row(engine, s, appId);
   if (cur && cur.status !== 'removed') { if (cur.status === 'revoked') throw bad('CONFLICT', 'APP_REVOKED_REINSTALL_AFTER_UNINSTALL'); throw bad('CONFLICT', 'APP_ALREADY_INSTALLED'); }
@@ -180,7 +181,7 @@ export function moderateReview(engine, principal, storeId, id, decision) {
 }
 export function listReviews(engine, principal, storeId, { sku: sk, status = 'approved' } = {}) {
   const s = store(engine, principal, storeId, 'commerce.read'); if (!['approved', 'pending', 'rejected'].includes(status)) throw bad('BAD_REQUEST', 'status');
-  const items = engine.db.prepare('SELECT id, sku, rating, body, author, status, at FROM reviews WHERE store_id=? AND status=? AND (? IS NULL OR sku=?) ORDER BY at DESC').all(s.id, status, sk ?? null, sk ?? null);
+  const items = engine.db.prepare("SELECT r.id, r.sku, r.rating, r.body, r.author, r.status, r.at, CASE WHEN r.order_id LIKE 'import:%' THEN COALESCE(m.verified,0) ELSE 1 END verified, CASE WHEN r.order_id LIKE 'import:%' THEN 'importada' ELSE 'compra' END origin FROM reviews r LEFT JOIN review_meta m ON m.review_id=r.id WHERE r.store_id=? AND r.status=? AND (? IS NULL OR r.sku=?) ORDER BY r.at DESC").all(s.id, status, sk ?? null, sk ?? null);
   const avg = items.length ? Math.round((items.reduce((a, r) => a + r.rating, 0) / items.length) * 10) / 10 : null; return { items, average: avg, count: items.length };
 }
 

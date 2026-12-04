@@ -111,3 +111,27 @@ CREATE TABLE IF NOT EXISTS referral_codes(org_id TEXT PRIMARY KEY, code TEXT NOT
 CREATE TABLE IF NOT EXISTS referral_rule(id INTEGER PRIMARY KEY CHECK(id=1), active INTEGER NOT NULL, bonus_cents INTEGER NOT NULL, hold_days INTEGER NOT NULL, owner_ref TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS referrals(id TEXT PRIMARY KEY, referrer_org TEXT NOT NULL, referred_org TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('registered','qualified','released','paid','void')), bonus_cents INTEGER NOT NULL DEFAULT 0, qualified_ms INTEGER, release_ms INTEGER, paid_ref TEXT, created_at TEXT NOT NULL);
 `;
+
+// Pendencias integrais: opcoes de pagamento (parcelas/Pix), alertas, geografia do Live View, avaliacoes, biblioteca Master de temas,
+// relatorios salvos, acesso protegido da vitrine, campanhas push (simuladas).
+export const SCHEMA5Q = `
+CREATE TABLE IF NOT EXISTS pay_options(store_id TEXT PRIMARY KEY, max_installments INTEGER NOT NULL DEFAULT 1, min_installment_cents INTEGER NOT NULL DEFAULT 500, monthly_rate_bps INTEGER NOT NULL DEFAULT 0, pix_discount_bps INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS attempt_meta(attempt_id TEXT PRIMARY KEY, store_id TEXT NOT NULL, installments INTEGER NOT NULL, installment_cents INTEGER NOT NULL, financed_total_cents INTEGER NOT NULL, interest_cents INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS store_alerts(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, message TEXT NOT NULL, at TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0, UNIQUE(store_id, kind, ref));
+CREATE TABLE IF NOT EXISTS store_event_geo(event_id TEXT PRIMARY KEY, store_id TEXT NOT NULL, uf TEXT NOT NULL, at_ms INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_event_geo ON store_event_geo(store_id, at_ms);
+CREATE TABLE IF NOT EXISTS review_meta(review_id TEXT PRIMARY KEY, store_id TEXT NOT NULL, source TEXT NOT NULL, origin TEXT NOT NULL DEFAULT '', origin_ref TEXT NOT NULL, run_id TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL DEFAULT '', reviewed_at TEXT, UNIQUE(store_id, origin_ref));
+CREATE TABLE IF NOT EXISTS review_imports(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, hash TEXT NOT NULL, summary TEXT NOT NULL, status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS theme_library_admin(family TEXT NOT NULL, preset TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, min_plan TEXT NOT NULL DEFAULT 'free', featured INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', updated_by TEXT, updated_at TEXT, PRIMARY KEY(family, preset));
+CREATE TABLE IF NOT EXISTS saved_reports(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, config TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS store_access(store_id TEXT PRIMARY KEY, hash TEXT NOT NULL, salt TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS store_access_tokens(token_hash TEXT PRIMARY KEY, store_id TEXT NOT NULL, expires_ms INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS push_campaigns(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, approved_by TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL, result TEXT);
+CREATE TABLE IF NOT EXISTS master_app_review(app_id TEXT PRIMARY KEY, status TEXT NOT NULL CHECK(status IN ('approved','suspended')), note TEXT NOT NULL DEFAULT '', updated_by TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS master_connector_switch(connector TEXT PRIMARY KEY, enabled INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '', updated_by TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS oauth_clients(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, redirect_uris TEXT NOT NULL, scopes TEXT NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS oauth_codes(code_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, store_id TEXT NOT NULL, user_id TEXT NOT NULL, scopes TEXT NOT NULL, redirect_uri TEXT NOT NULL, challenge TEXT NOT NULL, expires_ms INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS oauth_tokens(key_id TEXT PRIMARY KEY, client_id TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS digital_file_urls(store_id TEXT NOT NULL, sku TEXT NOT NULL, url TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(store_id, sku));
+CREATE TABLE IF NOT EXISTS app_pins(store_id TEXT NOT NULL, app TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id, app));
+`;

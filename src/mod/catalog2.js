@@ -131,6 +131,6 @@ export function redeemDownload(db, token, nowMs) {
   const h = crypto.createHash('sha256').update(String(token)).digest('hex'); const g = db.prepare('SELECT * FROM download_grants WHERE token_hash=?').get(h);
   if (!g || g.revoked || g.expires_ms <= nowMs || g.remaining <= 0) return null;
   db.prepare('UPDATE download_grants SET remaining=remaining-1 WHERE token_hash=? AND remaining>0').run(h); const d = db.prepare('SELECT file_name,file_sha256,file_size FROM digital_products WHERE store_id=? AND sku=?').get(g.store_id, g.sku);
-  return { sku: g.sku, fileName: d.file_name, sha256: d.file_sha256, size: d.file_size, remaining: g.remaining - 1, note: 'resgate registrado; entrega do binario nao implementada nesta fase' };
+  const fu = db.prepare('SELECT url FROM digital_file_urls WHERE store_id=? AND sku=?').get(g.store_id, g.sku); return { sku: g.sku, fileName: d.file_name, sha256: d.file_sha256, size: d.file_size, remaining: g.remaining - 1, ...(fu ? { url: fu.url, verify: 'confira o SHA-256 do arquivo baixado' } : {}), note: fu ? 'arquivo hospedado pelo lojista (a plataforma nao armazena o binario)' : 'resgate registrado; sem URL de arquivo configurada pelo lojista' };
 }
 registerPublic([['GET', '/api/public/downloads/:token', (c) => redeemDownload(c.db, c.params.token, c.engine.now()) ?? { __notFound: true }]]);

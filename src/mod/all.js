@@ -16,3 +16,8 @@ import './connectors.js';
 import './themeengine.js';
 import './migration.js';
 import './referrals.js';
+import './paytools.js';
+import './reviews.js';
+import './masterlib.js';
+import './reports2.js';
+import './notify.js';

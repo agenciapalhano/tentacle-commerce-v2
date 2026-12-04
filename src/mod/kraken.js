@@ -30,7 +30,9 @@ const rng = (i, now) => { const to = i.to ? Date.parse(i.to) : now; const from =
 const sales = (db, s, r) => { const o = db.prepare("SELECT COUNT(*) n, COALESCE(SUM(total_cents),0) t FROM orders WHERE store_id=? AND status='paid' AND created_at BETWEEN ? AND ?").get(s.id, r.from, r.to); return { orders: o.n, grossCents: o.t }; };
 
 // ---- catalogo de ferramentas. kind: read | write (proposta) | blocked. area/action alimentam loadStore (RBAC por loja).
-export const TOOLS = {
+export function altPlan(db, s, skus) { const rows = db.prepare("SELECT m.id, m.position, m.alt, p.sku, p.title FROM product_media m JOIN products p ON p.id=m.product_id WHERE m.store_id=? AND m.kind='image' AND m.alt='' ORDER BY p.sku, m.position").all(s.id).filter((r) => !skus?.length || skus.includes(r.sku));
+  const seen = {}; return rows.map((r) => { seen[r.sku] = (seen[r.sku] ?? 0) + 1; return { mediaId: r.id, sku: r.sku, alt: (seen[r.sku] === 1 ? r.title : `${r.title} - foto ${seen[r.sku]}`).slice(0, 125) }; }); }
+const TOOLS = {
   'store.readiness': { kind: 'read', area: 'settings', action: 'commerce.read', title: 'Prontidao da loja', schema: { type: 'object', properties: {}, additionalProperties: false }, run: (c, s) => {
     const db = c.engine.db; const n = (q) => db.prepare(q).get(s.id).n; const ob = db.prepare('SELECT status FROM store_onboarding WHERE store_id=?').get(s.id)?.status ?? 'in_progress';
     const checks = [['onboarding', ob === 'complete' || ob === 'confirmed', '/loja#onboarding'], ['produtos ativos', n("SELECT COUNT(*) n FROM products WHERE store_id=? AND status='active'") > 0, '/loja#produtos'], ['frete configurado', n('SELECT COUNT(*) n FROM ship_rates WHERE store_id=? AND active=1') > 0, '/loja#fretes'], ['pagamento (provedor fixture/sandbox)', n("SELECT COUNT(*) n FROM pay_providers WHERE store_id=? AND active=1 AND kind='fixture'") > 0, '/loja#pagamentos'], ['site/previa', n('SELECT COUNT(*) n FROM store_site WHERE store_id=?') > 0, '/loja#configuracoes'], ['pixels', n('SELECT COUNT(*) n FROM store_pixels WHERE store_id=?') > 0, '/loja#pixels'], ['dominio proprio', false, '/loja#dominios']];
@@ -78,6 +80,15 @@ export const TOOLS = {
   'labels.print': { kind: 'blocked', title: 'Imprimir etiqueta', reason: 'sem transportadora homologada' },
   'payments.modify': { kind: 'blocked', title: 'Modificar pagamento', reason: 'alto impacto e credenciais: fora do escopo do Kraken' },
   'stock.adjust': { kind: 'blocked', title: 'Movimentar estoque', reason: 'movimento de estoque exige operador (idempotencia/auditoria do modulo de estoque)' },
+  // KRA-05 imagens (sem IA generativa): auditoria e ALT em lote determinístico (modelo de texto fixo), sempre com previa e confirmacao
+  'images.audit': { kind: 'read', area: 'catalog', action: 'commerce.read', title: 'Auditar imagens (ALT ausente, URL insegura, produto sem foto)', schema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 500 } }, additionalProperties: false },
+    run: (c, s, i) => { const db = c.engine.db; const lim = i.limit ?? 200; const media = db.prepare("SELECT m.id, m.url, m.alt, p.sku FROM product_media m JOIN products p ON p.id=m.product_id WHERE m.store_id=? AND m.kind='image' ORDER BY p.sku, m.position LIMIT ?").all(s.id, lim);
+      const noImage = db.prepare("SELECT sku FROM products WHERE store_id=? AND id NOT IN (SELECT product_id FROM product_media WHERE kind='image') ORDER BY sku LIMIT ?").all(s.id, lim).map((r) => r.sku);
+      return { images: media.length, missingAlt: media.filter((m) => !m.alt.trim()).map((m) => ({ mediaId: m.id, sku: m.sku })), nonHttps: media.filter((m) => !/^https:\/\//.test(m.url)).map((m) => ({ mediaId: m.id, sku: m.sku })), productsWithoutImage: noImage, note: 'auditoria deterministica; nao e analise visual por IA' }; } },
+  'images.alt_batch': { kind: 'write', area: 'catalog', action: 'commerce.write', title: 'Preencher ALT ausente em lote (texto-base com o titulo do produto)', schema: { type: 'object', properties: { skus: { type: 'array', maxItems: 100, items: { type: 'string', maxLength: 40 } } }, additionalProperties: false },
+    preview: (c, s, i) => { const plan = altPlan(c.engine.db, s, i.skus); if (!plan.length) throw bad('CONFLICT', 'nenhuma imagem sem ALT'); return { action: 'preencher ALT em lote', count: plan.length, items: plan.slice(0, 50), note: 'texto-base deterministico a partir do titulo; revise antes de confirmar' }; },
+    exec: (c, s, i) => { const db = c.engine.db; let n = 0; for (const it of altPlan(db, s, i.skus)) n += db.prepare("UPDATE product_media SET alt=? WHERE id=? AND store_id=? AND alt=''").run(it.alt, it.mediaId, s.id).changes; return { updated: n }; } },
+  'images.generate': { kind: 'blocked', title: 'Gerar imagem por IA', reason: 'sem provedor de imagem autorizado (bloqueio externo)' },
   'images.edit_background': { kind: 'blocked', title: 'Editar imagem/fundo', reason: 'sem provedor de imagem autorizado (bloqueio externo)' },
 };
 const DOCS = [
