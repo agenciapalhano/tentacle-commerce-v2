@@ -32,3 +32,12 @@
 - Matriz: 163 itens preservados com status atualizados em `status.txt`; complementar NAV-01..29/KRA-01..10 em `matriz/RASTREABILIDADE-COMPLEMENTAR.md` (sem duplicar ids). Nenhum item HOMOLOGADO-PRIVADO.
 - Nota de escopo (Caderno 04/12): Commerce Studio/R07/GrapesJS não são obrigações deste projeto; código histórico preservado, nada removido.
 - Rollback: reverter commits; tabelas novas aditivas. Nada publicado, cobrado, contratado, enviado ou alterado em DNS; Q50 NO-GO mantido.
+
+## Ordem Mestra — desenvolvimento integral e finalização (bloco 5)
+- Motor Liquid-subset próprio (`src/liquid.js`), biblioteca 4 famílias × 5 variações, editor por seções, versões/diff/restauração/aprovação/publicação/rollback, prévia por token, SSR da vitrine privada (JSON-LD, canonical, noindex). Ver `THEME-ENGINE.md`.
+- Kraken KRA-07 (ferramentas de tema; publicar bloqueada).
+- Migração de loja `tentacle-migration/1` (dry-run, importação idempotente, rollback, 301, ALT/SEO/hierarquia).
+- Convide e ganhe (mecanismo; sem bônus sem regra do proprietário).
+- Interfaces funcionais aditivas (`src/web/loja-ext.js`): Temas/editor, Kraken, Clientes, Convide e Ganhe, Migração de loja. Sem redesign.
+- Maturidade de conectores em 5 níveis (catálogo); teste BKP-01 de backup/restauração do comércio; checklist de implantação.
+- Testes: `npm test` 325/325 (+ BKP-01). Chromium: 8 scripts anteriores sem regressão + `browser-themes-check.mjs` 32/32 **novas** verificações (não reaproveitam a contagem anterior).

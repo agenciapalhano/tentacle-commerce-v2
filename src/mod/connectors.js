@@ -15,11 +15,16 @@ export const CONNECTORS = {
 };
 const adminOf = (c) => S(c, 'commerce.write', 'settings');
 const inst = (db, s, id) => { const r = db.prepare('SELECT * FROM connector_instances WHERE store_id=? AND id=?').get(s.id, String(id)); if (!r) throw bad('NOT_FOUND'); return r; };
+// Niveis de maturidade (ordem do proprietario). Classificacao HONESTA: so sobe de nivel com evidencia registrada.
+export const LEVELS = ['programado', 'testado_com_fixture', 'testado_em_sandbox', 'homologado', 'operacional_em_producao'];
+const maturityOf = (id, k) => k.live
+  ? { level: null, label: 'catalogado (sem cliente programado)', evidence: 'entrada de contrato; sem credenciais ou contrato do provedor, nada foi programado contra a API real', blocker: k.status }
+  : { level: 'testado_com_fixture', label: 'testado com fixture', evidence: 'test/operator.test.js e test/drop.test.js (contrato, idempotencia, logs, erros); sem chamada de rede', blocker: 'sandbox/homologacao dependem de credenciais do provedor' };
 const orderPayload = (db, s, o) => ({ externalId: o.id, status: o.status, totalCents: o.total_cents, currency: 'BRL', items: json(o.items, []).map((i) => ({ sku: i.sku, qty: i.qty })), createdAt: o.created_at, store: s.id });
 const validOrder = (p) => { const e = []; if (!p.externalId) e.push('externalId'); if (!Number.isInteger(p.totalCents)) e.push('totalCents'); if (!Array.isArray(p.items) || !p.items.length) e.push('items'); for (const i of p.items ?? []) if (!i.sku || !Number.isInteger(i.qty) || i.qty < 1) e.push(`item:${i.sku ?? '?'}`); return e; };
 
 register([
-  ['GET', '/api/stores/:sid/connectors/catalog', (c) => { S(c, 'commerce.read', 'settings'); return Object.entries(CONNECTORS).map(([id, k]) => ({ id, ...k, network: k.live ? 'bloqueado: sem credenciais/contrato nesta fase' : 'nenhuma chamada de rede (fixture)' })); }],
+  ['GET', '/api/stores/:sid/connectors/catalog', (c) => { S(c, 'commerce.read', 'settings'); return Object.entries(CONNECTORS).map(([id, k]) => ({ id, ...k, maturity: maturityOf(id, k), levels: LEVELS, network: k.live ? 'bloqueado: sem credenciais/contrato nesta fase' : 'nenhuma chamada de rede (fixture)' })); }],
   ['POST', '/api/stores/:sid/connectors', (c) => { const s = adminOf(c); const k = CONNECTORS[String(c.body.connector)]; if (!k) throw bad('NOT_FOUND', 'conector'); const e = entitled(s, 'api.own'); if (!e.allowed) throw Object.assign(new Error(e.reason), { code: 'PLAN_LIMIT' });
     const scopes = Array.isArray(c.body.scopes) ? c.body.scopes.map(String) : []; if (scopes.some((x) => !k.capabilities.includes(x))) throw bad('BAD_REQUEST', 'escopo fora das capacidades do conector'); const ref = c.body.secretRef == null ? null : txt(c.body.secretRef, 80, 'secretRef'); if (c.body.secret !== undefined || c.body.apiKey !== undefined || c.body.token !== undefined) throw bad('BAD_REQUEST', 'segredo nao e aceito aqui: use referencia ao cofre');
     if (c.engine.db.prepare('SELECT 1 FROM connector_instances WHERE store_id=? AND connector=?').get(s.id, c.body.connector)) throw bad('CONFLICT', 'ja configurado'); const id = newId('cni'); c.engine.db.prepare('INSERT INTO connector_instances(id,store_id,connector,status,scopes,secret_ref,created_by,created_at) VALUES (?,?,?,?,?,?,?,?)').run(id, s.id, c.body.connector, k.status, JSON.stringify(scopes), ref, c.principal.id, nowIso()); rec(c, s, 'connector.create', id, { connector: c.body.connector }); return { id, connector: c.body.connector, status: k.status, scopes }; }],

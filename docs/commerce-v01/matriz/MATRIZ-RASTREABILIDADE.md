@@ -7,7 +7,7 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | Grupo | EXISTENTE-VERIFICADO | PARCIAL | AUSENTE | BLOQUEADO | IMPLEMENTADO-NÃO-HOMOLOGADO | HOMOLOGADO-PRIVADO |
 |---|---|---|---|---|---|---|
 | Q | 3 | 30 | 5 | 9 | 3 | 0 |
-| NUV | 0 | 14 | 6 | 5 | 10 | 0 |
+| NUV | 0 | 10 | 6 | 5 | 14 | 0 |
 | ADM | 0 | 4 | 0 | 0 | 13 | 0 |
 | ARTIGO | 2 | 12 | 10 | 13 | 24 | 0 |
 
@@ -85,7 +85,7 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | NUV-013 | Modo TV para operação. DOC/PEND. | AUSENTE | — | modo TV |
 | NUV-014 | Geografia de visitas com privacidade; validar origem. PEND. | AUSENTE | — | geografia de visitas |
 | NUV-015 | Revisão visual/diff de alterações propostas por IA. DOC. | PARCIAL | COM-05 | rascunho de IA só com revisão humana; diff visual ausente |
-| NUV-016 | Reversão individual de campos e rollback da release. DOC. | PARCIAL | COM-05 | rollback de versão de tema; reversão por campo ausente |
+| NUV-016 | Reversão individual de campos e rollback da release. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | THM-06 | versões, diff por campo, restauração e reversão do tema ativo (testado) |
 | NUV-017 | Conector CJ Dropshipping, de responsabilidade do Tentacle Drop, sujeito a contrato. DOC. | BLOQUEADO | — | CJ/Tentacle Drop sujeito a contrato (DEC-01) |
 | NUV-018 | Mapeamento de SKU/variantes de fornecedores. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | DRP-01 | mapeamento SKU fornecedor/variantes (fixture CJ) |
 | NUV-019 | Encaminhamento de pedidos com aprovação e dedup. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | DRP-01 | encaminhamento SIMULADO com aprovação separada |
@@ -96,9 +96,9 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | NUV-024 | Parcelamento e Pix consistentes entre vitrine e checkout. OBS/DOC. | AUSENTE | — | parcelamento/Pix consistente |
 | NUV-025 | Assistente contextual e encaminhamento humano. OBS/DOC. | PARCIAL | KRA-10 | contratos, ferramentas tipadas, permissões e testes; inferência real bloqueada (sem modelo autorizado) |
 | NUV-026 | Onboarding Engine completo, incluindo etapas adaptativas e rascunho. OBS/CAND. | IMPLEMENTADO-NÃO-HOMOLOGADO | TEN-03 | onboarding 7 etapas; adaptativo ausente |
-| NUV-027 | Catálogo família/preset/demo/instalação com classificação de segmento. OBS/CAND. | PARCIAL | THM-02 | catálogo de temas; segmento/instalação parciais |
-| NUV-028 | Editor de seções: árvore, canvas, propriedades, arraste, visibilidade. OBS/CAND. | PARCIAL | COM-05 | editor de seções parcial |
-| NUV-029 | Preview privado desktop/tablet/mobile, sem vazamento de rascunho. OBS/CAND. | PARCIAL | COM-05 | prévia privada |
+| NUV-027 | Catálogo família/preset/demo/instalação com classificação de segmento. OBS/CAND. | IMPLEMENTADO-NÃO-HOMOLOGADO | THM-05, THM-06 | biblioteca 4 famílias x 5 variações e instalação (rótulos de referência; visual não homologado) |
+| NUV-028 | Editor de seções: árvore, canvas, propriedades, arraste, visibilidade. OBS/CAND. | IMPLEMENTADO-NÃO-HOMOLOGADO | THM-06 | editor por seções/blocos, ordenação, globais, grupos (API + interface testada em Chromium) |
+| NUV-029 | Preview privado desktop/tablet/mobile, sem vazamento de rascunho. OBS/CAND. | IMPLEMENTADO-NÃO-HOMOLOGADO | THM-06 | prévia por token de 10 min, desktop/mobile, noindex |
 | NUV-030 | Provisionamento idempotente, privado e checklist pós-onboarding. CAND. | IMPLEMENTADO-NÃO-HOMOLOGADO | TEN-03 | confirmação = provisionamento privado idempotente |
 | NUV-031 | Billing de comissão/ciclos, estorno e status de inadimplência. OBS/CAND. | PARCIAL | ADM-05 | faturamento simulado; comissão por venda ausente (percentuais pendentes) |
 | NUV-032 | Controle multiloja com escopo e separação de identidade. OBS/CAND. | IMPLEMENTADO-NÃO-HOMOLOGADO | TEN-01, TEN-02, TEN-07 | controle multiloja com escopo |

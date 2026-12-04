@@ -65,7 +65,7 @@ NUV-012|IN|ANA-03|Live View baseada em eventos locais
 NUV-013|AU||modo TV
 NUV-014|AU||geografia de visitas
 NUV-015|PA|COM-05|rascunho de IA só com revisão humana; diff visual ausente
-NUV-016|PA|COM-05|rollback de versão de tema; reversão por campo ausente
+NUV-016|IN|THM-06|versões, diff por campo, restauração e reversão do tema ativo (testado)
 NUV-017|BL||CJ/Tentacle Drop sujeito a contrato (DEC-01)
 NUV-018|IN|DRP-01|mapeamento SKU fornecedor/variantes (fixture CJ)
 NUV-019|IN|DRP-01|encaminhamento SIMULADO com aprovação separada
@@ -76,9 +76,9 @@ NUV-023|PA|STU-01,API-01|OpenAPI e chaves por loja; portal de terceiros ausente
 NUV-024|AU||parcelamento/Pix consistente
 NUV-025|PA|KRA-10|contratos, ferramentas tipadas, permissões e testes; inferência real bloqueada (sem modelo autorizado)
 NUV-026|IN|TEN-03|onboarding 7 etapas; adaptativo ausente
-NUV-027|PA|THM-02|catálogo de temas; segmento/instalação parciais
-NUV-028|PA|COM-05|editor de seções parcial
-NUV-029|PA|COM-05|prévia privada
+NUV-027|IN|THM-05,THM-06|biblioteca 4 famílias x 5 variações e instalação (rótulos de referência; visual não homologado)
+NUV-028|IN|THM-06|editor por seções/blocos, ordenação, globais, grupos (API + interface testada em Chromium)
+NUV-029|IN|THM-06|prévia por token de 10 min, desktop/mobile, noindex
 NUV-030|IN|TEN-03|confirmação = provisionamento privado idempotente
 NUV-031|PA|ADM-05|faturamento simulado; comissão por venda ausente (percentuais pendentes)
 NUV-032|IN|TEN-01,TEN-02,TEN-07|controle multiloja com escopo

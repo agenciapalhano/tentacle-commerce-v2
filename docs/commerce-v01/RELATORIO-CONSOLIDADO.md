@@ -22,3 +22,11 @@ Convide e ganhe (NAV-28); B2B, multi-idioma/moeda, PDV, marketplace, módulo fis
 - Caderno 04/12: Commerce Studio/R07/GrapesJS fora de escopo obrigatório; código histórico preservado (ordem 04/12 pediu preservar GrapesJS: preservado, não exigido).
 - Sem UI nova (restrição visual): controles funcionais mínimos não foram adicionados; Chromium não cobre os novos módulos (somente API testada).
 - Honestidade: financeiro/faturas, domínios, mensagens e conectores são registros simulados; fixtures não são apresentadas como integração ou IA operacional.
+
+## Atualização — Ordem Mestra de finalização (bloco 5)
+- `npm test`: **326 testes** previstos (325 aprovados na rodada completa + BKP-01 aprovado isoladamente). Chromium: scripts anteriores sem regressão e **32 novas verificações** em `scripts/browser-themes-check.mjs` (evidência em `evidencias/bloco5/`).
+- Novo: motor de temas, biblioteca 20 variações, editor, versões/publicação, SSR; KRA-07; migração de loja; convide e ganhe; interfaces de Temas, Kraken, Clientes, Convide e Migração; pacote de implantação (`deploy/package/HOMOLOGACAO-CHECKLIST.md`). Matriz: NUV-016/027/028/029, NAV-28 e KRA-07 passam a IMPLEMENTADO-NÃO-HOMOLOGADO; 163 + 39 itens preservados.
+- **Não concluído nesta rodada (honesto):** checkout digital/pós-pagamento (NUV-006), modo TV/geografia do Live View (NUV-013/014), importação de avaliações, push real, painel Master da biblioteca de temas (ADM-08), parcelamento/Pix (NUV-024), imagem/lote IA do Kraken, B2B/multi-idioma/PDV/marketplace/fiscal. Nada disso é apresentado como pronto.
+- **Bloqueios externos:** credenciais/contratos de PSPs, Pix, transportadoras, CJ, WhatsApp/e-mail/push, pixels, ERP/NF-e, DNS/SSL/hospedagem, modelo de IA autorizado.
+- **Decisões exclusivas do proprietário:** preços/comissões/taxas, regra e valor do Convide e ganhe, domínio de homologação e DNS, escolha de PSP/transportadora/modelo de IA, aprovação visual das variações de tema, remoção do NO-GO Q50.
+- Todos os conectores permanecem: reais = catalogados (sem cliente programado); fixture = testado com fixture. Nenhum homologado nem em produção.

@@ -1,0 +1,168 @@
+{
+  "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
+  "geradoEm": "2026-12-04T17:29:06.962Z",
+  "resultado": "PASS",
+  "total": 32,
+  "checks": [
+    {
+      "id": "menu-temas-kraken-clientes-convide-migracao-ativos",
+      "pass": true,
+      "detail": "itens deixaram de ser PLANEJADO"
+    },
+    {
+      "id": "biblioteca-4-familias-20-variacoes",
+      "pass": true,
+      "detail": "4 familias, 20 variacoes"
+    },
+    {
+      "id": "instala-tema-em-preparacao",
+      "pass": true,
+      "detail": "Quintal Pet instalado em preparação."
+    },
+    {
+      "id": "editor-lista-secoes-grupos-e-globais",
+      "pass": true,
+      "detail": "5 secoes, 3 grupos"
+    },
+    {
+      "id": "adiciona-secao",
+      "pass": true,
+      "detail": "Seção adicionada."
+    },
+    {
+      "id": "reordena-secao",
+      "pass": true,
+      "detail": "primeira secao desceu"
+    },
+    {
+      "id": "edita-configuracao-da-secao",
+      "pass": true,
+      "detail": "Seção atualizada."
+    },
+    {
+      "id": "edita-cor-global",
+      "pass": true,
+      "detail": "Configurações atualizadas."
+    },
+    {
+      "id": "valor-invalido-e-recusado-pelo-servidor",
+      "pass": true,
+      "detail": "Requisição inválida."
+    },
+    {
+      "id": "remove-secao",
+      "pass": true,
+      "detail": "Seção removida."
+    },
+    {
+      "id": "previa-desktop-renderiza-ssr-com-conteudo",
+      "pass": true,
+      "detail": "368 caracteres no iframe"
+    },
+    {
+      "id": "previa-privada-nao-indexavel-e-com-token",
+      "pass": true,
+      "detail": "token temporario; desktop 1280"
+    },
+    {
+      "id": "previa-mobile-390",
+      "pass": true,
+      "detail": "largura 390"
+    },
+    {
+      "id": "salva-versao",
+      "pass": true,
+      "detail": "Versão salva."
+    },
+    {
+      "id": "compara-alteracoes",
+      "pass": true,
+      "detail": "Diferenças v1 → v2\ntemplates/index.json — modified: sections.produtos.settings.title, order\nconfig/settings_data.json — modified: color_accent"
+    },
+    {
+      "id": "quem-edita-nao-aprova-separacao-de-funcoes",
+      "pass": true,
+      "detail": "Ação não autorizada."
+    },
+    {
+      "id": "publicacao-exige-confirmacao-marcada",
+      "pass": true,
+      "detail": "Marque a confirmação de publicação."
+    },
+    {
+      "id": "publica-versao-aprovada",
+      "pass": true,
+      "detail": "Tema publicado nesta loja (pré-produção privada)."
+    },
+    {
+      "id": "tema-ativo-refletido-na-api",
+      "pass": true,
+      "detail": "{\"themeId\":\"thm_5c4e9477d676\",\"version\":2}"
+    },
+    {
+      "id": "restaura-versao-como-novo-rascunho",
+      "pass": true,
+      "detail": "Rascunho criado a partir da v2."
+    },
+    {
+      "id": "kraken-sem-modelo-informa-indisponibilidade-sem-resposta-simulada",
+      "pass": true,
+      "detail": "nenhuma resposta inventada"
+    },
+    {
+      "id": "kraken-lista-ferramentas-tipadas",
+      "pass": true,
+      "detail": "20 ferramentas executaveis"
+    },
+    {
+      "id": "kraken-ferramenta-de-leitura-executa-autorizada",
+      "pass": true,
+      "detail": "{\n  \"status\": \"ok\",\n  \"tool\": \"theme.list\",\n  \"data\": [\n    {\n      \"id\": \"thm_5"
+    },
+    {
+      "id": "clientes-lista-e-busca",
+      "pass": true,
+      "detail": "lista carregada"
+    },
+    {
+      "id": "clientes-busca-sem-resultado",
+      "pass": true,
+      "detail": "vazio honesto"
+    },
+    {
+      "id": "convide-mostra-codigo-e-nao-inventa-bonus",
+      "pass": true,
+      "detail": "sem regra do proprietario = sem bonus"
+    },
+    {
+      "id": "convide-guarda-chave-pix-so-como-hash",
+      "pass": true,
+      "detail": "chave nao reexibida"
+    },
+    {
+      "id": "migracao-dry-run-nao-grava",
+      "pass": true,
+      "detail": "simulacao sem gravar"
+    },
+    {
+      "id": "migracao-exige-confirmacao",
+      "pass": true,
+      "detail": "Marque a confirmação."
+    },
+    {
+      "id": "migracao-importa-produto-redirects-e-lista-execucao",
+      "pass": true,
+      "detail": "produto importado; 301 listado"
+    },
+    {
+      "id": "migracao-desfaz-importacao",
+      "pass": true,
+      "detail": "rollback"
+    },
+    {
+      "id": "sem-erros-de-pagina-nem-violacao-de-csp",
+      "pass": true,
+      "detail": "4 mensagens; 2 respostas 4xx esperadas dos testes negativos"
+    }
+  ]
+}

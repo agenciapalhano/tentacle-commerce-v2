@@ -31,7 +31,7 @@ Rastreabilidade COMPLEMENTAR (Caderno de Navegacao 04/12/2026). Nao duplica nem 
 | NAV-25 | Webhooks | IMPLEMENTADO-NÃO-HOMOLOGADO | PAY-01 | PED-09 | HMAC, anti-SSRF, entrega simulada |
 | NAV-26 | E-mails | PARCIAL | COM-06 | COM-01,NUV-033 | templates com variaveis em lista permitida; envio simulado |
 | NAV-27 | Apps | PARCIAL | INT-02 | NUV-022 | contratos de conectores; reais bloqueados |
-| NAV-28 | Convide e ganhe | AUSENTE | — | ACC-05 | nao implementado; condicoes comerciais da referencia nao se aplicam |
+| NAV-28 | Convide e ganhe | IMPLEMENTADO-NÃO-HOMOLOGADO | ACC-05 | — | mecanismo implementado (codigo, antifraude, carencia, pagamento manual simulado); bonus so com regra do proprietario |
 | NAV-29 | Notificacoes Push | PARCIAL | COM-06 | — | inscricoes registradas; nenhum push real |
 | KRA-01 | Interface Nuvora/widget | PARCIAL | KRA-10 | NUV-025 | API de conversas/atalhos/ajuda; widget visual NAO construido (personalizacao posterior) |
 | KRA-02 | Configuracao guiada | PARCIAL | KRA-10 | — | store.readiness + help.docs (base versionada v1); preparar alteracao limitado ao catalogo |
@@ -39,7 +39,7 @@ Rastreabilidade COMPLEMENTAR (Caderno de Navegacao 04/12/2026). Nao duplica nem 
 | KRA-04 | Promocoes Lumi | PARCIAL | KRA-10 | CHK-03 | cria rascunho por proposta; ativacao pelo modulo de promocoes com previa |
 | KRA-05 | Vendas e envios | IMPLEMENTADO-NÃO-HOMOLOGADO | KRA-10 | — | consultas reais e lista de separacao; acoes de alto impacto recusadas |
 | KRA-06 | Metricas Lumi | IMPLEMENTADO-NÃO-HOMOLOGADO | KRA-10 | — | vendas com comparacao, top produtos, compradores; fundamentado no Commerce |
-| KRA-07 | Conteudo e design | AUSENTE | — | — | ferramentas de tema nao expostas ao Kraken |
+| KRA-07 | Conteudo e design | IMPLEMENTADO-NÃO-HOMOLOGADO | KRA-10 | NUV-028 | ferramentas de tema (listar, estrutura, previa, editar rascunho com confirmacao); publicar bloqueada |
 | KRA-08 | Contratos tecnicos | IMPLEMENTADO-NÃO-HOMOLOGADO | KRA-10 | — | catalogo tipado JSON Schema + descritor MCP interno; nenhuma chamada a Nuvemshop |
 | KRA-09 | Arquitetura autonoma | IMPLEMENTADO-NÃO-HOMOLOGADO | KRA-10 | — | endpoint autenticado, contexto de loja, propostas/confirmacao idempotente, auditoria, retencao; adaptador de modelo ausente (inferencia real BLOQUEADA) |
 | KRA-10 | Homologacao | PARCIAL | KRA-10 | — | teste backend (2 lojas, 2 papeis, modelo falho, escopo, idempotencia, logs sem segredo); Chromium nao aplicavel sem UI |

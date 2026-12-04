@@ -49,3 +49,8 @@ tr.click { cursor: pointer; } tr.click:hover { background: var(--raise); }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 14px; } .steps .badge.on { background: var(--accent); color: var(--on); border-color: var(--accent); }
 .once { border: 2px dashed var(--warn); padding: 10px 14px; border-radius: 8px; margin: 10px 0; }
 @media (max-width: 860px) { .only-mobile { display: inline-block; } .side { position: fixed; left: 0; top: 57px; z-index: 9; box-shadow: 0 0 40px #0006; } .side.closed { display: none; } .main { padding: 16px 14px 60px; } .store-pick select { min-width: 120px; max-width: 150px; } }
+/* Extensao funcional (temas, Kraken, migracao): somente layout minimo, sem nova identidade visual. */
+.pv { border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; display: block; margin: 8px 0; }
+.pv.mobile { width: 390px; }
+h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+pre.mono { white-space: pre-wrap; max-height: 320px; overflow: auto; }

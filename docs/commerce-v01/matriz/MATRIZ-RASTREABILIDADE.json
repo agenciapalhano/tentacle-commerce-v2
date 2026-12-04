@@ -11,8 +11,8 @@
   "NUV": {
    "BLOQUEADO": 5,
    "AUSENTE": 6,
-   "PARCIAL": 14,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 10
+   "PARCIAL": 10,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 14
   },
   "ADM": {
    "IMPLEMENTADO-NÃO-HOMOLOGADO": 13,
@@ -670,11 +670,11 @@
    "id": "NUV-016",
    "grupo": "NUV",
    "titulo": "Reversão individual de campos e rollback da release. DOC.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-05"
+    "THM-06"
    ],
-   "nota": "rollback de versão de tema; reversão por campo ausente"
+   "nota": "versões, diff por campo, restauração e reversão do tema ativo (testado)"
   },
   {
    "id": "NUV-017",
@@ -776,31 +776,32 @@
    "id": "NUV-027",
    "grupo": "NUV",
    "titulo": "Catálogo família/preset/demo/instalação com classificação de segmento. OBS/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "THM-02"
+    "THM-05",
+    "THM-06"
    ],
-   "nota": "catálogo de temas; segmento/instalação parciais"
+   "nota": "biblioteca 4 famílias x 5 variações e instalação (rótulos de referência; visual não homologado)"
   },
   {
    "id": "NUV-028",
    "grupo": "NUV",
    "titulo": "Editor de seções: árvore, canvas, propriedades, arraste, visibilidade. OBS/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-05"
+    "THM-06"
    ],
-   "nota": "editor de seções parcial"
+   "nota": "editor por seções/blocos, ordenação, globais, grupos (API + interface testada em Chromium)"
   },
   {
    "id": "NUV-029",
    "grupo": "NUV",
    "titulo": "Preview privado desktop/tablet/mobile, sem vazamento de rascunho. OBS/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-05"
+    "THM-06"
    ],
-   "nota": "prévia privada"
+   "nota": "prévia por token de 10 min, desktop/mobile, noindex"
   },
   {
    "id": "NUV-030",
