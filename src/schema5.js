@@ -70,3 +70,9 @@ CREATE TABLE IF NOT EXISTS drop_map(store_id TEXT NOT NULL, sku TEXT NOT NULL, s
 CREATE TABLE IF NOT EXISTS drop_policy(store_id TEXT PRIMARY KEY, min_margin_bps INTEGER NOT NULL DEFAULT 1500, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS drop_orders(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, supplier_id TEXT NOT NULL, status TEXT NOT NULL, items TEXT NOT NULL, cost_cents INTEGER NOT NULL, ext_ref TEXT, tracking TEXT, proposed_by TEXT NOT NULL, approved_by TEXT, at TEXT NOT NULL, UNIQUE(store_id,order_id,supplier_id));
 `;
+export const SCHEMA5K = `
+CREATE TABLE IF NOT EXISTS kraken_settings(store_id TEXT PRIMARY KEY, retention_days INTEGER NOT NULL DEFAULT 30, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS kraken_conversations(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, user_id TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_ms INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS kraken_messages(id TEXT PRIMARY KEY, conv_id TEXT NOT NULL, store_id TEXT NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, tool TEXT, at_ms INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS kraken_proposals(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, conv_id TEXT, user_id TEXT NOT NULL, tool TEXT NOT NULL, input TEXT NOT NULL, preview TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','executed','rejected','failed')), result TEXT, created_ms INTEGER NOT NULL, decided_ms INTEGER);
+`;
