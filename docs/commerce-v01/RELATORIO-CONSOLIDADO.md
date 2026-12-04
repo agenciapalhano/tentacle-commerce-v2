@@ -30,3 +30,18 @@ Convide e ganhe (NAV-28); B2B, multi-idioma/moeda, PDV, marketplace, módulo fis
 - **Bloqueios externos:** credenciais/contratos de PSPs, Pix, transportadoras, CJ, WhatsApp/e-mail/push, pixels, ERP/NF-e, DNS/SSL/hospedagem, modelo de IA autorizado.
 - **Decisões exclusivas do proprietário:** preços/comissões/taxas, regra e valor do Convide e ganhe, domínio de homologação e DNS, escolha de PSP/transportadora/modelo de IA, aprovação visual das variações de tema, remoção do NO-GO Q50.
 - Todos os conectores permanecem: reais = catalogados (sem cliente programado); fixture = testado com fixture. Nenhum homologado nem em produção.
+
+## Atualização final — Ordem de conclusão das pendências integrais (04/12/2026)
+**Evidências:** `npm test` **340/340** (inclui BKP-01 e a jornada integrada JRN-01); Chromium **9 scripts sem falha** (b2 44, b3 119, b4 35, loja 27, nav 20, security, tree 30, workspace 45, themes 32 e o novo `browser-pending-check.mjs` **23**); `validate-deploy` sem falhas; varredura de segredos sem achados. Q50 NO-GO comercial mantido; nada publicado, cobrado, contratado ou enviado; DNS produtivo intocado; nada mesclado na main.
+
+**Desenvolvimento concluído nesta rodada (implementado e testado, NÃO homologado):** checkout digital (sem frete, licença, download temporário); parcelamento e desconto Pix consistentes entre cotação e confirmação, alerta de Pix pendente; Live View com geografia por UF e modo TV; importação de avaliações reais (atestado, dry-run, idempotência, desfazer, compra verificada; nenhuma avaliação é gerada); relatórios com filtros/colunas/salvos/CSV/JSON; preferências avançadas (pedido mínimo, itens, quantidade, senha da vitrine, verificação Google, imagem SEO); consumo do plano com alertas 70/85/95/100; Master: biblioteca de temas, integrações, aplicativos; push simulado, apps fixados, OAuth2 PKCE; Kraken: auditoria de imagens e ALT em lote; links de carrinho com vários itens; correção de e-mail do pedido. Interfaces aditivas em `src/web/loja-ext2.js` (sem redesenho).
+
+**Documentação:** `LIQUID-SUBSET.md` (subconjunto exato, limites e incompatibilidades com Shopify — compatibilidade integral NÃO afirmada); `matriz/AUDITORIA-INDIVIDUAL.{md,json}` (202 itens: 163 + 39, gerada por `scripts/audit-requirements.mjs`); `BLOQUEIOS-E-DECISOES.md`; `INTEGRACOES.md` (98 fornecedores + 5 conectores, credenciais, documentação, configuração, maturidade); `deploy/package/COMMERCE-V01.md` (dependências, banco, configuração, armazenamento, segurança, backup, rollback).
+
+**Matriz efetiva (202 itens):** 108 implementados-não-homologados; 5 existentes-verificados; 51 parciais; 30 bloqueados; 8 ausentes; **0 homologados**.
+
+**Programação restante (executável, NÃO concluída):** Q04, Q10, Q31, Q32, Q44 (locais/transferências de estoque exigem mudar o modelo de reserva/baixa — decisão de projeto), Q49 (armazenamento de binários), NUV-015 (diff visual), NUV-035, PG-02, PG-06, CHK-02 (editor visual completo do checkout), ACC-02, NAV-01 (carrossel/modal), KRA-01 (widget visual — proibida personalização), KRA-02, KRA-04, KRA-10. **Esta entrega NÃO é a conclusão integral do desenvolvimento.**
+
+**Bloqueios externos (27 + conectores reais):** PSPs/Pix reais, transportadoras, CJ, WhatsApp/e-mail/push reais, pixels/GA4/Meta/Merchant, ERP/NF-e, DNS/SSL/hospedagem, modelo de IA autorizado.
+
+**Decisões exclusivas do proprietário (21):** preços/comissões/taxas (Q07, Q08, Q11, Q12, Q19–Q21, Q28, ACC-09), escopo de B2B/PDV/marketplace/multi-idioma/fiscal (Q40, Q45–Q48), extensão Chrome (NUV-003), vídeos/stories e widgets (LOJ-10/11), aprovação visual das variações de tema, domínio/DNS de homologação, escolha de PSP/transportadora/modelo de IA, remoção do NO-GO Q50.

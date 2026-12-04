@@ -2,28 +2,28 @@
  "total": 163,
  "contagem": {
   "Q": {
-   "PARCIAL": 30,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 3,
+   "PARCIAL": 26,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 7,
    "BLOQUEADO": 9,
    "EXISTENTE-VERIFICADO": 3,
    "AUSENTE": 5
   },
   "NUV": {
    "BLOQUEADO": 5,
-   "AUSENTE": 6,
-   "PARCIAL": 10,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 14
+   "AUSENTE": 1,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 24,
+   "PARCIAL": 5
   },
   "ADM": {
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 13,
-   "PARCIAL": 4
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 16,
+   "PARCIAL": 1
   },
   "ARTIGO": {
-   "AUSENTE": 10,
-   "PARCIAL": 12,
-   "BLOQUEADO": 13,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 24,
-   "EXISTENTE-VERIFICADO": 2
+   "BLOQUEADO": 16,
+   "PARCIAL": 8,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 33,
+   "EXISTENTE-VERIFICADO": 2,
+   "AUSENTE": 2
   }
  },
  "itens": [
@@ -269,13 +269,14 @@
    "id": "Q25",
    "grupo": "Q",
    "titulo": "Importar progressivamente produtos; categorias/imagens; clientes/estoque; pedidos/histórico/SEO/redirects; validação avançada; dados compatíveis; relatório de erros e reconciliação.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "COM-02",
     "IMP-01",
-    "CAT-01"
+    "CAT-01",
+    "MIG-01"
    ],
-   "nota": "importação/exportação CSV de catálogo e clientes; redirects/SEO de origem ausentes"
+   "nota": "importação/exportação CSV de catálogo e clientes; migração com redirects 301 e SEO de origem (dry-run, desfazer)"
   },
   {
    "id": "Q26",
@@ -312,13 +313,14 @@
    "id": "Q29",
    "grupo": "Q",
    "titulo": "Free sem API própria; Essential produtos/estoque/pedidos; Plus webhooks/OAuth; Business avançada; Corporate lote/sandbox; Enterprise limites personalizados; rate limits pendentes.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "APP-01",
     "INT-01",
-    "API-01"
+    "API-01",
+    "NTF-01"
    ],
-   "nota": "chaves de API com escopo, OpenAPI e webhooks simulados; OAuth ausente"
+   "nota": "chaves de API com escopo, OpenAPI, webhooks simulados e OAuth 2.0 (code+PKCE, escopos não administrativos, tokens de 1 h); sem portal público/marketplace de terceiros"
   },
   {
    "id": "Q30",
@@ -369,11 +371,12 @@
    "id": "Q34",
    "grupo": "Q",
    "titulo": "500MB/3/10/25/50/100GB; alertas 70/85/95/100%; no limite bloquear upload, não vendas; backup separado.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ENT-01"
+    "ENT-01",
+    "USG-01"
    ],
-   "nota": "limites literais; alertas 70/85/95/100 ausentes"
+   "nota": "consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários)"
   },
   {
    "id": "Q35",
@@ -410,13 +413,14 @@
    "id": "Q38",
    "grupo": "Q",
    "titulo": "Checkout responsivo One Step; identidade progressiva, campos/bump, upsell/downsell/A-B, regras e APIs por plano; valor final confirmado e sem pagamento duplicado.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "CHK-01",
     "CHK-02",
-    "PRM-01"
+    "PRM-01",
+    "PAY-01"
    ],
-   "nota": "One Step, bump/upsell/downsell e biblioteca (ADM-09); A/B e regras avançadas ausentes"
+   "nota": "One Step, bump/upsell/downsell, biblioteca, experimentos A/B de checkout e roteamento de pagamento por regra; editor visual completo permanece parcial (CHK-02)"
   },
   {
    "id": "Q39",
@@ -435,7 +439,7 @@
    "titulo": "Cadastro fiscal/NCM, NF-e/XML/DANFE, NFC-e/cancelamento/correção, lote/contabilidade, CNPJs autorizados, ERP/API; validar sandbox fiscal; fornecedor e franquias pendentes.",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "módulo fiscal inexistente"
+   "nota": "módulo fiscal inexistente — fora do escopo aprovado até confirmação expressa do proprietário (não implementado por decisão de escopo)"
   },
   {
    "id": "Q41",
@@ -485,7 +489,7 @@
    "titulo": "CPF/CNPJ, atacado/mínimo, tabelas/grupos/orçamento, catálogos/representantes/aprovação, portal/crédito/contratos, ERP/API; crédito não habilitado sem homologação.",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "B2B/atacado ausente"
+   "nota": "B2B/atacado — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
   },
   {
    "id": "Q46",
@@ -493,7 +497,7 @@
    "titulo": "BRL/português, destinos, 3 idiomas/moedas, 10/10, mercados/domínios/tributos, Enterprise sem limite comercial predefinido; somente países homologados.",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "multi-idioma/moeda ausente"
+   "nota": "multi-idioma/moeda — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
   },
   {
    "id": "Q47",
@@ -501,7 +505,7 @@
    "titulo": "Venda manual, caixa, 3 PDVs, 10/trocas/retirada, 30/filiais, ilimitado/ERP; conciliar estoque/fiscal; offline/equipamentos pendentes.",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "PDV ausente"
+   "nota": "PDV — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
   },
   {
    "id": "Q48",
@@ -509,7 +513,7 @@
    "titulo": "Free/Essential módulo avulso; 10/50/250/ilimitado vendedores; pedidos multivendedor, frete, disputas e repasses segregados; split bloqueado sem contrato.",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "marketplace próprio ausente"
+   "nota": "marketplace próprio — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
   },
   {
    "id": "Q49",
@@ -517,9 +521,10 @@
    "titulo": "Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; links temporários, revogação e ciclos; sem promessa anticópia absoluta.",
    "status": "PARCIAL",
    "testes": [
-    "CAT-02"
+    "CAT-02",
+    "DIG-01"
    ],
-   "nota": "produtos digitais: metadados, concessão de download e chaves; sem armazenamento de arquivos"
+   "nota": "produtos digitais: metadados, URL do arquivo hospedado pelo lojista, chave de licença e link temporário pós-pagamento; a plataforma NÃO armazena os binários"
   },
   {
    "id": "Q50",
@@ -553,33 +558,37 @@
    "titulo": "Extensão comercial Chrome com escopo e importação revisável. OBS/DOC.",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "extensão Chrome ausente"
+   "nota": "extensão Chrome não construída: depende de decisão do proprietário (termos da plataforma de referência restringem raspagem/engenharia reversa)"
   },
   {
    "id": "NUV-004",
    "grupo": "NUV",
    "titulo": "Link de checkout por produto/variante, com validação no servidor. DOC.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "CHK-01"
+    "LNK-01"
    ],
-   "nota": "link de checkout por produto parcial"
+   "nota": "link de carrinho/produto com 1 a 20 itens, validado, público sem dado pessoal, contagem de acessos e revogação"
   },
   {
    "id": "NUV-005",
    "grupo": "NUV",
    "titulo": "Link de carrinho múltiplo e preservação UTM autorizada. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "carrinho múltiplo por link"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "LNK-01"
+   ],
+   "nota": "carrinho com vários itens por link (cupom opcional); resolução pública e revogação"
   },
   {
    "id": "NUV-006",
    "grupo": "NUV",
    "titulo": "Checkout de produto digital, entrega/acesso conforme modelo. DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "checkout digital"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "DIG-01"
+   ],
+   "nota": "checkout digital: sem frete, licença reservada na captura, download por link temporário após pedido+e-mail; armazenamento de binário não incluído"
   },
   {
    "id": "NUV-007",
@@ -605,11 +614,11 @@
    "id": "NUV-009",
    "grupo": "NUV",
    "titulo": "Seleção granular de payload de webhook. DOC.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "PAY-01"
    ],
-   "nota": "webhooks de saída assinados e simulados; seleção fina de payload ausente"
+   "nota": "webhooks de saída assinados e simulados; seleção de campos do payload por endpoint (fields)"
   },
   {
    "id": "NUV-010",
@@ -644,17 +653,21 @@
    "id": "NUV-013",
    "grupo": "NUV",
    "titulo": "Modo TV para operação. DOC/PEND.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "modo TV"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ANA-04"
+   ],
+   "nota": "modo TV: agregados (online, carrinhos, pedidos e receita 24 h, UF), atualização de 15 s, sem dado pessoal; interface testada em Chromium"
   },
   {
    "id": "NUV-014",
    "grupo": "NUV",
    "titulo": "Geografia de visitas com privacidade; validar origem. PEND.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "geografia de visitas"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ANA-04"
+   ],
+   "nota": "geografia por UF a partir do prefixo de CEP informado (tabela local; aproximada, sem IP nem geolocalização)"
   },
   {
    "id": "NUV-015",
@@ -727,30 +740,33 @@
    "id": "NUV-022",
    "grupo": "NUV",
    "titulo": "App fixável em menu, escopo e revogação. DOC.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "APP-01"
+    "NTF-01"
    ],
-   "nota": "app com escopo/revogação; fixar no menu ausente"
+   "nota": "fixar apps no topo do menu (até 10; só instalados)"
   },
   {
    "id": "NUV-023",
    "grupo": "NUV",
    "titulo": "Portal de integração de terceiros, OpenAPI/versionamento próprios. OBS/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "STU-01",
-    "API-01"
+    "API-01",
+    "NTF-01"
    ],
-   "nota": "OpenAPI e chaves por loja; portal de terceiros ausente"
+   "nota": "OpenAPI, chaves por loja e OAuth 2.0 PKCE com cadastro de clientes no painel; sem portal público"
   },
   {
    "id": "NUV-024",
    "grupo": "NUV",
    "titulo": "Parcelamento e Pix consistentes entre vitrine e checkout. OBS/DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "parcelamento/Pix consistente"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PAY-02"
+   ],
+   "nota": "parcelamento (sem juros exato ou tabela Price) e desconto Pix configuráveis, cotação e confirmação consistentes; liquidação real depende do PSP (bloqueado)"
   },
   {
    "id": "NUV-025",
@@ -849,13 +865,12 @@
    "id": "NUV-034",
    "grupo": "NUV",
    "titulo": "Temas autorais com revisão, versionamento, licença e compatibilidade. DOC/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "THM-01",
-    "THM-02",
-    "THM-03"
+    "THM-05",
+    "THM-06"
    ],
-   "nota": "temas autorais versionados"
+   "nota": "temas autorais (20) versionados no motor próprio; sem importação de temas de terceiros"
   },
   {
    "id": "NUV-035",
@@ -944,11 +959,11 @@
    "id": "ADM-08",
    "grupo": "ADM",
    "titulo": "Biblioteca de temas",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "THM-02"
+    "TML-01"
    ],
-   "nota": "biblioteca de temas sem painel Master"
+   "nota": "Master: ativar/desativar, plano mínimo, destaque por variação; motivo + MFA; instalações existentes preservadas"
   },
   {
    "id": "ADM-09",
@@ -964,21 +979,23 @@
    "id": "ADM-10",
    "grupo": "ADM",
    "titulo": "Integrações e gateways",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "TML-01",
     "CEN-04"
    ],
-   "nota": "integrações sem painel Master completo"
+   "nota": "Master: chave geral por conector e contagem de instâncias/lojas; motivo + MFA"
   },
   {
    "id": "ADM-11",
    "grupo": "ADM",
    "titulo": "Aplicativos",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "TML-01",
     "APP-01"
    ],
-   "nota": "apps sem revisão Master"
+   "nota": "Master: revisão/suspensão de apps (suspende instalações e bloqueia novas); motivo + MFA"
   },
   {
    "id": "ADM-12",
@@ -1045,9 +1062,11 @@
    "id": "PG-01",
    "grupo": "ARTIGO",
    "titulo": "Ativação Pix e visibilidade no checkout",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "Pix real"
+   "status": "BLOQUEADO",
+   "testes": [
+    "PAY-02"
+   ],
+   "nota": "Pix real exige PSP/contrato; lógica transacional Pix local implementada (desconto, expiração, alerta)"
   },
   {
    "id": "PG-02",
@@ -1071,9 +1090,11 @@
    "id": "PG-04",
    "grupo": "ARTIGO",
    "titulo": "Alerta por e-mail de falhas Pix",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "alerta Pix"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "PAY-02"
+   ],
+   "nota": "alerta de Pix pendente/expirando e varredura manual; sem envio real"
   },
   {
    "id": "PG-05",
@@ -1127,11 +1148,12 @@
    "id": "PRO-02",
    "grupo": "ARTIGO",
    "titulo": "Importação CSV e JSON",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-02"
+    "COM-02",
+    "RPT-01"
    ],
-   "nota": "CSV; JSON ausente"
+   "nota": "CSV de catálogo/clientes e relatórios em CSV/JSON (neutralização de fórmula)"
   },
   {
    "id": "PRO-03",
@@ -1145,19 +1167,22 @@
    "id": "PRO-04",
    "grupo": "ARTIGO",
    "titulo": "Migração de catálogo",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "MIG-01",
     "IMP-01"
    ],
-   "nota": "migração parcial"
+   "nota": "migração por pacote com dry-run, confirmação, redirects 301 e desfazer; leitura de plataformas específicas (WBuy) bloqueada sem formato/direitos"
   },
   {
    "id": "PRO-05",
    "grupo": "ARTIGO",
    "titulo": "Avaliações de produtos",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "avaliações"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "REV-01"
+   ],
+   "nota": "moderação, importação de avaliações reais com atestado/dry-run/idempotência/desfazer, compra verificada; nenhuma avaliação é gerada"
   },
   {
    "id": "PRO-06",
@@ -1183,12 +1208,13 @@
    "id": "CHK-01",
    "grupo": "ARTIGO",
    "titulo": "Upsell após pagamento",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "CHK-01",
-    "PRM-01"
+    "PRM-01",
+    "DIG-01"
    ],
-   "nota": "bump/upsell; upsell pós-pagamento ausente"
+   "nota": "bump/upsell/downsell (upsell pós-aprovação abre nova sessão de checkout com consentimento explícito), entrega digital pós-pagamento"
   },
   {
    "id": "CHK-02",
@@ -1275,9 +1301,9 @@
    "id": "MA-07",
    "grupo": "ARTIGO",
    "titulo": "Conversão paga ausente",
-   "status": "AUSENTE",
+   "status": "BLOQUEADO",
    "testes": [],
-   "nota": "conversão paga"
+   "nota": "conversão paga exige contas/credenciais das plataformas de anúncios (Google/Meta); nenhuma ativada"
   },
   {
    "id": "MA-08",
@@ -1381,9 +1407,11 @@
    "id": "PED-10",
    "grupo": "ARTIGO",
    "titulo": "Correção de e-mail de comprador",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "correção de e-mail"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ORD-05"
+   ],
+   "nota": "correção do e-mail do pedido com motivo, auditoria, recusa de e-mail alheio, sem exibir o e-mail anterior"
   },
   {
    "id": "LOJ-01",
@@ -1417,11 +1445,13 @@
    "id": "LOJ-04",
    "grupo": "ARTIGO",
    "titulo": "Tema e editor visual",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-05"
+    "THM-05",
+    "THM-06",
+    "TML-01"
    ],
-   "nota": "tema/editor"
+   "nota": "editor por seções/blocos, versões, prévia, publicação, biblioteca de 20 variações (visual não homologado)"
   },
   {
    "id": "LOJ-05",
@@ -1449,17 +1479,20 @@
    "titulo": "Live View e modo TV",
    "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ANA-03"
+    "ANA-03",
+    "ANA-04"
    ],
-   "nota": "Live View local"
+   "nota": "Live View local com geografia e modo TV"
   },
   {
    "id": "LOJ-08",
    "grupo": "ARTIGO",
    "titulo": "Verificação Google TXT",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "verificação Google"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "SIT-02"
+   ],
+   "nota": "meta de verificação do Google na vitrine e no tema; a verificação efetiva é feita pelo Google"
   },
   {
    "id": "LOJ-09",
@@ -1477,7 +1510,7 @@
    "titulo": "Vídeos, stories e atalhos",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "vídeos/stories"
+   "nota": "vídeos/stories: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo)"
   },
   {
    "id": "LOJ-11",
@@ -1485,7 +1518,7 @@
    "titulo": "Widgets e código externo",
    "status": "AUSENTE",
    "testes": [],
-   "nota": "widgets"
+   "nota": "widgets: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo)"
   },
   {
    "id": "ACC-01",
@@ -1532,9 +1565,11 @@
    "id": "ACC-05",
    "grupo": "ARTIGO",
    "titulo": "Programa de indicações",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "indicações"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ACC-05"
+   ],
+   "nota": "convide e ganhe: código, antifraude, carência, pagamento manual simulado; bônus só com regra do proprietário"
   },
   {
    "id": "ACC-06",
@@ -1570,9 +1605,9 @@
    "id": "ACC-09",
    "grupo": "ARTIGO",
    "titulo": "Conciliação da taxa Pix",
-   "status": "AUSENTE",
+   "status": "BLOQUEADO",
    "testes": [],
-   "nota": "taxa Pix"
+   "nota": "taxa Pix depende de decisão de preços do proprietário (Q12/Q28)"
   },
   {
    "id": "ACC-10",

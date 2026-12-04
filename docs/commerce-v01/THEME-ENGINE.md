@@ -47,6 +47,7 @@ Ferramentas `theme.list`, `theme.get_structure`, `theme.preview_url`, `theme.upd
 
 ## 4. Pendências honestas
 - Fidelidade pixel-a-pixel às demos da Nuvorafy não é afirmada (variações são interpretações próprias).
-- Painel Master da biblioteca de temas (ADM-08) além do registro existente.
+- ~~Painel Master da biblioteca (ADM-08)~~ **concluído** (TML-01: ativar/desativar, plano mínimo, destaque; motivo + MFA).
+- Subconjunto Liquid documentado com precisão em `LIQUID-SUBSET.md`; incompatibilidades com Shopify listadas (compatibilidade integral **não** afirmada).
 - Importação/exportação de pacote `.zip` de tema (formato próprio, sem compatibilidade comprovada com outro).
 - Homologação visual por revisão humana do proprietário.

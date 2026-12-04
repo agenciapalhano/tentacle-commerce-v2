@@ -27,7 +27,7 @@ test('[RPT-01] relatorios: filtros, colunas personalizadas, salvos, exportacao C
   } finally { await a.close(); }
 });
 
-test('[PRF-01] preferencias avancadas: pedido minimo, maximo de itens/quantidade aplicados no checkout; vitrine protegida por senha (scrypt, token temporario, limite de tentativas)', async () => {
+test('[PRF-02] preferencias avancadas: pedido minimo, maximo de itens/quantidade aplicados no checkout; vitrine protegida por senha (scrypt, token temporario, limite de tentativas)', async () => {
   const { a, call, P } = await seed();
   try {
     await P('PF'); const bad = async (b) => (await call('PUT', 'site/preferences', { preferences: b })).status;

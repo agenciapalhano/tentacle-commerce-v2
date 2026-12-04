@@ -108,6 +108,14 @@ export function installExt2({ S, h, api, act, VIEWS, MENU, MASTER, table, field,
       h('h3', {}, 'Proteção da vitrine por senha'), h('p', { class: 'muted' }, acc.protected ? 'A vitrine está protegida: visitantes precisam da senha.' : 'A vitrine está aberta.'), h('div', { class: 'row' }, h('div', { class: 'fill' }, h('label', { for: 'ac-pw' }, 'Nova senha'), pw), h('button', { class: 'btn', id: 'ac-set', onclick: async () => { if (await act(() => api('PUT', `${base()}/site/access`, { password: pw.value }), 'Vitrine protegida.')) reload(); } }, 'Proteger'), acc.protected ? h('button', { class: 'btn danger', id: 'ac-off', onclick: async () => { if (await act(() => api('PUT', `${base()}/site/access`, { password: null }), 'Proteção removida.')) reload(); } }, 'Remover proteção') : null)));
   };
 
+  const settingsWithUsage = VIEWS.settings;
+  VIEWS.settings = async function settings2(v, item) {
+    await settingsWithUsage(v, item); const u = await api('GET', `${base()}/usage`).catch(() => null); if (!u) return;
+    v.append(h('div', { class: 'card', id: 'plan-usage' }, h('h2', {}, 'Consumo do plano'), h('p', { class: 'muted' }, `Plano ${u.plan}. Alertas em 70, 85, 95 e 100 %. Armazenamento em MB não é medido (a plataforma não guarda arquivos).`),
+      table(['Recurso', 'Usado', 'Limite', '%', 'Alerta'], u.items.map((i) => ({ cells: [i.resource, i.used, i.limit, i.percent, i.level ? badge(`${i.level}%`, i.level >= 95 ? 'bad' : 'warn') : '—'] }))),
+      h('button', { class: 'btn', id: 'usage-check', onclick: async () => { const r = await act(() => api('POST', `${base()}/usage/check`, {}), 'Alertas atualizados.'); if (r) reload(); } }, 'Registrar alertas')));
+  };
+
   // ---------------------------------------------------------------- Master
   const reason = (what) => window.prompt(`Motivo para ${what} (5 a 300 caracteres)`);
   VIEWS['m-themes'] = async function mThemes(v) {

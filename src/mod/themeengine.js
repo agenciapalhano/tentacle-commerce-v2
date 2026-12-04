@@ -9,6 +9,7 @@ import { render, compile, extractSchema, stripSchema, safe, escapeHtml } from '.
 import { libraryAdmin, planAtLeast } from './masterlib.js';
 import { catalog, buildPackage, FAMILIES, PRESETS, LIBRARY_COUNT } from '../themes-lib/index.js';
 import { FONTS } from '../themes-lib/sections.js';
+import { seoMeta } from './kit.js';
 
 const MAX_INSTALLED = 15; const MAX_FILE = 200_000; const MAX_PKG = 900_000; const TEMPLATES = ['index', 'product', 'collection', 'page']; const GROUPS = ['announcement', 'header', 'footer'];
 const FILE_RE = /^(layout\/[\w-]+\.liquid|sections\/[\w-]+\.liquid|snippets\/[\w-]+\.liquid|templates\/[\w-]+\.json|config\/[\w_]+\.json|assets\/[\w-]+\.css|theme\.json)$/;
@@ -85,7 +86,7 @@ export function renderPage(db, st, files, { template, handle = '', base, preview
   const snippets = Object.fromEntries(Object.entries(files).filter(([k]) => k.startsWith('snippets/')).map(([k, v]) => [k.slice(9, -7), v]));
   const renderSection = (id, inst, local) => { const src = files[`sections/${inst.type}.liquid`]; if (!src) return ''; const view = instView(files, id, inst); const html = render(stripSchema(src), { ...scope, ...local, section: view }, { snippets }); return `<div class="sec sec-${escapeHtml(inst.type)}" id="sec-${escapeHtml(id)}" data-section="${escapeHtml(id)}">${html}</div>`; };
   const body = (tpl.order ?? []).filter((id) => tpl.sections?.[id]).map((id) => renderSection(id, tpl.sections[id], {})).join('');
-  const head = `${ldJson(data.shop, template, obj, base)}`;
+  const head = `${ldJson(data.shop, template, obj, base)}${seoMeta(st.preferences)}`;
   return render(files['layout/theme.liquid'], { ...scope, page_title: `${title}${title === st.title ? '' : ` — ${st.title}`}`, page_description: desc, canonical_url: canonical, robots: 'noindex,nofollow', stylesheet_url: cssUrl, content_for_header: safe(head), content_for_layout: safe(body) },
     { snippets, sections: (name) => (groups[name] ? renderSection(name, groups[name], {}) : '') });
 }

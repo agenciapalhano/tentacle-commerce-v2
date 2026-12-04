@@ -41,3 +41,10 @@
 - Interfaces funcionais aditivas (`src/web/loja-ext.js`): Temas/editor, Kraken, Clientes, Convide e Ganhe, Migração de loja. Sem redesign.
 - Maturidade de conectores em 5 níveis (catálogo); teste BKP-01 de backup/restauração do comércio; checklist de implantação.
 - Testes: `npm test` 325/325 (+ BKP-01). Chromium: 8 scripts anteriores sem regressão + `browser-themes-check.mjs` 32/32 **novas** verificações (não reaproveitam a contagem anterior).
+
+## Conclusão das pendências integrais (04/12/2026)
+- Checkout digital sem frete + licença + download temporário (DIG-01); parcelamento (sem juros/Price) e desconto Pix consistentes (PAY-02); alerta de Pix pendente (PG-04); limites de carrinho e consumo do plano com alertas 70/85/95/100 (PRF-02, USG-01).
+- Live View com geografia por UF (prefixo de CEP) e modo TV (ANA-04); importação de avaliações reais com atestado/dry-run/desfazer e compra verificada (REV-01); relatórios com filtros/colunas/salvos/CSV/JSON (RPT-01).
+- Master: biblioteca de temas, integrações e apps (TML-01); campanhas push simuladas, apps fixados e OAuth2 PKCE (NTF-01); Kraken: auditoria de imagens e ALT em lote (KRA-05); links de carrinho (LNK-01); correção de e-mail do pedido (ORD-05); verificação Google e imagem SEO (SIT-02); proteção da vitrine por senha.
+- Interface: `src/web/loja-ext2.js` (sem redesenho; componentes existentes). Chromium: `scripts/browser-pending-check.mjs` (23 verificações).
+- Documentação: `LIQUID-SUBSET.md`, `INTEGRACOES.md`, `BLOQUEIOS-E-DECISOES.md`, matriz `AUDITORIA-INDIVIDUAL.{md,json}`, pacote `deploy/package/COMMERCE-V01.md`. Jornada integrada JRN-01. Suíte: 340/340.

@@ -21,3 +21,5 @@ import './reviews.js';
 import './masterlib.js';
 import './reports2.js';
 import './notify.js';
+import './links.js';
+import './usage.js';

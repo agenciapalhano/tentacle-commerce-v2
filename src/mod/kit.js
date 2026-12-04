@@ -45,3 +45,5 @@ export function parseCsv(text, { max = 5000 } = {}) {
 }
 export const csvOut = (name, text) => ({ __csv: text, __name: name });
 export const paging = (q, def = 50) => ({ limit: Math.min(Math.max(parseInt(q.limit ?? def, 10) || def, 1), 200), offset: Math.max(parseInt(q.offset ?? 0, 10) || 0, 0) });
+
+export const seoMeta = (preferences) => { let p = {}; try { p = typeof preferences === 'string' ? JSON.parse(preferences || '{}') : (preferences ?? {}); } catch { /* sem preferencias */ } const g = p.googleSiteVerification, i = p.seoImageUrl; return `${typeof g === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(g) ? `<meta name="google-site-verification" content="${g}">` : ''}${typeof i === 'string' && /^https:\/\/[^\s"'<>]+$/.test(i) && i.length <= 500 ? `<meta property="og:image" content="${i}">` : ''}`; };

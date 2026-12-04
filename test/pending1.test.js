@@ -6,7 +6,7 @@ import { installmentPlan } from '../src/payopts.js';
 
 import { seed, HASH } from './pend-helper.js';
 
-test('[CHK-03] checkout digital: sem frete, licenca reservada na captura, download por link temporario verificado por e-mail, aviso sem estoque de chaves, upsell pos-pagamento', async () => {
+test('[DIG-01] checkout digital: sem frete, licenca reservada na captura, download por link temporario verificado por e-mail, aviso sem estoque de chaves, upsell pos-pagamento', async () => {
   const { a, call, P, buy, sess, sid } = await seed();
   try {
     await P('EBK'); await P('LIC'); await P('LIC0'); await P('FIS');

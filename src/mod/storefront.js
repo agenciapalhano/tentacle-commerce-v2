@@ -3,13 +3,14 @@
 // (prévia privada no servidor local); NAO ha publicacao na internet, dominio proprio nem CDN nesta fase.
 import { register, registerPublic } from './router.js';
 import crypto from 'node:crypto';
+import { seoMeta } from './kit.js';
 import { S, rec, bad, txt, int, oneOf, newId, nowIso, slug, json, norm, EMAIL } from './kit.js';
 import { collectionProducts } from './catalog2.js';
 import { activeThemeFiles, renderPage, PUBLIC_HEADERS } from './themeengine.js';
 // Se a loja tem tema publicado no Theme Engine, a vitrine privada e renderizada por ele (SSR); senao, layout simples legado.
 const themed = (c, st, template, handle, route) => { const a = activeThemeFiles(c.db, st.store_id); if (!a) return undefined; const base = `/api/public/shop/${st.slug}`; const html = renderPage(c.db, st, a.files, { template, handle, base, route, cssUrl: `${base}/theme.css` }); return html === null ? { __notFound: true } : { __html: html, __headers: PUBLIC_HEADERS }; };
 
-const PREF_KEYS = { showStock: 'boolean', currencyDisplay: ['BRL'], cookieBanner: 'boolean', requireLoginToBuy: 'boolean', maxQtyPerItem: 'number', maxItemsPerOrder: 'number', minOrderCents: 'number', showReviews: 'boolean' };
+const PREF_KEYS = { showStock: 'boolean', currencyDisplay: ['BRL'], cookieBanner: 'boolean', requireLoginToBuy: 'boolean', maxQtyPerItem: 'number', maxItemsPerOrder: 'number', minOrderCents: 'number', showReviews: 'boolean', googleSiteVerification: 'token', seoImageUrl: 'httpsurl' };
 const PREF_RANGE = { maxQtyPerItem: [1, 1000], maxItemsPerOrder: [1, 5000], minOrderCents: [0, 100_000_000] };
 // Protecao da vitrine por senha (LOJ preferencias avancadas): senha guardada com scrypt; acesso por token temporario (30 min); tentativas limitadas.
 const FAILS = new Map();
@@ -26,7 +27,8 @@ function menuHtml(db, st) {
   const li = json(m.items, []).map((it) => { let href = '#'; if (it.type === 'page') href = `/api/public/shop/${st.slug}/p/${esc(it.ref)}`; else if (it.type === 'collection') href = `/api/public/shop/${st.slug}/c/${esc(it.ref)}`; else if (it.type === 'url' && /^https:\/\//.test(it.ref)) href = esc(it.ref); return `<li><a href="${href}">${esc(it.label)}</a></li>`; });
   return `<nav><ul>${li.join('')}</ul></nav>`;
 }
-const layout = (st, title, body, db) => `<!doctype html><html lang="${esc(st.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — ${esc(st.title)}</title><meta name="description" content="${esc(st.description)}"><meta name="robots" content="noindex"></head><body><header><h1><a href="/api/public/shop/${esc(st.slug)}">${esc(st.title)}</a></h1>${menuHtml(db, st)}</header><main>${body}</main><footer><small>Prévia privada — loja não publicada.</small></footer></body></html>`;
+const gsvMeta = (st) => seoMeta(st.preferences);
+const layout = (st, title, body, db) => `<!doctype html><html lang="${esc(st.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — ${esc(st.title)}</title><meta name="description" content="${esc(st.description)}"><meta name="robots" content="noindex">${gsvMeta(st)}</head><body><header><h1><a href="/api/public/shop/${esc(st.slug)}">${esc(st.title)}</a></h1>${menuHtml(db, st)}</header><main>${body}</main><footer><small>Prévia privada — loja não publicada.</small></footer></body></html>`;
 const productCard = (st, p) => `<li><a href="/api/public/shop/${esc(st.slug)}/produto/${esc(p.slug ?? p.sku)}">${esc(p.title)}</a> — ${money(p.price_cents)}</li>`;
 const activeProducts = (db, s) => db.prepare("SELECT p.*, (SELECT slug FROM product_seo WHERE product_id=p.id) slug FROM products p WHERE p.store_id=? AND p.status='active' ORDER BY p.title").all(s);
 
@@ -37,7 +39,7 @@ register([
     rec(c, s, 'site.update', s.id, { preview: b.previewEnabled }); const r = site(db, s); return { slug: r.slug, title: r.title, previewEnabled: Boolean(r.preview_enabled), url: `/api/public/shop/${r.slug}`, published: false }; }],
   ['GET', '/api/stores/:sid/site', (c) => { const s = S(c, 'commerce.read', 'settings'); const r = site(c.engine.db, s); return r ? { slug: r.slug, title: r.title, description: r.description, language: r.language, previewEnabled: Boolean(r.preview_enabled), preferences: json(r.preferences, {}), published: false } : null; }],
   ['PUT', '/api/stores/:sid/site/preferences', (c) => { const s = S(c, 'commerce.write', 'settings'); const db = c.engine.db; if (!site(db, s)) throw bad('CONFLICT', 'configure o site primeiro'); const out = {};
-    for (const [k, v] of Object.entries(c.body.preferences ?? {})) { const t = PREF_KEYS[k]; if (!t) throw bad('BAD_REQUEST', `preferencia desconhecida: ${k}`); if (t === 'boolean' && typeof v !== 'boolean') throw bad('BAD_REQUEST', k); if (t === 'number') int(v, k, { min: PREF_RANGE[k][0], max: PREF_RANGE[k][1] }); if (Array.isArray(t) && !t.includes(v)) throw bad('BAD_REQUEST', k); out[k] = v; }
+    for (const [k, v] of Object.entries(c.body.preferences ?? {})) { const t = PREF_KEYS[k]; if (!t) throw bad('BAD_REQUEST', `preferencia desconhecida: ${k}`); if (t === 'boolean' && typeof v !== 'boolean') throw bad('BAD_REQUEST', k); if (t === 'number') int(v, k, { min: PREF_RANGE[k][0], max: PREF_RANGE[k][1] }); if (Array.isArray(t) && !t.includes(v)) throw bad('BAD_REQUEST', k); if (t === 'httpsurl' && v !== '' && !(typeof v === 'string' && v.length <= 500 && /^https:\/\/[^\s"'<>]+$/.test(v))) throw bad('BAD_REQUEST', `${k}: URL https`); if (t === 'token' && v !== '' && !(typeof v === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(v))) throw bad('BAD_REQUEST', `${k}: 20 a 100 caracteres [A-Za-z0-9_-]`); out[k] = v; }
     db.prepare('UPDATE store_site SET preferences=?, updated_at=? WHERE store_id=?').run(JSON.stringify(out), nowIso(), s.id); return { preferences: out }; }],
   ['POST', '/api/stores/:sid/site/pages', (c) => { const s = S(c, 'commerce.write', 'settings'); const b = c.body; const id = newId('pag'); const sl = slug(b.slug ?? b.title);
     try { c.engine.db.prepare('INSERT INTO site_pages(id,store_id,slug,title,body,kind,published,updated_at) VALUES (?,?,?,?,?,?,?,?)').run(id, s.id, sl, txt(b.title, 100, 'title'), txt(b.body ?? '', 20000, 'body', { empty: true }), oneOf(b.kind ?? 'institutional', ['institutional', 'policy', 'contact'], 'kind'), b.published ? 1 : 0, nowIso()); } catch (e) { if (/UNIQUE/.test(e.message)) throw bad('CONFLICT', 'slug ja usado'); throw e; } rec(c, s, 'site.page.create', id); return { id, slug: sl }; }],

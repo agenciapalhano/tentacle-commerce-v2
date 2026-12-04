@@ -1,8 +1,8 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
-  "geradoEm": "2026-12-04T18:04:18.701Z",
+  "geradoEm": "2026-12-04T18:23:40.574Z",
   "resultado": "PASS",
-  "total": 22,
+  "total": 23,
   "checks": [
     {
       "id": "menu-novos-itens-ativos",
@@ -83,6 +83,11 @@
       "id": "preferencias-limites-de-carrinho",
       "pass": true,
       "detail": "Preferências salvas."
+    },
+    {
+      "id": "preferencias-mostra-consumo-do-plano",
+      "pass": true,
+      "detail": "tabela de consumo e aviso de armazenamento"
     },
     {
       "id": "preferencias-protege-vitrine-por-senha",
