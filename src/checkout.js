@@ -9,6 +9,8 @@ import { audit } from './audit.js';
 import { requireCap } from './entitlements.js';
 import { evaluate as evalApps, appConfig, onOrderPaid, onRefund } from './apps.js';
 
+import { evaluatePromotions, recordPromoUses } from './mod/promos.js';
+import { shippingQuoteStore } from './mod/shipping.js';
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const QUOTE_TTL_MS = 15 * 60_000; const RESERVATION_TTL_MS = 15 * 60_000; const PIX_TTL_MS = 30 * 60_000; const BOLETO_TTL_MS = 3 * 24 * 3600_000;
 export const SESSION_STATES = ['draft', 'quoted', 'confirmation_required', 'payment_pending', 'completed', 'expired', 'canceled'];
@@ -107,7 +109,7 @@ export function startSession(engine, principal, storeId, { items, customer = {} 
 export function getSession(engine, principal, storeId, id) { const s = store(engine, principal, storeId, 'commerce.read'); sweep(engine, s); return shapeSession(sessionOf(engine, s, id)); }
 
 // Cotacao: recalcula tudo a partir do catalogo; congela como versao imutavel; reserva estoque com TTL.
-export function quote(engine, principal, storeId, sessionId, { cep, shippingId, coupon = null, bumps = [] } = {}) {
+export function quote(engine, principal, storeId, sessionId, { cep, shippingId, coupon = null, bumps = [], method = null } = {}) {
   const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s);
   const sess = sessionOf(engine, s, sessionId);
   if (!['draft', 'quoted', 'confirmation_required'].includes(sess.state)) throw bad('CONFLICT', `sessao ${sess.state}`);
@@ -126,21 +128,27 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   }
   for (const l of lines) { const av = availability(engine, s, l.sku, sess.id); if (av < l.qty) throw bad('CONFLICT', `INSUFFICIENT_STOCK ${l.sku}`); }
   const subtotal = lines.reduce((a, l) => a + l.unitCents * l.qty, 0);
-  const { discount: couponDiscount, coupon: appliedCoupon } = applyCoupon(engine, s, coupon, subtotal);
+  const isPromoCode = coupon && !engine.db.prepare('SELECT 1 FROM coupons WHERE store_id=? AND code=?').get(s.id, String(coupon).toUpperCase()) && engine.db.prepare('SELECT 1 FROM store_promos WHERE store_id=? AND code=?').get(s.id, String(coupon).toUpperCase());
+  const { discount: couponDiscount, coupon: appliedCoupon } = applyCoupon(engine, s, isPromoCode ? null : coupon, subtotal);
+  const storeShip = engine.db.prepare('SELECT 1 FROM ship_rates WHERE store_id=? AND active=1 LIMIT 1').get(s.id);
+  const ufOf = cep != null && /^\d{8}$/.test(String(cep)) ? shippingQuoteStore(engine.db, s, { cep, items: [], subtotalCents: 0 }).uf : null;
+  const promo = evaluatePromotions(engine.db, s, { lines, subtotal, coupon, method: method ?? null, uf: ufOf, customerEmail: cust0.email ?? '', nowMs: ts(engine) });
+  if (coupon && isPromoCode && !promo.applied.length && !promo.freeShipping && !promo.gifts.length) throw bad('BAD_REQUEST', 'COUPON_INVALID');
+  for (const g of promo.gifts) { if (availability(engine, s, g.sku, sess.id) >= g.qty) lines.push({ sku: g.sku, qty: g.qty, unitCents: 0, gift: g.promoId }); }
   const apps = evalApps(engine, s, lines, subtotal);
   // descontos de apps: "exclusive" (desconto progressivo sem empilhar) nao soma com cupom; total nunca passa do subtotal
   let appDiscount = apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).reduce((a, d) => a + d.cents, 0);
-  const discount = Math.min(subtotal, couponDiscount + appDiscount); appDiscount = discount - couponDiscount;
+  const discount = Math.min(subtotal, couponDiscount + appDiscount + promo.discountCents); appDiscount = Math.min(subtotal, couponDiscount + appDiscount) - couponDiscount;
   let shipping = 0; let shippingOpt = null;
   if (cep != null) {
-    const sq = shippingQuote(cep, lines.reduce((a, l) => a + l.qty, 0)); shippingOpt = sq.options.find((o) => o.id === shippingId) ?? null;
-    if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = apps.freeShipping && shippingOpt.id !== 'pickup-fixture' ? 0 : shippingOpt.cents;
+    const sq = storeShip ? (() => { const r = shippingQuoteStore(engine.db, s, { cep, items: lines.filter((l) => !l.gift).map((l) => ({ sku: l.sku, qty: l.qty })), subtotalCents: subtotal - discount }); return { options: r.options.map((o) => ({ id: o.rateId, name: `${o.carrier} - ${o.name}`, days: o.daysMax, cents: o.cents })) }; })() : shippingQuote(cep, lines.reduce((a, l) => a + l.qty, 0)); shippingOpt = sq.options.find((o) => o.id === shippingId) ?? null;
+    if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = (apps.freeShipping || promo.freeShipping) && shippingOpt.id !== 'pickup-fixture' ? 0 : shippingOpt.cents;
   }
   const total = subtotal - discount + shipping;
   const alloc = allocate(discount, lines.map((l) => l.unitCents * l.qty)); // desconto rateado por linha, deterministico
   const priorVer = engine.db.prepare('SELECT COALESCE(MAX(version),0) v FROM checkout_quotes WHERE session_id=?').get(sess.id).v;
   const qid = newId('qte'); const now = ts(engine);
-  const body = { lines: lines.map((l, i) => ({ ...l, discountCents: alloc[i], lineTotalCents: l.unitCents * l.qty - alloc[i] })), subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, totalCents: total, coupon: appliedCoupon, appDiscounts: apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).map((d) => ({ app: d.app, label: d.label, cents: d.cents })), couponDiscountCents: couponDiscount, messages: apps.messages, suggestions: apps.suggestions, shipping: shippingOpt ? { id: shippingOpt.id, name: shippingOpt.name, days: shippingOpt.days, source: 'fixture' } : null, cep: cep ?? null, currency: s.currency };
+  const body = { lines: lines.map((l, i) => ({ ...l, discountCents: alloc[i], lineTotalCents: l.unitCents * l.qty - alloc[i] })), subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, totalCents: total, coupon: appliedCoupon, promotions: promo.applied, appDiscounts: apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).map((d) => ({ app: d.app, label: d.label, cents: d.cents })), couponDiscountCents: couponDiscount, messages: apps.messages, suggestions: apps.suggestions, shipping: shippingOpt ? { id: shippingOpt.id, name: shippingOpt.name, days: shippingOpt.days, source: 'fixture' } : null, cep: cep ?? null, currency: s.currency };
   const hash = cartHash(lines);
   engine.db.exec('BEGIN IMMEDIATE'); try {
     engine.db.prepare("UPDATE inventory_reservations SET status='released' WHERE session_id=? AND status='active'").run(sess.id);
@@ -237,6 +245,7 @@ function applyPaymentEvent(engine, s, { eventId, attemptId, kind, seq = 0, sourc
         db.prepare("INSERT INTO ledger(id,store_id,order_id,kind,amount_cents,ref,at) VALUES (?,?,?,'capture',?,?,?)").run(newId('led'), s.id, oid, q.body.totalCents, a.psp_ref, at);
         onOrderPaid(engine, s, { orderId: oid, totalCents: q.body.totalCents, customerEmail: JSON.parse(sess.customer).email });
         if (q.body.coupon) db.prepare('UPDATE coupons SET used=used+1 WHERE store_id=? AND code=?').run(s.id, q.body.coupon);
+        recordPromoUses(db, s.id, sess.id, q.body.promotions, JSON.parse(sess.customer).email);
         db.prepare("UPDATE payment_attempts SET status='captured', last_seq=? WHERE id=?").run(Math.max(seq, a.last_seq), a.id);
         db.prepare("UPDATE checkout_sessions SET state='completed', order_id=? WHERE id=?").run(oid, sess.id);
         note = oid;

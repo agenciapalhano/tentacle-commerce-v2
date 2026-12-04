@@ -185,3 +185,43 @@ test('[CAT-02] edicao em massa: previa, idempotente, transacional, filtros, esto
     a.clock.t += 6 * 60_000; assert.equal((await a.call('GET', `/api/public/downloads/${re.token}`)).status, 404, 'link expira');
   } finally { await a.close(); }
 });
+
+test('[PRM-01] promocoes: regras, vigencia, limites, empilhamento, previa, ativar com confirmacao, integracao com checkout e frete da loja, desempenho, isolamento', async () => {
+  const { a, TA, TB, s1 } = await seed();
+  try {
+    const P = (p, body, m = 'POST') => a.call(m, `/api/stores/${s1}/${p}`, { token: TA, body });
+    await P('products', { sku: 'G1', title: 'Brinde', priceCents: 500, status: 'active', variants: [{ sku: 'G1-A', priceCents: 500, stock: 9 }] });
+    const pr = (body) => P('promotions', body);
+    assert.equal((await pr({ name: 'x', kind: 'percent', value: 20000 })).status, 400); assert.equal((await pr({ name: 'x', kind: 'buy_x_get_y', conditions: { buySku: 'a' } })).status, 400); assert.equal((await pr({ name: 'x', kind: 'percent', value: 10, conditions: { hack: 1 } })).status, 400);
+    const p10 = J(await pr({ name: '10% off', kind: 'percent', value: 1000, conditions: { minCents: 500 }, stackable: false })); const p5 = J(await pr({ name: 'fixo', kind: 'fixed', value: 300 }));
+    const ship = J(await pr({ name: 'Frete gratis', kind: 'free_shipping', code: 'FRETE', conditions: { minCents: 1000 } })); const gift = J(await pr({ name: 'Brinde', kind: 'gift', conditions: { giftSku: 'G1-A', minCents: 1500 }, stackable: true }));
+    assert.equal((await pr({ name: 'dup', kind: 'percent', value: 100, code: 'FRETE' })).status, 409);
+    const prev = () => P('promotions/preview', { items: [{ sku: 'P1-A', qty: 2 }], coupon: 'frete' });
+    assert.equal(J(await prev()).discountCents, 0, 'rascunho nao se aplica');
+    assert.equal((await P(`promotions/${p10.id}/status`, { to: 'active' })).status, 400, 'ativar exige confirm');
+    for (const x of [p10, p5, ship, gift]) assert.equal((await P(`promotions/${x.id}/status`, { to: 'active', confirm: true })).status, 201);
+    assert.equal((await P(`promotions/${p10.id}`, { name: 'novo' }, 'PUT')).status, 409, 'ativa nao se edita');
+    const r = J(await prev()); assert.equal(r.subtotalCents, 2000); assert.equal(r.discountCents, 300 > 200 ? 300 : 200, 'nao empilhavel: o maior (fixo 300 > 10%=200)'); assert.equal(r.freeShipping, true); assert.equal(r.gifts.length, 1); assert.ok(r.rejected.some((x) => /nao empilhavel/.test(x.reason)));
+    assert.equal(J(await P('promotions/preview', { items: [{ sku: 'P1-A', qty: 2 }] })).freeShipping, false, 'sem codigo: frete gratis nao vale');
+    // checkout usa o motor e o frete configurado da loja
+    const car = J(await P('shipping/carriers', { name: 'Propria', kind: 'manual' })); const z = J(await P('shipping/zones', { name: 'SP', ufs: ['SP'] })); const rate = J(await P('shipping/rates', { zoneId: z.id, carrierId: car.id, name: 'Padrao', baseCents: 2000 }));
+    const ses = J(await P('checkout/sessions', { items: [{ sku: 'P1-A', qty: 2 }], customer: { email: 'promo@exemplo.com' } }));
+    const q = await P(`checkout/sessions/${ses.id}/quote`, { cep: '01310100', shippingId: rate.id, coupon: 'FRETE' }); assert.equal(q.status, 201, q.text); const qj = q.json;
+    assert.equal(qj.discountCents, 300); assert.equal(qj.shippingCents, 0, 'frete gratis por promocao'); assert.equal(qj.lines.find((l) => l.gift).unitCents, 0); assert.equal(qj.totalCents, 2000 - 300);
+    const ses2 = J(await P('checkout/sessions', { items: [{ sku: 'P1-A', qty: 1 }] })); const q2 = J(await P(`checkout/sessions/${ses2.id}/quote`, { cep: '01310100', shippingId: rate.id })); assert.equal(q2.shippingCents, 2000, 'tarifa configurada da loja');
+    assert.equal((await P(`checkout/sessions/${ses2.id}/quote`, { cep: '01310100', shippingId: 'pac-fixture' })).status, 400, 'fixture nao vale quando a loja tem tarifas');
+    assert.equal((await P(`checkout/sessions/${ses2.id}/quote`, { cep: '01310100', shippingId: rate.id, coupon: 'NAOEXISTE' })).status, 400);
+    // limites e vigencia
+    const lim = J(await pr({ name: 'limitada', kind: 'percent', value: 500, code: 'UMA', maxUses: 1, stackable: true })); await P(`promotions/${lim.id}/status`, { to: 'active', confirm: true });
+    assert.equal(J(await P('promotions/preview', { items: [{ sku: 'P1-A', qty: 1 }], coupon: 'UMA' })).applied.some((x) => x.id === lim.id), true);
+    a.db.prepare("INSERT INTO promo_uses(store_id,promo_id,ref,customer,cents,at) VALUES (?,?,?,?,?,?)").run(s1, lim.id, 'x1', 'a@a.com', 50, new Date().toISOString());
+    assert.equal(J(await P('promotions/preview', { items: [{ sku: 'P1-A', qty: 1 }], coupon: 'UMA' })).rejected.some((x) => x.reason === 'limite de usos'), true);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/promotions/${lim.id}/performance`, { token: TA })).remaining, 0);
+    const exp = J(await pr({ name: 'passada', kind: 'percent', value: 500, code: 'OLD', endsAt: '2020-01-02T00:00:00Z', startsAt: '2020-01-01T00:00:00Z' })); await P(`promotions/${exp.id}/status`, { to: 'active', confirm: true });
+    assert.equal(J(await P('promotions/preview', { items: [{ sku: 'P1-A', qty: 1 }], coupon: 'OLD' })).rejected.some((x) => x.reason === 'expirada'), true);
+    // ofertas
+    const of = J(await P('offers', { kind: 'order_bump', triggerSku: 'P1-A', offerSku: 'G1-A', discountBps: 1000, headline: 'Leve tambem' })); assert.equal(J(await P('offers/applicable', { skus: ['P1-A'] })).length, 0, 'rascunho nao aparece');
+    await P(`offers/${of.id}/status`, { to: 'active' }); assert.equal(J(await P('offers/applicable', { skus: ['P1-A'] })).length, 1); await P(`offers/${of.id}/accept`, {}); assert.equal(J(await a.call('GET', `/api/stores/${s1}/offers`, { token: TA }))[0].conversion, 100);
+    for (const [m, p, body] of [['GET', `/api/stores/${s1}/promotions`], ['POST', `/api/stores/${s1}/promotions`, { name: 'x', kind: 'percent', value: 1 }], ['POST', `/api/stores/${s1}/promotions/${p10.id}/status`, { to: 'paused' }], ['GET', `/api/stores/${s1}/offers`]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
+  } finally { await a.close(); }
+});
