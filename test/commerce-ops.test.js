@@ -225,3 +225,28 @@ test('[PRM-01] promocoes: regras, vigencia, limites, empilhamento, previa, ativa
     for (const [m, p, body] of [['GET', `/api/stores/${s1}/promotions`], ['POST', `/api/stores/${s1}/promotions`, { name: 'x', kind: 'percent', value: 1 }], ['POST', `/api/stores/${s1}/promotions/${p10.id}/status`, { to: 'paused' }], ['GET', `/api/stores/${s1}/offers`]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
   } finally { await a.close(); }
 });
+
+test('[PAY-01] pagamentos por loja: provedor externo bloqueado, roteamento por valor/modalidade, contingencia, high-ticket, conciliacao, webhooks granulares e isolamento', async () => {
+  const { a, TA, TB, s1 } = await seed();
+  try {
+    const P = (p, body, m = 'POST') => a.call(m, `/api/stores/${s1}/${p}`, { token: TA, body });
+    const A = J(await P('payments/providers', { name: 'Fixture A', kind: 'fixture', methods: ['card', 'pix'], priority: 10 })); const B = J(await P('payments/providers', { name: 'Fixture B', kind: 'fixture', methods: ['card', 'pix', 'boleto'], priority: 20 })); const X = J(await P('payments/providers', { name: 'Mercado Pago', kind: 'external', methods: ['card'], priority: 1 }));
+    assert.equal(X.status, 'blocked_no_credentials'); assert.equal((await P('payments/providers', { name: 'Fixture A', kind: 'fixture' })).status, 409); assert.equal((await P(`payments/providers/${X.id}/health`, { state: 'down' })).status, 409);
+    const r0 = J(await P('payments/route', { ref: 'r0', amountCents: 5000, method: 'card' })); assert.equal(r0.providerId, A.id, 'externo bloqueado nunca roteia, mesmo com prioridade 1');
+    await P('payments/rules', { name: 'alto valor no B', minCents: 100000, providerId: B.id }); assert.equal(J(await P('payments/route', { ref: 'r1', amountCents: 150000, method: 'card' })).providerId, B.id);
+    assert.equal(J(await P('payments/route', { ref: 'r2', amountCents: 5000, method: 'boleto' })).providerId, B.id, 'so B atende boleto');
+    assert.equal(J(await P('payments/route', { ref: 'r1', amountCents: 5000, method: 'pix' })).replayed, true, 'idempotente por ref');
+    await P(`payments/providers/${B.id}/health`, { state: 'down' }); const c1 = J(await P('payments/route', { ref: 'r3', amountCents: 150000, method: 'card' })); assert.equal(c1.providerId, A.id); assert.match(c1.reason, /contingencia/);
+    await P(`payments/providers/${A.id}/health`, { state: 'down' }); assert.equal(J(await P('payments/route', { ref: 'r4', amountCents: 100, method: 'pix' })).providerId, null);
+    await P('payments/policy', { maxRetries: 3, retryDelayMin: 10, highTicketCents: 200000, highTicketAction: 'require_3ds' }, 'PUT'); await P(`payments/providers/${A.id}/health`, { state: 'up' });
+    const ht = J(await P('payments/route', { ref: 'r5', amountCents: 250000, method: 'card' })); assert.equal(ht.highTicket.action, 'require_3ds'); assert.equal(ht.retry.maxRetries, 3); assert.equal((await P('payments/policy', { highTicketAction: 'x' }, 'PUT')).status, 400);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/payments/reconciliation`, { token: TA })).consistent, true);
+    // webhooks
+    assert.equal((await P('webhooks/endpoints', { url: 'http://x.com/h', events: ['order.paid'] })).status, 400); assert.equal((await P('webhooks/endpoints', { url: 'https://127.0.0.1/h', events: ['order.paid'] })).status, 400, 'anti-SSRF'); assert.equal((await P('webhooks/endpoints', { url: 'https://e.com/h', events: ['x'] })).status, 400);
+    const ep = J(await P('webhooks/endpoints', { url: 'https://loja.exemplo.com/hook', events: ['order.paid'], fields: ['orderId', 'totalCents'] })); assert.ok(ep.secret);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/webhooks/endpoints`, { token: TA }))[0].secret, undefined, 'segredo nunca listado');
+    assert.equal(J(await P('webhooks/test', { event: 'order.paid' })).queued, 1); assert.equal(J(await P('webhooks/test', { event: 'order.shipped' })).queued, 0);
+    const d = J(await a.call('GET', `/api/stores/${s1}/webhooks/deliveries`, { token: TA }))[0]; assert.deepEqual(Object.keys(d.payload.data).sort(), ['orderId', 'totalCents'], 'so os campos escolhidos (sem e-mail)'); assert.equal(d.status, 'queued_simulated'); assert.match(d.signature, /^[a-f0-9]{64}$/);
+    for (const [m, p, body] of [['GET', `/api/stores/${s1}/payments/providers`], ['POST', `/api/stores/${s1}/payments/route`, { ref: 'z', amountCents: 1, method: 'pix' }], ['GET', `/api/stores/${s1}/payments/reconciliation`], ['GET', `/api/stores/${s1}/webhooks/deliveries`]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
+  } finally { await a.close(); }
+});

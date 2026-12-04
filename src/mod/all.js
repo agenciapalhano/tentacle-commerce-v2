@@ -3,3 +3,4 @@ import './customers.js';
 import './shipping.js';
 import './catalog2.js';
 import './promos.js';
+import './payconfig.js';
