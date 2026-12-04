@@ -1,5 +1,5 @@
 # Imagem do TDC (piloto privado). Sem dependencias npm: so Node 22 + git. Executa como usuario sem privilegios.
-FROM node:22-slim
+FROM node:22.23-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && apt-get clean \
  && useradd --system --uid 10001 --create-home tdc && mkdir -p /data && chown tdc:tdc /data
