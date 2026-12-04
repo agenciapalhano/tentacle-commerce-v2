@@ -42,6 +42,23 @@ export function registerOperatorOrg(db, { id, name, createdBy = 'cli' }) {
   db.prepare('INSERT OR IGNORE INTO orgs(id,name,created_by,created_at) VALUES (?,?,?,?)').run(id, String(name).slice(0, 80), createdBy, nowIso());
   db.prepare("INSERT INTO org_profile(org_id,kind,status,strict,store_limit,updated_at,updated_by) VALUES (?,?,?,?,?,?,?) ON CONFLICT(org_id) DO UPDATE SET kind='operator'").run(id, 'operator', 'active', 1, 1000, nowIso(), createdBy);
 }
+// Provisionamento SEGURO da organizacao operadora (so via CLI local no host): cria org operadora + titular com senha temporaria e TOTP
+// exibidos uma unica vez (nunca gravados em log/auditoria). Recusa se ja existir operadora com titular, salvo `allowAdditional`.
+export function provisionOperator(db, { id, name, ownerId, allowAdditional = false }) {
+  if (!/^[a-z0-9][a-z0-9-]{1,38}$/.test(String(id))) throw bad('BAD_REQUEST', 'id');
+  if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(String(ownerId))) throw bad('BAD_REQUEST', 'ownerId');
+  if (!allowAdditional && db.prepare("SELECT 1 FROM org_profile p JOIN users u ON u.org_id=p.org_id WHERE p.kind='operator' LIMIT 1").get()) throw bad('CONFLICT', 'ja existe organizacao operadora com titular');
+  if (db.prepare('SELECT 1 FROM users WHERE id=?').get(ownerId)) throw bad('CONFLICT', 'usuario ja existe');
+  const password = `Op!${crypto.randomBytes(10).toString('base64url')}7z`;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    registerOperatorOrg(db, { id, name: name ?? id, createdBy: 'cli-provision' });
+    const u = createUser(db, { id: ownerId, orgId: id, kind: 'human', roles: ['owner'], projects: '*', password });
+    db.exec('COMMIT');
+    audit(db, { actor: 'cli-provision', orgId: id, action: 'master.operator.provision', resource: id, decision: 'allow', now: Date.now() });
+    return { orgId: id, ownerId, temporaryPassword: password, totpSecret: u.totpSecret };
+  } catch (e) { try { db.exec('ROLLBACK'); } catch { /* ok */ } throw e; }
+}
 export const sections = (engine, principal) => { gate(engine, principal, 'master.read'); return ADM_SECTIONS; };
 
 export function overview(engine, principal) {

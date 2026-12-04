@@ -39,6 +39,8 @@ import * as FAM from './families.js';
 import { compare as perfCompare } from './perf.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
+import * as MODR from './mod/router.js';
+import './mod/all.js';
 import { listProfiles, saveProfile, createInvite, listInvites, revokeInvite, acceptInvite, listMembers, setMember, setUserAccess, listOrgUsers, updateStore, getSettings, putSettings, getOnboarding, saveOnboardingStep, myPermissions, orgGate, isOperator } from './tenancy.js';
 import * as MASTER from './master.js';
 import { changeState, markPaymentReview, setTracking, addNote, getOrderDetail, searchOrders, STATES as ORDER_STATES } from './orderflow.js';
@@ -239,6 +241,13 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (!principal) return fail(req, res, 'UNAUTHENTICATED', corr);
 
       if (p !== '/api/logout' && orgGate(db, principal.orgId)) { audit(db, { actor: principal.id, orgId: principal.orgId, action: 'org.gate', decision: 'deny', reason: 'ORG_SUSPENDED', now: engine.now() }); return fail(req, res, 'FORBIDDEN', corr); }
+      { const hit = MODR.match(req.method, p);
+        if (hit) {
+          const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readBody(req, hit.max) : {};
+          const out = await hit.fn({ engine, principal, params: hit.params, q: Object.fromEntries(url.searchParams), body, headers: req.headers, db });
+          if (out && out.__csv !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${String(out.__name ?? 'export.csv').replace(/[^\w.\-]/g, '_')}"` }); return res.end(out.__csv); }
+          return send(req, res, out?.__status ?? (req.method === 'POST' ? 201 : 200), out?.__status ? out.body : out);
+        } }
       if (req.method === 'GET' && p === '/api/me') return send(req, res, 200, { id: principal.id, orgId: principal.orgId, roles: principal.roles, kind: principal.kind, synthetic: principal.synthetic, mfaVerified: principal.mfaAt != null, operator: isOperator(db, principal.orgId) });
       if (req.method === 'POST' && p === '/api/logout') { revokeSession(db, principal.sessionId, principal.id, engine.now()); return send(req, res, 200, { ok: true }); }
       if (req.method === 'POST' && p === '/api/mfa') { const b = await readBody(req); return verifyMfa(db, principal, b.code, engine.now()) ? send(req, res, 200, { ok: true }) : fail(req, res, 'UNAUTHENTICATED', corr); }

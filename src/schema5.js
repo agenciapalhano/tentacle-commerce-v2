@@ -1,0 +1,18 @@
+// Esquema aditivo da continuidade R01 (clientes, frete, catalogo, promocoes, loja virtual, comunicacao, pagamentos, Drop, Kraken, ADM).
+// Toda tabela de loja carrega store_id e e acessada somente via loadStore. Migracao: IF NOT EXISTS (compativel com bancos existentes).
+export const SCHEMA5 = `
+CREATE TABLE IF NOT EXISTS customers(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, email TEXT NOT NULL, email_norm TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', document TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', consent_marketing INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL DEFAULT 'manual', merged_into TEXT, erased INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(store_id,email_norm));
+CREATE INDEX IF NOT EXISTS idx_customers_store ON customers(store_id, merged_into);
+CREATE TABLE IF NOT EXISTS customer_orders(store_id TEXT NOT NULL, order_id TEXT NOT NULL, customer_id TEXT NOT NULL, PRIMARY KEY(store_id, order_id));
+CREATE TABLE IF NOT EXISTS customer_messages(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, customer_id TEXT NOT NULL, channel TEXT NOT NULL, direction TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '', body TEXT NOT NULL, status TEXT NOT NULL, author TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS customer_addresses(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, customer_id TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', cep TEXT NOT NULL, street TEXT NOT NULL, number TEXT NOT NULL DEFAULT '', city TEXT NOT NULL, uf TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS carriers(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('manual','fixture','external')), status TEXT NOT NULL DEFAULT 'sandbox', homologated INTEGER NOT NULL DEFAULT 0, config TEXT NOT NULL DEFAULT '{}', active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(store_id,name));
+CREATE TABLE IF NOT EXISTS ship_zones(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, ufs TEXT NOT NULL DEFAULT '[]', cep_from TEXT, cep_to TEXT, active INTEGER NOT NULL DEFAULT 1, UNIQUE(store_id,name));
+CREATE TABLE IF NOT EXISTS ship_rates(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, zone_id TEXT NOT NULL, carrier_id TEXT NOT NULL, name TEXT NOT NULL, base_cents INTEGER NOT NULL, per_kg_cents INTEGER NOT NULL DEFAULT 0, per_item_cents INTEGER NOT NULL DEFAULT 0, free_over_cents INTEGER, min_order_cents INTEGER NOT NULL DEFAULT 0, days_min INTEGER NOT NULL DEFAULT 1, days_max INTEGER NOT NULL DEFAULT 7, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS fulfillments(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, status TEXT NOT NULL, carrier_id TEXT, tracking_code TEXT, items TEXT NOT NULL DEFAULT '[]', location TEXT NOT NULL DEFAULT 'principal', created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tracking_events(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, fulfillment_id TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', source TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bulk_jobs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL, total INTEGER NOT NULL DEFAULT 0, ok INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, report TEXT NOT NULL DEFAULT '[]', created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+`;
+export const SCHEMA5B = `
+CREATE TABLE IF NOT EXISTS variant_attrs(store_id TEXT NOT NULL, sku TEXT NOT NULL, weight_g INTEGER, height_cm INTEGER, width_cm INTEGER, length_cm INTEGER, estimated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id,sku));
+`;

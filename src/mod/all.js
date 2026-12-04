@@ -1,0 +1,3 @@
+// Carrega todos os modulos comerciais (cada um registra suas rotas em router.js).
+import './customers.js';
+import './shipping.js';

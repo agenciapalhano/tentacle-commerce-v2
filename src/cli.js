@@ -25,6 +25,7 @@ import { createUser, setLedger } from './identity.js';
 import { createBackup, restoreBackup } from './backup.js';
 import { totpAt } from './totp.js';
 import { registerOrg } from './center.js';
+import { provisionOperator } from './master.js';
 import { useCredential } from './vault.js';
 import { reconcileRuntimes } from './runtime.js';
 import { reconcileCloudTerm } from './cloudterm.js';
@@ -134,6 +135,11 @@ async function main() {
   } else if (cmd === 'org:add') {
     registerOrg(db, { id: opt('--id'), name: opt('--name', opt('--id')) });
     console.log(`Organizacao ${opt('--id')} registrada.`);
+  } else if (cmd === 'operator:provision') {
+    // Uso: node src/cli.js operator:provision --id operadora --owner master-1 --name "Operadora" --confirm
+    if (!args.includes('--confirm')) { console.error('Informe --confirm: cria a organizacao operadora e imprime a senha temporaria + TOTP UMA vez.'); process.exitCode = 2; return; }
+    const r = provisionOperator(db, { id: opt('--id'), name: opt('--name'), ownerId: opt('--owner'), allowAdditional: args.includes('--allow-additional') });
+    console.log(`Operadora ${r.orgId} criada. Titular: ${r.ownerId}\nSenha temporaria (troque no primeiro acesso): ${r.temporaryPassword}\nSegredo TOTP (cadastre no autenticador): ${r.totpSecret}\nAnote agora: nao sera exibido novamente.`);
   } else if (cmd === 'vault:key') {
     console.log(crypto.randomBytes(32).toString('base64')); // gere uma vez e guarde FORA do repositorio (TDC_VAULT_KEY); perde-la torna os segredos ilegiveis
   } else if (cmd === 'totp') {
