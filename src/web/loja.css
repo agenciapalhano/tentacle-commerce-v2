@@ -64,3 +64,5 @@ pre.mono { white-space: pre-wrap; max-height: 320px; overflow: auto; }
 .diff table { font-size: .9rem; }
 .ck-frame { margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
 [data-pos] { width: 4rem; }
+.hourly { display: flex; align-items: flex-end; gap: 2px; height: 96px; border-bottom: 1px solid var(--line); }
+.hbar { flex: 1; min-height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }

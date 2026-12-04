@@ -195,4 +195,41 @@ export function installExt3({ S, h, api, act, VIEWS, MENU, table, field, money, 
       h('div', { class: 'row' }, h('button', { class: 'btn', id: 'rc-go', onclick: async () => { try { await api('POST', '/api/public/account/recover', { userId: ui.value, code: cd.value, newPassword: pn.value }); out.textContent = 'Senha redefinida. Entre com a nova senha.'; pn.value = ''; cd.value = ''; } catch (e) { out.textContent = e.status === 401 ? 'Código inválido ou expirado.' : 'Dados inválidos (senha: mínimo 12 caracteres com letras e números).'; } } }, 'Redefinir senha')), out));
     $('lg-help').addEventListener('toggle', async (e) => { if (!e.target.open || $('lg-causes').children.length) return; try { const r = await fetch('/api/public/account/login-help').then((x) => x.json()); $('lg-causes').replaceChildren(h('ul', {}, r.causes.map((c) => h('li', {}, h('b', {}, c.title), ' — ', c.action))), h('p', { class: 'muted' }, r.note)); } catch { /* sem rede */ } });
   }
+
+  // ---------------------------------------------------------------- Migracao: manifesto e relatorio de perdas (NUV-035)
+  const mig0 = VIEWS.migration;
+  if (mig0) VIEWS.migration = async function migration(v, item) {
+    await mig0(v, item);
+    const m = await api('GET', `${base()}/migration/manifest`); const lo = h('div', { id: 'mg-loss' });
+    v.append(h('h2', {}, 'Manifesto de capacidades e perdas'), h('p', { class: 'muted' }, m.disclaimer),
+      h('details', { id: 'mg-manifest' }, h('summary', {}, 'O que o importador carrega e o que não carrega'), table(['Entidade', 'Campos migrados'], Object.entries(m.carried).map(([k, f]) => ({ cells: [k, f.join(', ')] }))), h('ul', {}, m.notCarried.map((x) => h('li', {}, h('b', {}, x.item), ` — ${x.why}`)))),
+      h('div', { class: 'row' }, h('button', { class: 'btn', id: 'mg-loss-btn', onclick: async () => { let pkg; try { pkg = JSON.parse(document.getElementById('mg-pkg').value); } catch { return flash('Pacote JSON inválido.', true); } const r = await act(() => api('POST', `${base()}/migration/loss-report`, { package: pkg })); if (!r) return;
+        lo.replaceChildren(h('p', {}, r.summary), r.losses.length ? table(['Gravidade', 'Entidade', 'Campo', 'Qtde', 'Efeito'], r.losses.map((l) => ({ cells: [badge(l.severity, l.severity === 'error' ? 'bad' : l.severity === 'warn' ? 'warn' : ''), l.entity, l.field, l.count, l.effect] }))) : null); } }, 'Gerar relatório de perdas')), lo);
+  };
+
+  // ---------------------------------------------------------------- Dashboard (NAV-01): indicadores por periodo, adicionados ao painel existente
+  const dash0 = VIEWS.dashboard; const PLAB = { today: 'Hoje', yesterday: 'Ontem', week: 'Semana', month: 'Mês', year: 'Ano', all: 'Tudo' };
+  VIEWS.dashboard = async function dashboard(v, item) {
+    await dash0(v, item);
+    if (!S.storeId || !(S.perm.has('orders.read') || S.me?.operator)) return;
+    const period = S.dashPeriod ?? 'today'; const d = await api('GET', `${base()}/dashboard?period=${period}`); const reload = () => go('dashboard', true);
+    const box = h('section', { id: 'nav-dash' });
+    box.append(h('div', { class: 'row', role: 'group', 'aria-label': 'Período' }, d.periods.map((k) => h('button', { class: `btn${k === period ? ' primary' : ''}`, 'data-period': k, 'aria-pressed': String(k === period), onclick: () => { S.dashPeriod = k; reload(); } }, PLAB[k]))));
+    box.append(h('div', { class: 'grid' }, [['Vendas totais', money(d.totals.salesCents)], ['Sessões ativas (LIVE)', d.activeSessions], ['Aprovados', d.summary.approved], ['Pendentes', d.summary.pending], ['Ticket médio', money(d.summary.ticketCents)], ['Conversão', d.summary.conversion == null ? '—' : `${d.summary.conversion}%`]].map(([l, n]) => h('div', { class: 'card kpi', 'data-kpi': l }, h('b', {}, n), h('span', {}, l)))),
+      h('p', {}, h('a', { href: d.totals.reportLink, id: 'dash-report', onclick: (e) => { e.preventDefault(); go(toKey(d.totals.reportLink)); } }, 'Ver relatório de vendas'), h('span', { class: 'muted' }, ` · ${d.timezone}`)));
+    const q = d.quick; box.append(h('h2', {}, 'Ações rápidas'), h('div', { class: 'row' }, [['Pedidos para enviar', q.toShip, 'dash-q-ship'], ['Pix aguardando pagamento', q.pixAwaiting, 'dash-q-pix'], ['Carrinhos abandonados', q.abandoned, 'dash-q-ab']].map(([l, o, id]) => h('button', { class: 'btn', id, onclick: () => go(toKey(o.link)) }, `${l}: ${o.count}`))));
+    box.append(h('h2', {}, 'Aprovação por método'), table(['Método', 'Aprovados', 'Finalizados', 'Taxa'], Object.entries(d.approval).map(([m, r]) => ({ cells: [m, r.approved, r.finished, r.rate == null ? '—' : `${r.rate}%`] }))));
+    const max = Math.max(1, ...d.hourly.points.map((x) => x.revenueCents)); const bars = h('div', { id: 'dash-hourly', class: 'hourly', role: 'img', 'aria-label': 'Receita por hora' }, d.hourly.points.map((x) => { const b = h('div', { class: 'hbar', title: `${x.hour}h: ${money(x.revenueCents)}`, 'data-hour': x.hour }); b.style.height = `${Math.round((x.revenueCents / max) * 100)}%`; return b; }));
+    box.append(h('h2', {}, 'Receita por hora'), bars, h('p', { class: 'muted' }, d.hourly.note));
+    box.append(h('h2', {}, 'Pedidos recentes'), d.recent.length ? table(['Pedido', 'Situação', 'Total', 'Quando'], d.recent.map((o) => ({ cells: [o.id, o.status, money(o.totalCents), new Date(o.createdAt).toLocaleString('pt-BR')] }))) : h('p', { class: 'muted' }, 'Nenhum pedido ainda.'));
+    let ni = 0; const slide = h('div', { id: 'dash-news-item', 'aria-live': 'polite' }); const draw = () => { const n = d.news[ni]; slide.replaceChildren(h('b', {}, n.title), ' ', h('span', { class: 'muted' }, n.at), ' ', h('a', { href: n.route, onclick: (e) => { e.preventDefault(); go(toKey(n.route)); } }, 'Abrir')); };
+    draw(); box.append(h('h2', {}, 'Novidades'), h('div', { class: 'row', id: 'dash-news' }, h('button', { class: 'btn', id: 'dash-news-prev', 'aria-label': 'Anterior', onclick: () => { ni = (ni + d.news.length - 1) % d.news.length; draw(); } }, '‹'), slide, h('button', { class: 'btn', id: 'dash-news-next', 'aria-label': 'Próxima', onclick: () => { ni = (ni + 1) % d.news.length; draw(); } }, '›')));
+    v.append(box);
+    if (d.guide.show && !S.guideSeen) {
+      const dont = h('input', { type: 'checkbox', id: 'dash-guide-dont' });
+      const dlg = h('div', { id: 'dash-guide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guia inicial', class: 'card' }, h('h2', {}, 'Guia inicial'), h('p', {}, `Configuração da loja: ${d.guide.progress.done}/${d.guide.progress.total} etapas.`), d.guide.next ? h('p', {}, 'Próxima etapa: ', h('a', { href: d.guide.next.route, onclick: (e) => { e.preventDefault(); dlg.remove(); go(toKey(d.guide.next.route)); } }, d.guide.next.title)) : null,
+        h('label', {}, dont, ' Não mostrar novamente'), h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'dash-guide-close', onclick: async () => { S.guideSeen = true; if (dont.checked) await act(() => api('POST', `${base()}/dashboard/guide/dismiss`, {})); dlg.remove(); } }, 'Fechar')));
+      v.prepend(dlg);
+    }
+  };
 }

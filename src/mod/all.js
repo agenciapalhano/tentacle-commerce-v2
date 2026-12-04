@@ -24,3 +24,5 @@ import './notify.js';
 import './links.js';
 import './usage.js';
 import './support.js';
+import './migration2.js';
+import './dashboard.js';
