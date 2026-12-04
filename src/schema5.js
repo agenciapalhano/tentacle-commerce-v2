@@ -16,3 +16,16 @@ CREATE TABLE IF NOT EXISTS bulk_jobs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL
 export const SCHEMA5B = `
 CREATE TABLE IF NOT EXISTS variant_attrs(store_id TEXT NOT NULL, sku TEXT NOT NULL, weight_g INTEGER, height_cm INTEGER, width_cm INTEGER, length_cm INTEGER, estimated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id,sku));
 `;
+export const SCHEMA5C = `
+CREATE TABLE IF NOT EXISTS categories(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, slug TEXT NOT NULL, parent_id TEXT, position INTEGER NOT NULL DEFAULT 0, UNIQUE(store_id,slug));
+CREATE TABLE IF NOT EXISTS product_categories(store_id TEXT NOT NULL, product_id TEXT NOT NULL, category_id TEXT NOT NULL, PRIMARY KEY(store_id,product_id,category_id));
+CREATE TABLE IF NOT EXISTS collections(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, slug TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('manual','rule')), rule TEXT NOT NULL DEFAULT '{}', published INTEGER NOT NULL DEFAULT 0, UNIQUE(store_id,slug));
+CREATE TABLE IF NOT EXISTS collection_products(store_id TEXT NOT NULL, collection_id TEXT NOT NULL, product_id TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(collection_id,product_id));
+CREATE TABLE IF NOT EXISTS product_media(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, product_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('image','video')), url TEXT NOT NULL, alt TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS product_seo(store_id TEXT NOT NULL, product_id TEXT NOT NULL, slug TEXT NOT NULL, meta_title TEXT NOT NULL DEFAULT '', meta_description TEXT NOT NULL DEFAULT '', canonical TEXT NOT NULL DEFAULT '', noindex INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id,product_id), UNIQUE(store_id,slug));
+CREATE TABLE IF NOT EXISTS product_tags(store_id TEXT NOT NULL, product_id TEXT NOT NULL, tag TEXT NOT NULL, PRIMARY KEY(store_id,product_id,tag));
+CREATE TABLE IF NOT EXISTS digital_products(store_id TEXT NOT NULL, sku TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('download','license','service')), file_name TEXT NOT NULL DEFAULT '', file_sha256 TEXT NOT NULL DEFAULT '', file_size INTEGER NOT NULL DEFAULT 0, max_downloads INTEGER NOT NULL DEFAULT 3, link_ttl_min INTEGER NOT NULL DEFAULT 60, PRIMARY KEY(store_id,sku));
+CREATE TABLE IF NOT EXISTS license_keys(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, sku TEXT NOT NULL, key_value TEXT NOT NULL, order_id TEXT, assigned_at TEXT, UNIQUE(store_id,sku,key_value));
+CREATE TABLE IF NOT EXISTS download_grants(token_hash TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, sku TEXT NOT NULL, expires_ms INTEGER NOT NULL, remaining INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS product_fields(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, product_id TEXT NOT NULL, fkey TEXT NOT NULL, label TEXT NOT NULL, ftype TEXT NOT NULL CHECK(ftype IN ('text','choice','number')), required INTEGER NOT NULL DEFAULT 0, max_len INTEGER NOT NULL DEFAULT 60, options TEXT NOT NULL DEFAULT '[]', price_delta_cents INTEGER NOT NULL DEFAULT 0, UNIQUE(store_id,product_id,fkey));
+`;

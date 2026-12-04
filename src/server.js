@@ -236,6 +236,16 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         try { return send(req, res, 201, acceptInvite(engine, { token: b.token, userId: b.userId, password: b.password })); } catch (e) { rec.n += 1; attempts.set(ipk, rec); throw e; }
       }
       { const dl = privateDownload(engine, req.method, p, req.headers.authorization); if (dl) { res.writeHead(dl.status, { ...dl.headers, 'X-Content-Type-Options': 'nosniff' }); return res.end(dl.body); } }
+      { const pub = MODR.matchPublic(req.method, p);
+        if (pub) {
+          const ipk = `pub:${req.socket.remoteAddress}`; const rec0 = attempts.get(ipk) ?? { n: 0, t: Date.now() }; if (Date.now() - rec0.t > 60_000) { rec0.n = 0; rec0.t = Date.now(); } rec0.n += 1; attempts.set(ipk, rec0);
+          if (rec0.n > 120) return fail(req, res, 'RATE_LIMITED', corr);
+          const body = ['POST', 'PUT'].includes(req.method) ? await readBody(req, pub.max) : {};
+          const out = await pub.fn({ engine, params: pub.params, q: Object.fromEntries(url.searchParams), body, headers: req.headers, db });
+          if (out?.__html !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8' }); return res.end(out.__html); }
+          if (out?.__notFound) return fail(req, res, 'NOT_FOUND', corr);
+          return send(req, res, out?.__status ?? 200, out?.__status ? out.body : out);
+        } }
       if (!p.startsWith('/api/')) return fail(req, res, 'NOT_FOUND', corr);
       const principal = principalOf(req);
       if (!principal) return fail(req, res, 'UNAUTHENTICATED', corr);

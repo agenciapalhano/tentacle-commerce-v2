@@ -125,3 +125,63 @@ test('[SHP-02] fulfillment: itens nao excedem o pedido, ciclo de estados, envio 
     for (const [m, p, b] of [['GET', `/api/stores/${s1}/fulfillments`], ['POST', `/api/stores/${s1}/fulfillments`, { orderId: o1.id }], ['POST', `/api/stores/${s1}/shipping/tracking/bulk`, { csv }]]) assert.equal((await a.call(m, p, { token: TB, body: b })).status, 404);
   } finally { await a.close(); }
 });
+
+test('[CAT-01] catalogo: categorias em arvore sem ciclo, colecoes manual/regra, midia https, SEO unico, tags, personalizacao, exportacao e isolamento', async () => {
+  const { a, TA, TB, s1, s2, b1 } = await seed();
+  try {
+    const P = (T, sid, p, body, m = 'POST') => a.call(m, `/api/stores/${sid}/${p}`, { token: T, body });
+    const root = J(await P(TA, s1, 'categories', { name: 'Roupas' })); const kid = J(await P(TA, s1, 'categories', { name: 'Camisetas', parentId: root.id }));
+    assert.equal((await P(TA, s1, 'categories', { name: 'Roupas' })).status, 409); assert.equal((await P(TA, s1, `categories/${root.id}`, { parentId: kid.id }, 'PUT')).status, 409, 'ciclo');
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/categories`, { token: TA }))[0].children[0].name, 'Camisetas');
+    assert.equal((await P(TA, s1, 'categories', { name: 'X', parentId: 'inexistente' })).status, 404);
+    await P(TA, s1, 'products/P1/categories', { categoryIds: [kid.id] }); await P(TA, s1, 'products/P1/tags', { tags: ['Verao', 'verao', 'promo'] }, 'PUT');
+    const man = J(await P(TA, s1, 'collections', { name: 'Destaques' })); await P(TA, s1, `collections/${man.id}/products`, { products: ['P1'] });
+    const rule = J(await P(TA, s1, 'collections', { name: 'Verao', kind: 'rule', rule: { tag: 'verao', inStock: true } }));
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/collections/${rule.id}`, { token: TA })).products.length, 1);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/collections`, { token: TA })).find((c) => c.id === man.id).count, 1);
+    assert.equal((await P(TA, s1, `collections/${rule.id}/products`, { products: ['P1'] })).status, 409, 'colecao por regra nao aceita manual');
+    assert.equal((await P(TA, s1, 'products/P1/media', { url: 'http://x.com/a.png' })).status, 400); const m = J(await P(TA, s1, 'products/P1/media', { url: 'https://cdn.exemplo.com/a.png' })); assert.equal(m.accessibility, 'alt-ausente');
+    assert.equal(J(await P(TA, s1, 'products/P1/seo', { slug: 'Camiseta Boa', metaTitle: 'x'.repeat(61) }, 'PUT')).warnings.length, 2);
+    assert.equal((await P(TA, s1, 'products/P1/seo', { slug: 'camiseta-boa', metaTitle: 'ok', metaDescription: 'd' }, 'PUT')).status, 200);
+    await P(TA, s2, 'products', { sku: 'Z1', title: 'Z', priceCents: 1, variants: [{ sku: 'Z1-A', priceCents: 1, stock: 1 }] }); assert.equal((await P(TA, s2, 'products/Z1/seo', { slug: 'camiseta-boa' }, 'PUT')).status, 200, 'slug unico por loja, nao global');
+    await P(TA, s1, 'products/P1/fields', { fields: [{ key: 'nome', label: 'Nome gravado', type: 'text', required: true, maxLen: 10, priceDeltaCents: 500 }, { key: 'cor', label: 'Cor', type: 'choice', options: ['azul', 'verde'] }] }, 'PUT');
+    const v = (values) => J(P(TA, s1, 'products/P1/personalization/validate', { values }));
+    const ok = J(await P(TA, s1, 'products/P1/personalization/validate', { values: { nome: 'Ana', cor: 'azul' } })); assert.equal(ok.ok, true); assert.equal(ok.extraCents, 500);
+    const no = J(await P(TA, s1, 'products/P1/personalization/validate', { values: { cor: 'rosa', x: 1 } })); assert.equal(no.ok, false); assert.equal(no.errors.length, 3); void v;
+    // exportacao -> reimportacao sem duplicar
+    const csv = await a.call('GET', `/api/stores/${s1}/catalog/export.csv`, { token: TA }); assert.match(csv.text, /P1-A:A:1000:5/);
+    const re = J(await P(TA, s1, 'catalog/import-csv', { csv: csv.text })); assert.equal(re.tally.unchanged + re.tally.updated, 1); assert.equal(re.tally.created, 0);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/catalog/export.json`, { token: TA })).products.length, 1);
+    for (const [m2, p, body] of [['GET', `/api/stores/${s1}/categories`], ['POST', `/api/stores/${s1}/collections`, { name: 'x' }], ['GET', `/api/stores/${s1}/catalog/export.csv`], ['PUT', `/api/stores/${s1}/products/P1/seo`, { slug: 'a' }], ['POST', `/api/stores/${s1}/catalog/bulk-edit`, { all: true, op: { type: 'status', status: 'draft' } }]]) assert.equal((await a.call(m2, p, { token: TB, body })).status, 404, p);
+    assert.equal(J(await a.call('GET', `/api/stores/${b1}/collections`, { token: TB })).length, 0);
+  } finally { await a.close(); }
+});
+
+test('[CAT-02] edicao em massa: previa, idempotente, transacional, filtros, estoque; produtos digitais: so pedido pago, link temporario, licencas', async () => {
+  const { a, TA, s1 } = await seed();
+  try {
+    const P = (p, body, m = 'POST', headers) => a.call(m, `/api/stores/${s1}/${p}`, { token: TA, body, headers });
+    for (const [sku, price] of [['B1', 1000], ['B2', 2000], ['B3', 3000]]) await P('products', { sku, title: sku, priceCents: price, category: 'lote', status: 'active', variants: [{ sku: `${sku}-A`, priceCents: price, stock: 2 }] });
+    const pre = J(await P('catalog/bulk-edit', { filter: { category: 'lote' }, op: { type: 'price_pct', bps: 1000 } })); assert.equal(pre.dryRun, true); assert.equal(pre.count, 3); assert.deepEqual(pre.preview[0].priceCents, [1000, 1100]);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?category=lote`, { token: TA }))[0].priceCents, 1000, 'previa nao grava');
+    assert.equal((await P('catalog/bulk-edit', { filter: { category: 'lote' }, op: { type: 'price_pct', bps: 1000 }, dryRun: false })).status, 400, 'exige Idempotency-Key');
+    const ap = await P('catalog/bulk-edit', { filter: { category: 'lote' }, op: { type: 'price_pct', bps: 1000 }, dryRun: false }, 'POST', { 'Idempotency-Key': 'bk1' }); assert.equal(ap.status, 201);
+    const again = await P('catalog/bulk-edit', { filter: { category: 'lote' }, op: { type: 'price_pct', bps: 1000 }, dryRun: false }, 'POST', { 'Idempotency-Key': 'bk1' }); assert.equal(again.json.replayed, true);
+    const prices = J(await a.call('GET', `/api/stores/${s1}/products?category=lote`, { token: TA })).map((p) => [p.priceCents, p.variants[0].priceCents]); assert.deepEqual(prices.sort(), [[1100, 1100], [2200, 2200], [3300, 3300]], 'aplicado uma unica vez, variantes juntas');
+    assert.equal((await P('catalog/bulk-edit', { op: { type: 'status', status: 'draft' } })).status, 400, 'filtro vazio recusado'); assert.equal((await P('catalog/bulk-edit', { filter: { skus: ['B1'] }, op: { type: 'price_pct', bps: -20000 } })).status, 400);
+    const st = await P('catalog/bulk-edit', { filter: { skus: ['B1', 'B2'] }, op: { type: 'stock_delta', delta: 3 }, dryRun: false }, 'POST', { 'Idempotency-Key': 'bk2' }); assert.equal(st.json.ok, 2);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=B1`, { token: TA }))[0].variants[0].stock, 5);
+    // digitais
+    await P('products', { sku: 'EB', title: 'Ebook', priceCents: 900, status: 'active', variants: [{ sku: 'EB-A', priceCents: 900, stock: 100 }, { sku: 'LIC-A', priceCents: 900, stock: 100 }] });
+    assert.equal((await P('digital/EB-A', { kind: 'download' }, 'PUT')).status, 400, 'download exige hash'); assert.equal((await P('digital/EB-A', { kind: 'download', fileName: 'e.pdf', fileSha256: 'a'.repeat(64), maxDownloads: 2, linkTtlMin: 5 }, 'PUT')).status, 200);
+    await P('digital/LIC-A', { kind: 'license' }, 'PUT'); assert.equal(J(await P('digital/LIC-A/licenses', { keys: ['KEY-AAAA-1', 'KEY-AAAA-2', 'KEY-AAAA-1'] })).added, 2);
+    const o = J(await a.call('POST', `/api/stores/${s1}/orders`, { token: TA, headers: { 'Idempotency-Key': 'dg1' }, body: { items: [{ sku: 'EB-A', qty: 1 }, { sku: 'LIC-A', qty: 1 }] } }));
+    assert.equal((await P(`orders/${o.id}/digital-grant`, {})).status, 409, 'pedido nao pago'); await P(`orders/${o.id}/payment-events`, { kind: 'approved' }, 'POST', { 'Idempotency-Key': 'dgp' });
+    const g = J(await P(`orders/${o.id}/digital-grant`, {})); const dl = g.grants.find((x) => x.kind === 'download'); const lic = g.grants.find((x) => x.kind === 'license'); assert.ok(dl.token && lic.licenseKey);
+    assert.equal(J(await P(`orders/${o.id}/digital-grant`, {})).grants.find((x) => x.kind === 'license').licenseKey, lic.licenseKey, 'licenca idempotente por pedido'); assert.match(J(await P(`orders/${o.id}/digital-grant`, {})).grants.find((x) => x.kind === 'download').status, /ja emitido/);
+    assert.equal((await a.call('GET', `/api/public/downloads/${dl.token}`)).status, 200); assert.equal((await a.call('GET', `/api/public/downloads/${dl.token}`)).json.remaining, 0); assert.equal((await a.call('GET', `/api/public/downloads/${dl.token}`)).status, 404, 'limite de downloads');
+    assert.equal((await a.call('GET', '/api/public/downloads/token-falso')).status, 404);
+    const re = J(await P(`orders/${o.id}/digital-grant`, { reissue: true })).grants.find((x) => x.kind === 'download'); assert.equal((await a.call('GET', `/api/public/downloads/${dl.token}`)).status, 404, 'link antigo revogado'); assert.equal((await a.call('GET', `/api/public/downloads/${re.token}`)).status, 200);
+    a.clock.t += 6 * 60_000; assert.equal((await a.call('GET', `/api/public/downloads/${re.token}`)).status, 404, 'link expira');
+  } finally { await a.close(); }
+});
