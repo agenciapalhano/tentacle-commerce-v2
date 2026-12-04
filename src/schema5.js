@@ -48,3 +48,11 @@ CREATE TABLE IF NOT EXISTS site_pages(id TEXT PRIMARY KEY, store_id TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS site_menus(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, items TEXT NOT NULL DEFAULT '[]', UNIQUE(store_id,name));
 CREATE TABLE IF NOT EXISTS contact_messages(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', at TEXT NOT NULL);
 `;
+export const SCHEMA5G = `
+CREATE TABLE IF NOT EXISTS comm_templates(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, channel TEXT NOT NULL CHECK(channel IN ('email','push','whatsapp')), subject TEXT NOT NULL DEFAULT '', body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','approved')), version INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL, UNIQUE(store_id,name));
+CREATE TABLE IF NOT EXISTS comm_journeys(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, trigger_event TEXT NOT NULL, steps TEXT NOT NULL, purpose TEXT NOT NULL DEFAULT 'transactional' CHECK(purpose IN ('transactional','marketing')), status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','active','paused')), created_at TEXT NOT NULL, UNIQUE(store_id,name));
+CREATE TABLE IF NOT EXISTS comm_runs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, journey_id TEXT NOT NULL, subject_key TEXT NOT NULL, email TEXT NOT NULL, ctx TEXT NOT NULL DEFAULT '{}', step_idx INTEGER NOT NULL, due_ms INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', UNIQUE(journey_id,subject_key,step_idx));
+CREATE TABLE IF NOT EXISTS comm_outbox(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, run_id TEXT, email TEXT NOT NULL, channel TEXT NOT NULL, template_id TEXT, subject TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS comm_optouts(store_id TEXT NOT NULL, email_norm TEXT NOT NULL, channel TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(store_id,email_norm,channel));
+CREATE TABLE IF NOT EXISTS push_subscriptions(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, email_norm TEXT NOT NULL, endpoint TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id,endpoint));
+`;

@@ -285,3 +285,32 @@ test('[SIT-01] loja virtual: previa so quando habilitada, escape total (XSS), pa
     for (const [m, p, body] of [['GET', `/api/stores/${s1}/site`], ['PUT', `/api/stores/${s1}/site`, { title: 'hack' }], ['GET', `/api/stores/${s1}/site/contact-messages`]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
   } finally { await a.close(); }
 });
+
+test('[COM-06] comunicacao: modelos com variaveis permitidas, jornada so com modelos aprovados, consentimento, opt-out, recuperacao de carrinho, deduplicacao; nada e enviado', async () => {
+  const { a, TA, TB, s1 } = await seed();
+  try {
+    const P = (p, body, m = 'POST') => a.call(m, `/api/stores/${s1}/${p}`, { token: TA, body, headers: {} });
+    assert.equal((await P('comms/templates', { name: 'x', channel: 'email', body: 'Oi {{customer.senha}}' })).status, 400, 'variavel fora da lista');
+    const t1 = J(await P('comms/templates', { name: 'Recuperacao', channel: 'email', subject: 'Oi {{customer.name}}', body: 'Volte: {{recovery.link}} — {{store.name}}' })); const t2 = J(await P('comms/templates', { name: 'Pedido', channel: 'email', subject: 'Pedido {{order.id}}', body: 'Total {{order.total}}' }));
+    assert.match(J(await P(`comms/templates/${t1.id}/preview`, {})).subject, /Cliente Exemplo/);
+    const jr = J(await P('comms/journeys', { name: 'Carrinho', trigger: 'cart.abandoned', purpose: 'marketing', steps: [{ delayMin: 0, channel: 'email', template: t1.id }, { delayMin: 120, channel: 'email', template: t1.id }] }));
+    assert.equal((await P(`comms/journeys/${jr.id}/status`, { to: 'active' })).status, 409, 'modelo nao aprovado'); await P(`comms/templates/${t1.id}/approve`, {}); await P(`comms/templates/${t2.id}/approve`, {}); assert.equal((await P(`comms/journeys/${jr.id}/status`, { to: 'active' })).status, 201);
+    // carrinhos: um com consentimento, um sem, um recente
+    const sess = async (email, consent) => J(await P('checkout/sessions', { items: [{ sku: 'P1-A', qty: 1 }], customer: { email, name: '<b>Ana</b>', ...(consent ? { consent: true } : {}) } }));
+    const c1 = await sess('com@consentimento.com', true); await sess('sem@consentimento.com', false); void c1;
+    assert.equal(J(await P('comms/scan-abandoned', { afterMin: 60 })).runsCreated, 0, 'recentes nao entram');
+    a.db.prepare('UPDATE checkout_sessions SET created_at=created_at-?').run(61 * 60_000); const sc = J(await P('comms/scan-abandoned', { afterMin: 60 })); assert.equal(sc.runsCreated, 2, '2 passos so para quem consentiu'); assert.equal(sc.skippedNoConsentOrEmail, 1);
+    assert.equal(J(await P('comms/scan-abandoned', { afterMin: 60 })).runsCreated, 0, 'deduplicado: nao cria de novo');
+    const t0 = J(await P('comms/tick', {})); assert.equal(t0.sent_simulated, 1, 'so o passo imediato'); a.db.prepare('UPDATE comm_runs SET due_ms=due_ms-?').run(130 * 60_000); assert.equal(J(await P('comms/tick', {})).sent_simulated, 1);
+    const box = J(await a.call('GET', `/api/stores/${s1}/comms/outbox?email=com@consentimento.com`, { token: TA })); assert.equal(box.length, 2); assert.ok(box.every((b) => b.status === 'sent_simulated' && /simulado/.test(b.reason))); assert.ok(!box[0].body.includes('<b>'), 'sem HTML injetado');
+    assert.match(box.find((b) => b.subject.includes('Oi')).subject, /Oi &lt;b&gt;Ana/);
+    // opt-out cancela pendentes e bloqueia
+    await P('comms/trigger', { event: 'cart.abandoned', email: 'com@consentimento.com', subjectKey: 'novo-1' }); assert.equal((await P('comms/optout', { email: 'com@consentimento.com' })).status, 201);
+    assert.equal(J(await P('comms/tick', {})).sent_simulated, 0); await P('comms/trigger', { event: 'cart.abandoned', email: 'com@consentimento.com', subjectKey: 'novo-2' }); a.db.prepare('UPDATE comm_runs SET due_ms=due_ms-?').run(130 * 60_000); await P('comms/tick', {});
+    assert.ok(J(await a.call('GET', `/api/stores/${s1}/comms/outbox`, { token: TA })).filter((b) => b.reason === 'opt-out').length >= 1);
+    // jornada transacional sem consentimento de marketing e permitida; push sem assinatura e bloqueado
+    const jt = J(await P('comms/journeys', { name: 'Pedido pago', trigger: 'order.paid', steps: [{ delayMin: 0, channel: 'email', template: t2.id }] })); await P(`comms/journeys/${jt.id}/status`, { to: 'active' });
+    await P('comms/trigger', { event: 'order.paid', email: 'cliente@x.com', subjectKey: 'ord_1', ctx: { 'order.id': 'ord_1', 'order.total': 'R$ 10,00' } }); await P('comms/tick', {}); assert.equal(J(await a.call('GET', `/api/stores/${s1}/comms/outbox?email=cliente@x.com`, { token: TA }))[0].status, 'sent_simulated');
+    for (const [m, p, body] of [['GET', `/api/stores/${s1}/comms/templates`], ['POST', `/api/stores/${s1}/comms/tick`, {}], ['GET', `/api/stores/${s1}/comms/outbox`], ['POST', `/api/stores/${s1}/comms/optout`, { email: 'a@a.com' }]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
+  } finally { await a.close(); }
+});
