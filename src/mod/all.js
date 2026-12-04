@@ -10,3 +10,5 @@ import './analytics.js';
 import './apikeys.js';
 import './drop.js';
 import './kraken.js';
+import './operator.js';
+import './infra.js';

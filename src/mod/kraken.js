@@ -10,6 +10,8 @@ import { register } from './router.js';
 import { S, rec, bad, txt, int, newId, nowIso, json, tx } from './kit.js';
 import { createProduct, updateProduct } from '../commerce.js';
 import { PERMS } from '../tenancy.js';
+import { govOf } from './operator.js';
+import { limitOf } from '../entitlements.js';
 
 const redact = (t) => String(t).replace(/\b(sk-[A-Za-z0-9_-]{8,}|tck_[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{16,})/g, '[segredo-removido]').replace(/(senha|password|token)\s*[:=]\s*\S+/gi, '$1=[removido]');
 // ---- validador JSON Schema minimo (type, required, enum, min/max, additionalProperties:false, items)
@@ -90,6 +92,12 @@ export function callTool(c, s, name, input = {}, { convId = null } = {}) {
   if (t.kind === 'blocked') { rec(c, s, 'kraken.tool.refused', name, { reason: t.reason }); return { status: 'refused', tool: name, reason: t.reason, guidance: 'use o fluxo existente com autorizacao separada' }; }
   validate(t.schema, input);
   S({ ...c, params: { sid: s.id } }, t.action, t.area); // re-autoriza SEMPRE com o principal do usuario (escopo da ferramenta)
+  const gov = govOf(c.engine.db); // ADM-14: governanca do Master (chave geral, ferramentas desligadas, teto de creditos do plano)
+  if (!gov.enabled) return { status: 'refused', tool: name, reason: 'Kraken desativado pela governanca da operadora' };
+  if (gov.disabledTools.includes(name)) return { status: 'refused', tool: name, reason: 'ferramenta desativada pela governanca da operadora' };
+  const cap = Math.floor((limitOf(s, 'aiCredits') === Infinity ? 1e9 : limitOf(s, 'aiCredits')) * gov.creditCapRatio); const month = new Date(c.engine.now() - 30 * 86_400_000).getTime();
+  if (c.engine.db.prepare('SELECT COALESCE(SUM(credits),0) n FROM ai_usage WHERE store_id=? AND at_ms>=?').get(s.id, month).n >= cap) return { status: 'refused', tool: name, reason: 'creditos de IA do plano esgotados no periodo' };
+  c.engine.db.prepare('INSERT INTO ai_usage(id,store_id,tool,credits,at_ms) VALUES (?,?,?,1,?)').run(newId('aiu'), s.id, name, c.engine.now());
   if (t.kind === 'read') { const out = t.run(ctxFor(c), s, input); rec(c, s, 'kraken.tool.read', name); if (convId) msg(c, s, convId, 'tool', { tool: name, result: out }, name); return { status: 'ok', tool: name, data: out }; }
   const preview = t.preview(ctxFor(c), s, input); const id = newId('kpr'); c.engine.db.prepare("INSERT INTO kraken_proposals(id,store_id,conv_id,user_id,tool,input,preview,status,created_ms) VALUES (?,?,?,?,?,?,?,'pending',?)").run(id, s.id, convId, c.principal.id, name, JSON.stringify(input), JSON.stringify(preview), c.engine.now());
   rec(c, s, 'kraken.proposal.create', id, { tool: name }); if (convId) msg(c, s, convId, 'tool', { proposal: id, preview }, name); return { status: 'proposal', proposalId: id, tool: name, preview, needsConfirmation: true };
