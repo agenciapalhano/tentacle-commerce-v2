@@ -12,6 +12,7 @@ import { createProduct, updateProduct } from '../commerce.js';
 import { PERMS } from '../tenancy.js';
 import { govOf } from './operator.js';
 import { limitOf } from '../entitlements.js';
+import { EXTRA_TOOLS, widgetBundle, guidedSetup } from './kraken-ext.js';
 import { listStoreThemes, themeStructure, previewSectionEdit, applySectionEdit, createPreviewToken } from './themeengine.js';
 
 const redact = (t) => String(t).replace(/\b(sk-[A-Za-z0-9_-]{8,}|tck_[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{16,})/g, '[segredo-removido]').replace(/(senha|password|token)\s*[:=]\s*\S+/gi, '$1=[removido]');
@@ -35,7 +36,7 @@ export function altPlan(db, s, skus) { const rows = db.prepare("SELECT m.id, m.p
 const TOOLS = {
   'store.readiness': { kind: 'read', area: 'settings', action: 'commerce.read', title: 'Prontidao da loja', schema: { type: 'object', properties: {}, additionalProperties: false }, run: (c, s) => {
     const db = c.engine.db; const n = (q) => db.prepare(q).get(s.id).n; const ob = db.prepare('SELECT status FROM store_onboarding WHERE store_id=?').get(s.id)?.status ?? 'in_progress';
-    const checks = [['onboarding', ob === 'complete' || ob === 'confirmed', '/loja#onboarding'], ['produtos ativos', n("SELECT COUNT(*) n FROM products WHERE store_id=? AND status='active'") > 0, '/loja#produtos'], ['frete configurado', n('SELECT COUNT(*) n FROM ship_rates WHERE store_id=? AND active=1') > 0, '/loja#fretes'], ['pagamento (provedor fixture/sandbox)', n("SELECT COUNT(*) n FROM pay_providers WHERE store_id=? AND active=1 AND kind='fixture'") > 0, '/loja#pagamentos'], ['site/previa', n('SELECT COUNT(*) n FROM store_site WHERE store_id=?') > 0, '/loja#configuracoes'], ['pixels', n('SELECT COUNT(*) n FROM store_pixels WHERE store_id=?') > 0, '/loja#pixels'], ['dominio proprio', false, '/loja#dominios']];
+    const checks = [['onboarding', ob === 'complete' || ob === 'confirmed', '/loja/onboarding'], ['produtos ativos', n("SELECT COUNT(*) n FROM products WHERE store_id=? AND status='active'") > 0, '/loja/products'], ['frete configurado', n('SELECT COUNT(*) n FROM ship_rates WHERE store_id=? AND active=1') > 0, '/loja/shipping'], ['pagamento (provedor fixture/sandbox)', n("SELECT COUNT(*) n FROM pay_providers WHERE store_id=? AND active=1 AND kind='fixture'") > 0, '/loja/payments'], ['site/previa', n('SELECT COUNT(*) n FROM store_site WHERE store_id=?') > 0, '/loja/settings'], ['pixels', n('SELECT COUNT(*) n FROM store_pixels WHERE store_id=?') > 0, '/loja/mkt-Pixels'], ['dominio proprio', false, '/loja/domains']];
     return { checks: checks.map(([name, ok, route]) => ({ name, ok, route })), note: 'dominio proprio/publicacao ficam fora desta fase (bloqueado)' }; } },
   'catalog.search_products': { kind: 'read', area: 'catalog', action: 'commerce.read', title: 'Buscar produtos', schema: { type: 'object', properties: { q: { type: 'string', maxLength: 80 }, status: { type: 'string', enum: ['draft', 'active'] }, limit: { type: 'integer', minimum: 1, maximum: 50 } }, additionalProperties: false }, run: (c, s, i) => {
     const q = `%${String(i.q ?? '').toLowerCase()}%`; return c.engine.db.prepare(`SELECT sku,title,price_cents priceCents,status,category FROM products WHERE store_id=? AND (lower(title) LIKE ? OR lower(sku) LIKE ?) ${i.status ? 'AND status=?' : ''} ORDER BY title LIMIT ?`).all(...[s.id, q, q, ...(i.status ? [i.status] : []), i.limit ?? 20]); } },
@@ -91,13 +92,14 @@ const TOOLS = {
   'images.generate': { kind: 'blocked', title: 'Gerar imagem por IA', reason: 'sem provedor de imagem autorizado (bloqueio externo)' },
   'images.edit_background': { kind: 'blocked', title: 'Editar imagem/fundo', reason: 'sem provedor de imagem autorizado (bloqueio externo)' },
 };
+Object.assign(TOOLS, EXTRA_TOOLS);
 const DOCS = [
-  { keys: ['frete', 'envio', 'shipping'], title: 'Configurar frete (regioes e tarifas)', route: '/loja#fretes', perm: 'shipping.write', status: 'implementado-nao-homologado' },
-  { keys: ['pagamento', 'gateway', 'pix', 'cartao'], title: 'Meios de pagamento (provedores fixture/sandbox)', route: '/loja#pagamentos', perm: 'payments.write', status: 'implementado-nao-homologado' },
-  { keys: ['produto', 'cadastro', 'variante'], title: 'Cadastrar produto e variantes', route: '/loja#produtos', perm: 'catalog.write', status: 'implementado-nao-homologado' },
-  { keys: ['cupom', 'promocao', 'desconto'], title: 'Cupons e promocoes', route: '/loja#cupons', perm: 'marketing.write', status: 'implementado-nao-homologado' },
-  { keys: ['dominio', 'dns'], title: 'Dominio e DNS (simulado)', route: '/loja#dominios', perm: 'store.configure', status: 'parcial-simulado' },
-  { keys: ['pedido', 'status'], title: 'Estados e efeitos do pedido', route: '/loja#pedidos', perm: 'orders.read', status: 'implementado-nao-homologado' },
+  { keys: ['frete', 'envio', 'shipping'], title: 'Configurar frete (regioes e tarifas)', route: '/loja/shipping', perm: 'shipping.write', status: 'implementado-nao-homologado' },
+  { keys: ['pagamento', 'gateway', 'pix', 'cartao'], title: 'Meios de pagamento (provedores fixture/sandbox)', route: '/loja/payments', perm: 'payments.write', status: 'implementado-nao-homologado' },
+  { keys: ['produto', 'cadastro', 'variante'], title: 'Cadastrar produto e variantes', route: '/loja/products', perm: 'catalog.write', status: 'implementado-nao-homologado' },
+  { keys: ['cupom', 'promocao', 'desconto'], title: 'Cupons e promocoes', route: '/loja/mkt-Cupons', perm: 'marketing.write', status: 'implementado-nao-homologado' },
+  { keys: ['dominio', 'dns'], title: 'Dominio e DNS (simulado)', route: '/loja/domains', perm: 'store.configure', status: 'parcial-simulado' },
+  { keys: ['pedido', 'status'], title: 'Estados e efeitos do pedido', route: '/loja/orders', perm: 'orders.read', status: 'implementado-nao-homologado' },
 ];
 const KEYWORDS = [[/pedido|venda/i, 'orders.list'], [/status|aprovad|recusad|pendente/i, 'orders.explain_status'], [/frete/i, 'shipping.list_rates'], [/pagamento|gateway/i, 'payments.list_methods'], [/pront|checklist|configur/i, 'store.readiness'], [/produto/i, 'catalog.search_products'], [/cupom|promo/i, 'promotions.list'], [/separa/i, 'orders.picking_list'], [/semana|venda|metric/i, 'metrics.sales']];
 const quick = [{ label: 'Vendas da semana', tool: 'metrics.sales' }, { label: 'Prontidao da loja', tool: 'store.readiness' }, { label: 'Pedidos recentes', tool: 'orders.list' }, { label: 'Lista de separacao', tool: 'orders.picking_list' }];
@@ -126,6 +128,8 @@ export function callTool(c, s, name, input = {}, { convId = null } = {}) {
 register([
   ['GET', '/api/stores/:sid/kraken/tools', (c) => { const s = S(c, 'commerce.read', 'settings'); return { quick, tools: Object.entries(TOOLS).map(([name, t]) => ({ name, title: t.title, kind: t.kind, schema: t.schema ?? null, area: t.area ?? null, reason: t.reason ?? null })), shortcutsNote: 'atalhos e roteamento por palavras-chave sao deterministicos (nao IA)' }; }],
   ['GET', '/api/stores/:sid/kraken/tools/mcp', (c) => { const s = S(c, 'commerce.read', 'settings'); return { protocol: 'mcp-compatible-descriptor', server: 'interno (sem endpoint externo)', tools: Object.entries(TOOLS).filter(([, t]) => t.kind !== 'blocked').map(([name, t]) => ({ name, description: t.title, inputSchema: t.schema, annotations: { readOnlyHint: t.kind === 'read', destructiveHint: false } })) }; }],
+  ['GET', '/api/stores/:sid/kraken/widget', (c) => { const s = S(c, 'commerce.read', 'settings'); return widgetBundle(c, s, DOCS); }],
+  ['GET', '/api/stores/:sid/kraken/guided-setup', (c) => guidedSetup(c.engine.db, S(c, 'commerce.read', 'settings'))],
   ['POST', '/api/stores/:sid/kraken/call', (c) => { const s = S(c, 'commerce.read', 'settings'); return callTool(c, s, String(c.body.tool), c.body.input ?? {}, { convId: c.body.conversationId ? conv(c, s, c.body.conversationId).id : null }); }],
   ['POST', '/api/stores/:sid/kraken/conversations', (c) => { const s = S(c, 'commerce.read', 'settings'); const id = newId('kcv'); c.engine.db.prepare('INSERT INTO kraken_conversations(id,store_id,user_id,title,created_at,updated_ms) VALUES (?,?,?,?,?,?)').run(id, s.id, c.principal.id, txt(c.body.title ?? 'Nova conversa', 80, 'title'), nowIso(), c.engine.now()); return { id }; }],
   ['GET', '/api/stores/:sid/kraken/conversations', (c) => { const s = S(c, 'commerce.read', 'settings'); return c.engine.db.prepare('SELECT id,title,created_at createdAt FROM kraken_conversations WHERE store_id=? AND user_id=? ORDER BY updated_ms DESC LIMIT 50').all(s.id, c.principal.id); }],
