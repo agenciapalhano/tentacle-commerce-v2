@@ -1,0 +1,9 @@
+{
+  "_aviso": "FIXTURE SINTETICA para testes do Tentacle Drop. Nao e o catalogo real da CJ Dropshipping; nenhuma chamada externa. Conector real depende de contrato (NUV-017).",
+  "products": [
+    { "extId": "FX-1001", "title": "Garrafa termica 500ml (fixture)", "shippingCostCents": 1200, "variants": [ { "extSku": "FX-1001-AZ", "option": "Azul", "costCents": 2400, "stock": 40 }, { "extSku": "FX-1001-PR", "option": "Preta", "costCents": 2400, "stock": 0 } ] },
+    { "extId": "FX-1002", "title": "Suporte de celular articulado (fixture)", "shippingCostCents": 800, "variants": [ { "extSku": "FX-1002-U", "option": "Unico", "costCents": 1500, "stock": 120 } ] },
+    { "extId": "FX-1003", "title": "Luminaria LED de mesa (fixture)", "shippingCostCents": 1500, "variants": [ { "extSku": "FX-1003-B", "option": "Branca", "costCents": 3900, "stock": 15 }, { "extSku": "FX-1003-Q", "option": "Quente", "costCents": 4100, "stock": 9 } ] },
+    { "extId": "FX-1004", "title": "Organizador de cabos (fixture)", "shippingCostCents": 500, "variants": [ { "extSku": "FX-1004-U", "option": "Unico", "costCents": 700, "stock": 300 } ] }
+  ]
+}

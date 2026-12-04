@@ -64,3 +64,9 @@ CREATE INDEX IF NOT EXISTS idx_store_events ON store_events(store_id, at_ms);
 export const SCHEMA5I = `
 CREATE TABLE IF NOT EXISTS api_keys(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, store_id TEXT NOT NULL, name TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, prefix TEXT NOT NULL, scopes TEXT NOT NULL, expires_ms INTEGER, revoked INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL, last_used_ms INTEGER);
 `;
+export const SCHEMA5J = `
+CREATE TABLE IF NOT EXISTS drop_suppliers(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('cj_fixture','cj_live')), status TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id,name));
+CREATE TABLE IF NOT EXISTS drop_map(store_id TEXT NOT NULL, sku TEXT NOT NULL, supplier_id TEXT NOT NULL, ext_id TEXT NOT NULL, ext_sku TEXT NOT NULL, cost_cents INTEGER NOT NULL, ship_cost_cents INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, PRIMARY KEY(store_id,sku));
+CREATE TABLE IF NOT EXISTS drop_policy(store_id TEXT PRIMARY KEY, min_margin_bps INTEGER NOT NULL DEFAULT 1500, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS drop_orders(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, supplier_id TEXT NOT NULL, status TEXT NOT NULL, items TEXT NOT NULL, cost_cents INTEGER NOT NULL, ext_ref TEXT, tracking TEXT, proposed_by TEXT NOT NULL, approved_by TEXT, at TEXT NOT NULL, UNIQUE(store_id,order_id,supplier_id));
+`;

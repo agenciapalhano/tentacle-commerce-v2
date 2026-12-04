@@ -8,3 +8,4 @@ import './storefront.js';
 import './comms.js';
 import './analytics.js';
 import './apikeys.js';
+import './drop.js';

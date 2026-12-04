@@ -369,3 +369,31 @@ test('[API-01] chaves de API: so da propria loja, escopos explicitos, revogacao/
     assert.equal((await a.call('POST', '/api/master/orgs/org-x/status', { token: M, body: { status: 'suspended', reason: 'teste de chave' } })).status < 400, true); assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: k3.key })).status, 401, 'org suspensa derruba chaves');
   } finally { await a.close(); }
 });
+
+test('[DRP-01] Tentacle Drop: conector real bloqueado, importacao idempotente em rascunho, margens, aprovacao separada, encaminhamento simulado, rastreio e conciliacao; sem pagamento', async () => {
+  const { a, TA, TB, s1 } = await seed();
+  try {
+    await a.mfa(TA, 'owner-x'); const P = (p, body, m = 'POST') => a.call(m, `/api/stores/${s1}/${p}`, { token: TA, body });
+    const live = J(await P('drop/suppliers', { name: 'CJ real', kind: 'cj_live' })); assert.equal(live.status, 'blocked_no_contract'); assert.equal((await a.call('GET', `/api/stores/${s1}/drop/suppliers/${live.id}/catalog`, { token: TA })).status, 409); assert.equal((await P('drop/import', { supplierId: live.id, extId: 'FX-1001' })).status, 409);
+    const fx = J(await P('drop/suppliers', { name: 'CJ fixture', kind: 'cj_fixture' })); const cat = J(await a.call('GET', `/api/stores/${s1}/drop/suppliers/${fx.id}/catalog?q=garrafa`, { token: TA })); assert.match(cat.source, /fixture/); assert.equal(cat.products.length, 1);
+    const imp = J(await P('drop/import', { supplierId: fx.id, extId: 'FX-1001', markupBps: 10000 })); assert.equal(imp.imported, true); assert.equal(imp.status, 'draft'); assert.equal(imp.variants[0].priceCents, 4800); assert.equal(imp.variants[0].marginCents, 4800 - 2400 - 1200);
+    const again = J(await P('drop/import', { supplierId: fx.id, extId: 'FX-1001' })); assert.equal(again.imported, false); assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=CJ-FX-1001`, { token: TA })).length, 1, 'nao duplica');
+    await P('drop/import', { supplierId: fx.id, extId: 'FX-1004', markupBps: 500 }); await P('drop/policy', { minMarginBps: 2000 }, 'PUT'); const mg = J(await a.call('GET', `/api/stores/${s1}/drop/margins`, { token: TA })); assert.equal(mg.rows.find((r) => r.sku === 'CJ-FX-1004-1').belowMinimum, true); assert.equal(mg.rows.find((r) => r.sku === 'CJ-FX-1001-1').belowMinimum, false);
+    // pedido pago com item mapeado e item local
+    for (const sku of ['CJ-FX-1001', 'CJ-FX-1004']) { const p = J(await a.call('GET', `/api/stores/${s1}/products?q=${sku}`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${p.id}`, { token: TA, body: { ...p, status: 'active' } }); for (const v of p.variants) await a.call('POST', `/api/stores/${s1}/stock`, { token: TA, body: { sku: v.sku, delta: 10, eventId: `st-${v.sku}` } }); }
+    const mkOrder = async (k, items) => J(await a.call('POST', `/api/stores/${s1}/orders`, { token: TA, headers: { 'Idempotency-Key': k }, body: { items } })); const o = await mkOrder('dpo1', [{ sku: 'CJ-FX-1001-1', qty: 2 }, { sku: 'P1-A', qty: 1 }]); assert.ok(o.id); assert.equal((await P('drop/orders/propose', { orderId: o.id })).status, 409, 'pedido nao pago');
+    await a.call('POST', `/api/stores/${s1}/orders/${o.id}/payment-events`, { token: TA, headers: { 'Idempotency-Key': 'dp1' }, body: { kind: 'approved' } });
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/drop/reconciliation`, { token: TA })).issues[0].kind, 'pedido_dropshipping_sem_encaminhamento');
+    const pr = J(await P('drop/orders/propose', { orderId: o.id })); assert.deepEqual(pr.unmapped, ['P1-A']); assert.equal(pr.proposals.length, 1); const d = pr.proposals[0]; assert.equal(d.status, 'proposed'); assert.equal(d.costCents, 2 * 2400 + 1200); assert.equal(d.supplierPayment, 'nao realizado (bloqueado)');
+    assert.equal(J(await P('drop/orders/propose', { orderId: o.id })).proposals[0].replayed, true, 'dedup');
+    assert.equal((await P(`drop/orders/${d.id}/forward`, {})).status, 409, 'exige aprovacao'); assert.equal((await P(`drop/orders/${d.id}/approve`, {})).status, 403, 'quem propoe nao aprova (separacao de funcoes)'); assert.equal((await P(`drop/orders/${d.id}/approve`, { selfApprove: true })).status, 201);
+    const fw = J(await P(`drop/orders/${d.id}/forward`, {})); assert.match(fw.extRef, /^cjfx_/); assert.match(fw.note, /SIMULADO/); assert.equal(J(await P(`drop/orders/${d.id}/forward`, {})).replayed, true);
+    // rastreio sincroniza com o pedido
+    await a.call('POST', `/api/stores/${s1}/orders/${o.id}/state`, { token: TA, body: { to: 'picking', note: 'x' } }); const tr = J(await P(`drop/orders/${d.id}/sync-tracking`, {})); assert.equal(tr.status, 'shipped'); assert.match(tr.tracking, /^CJFX/);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/orders/${o.id}`, { token: TA })).state, 'shipped'); assert.equal(J(await P(`drop/orders/${d.id}/sync-tracking`, {})).status, 'delivered');
+    const rc = J(await a.call('GET', `/api/stores/${s1}/drop/reconciliation`, { token: TA })); assert.equal(rc.supplierPaymentsMadeCents, 0); assert.equal(rc.consistent, true);
+    // baixa margem bloqueia
+    const o2 = await mkOrder('dpo2', [{ sku: 'CJ-FX-1004-1', qty: 1 }]); await a.call('POST', `/api/stores/${s1}/orders/${o2.id}/payment-events`, { token: TA, headers: { 'Idempotency-Key': 'dp2' }, body: { kind: 'approved' } }); assert.match(J(await P('drop/orders/propose', { orderId: o2.id })).proposals[0].blocked, /margem/);
+    for (const [m, p, body] of [['GET', `/api/stores/${s1}/drop/orders`], ['POST', `/api/stores/${s1}/drop/import`, { supplierId: fx.id, extId: 'FX-1002' }], ['GET', `/api/stores/${s1}/drop/margins`], ['POST', `/api/stores/${s1}/drop/orders/${d.id}/approve`, {}]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
+  } finally { await a.close(); }
+});
