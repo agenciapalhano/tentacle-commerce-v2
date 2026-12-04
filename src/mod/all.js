@@ -15,3 +15,4 @@ import './infra.js';
 import './connectors.js';
 import './themeengine.js';
 import './migration.js';
+import './referrals.js';

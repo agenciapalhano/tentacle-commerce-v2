@@ -106,3 +106,8 @@ CREATE TABLE IF NOT EXISTS migration_items(run_id TEXT NOT NULL, kind TEXT NOT N
 CREATE TABLE IF NOT EXISTS store_redirects(store_id TEXT NOT NULL, from_path TEXT NOT NULL, to_path TEXT NOT NULL, code INTEGER NOT NULL DEFAULT 301, run_id TEXT, PRIMARY KEY(store_id,from_path));
 CREATE TABLE IF NOT EXISTS migrated_orders(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, run_id TEXT NOT NULL, ext_id TEXT NOT NULL, email TEXT NOT NULL, total_cents INTEGER NOT NULL, status TEXT NOT NULL, placed_at TEXT NOT NULL, items TEXT NOT NULL, UNIQUE(store_id,ext_id));
 `;
+export const SCHEMA5P = `
+CREATE TABLE IF NOT EXISTS referral_codes(org_id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, payout_key_hash TEXT, payout_key_hint TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS referral_rule(id INTEGER PRIMARY KEY CHECK(id=1), active INTEGER NOT NULL, bonus_cents INTEGER NOT NULL, hold_days INTEGER NOT NULL, owner_ref TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS referrals(id TEXT PRIMARY KEY, referrer_org TEXT NOT NULL, referred_org TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('registered','qualified','released','paid','void')), bonus_cents INTEGER NOT NULL DEFAULT 0, qualified_ms INTEGER, release_ms INTEGER, paid_ref TEXT, created_at TEXT NOT NULL);
+`;

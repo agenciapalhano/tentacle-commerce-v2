@@ -83,3 +83,24 @@ test('[INT-02] conectores ERP/apps: reais bloqueados, fixture valida contrato se
     assert.equal((await a.call('GET', `/api/stores/${s1}/connectors`, { token: TB })).status, 404); assert.equal(J(await a.call('GET', `/api/stores/${b1}/connectors`, { token: TB })).length, 0);
   } finally { await a.close(); }
 });
+
+test('[ACC-05] Convide e ganhe: sem regra nao ha bonus; antifraude; qualificacao so na 1a fatura paga; carencia; pagamento manual simulado; isolamento', async () => {
+  const { a, TA, s1, M, O, org, store } = await seed();
+  try {
+    const TB = await org('org-ref2', 'owner-ref2'); const b1 = await store(TB, 'Loja Indicada'); await a.mfa(TB, 'owner-ref2'); const B = (m, p, body) => a.call(m, `/api/stores/${b1}/${p}`, { token: TB, body });
+    const me = J(await O('GET', 'referrals')); assert.match(me.code, /^[A-Z0-9]{8}$/); assert.match(JSON.stringify(me.rule), /pendente/); assert.equal(me.metrics.paidCents, 0);
+    assert.equal((await M('POST', 'referrals/attribute', { code: me.code, orgId: 'org-o' })).status, 400, 'auto-indicacao'); assert.equal((await M('POST', 'referrals/attribute', { code: 'ZZZZZZZZ', orgId: 'org-ref2' })).status, 404);
+    const at = J(await M('POST', 'referrals/attribute', { code: me.code, orgId: 'org-ref2' })); assert.equal(at.status, 'registered'); assert.equal((await M('POST', 'referrals/attribute', { code: me.code, orgId: 'org-ref2' })).status, 409);
+    assert.equal((await M('PUT', 'referrals/rule', { active: true, bonusCents: 5000, holdDays: 7, ownerDecisionRef: 'x' })).status, 400);
+    // fatura da indicada paga ANTES da regra: nao qualifica
+    const pr = J(await M('POST', 'plans/free/prices', { monthlyCents: 1000 })); await M('POST', `plans/prices/${pr.id}/approve`, { ownerDecisionRef: 'decisao-proprietario-Q12' }); await M('POST', 'billing/run', { period: '2026-02' }); const invs = J(await M('GET', 'invoices'));
+    await M('PUT', 'referrals/rule', { active: true, bonusCents: 5000, holdDays: 7, ownerDecisionRef: 'decisao-proprietario-convide' });
+    const invB = invs.find((i) => i.storeId === b1); await M('POST', `invoices/${invB.id}/mark-paid`, { reference: 'PIX manual' }); const list = J(await M('GET', 'referrals')); const rid = list.referrals[0].id; assert.equal(list.referrals[0].status, 'qualified'); assert.equal(list.referrals[0].bonusCents, 5000);
+    assert.equal((await M('POST', `referrals/${rid}/mark-paid`, { reference: 'pix-1' })).status, 409, 'carencia');
+    assert.equal(J(await O('GET', 'referrals')).metrics.pendingCents, 5000); assert.equal((await B('GET', 'referrals')).json.metrics.pendingCents, 0, 'indicada nao ve bonus do indicador');
+    a.db.prepare('UPDATE referrals SET release_ms=1 WHERE id=?').run(rid); assert.equal(J(await O('GET', 'referrals')).metrics.releasedCents, 5000);
+    assert.equal(J(await M('POST', `referrals/${rid}/mark-paid`, { reference: 'pix-1' })).realPayment, false); assert.equal(J(await M('POST', `referrals/${rid}/mark-paid`, { reference: 'pix-1' })).replayed, true);
+    assert.equal((await O('PUT', 'referrals/payout-key', { pixKey: 'invalida!!' }, TA)).status, 400); assert.match(J(await O('PUT', 'referrals/payout-key', { pixKey: 'dono@exemplo.com' })).payoutKey, /^do\*\*\*com$/);
+    assert.equal((await a.call('GET', '/api/master/referrals', { token: TA })).status, 403);
+  } finally { await a.close(); }
+});
