@@ -340,3 +340,32 @@ test('[ANA-03] analytics por loja: pixels so configuracao, eventos minimizados, 
     for (const [m, p] of [['GET', `/api/stores/${s1}/analytics/funnel`], ['GET', `/api/stores/${s1}/analytics/live`], ['GET', `/api/stores/${s1}/feeds/google.xml`], ['GET', `/api/stores/${s1}/reports/sales`], ['GET', `/api/stores/${s1}/marketing/pixels/manifest`]]) assert.equal((await a.call(m, p, { token: TB })).status, 404);
   } finally { await a.close(); }
 });
+
+test('[API-01] chaves de API: so da propria loja, escopos explicitos, revogacao/expiracao, sem MFA/administrativo, e contrato OpenAPI consistente', async () => {
+  const { a, TA, TB, s1, s2, M } = await seed();
+  try {
+    await a.mfa(TA, 'owner-x');
+    const mk = (body) => a.call('POST', `/api/stores/${s1}/api-keys`, { token: TA, body });
+    assert.equal((await mk({ name: 'x', scopes: ['catalog.hack'] })).status, 400); assert.equal((await mk({ name: 'x', scopes: ['staff.manage'] })).status, 400, 'escopo administrativo'); assert.equal((await mk({ name: 'x', scopes: [] })).status, 400);
+    const k = J(await mk({ name: 'ERP', scopes: ['catalog.read', 'orders.read', 'customers.read'], expiresInDays: 7 })); assert.match(k.key, /^tck_/); const KEY = k.key;
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/api-keys`, { token: TA }))[0].key, undefined, 'chave nunca listada'); assert.equal((await a.call('POST', `/api/stores/${s1}/api-keys`, { token: TB, body: { name: 'z', scopes: ['catalog.read'] } })).status, 404);
+    assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: KEY })).status, 200, 'leitura de catalogo com escopo');
+    assert.equal((await a.call('POST', `/api/stores/${s1}/products`, { token: KEY, body: { sku: 'K', title: 'k', priceCents: 1 } })).status, 403, 'sem escopo catalog.write');
+    assert.equal((await a.call('GET', `/api/stores/${s1}/customers`, { token: KEY })).status, 200); assert.equal((await a.call('GET', `/api/stores/${s1}/customers/export.csv`, { token: KEY })).status, 403, 'sem customers.export');
+    assert.equal((await a.call('GET', `/api/stores/${s1}/promotions`, { token: KEY })).status, 403, 'sem marketing');
+    assert.equal((await a.call('GET', `/api/stores/${s2}/products`, { token: KEY })).status, 403, 'outra loja da mesma org: barrado no portao'); assert.equal((await a.call('GET', '/api/stores', { token: KEY })).status, 403, 'rotas de org fora do escopo'); assert.equal((await a.call('GET', '/api/sessions', { token: KEY })).status, 403);
+    assert.equal((await a.call('POST', `/api/stores/${s1}/api-keys`, { token: KEY, body: { name: 'filha', scopes: ['catalog.read'] } })).status, 403, 'chave nao cria chave');
+    assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: 'tck_' + 'x'.repeat(43) })).status, 401);
+    // revoga
+    const id = J(await a.call('GET', `/api/stores/${s1}/api-keys`, { token: TA }))[0].id; assert.equal((await a.call('POST', `/api/stores/${s1}/api-keys/${id}/revoke`, { token: TA })).status, 201); assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: KEY })).status, 401);
+    // expiracao
+    const k2 = J(await mk({ name: 'curta', scopes: ['catalog.read'], expiresInDays: 1 })); assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: k2.key })).status, 200); a.db.prepare('UPDATE api_keys SET expires_ms=1 WHERE id=?').run(k2.id); assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: k2.key })).status, 401);
+    // OpenAPI
+    const spec = J(await a.call('GET', '/api/openapi.json', { token: TA })); assert.equal(spec.openapi, '3.1.0'); const ops = []; for (const [path, item] of Object.entries(spec.paths)) for (const [m, op] of Object.entries(item)) { ops.push(op.operationId); for (const pm of path.match(/\{(\w+)\}/g) ?? []) assert.ok(op.parameters.some((p) => `{${p.name}}` === pm), `${m} ${path} declara ${pm}`); }
+    assert.equal(new Set(ops).size, ops.length, 'operationId unico'); assert.ok(ops.length > 100, `rotas documentadas: ${ops.length}`); assert.ok(spec.paths['/api/stores/{sid}/customers'].get); assert.ok(spec.webhooks['order.paid']); assert.deepEqual(spec.paths['/api/public/shop/{slug}'].get.security, []);
+    assert.equal((await a.call('GET', '/api/openapi.json')).status, 401);
+    // org suspensa derruba chaves
+    const k3 = J(await mk({ name: 'susp', scopes: ['catalog.read'] })); assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: k3.key })).status, 200);
+    assert.equal((await a.call('POST', '/api/master/orgs/org-x/status', { token: M, body: { status: 'suspended', reason: 'teste de chave' } })).status < 400, true); assert.equal((await a.call('GET', `/api/stores/${s1}/products`, { token: k3.key })).status, 401, 'org suspensa derruba chaves');
+  } finally { await a.close(); }
+});

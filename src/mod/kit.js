@@ -19,6 +19,7 @@ export const S = (c, action, area) => loadStore(c.engine, c.principal, c.params.
 // Permissao adicional de loja (ex.: customers.export): funcionario precisa tê-la no perfil; titular/membro legado passa ao ter passado em S().
 export function extra(c, s, perm) {
   const db = c.engine.db;
+  if (c.principal.apiKey) { if (!c.principal.apiKey.scopes.includes(perm)) throw Object.assign(new Error('forbidden:SCOPE_MISSING'), { code: 'FORBIDDEN' }); return; }
   if (!needsMembership(db, c.principal)) return;
   const m = db.prepare("SELECT profile FROM store_members WHERE store_id=? AND user_id=? AND status='active'").get(s.id, c.principal.id);
   if (!m || !profilePerms(db, s.org_id, m.profile).includes(perm)) { audit(db, { actor: c.principal.id, orgId: s.org_id, action: `perm.${perm}`, resource: s.id, decision: 'deny', reason: 'PERMISSION_MISSING', now: c.engine.now() }); throw Object.assign(new Error('forbidden:PERMISSION_MISSING'), { code: 'FORBIDDEN' }); }

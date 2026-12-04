@@ -51,6 +51,13 @@ export function loadStore(engine, principal, storeId, action, area = 'catalog') 
   if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
   const gate = orgGate(db, s.org_id); if (gate) throw forbid(gate);
   if (db.prepare("SELECT 1 FROM store_state WHERE store_id=? AND status='blocked'").get(s.id)) throw forbid('STORE_BLOCKED');
+  if (principal.apiKey) { // chave de API: presa a UMA loja e a escopos explicitos; nunca satisfaz MFA/aprovacao critica
+    if (principal.apiKey.storeId !== s.id) throw bad('NOT_FOUND');
+    const need = permFor(area, action);
+    if (!principal.apiKey.scopes.includes(need)) { audit(db, { actor: principal.id, orgId: s.org_id, action: `perm.${need}`, resource: s.id, decision: 'deny', reason: 'SCOPE_MISSING', now: engine.now() }); throw forbid(`SCOPE_MISSING:${need}`); }
+    engine._assert({ ...principal, roles: [action === 'commerce.refund' ? ORG_ROLE_PSEUDO.refund : action.endsWith('.read') ? ORG_ROLE_PSEUDO.read : ORG_ROLE_PSEUDO.write] }, action, { orgId: s.org_id });
+    return s;
+  }
   if (needsMembership(db, principal)) {
     const m = db.prepare('SELECT * FROM store_members WHERE store_id=? AND user_id=?').get(s.id, principal.id);
     if (!m || m.status === 'revoked') throw bad('NOT_FOUND');

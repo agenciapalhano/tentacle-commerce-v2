@@ -40,6 +40,7 @@ import { compare as perfCompare } from './perf.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
 import * as MODR from './mod/router.js';
+import { authenticateApiKey } from './mod/apikeys.js';
 import './mod/all.js';
 import { listProfiles, saveProfile, createInvite, listInvites, revokeInvite, acceptInvite, listMembers, setMember, setUserAccess, listOrgUsers, updateStore, getSettings, putSettings, getOnboarding, saveOnboardingStep, myPermissions, orgGate, isOperator } from './tenancy.js';
 import * as MASTER from './master.js';
@@ -129,6 +130,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
 
   const principalOf = (req) => {
     const m = /^Bearer (.+)$/.exec(req.headers.authorization ?? '');
+    if (m && m[1].startsWith('tck_')) return authenticateApiKey(db, m[1], engine.now());
     return m ? authenticate(db, m[1], engine.now()) : null;
   };
   // Recurso de outra organizacao/projeto e tratado como inexistente (sem enumeracao).
@@ -251,6 +253,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       const principal = principalOf(req);
       if (!principal) return fail(req, res, 'UNAUTHENTICATED', corr);
 
+      if (principal.apiKey && !(p === '/api/openapi.json' || p.startsWith(`/api/stores/${principal.apiKey.storeId}/`))) { audit(db, { actor: principal.id, orgId: principal.orgId, action: 'apikey.scope', resource: 'fora-da-loja', decision: 'deny', reason: 'API_KEY_STORE_ONLY', now: engine.now() }); return fail(req, res, 'FORBIDDEN', corr); }
       if (p !== '/api/logout' && orgGate(db, principal.orgId)) { audit(db, { actor: principal.id, orgId: principal.orgId, action: 'org.gate', decision: 'deny', reason: 'ORG_SUSPENDED', now: engine.now() }); return fail(req, res, 'FORBIDDEN', corr); }
       { const hit = MODR.match(req.method, p);
         if (hit) {

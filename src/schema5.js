@@ -61,3 +61,6 @@ CREATE TABLE IF NOT EXISTS store_pixels(id TEXT PRIMARY KEY, store_id TEXT NOT N
 CREATE TABLE IF NOT EXISTS store_events(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, sid TEXT NOT NULL, type TEXT NOT NULL, sku TEXT NOT NULL DEFAULT '', value_cents INTEGER NOT NULL DEFAULT 0, utm_source TEXT NOT NULL DEFAULT '', utm_medium TEXT NOT NULL DEFAULT '', utm_campaign TEXT NOT NULL DEFAULT '', at_ms INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_store_events ON store_events(store_id, at_ms);
 `;
+export const SCHEMA5I = `
+CREATE TABLE IF NOT EXISTS api_keys(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, store_id TEXT NOT NULL, name TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, prefix TEXT NOT NULL, scopes TEXT NOT NULL, expires_ms INTEGER, revoked INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL, last_used_ms INTEGER);
+`;
