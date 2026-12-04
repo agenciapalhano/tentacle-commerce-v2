@@ -1,0 +1,22 @@
+// Portao de recursos CONFIGURAVEL (plano minimo definido por parametro comercial aprovado pelo proprietario). Recursos cuja progressao por plano ainda nao foi decidida
+// (ex.: Q49 "progressivas", sem tabela oficial) ficam NEGADOS ao lojista ate haver parametro `features/feature_min_plan` aprovado (default deny; nada e inventado). Master e irrestrito.
+import { audit } from './audit.js';
+import { PLANS, planOf } from './entitlements.js';
+export const FEATURES = Object.freeze({
+  'q49.digital': 'Entrega digital avançada: revogação, validade, ativações e registro de acessos',
+  'q49.services': 'Serviços e agendamentos',
+  'q49.recurring': 'Assinaturas e recorrência do lojista (ciclos, renovação, inadimplência)',
+  'q49.members': 'Cursos e área de membros',
+  'q26.theme_store': 'Venda avulsa de temas',
+  'q28.app_publish': 'Publicação de aplicativos próprios e de terceiros na App Store',
+});
+export function featureMinPlan(db, id) { const p = db.prepare("SELECT value FROM commercial_params WHERE status='approved' AND source='features' AND kind='feature_min_plan' AND variant=?").get(id); return p ? PLANS[p.value] : null; }
+export function featureState(db, store, id) {
+  if (!FEATURES[id]) return { allowed: false, reason: 'FEATURE_UNKNOWN' }; if (store.master) return { allowed: true, reason: 'master' };
+  const min = featureMinPlan(db, id); if (!min) return { allowed: false, reason: 'PENDING_OWNER_DECISION', minPlan: null };
+  const ok = PLANS.indexOf(planOf(store)) >= PLANS.indexOf(min); return { allowed: ok, reason: ok ? 'plan' : 'PLAN_LIMIT', minPlan: min };
+}
+export function requireFeature(engine, principal, store, id) {
+  const st = featureState(engine.db, store, id);
+  if (!st.allowed) { audit(engine.db, { actor: principal.id, orgId: store.org_id, action: `feature.${id}`, resource: store.id, decision: 'deny', reason: st.reason, now: engine.now() }); throw Object.assign(new Error(st.reason), { code: 'PLAN_LIMIT', detail: { feature: id, plan: planOf(store), reason: st.reason, minPlan: st.minPlan } }); }
+}

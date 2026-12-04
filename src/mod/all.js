@@ -29,3 +29,7 @@ import './dashboard.js';
 import './seats.js';
 import './modalities.js';
 import './subscriptions.js';
+import './stockpro.js';
+import './wms.js';
+import './commercial.js';
+import './q49.js';

@@ -33,6 +33,8 @@ export const CAPS = Object.freeze({
   'checkout.upsell': from(3), 'checkout.downsell': from(3), 'checkout.ab': from(3), 'checkout.postpurchase': from(3),
   'checkout.models': from(4), 'checkout.rules': from(4), 'checkout.segmentation': from(4), 'checkout.optimize': from(4),
   'checkout.api': from(5), 'checkout.components': from(5), 'checkout.journeys': from(5),
+  // Q44 (estoque progressivo): fornecedores, locais, transferencias/lotes, reposicao/CD, WMS
+  'stock.suppliers': from(1), 'stock.locations': from(2), 'stock.transfers': from(3), 'stock.lots': from(3), 'stock.replenish': from(4), 'stock.dc': from(4), 'stock.wms': from(5),
   // Q37 (marketing progressivo) usado onde um app o mapeia
   'apps.unmapped': from(99), // apps sem fonte aprovada em Q37: negado ao lojista (somente projeto Master) ate decisao do proprietario
   'marketing.cart_recovery': from(1), 'marketing.reviews': from(2), 'marketing.loyalty_cashback': from(3),
