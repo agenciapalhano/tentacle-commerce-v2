@@ -70,7 +70,7 @@ test('[THM-06] editor: instalar, secoes (add/ordem/config/remover), globais, ras
     const rs = J(await M('POST', `themes/${t1.id}/restore`, { version: 1 })); assert.equal(rs.status, 'draft'); assert.equal((await M('DELETE', `themes/${t1.id}`)).status, 409, 'tema ativo');
     assert.equal((await M('DELETE', `themes/${t2.id}`)).status, 200);
     // permissao: atendimento (sem themes.write) nao edita
-    const inv = await invite(TA, [s1], 'support'); await accept(inv, 'sup-t'); const TS = await loginAs('sup-t'); await a.mfa(TS, 'sup-t'); assert.equal((await M('POST', `themes/${t1.id}/sections`, { type: 'faq' }, TS)).status, 403);
+    await a.call('POST', `/api/stores/${s1}/plan`, { token: TA, body: { plan: 'essential' } }); const inv = await invite(TA, [s1], 'support'); await accept(inv, 'sup-t'); const TS = await loginAs('sup-t'); await a.mfa(TS, 'sup-t'); assert.equal((await M('POST', `themes/${t1.id}/sections`, { type: 'faq' }, TS)).status, 403);
     // limite de instalados
     for (let i = 0; i < 14; i++) await M('POST', 'themes', { family: 'mono', preset: 'fardo' }); assert.equal((await M('POST', 'themes', { family: 'mono', preset: 'fardo' })).status, 409);
   } finally { await a.close(); }

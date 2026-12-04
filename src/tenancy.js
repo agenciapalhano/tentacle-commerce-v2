@@ -147,6 +147,14 @@ export function revokeInvite(engine, principal, inviteId) {
   return inviteView({ ...i, status: 'revoked' }, engine.now());
 }
 // Aceite PUBLICO (sem sessao): o token e a prova. Uso unico; cria a identidade propria do colaborador (papel staff).
+import { limitOf } from './entitlements.js';
+// Q31: limite de usuarios por plano INCLUINDO o titular; assentos adicionais so por concessao da operadora (sem preco: Q12/Q28 pendentes).
+export const seatsUsed = (db, storeId) => db.prepare("SELECT COUNT(*) c FROM store_members WHERE store_id=? AND status='active'").get(storeId).c + 1;
+export function seatLimit(db, s) { const l = limitOf(s, 'users'); if (l === Infinity) return l; return l + (db.prepare('SELECT extra FROM store_seat_grants WHERE store_id=?').get(s.id)?.extra ?? 0); }
+function assertSeat(engine, storeId, principalId = 'convite') {
+  const db = engine.db; const s = db.prepare('SELECT * FROM stores WHERE id=?').get(storeId); if (!s) return; const lim = seatLimit(db, s); const used = seatsUsed(db, s.id);
+  if (used + 1 > lim) { audit(db, { actor: principalId, orgId: s.org_id, action: 'quota.users', resource: s.id, decision: 'deny', reason: `limite ${lim}`, now: engine.now() }); throw Object.assign(new Error('QUOTA_EXCEEDED'), { code: 'QUOTA_EXCEEDED', detail: { quota: 'users', limit: lim, used, plan: s.plan } }); }
+}
 export function acceptInvite(engine, { token, userId, password }) {
   const db = engine.db; const now = engine.now();
   if (typeof token !== 'string' || token.length < 32 || token.length > 100) throw bad('NOT_FOUND');
@@ -158,6 +166,7 @@ export function acceptInvite(engine, { token, userId, password }) {
     const i = db.prepare('SELECT * FROM staff_invites WHERE token_hash=?').get(sha(token));
     if (!i || i.status !== 'pending' || i.expires_ms <= now) { db.exec('ROLLBACK'); throw bad('NOT_FOUND', 'convite invalido, usado ou expirado'); }
     if (db.prepare('SELECT 1 FROM users WHERE id=?').get(userId)) { db.exec('ROLLBACK'); throw bad('CONFLICT', 'usuario ja existe'); }
+    try { for (const sid of JSON.parse(i.store_ids)) assertSeat(engine, sid); } catch (e) { db.exec('ROLLBACK'); throw e; }
     const u = createUser(db, { id: userId, orgId: i.org_id, kind: 'human', roles: ['staff'], projects: [], password });
     for (const sid of JSON.parse(i.store_ids)) db.prepare("INSERT OR REPLACE INTO store_members(store_id,user_id,profile,status,added_by,at) VALUES (?,?,?,'active',?,?)").run(sid, userId, i.profile, i.created_by, nowIso());
     db.prepare("UPDATE staff_invites SET status='accepted', accepted_by=?, accepted_ms=? WHERE id=?").run(userId, now, i.id);
@@ -178,6 +187,7 @@ export function setMember(engine, principal, storeId, userId, { status, profile 
   if (m.user_id === principal.id) throw forbid('SELF_CHANGE');
   if (status !== undefined && !['active', 'suspended', 'revoked'].includes(status)) throw bad('BAD_REQUEST', 'status');
   if (m.status === 'revoked') throw bad('CONFLICT', 'vinculo revogado: envie novo convite');
+  if (status === 'active' && m.status !== 'active') assertSeat(engine, s.id, principal.id);
   if (profile !== undefined) { if (!BUILTIN_PROFILES[profile] && !db.prepare('SELECT 1 FROM store_profiles WHERE org_id=? AND id=?').get(s.org_id, profile)) throw bad('BAD_REQUEST', 'perfil'); if (profile === 'admin' && !principal.roles.includes('owner')) throw forbid('ONLY_OWNER_INVITES_ADMIN'); }
   db.prepare('UPDATE store_members SET status=COALESCE(?,status), profile=COALESCE(?,profile) WHERE store_id=? AND user_id=?').run(status ?? null, profile ?? null, s.id, m.user_id);
   if (status === 'revoked' && !db.prepare("SELECT 1 FROM store_members WHERE user_id=? AND status!='revoked'").get(m.user_id)) { const sess = db.prepare('SELECT id FROM auth_sessions WHERE user_id=? AND revoked_at IS NULL').all(m.user_id); for (const x of sess) revokeSession(db, x.id, principal.id, engine.now()); }

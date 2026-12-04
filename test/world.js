@@ -16,7 +16,7 @@ export async function world() {
     a.users[owner] = { totpSecret: r.json.owner.totpSecret };
     const t = J(await a.call('POST', '/api/login', { body: { userId: owner, password: r.json.owner.temporaryPassword } })).token; await a.mfa(t, owner); return t;
   };
-  const store = async (t, name) => J(await a.call('POST', '/api/stores', { token: t, body: { name, environment: 'sandbox' } })).id;
+  const store = async (t, name, plan = 'free') => J(await a.call('POST', '/api/stores', { token: t, body: { name, environment: 'sandbox', plan } })).id;
   const prod = (t, sid, sku) => a.call('POST', `/api/stores/${sid}/products`, { token: t, body: { sku, title: `Item ${sku}`, priceCents: 1000, variants: [{ sku: `${sku}-A`, option: 'A', priceCents: 1000, stock: 5 }] } });
   const invite = async (t, storeIds, profile = 'employee', label = '') => J(await a.call('POST', '/api/tenancy/invites', { token: t, body: { storeIds, profile, label } }));
   const accept = async (inv, userId) => { const r = await a.call('POST', '/api/invites/accept', { body: { token: inv.token, userId, password: PW } }); if (r.status === 201) a.users[userId] = { totpSecret: r.json.totpSecret }; return r; };

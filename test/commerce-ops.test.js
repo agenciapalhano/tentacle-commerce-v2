@@ -5,7 +5,7 @@ import { world, J } from './world.js';
 async function seed() {
   const w = await world(); const { a, org, store, prod } = w;
   const TA = await org('org-x', 'owner-x'); const TB = await org('org-y', 'owner-y');
-  const s1 = await store(TA, 'Loja Um'); const s2 = await store(TA, 'Loja Dois'); const b1 = await store(TB, 'Loja B');
+  const s1 = await store(TA, 'Loja Um', 'business'); const s2 = await store(TA, 'Loja Dois'); const b1 = await store(TB, 'Loja B');
   await prod(TA, s1, 'P1'); await prod(TB, b1, 'P1');
   // ativa produto para checkout
   const act = async (T, sid, sku) => { const p = J(await a.call('GET', `/api/stores/${sid}/products`, { token: T })).find((x) => x.sku === sku); await a.call('PUT', `/api/stores/${sid}/products/${p.id}`, { token: T, body: { ...p, status: 'active' } }); };

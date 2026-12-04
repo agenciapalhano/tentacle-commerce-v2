@@ -142,5 +142,7 @@ CREATE TABLE IF NOT EXISTS store_pay_messages(store_id TEXT PRIMARY KEY, decline
 CREATE TABLE IF NOT EXISTS credential_hints(org_id TEXT NOT NULL, name TEXT NOT NULL, version INTEGER NOT NULL, last4 TEXT NOT NULL, PRIMARY KEY(org_id, name, version));
 CREATE TABLE IF NOT EXISTS account_recovery(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, issued_by TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, used_at INTEGER, created_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_account_recovery_user ON account_recovery(user_id);
+CREATE TABLE IF NOT EXISTS store_seat_grants(store_id TEXT PRIMARY KEY, extra INTEGER NOT NULL, note TEXT NOT NULL, granted_by TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS store_modalities(store_id TEXT NOT NULL, modality TEXT NOT NULL, declared_by TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(store_id, modality));
 CREATE TABLE IF NOT EXISTS dashboard_prefs(store_id TEXT NOT NULL, user_id TEXT NOT NULL, guide_dismissed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(store_id, user_id));
 `;

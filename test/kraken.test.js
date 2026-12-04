@@ -6,7 +6,7 @@ test('[KRA-10] Kraken: ferramentas tipadas, RBAC, duas lojas, proposta->confirma
   const w = await world(); const { a, org, store, prod, invite, accept, loginAs } = w;
   try {
     const TA = await org('org-k', 'owner-k'); const TB = await org('org-q', 'owner-q');
-    const s1 = await store(TA, 'Loja K1'); const s2 = await store(TA, 'Loja K2'); const b1 = await store(TB, 'Loja Q');
+    const s1 = await store(TA, 'Loja K1', 'business'); const s2 = await store(TA, 'Loja K2'); const b1 = await store(TB, 'Loja Q');
     await prod(TA, s1, 'K1'); await prod(TA, s2, 'K2');
     await a.mfa(TA, 'owner-k'); const C = (sid, p, body, m = 'POST', T = TA) => a.call(m, `/api/stores/${sid}/kraken/${p}`, { token: T, body });
     // catalogo tipado
