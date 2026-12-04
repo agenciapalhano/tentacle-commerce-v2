@@ -1,6 +1,6 @@
 # Manual definitivo de implantacao privada do TDC (VPS Hostinger / Docker)
 
-Estado de referencia: build `9c15504-hom3`, projeto Compose `tdc-private`, homologacao 290/290 na VPS (ver `HOMOLOGACAO-VPS-2026-12-03-RODADA-2.md` e `HOMOLOGACAO-VPS-2026-12-03-RODADA-3.md`). Orcamento adicional: R$ 0,00. Nenhum token, nenhuma URL publica, repositorio nao publico.
+Estado de referencia: build `9c15504-hom4`, projeto Compose `tdc-private`, homologacao 290/290 na VPS (ver `HOMOLOGACAO-VPS-2026-12-03-RODADA-2.md` e `HOMOLOGACAO-VPS-2026-12-03-RODADA-3.md`). Orcamento adicional: R$ 0,00. Nenhum token, nenhuma URL publica, repositorio nao publico.
 
 ## 1. Arquitetura implantada
 | Servico | Funcao | Perfil de execucao |
