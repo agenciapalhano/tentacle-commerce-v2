@@ -6,7 +6,7 @@ import { loadStore } from './tenancy.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
-import { requireCap } from './entitlements.js';
+import { requireCap, requireQuota } from './entitlements.js';
 import { optionsOf, installmentFor, enforceCart, digitalOnly, prepareDigital } from './payopts.js';
 import { evaluate as evalApps, appConfig, onOrderPaid, onRefund } from './apps.js';
 
@@ -202,6 +202,7 @@ export function confirm(engine, principal, storeId, sessionId, { quoteId, method
   }
   if (optionsOf(engine.db, s.id).pix_discount_bps > 0 && Boolean(q.body.pixDiscountCents) !== (method === 'pix')) throw bad('CONFLICT', 'QUOTE_METHOD_MISMATCH'); // desconto Pix so vale para Pix: gere nova cotacao com o metodo
   if (!Number.isInteger(installments) || installments < 1 || (installments > 1 && method !== 'card')) throw bad('BAD_REQUEST', 'installments');
+  requireQuota(engine, principal, s, 'ordersPerMonth', engine.db.prepare("SELECT COUNT(*) c FROM orders WHERE store_id=? AND substr(created_at,1,7)=substr(?,1,7)").get(s.id, nowIso()).c); // Q33: excedente negado ANTES de cobrar; replay idempotente ja retornou acima
   const inst = installments > 1 ? installFor(engine, s.id, q.body.totalCents, installments) : null;
   if (method === 'card') { if (typeof token !== 'string' || !/^tok_[a-z0-9_]{1,40}$/.test(token)) throw bad('BAD_REQUEST', 'token'); if (!(token in FIXTURE_TOKENS)) throw bad('BAD_REQUEST', 'TOKEN_UNKNOWN'); }
   const id = newId('pay'); const now = ts(engine); const ref = pspRef(); const amount = q.body.totalCents;

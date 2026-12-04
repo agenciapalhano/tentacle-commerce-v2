@@ -81,3 +81,32 @@ test('[Q04] modalidades configuraveis conferidas contra Q05: todas listadas, est
     assert.deepEqual(J(await call('GET', 'modalities')).modalities.filter((m) => m.declared).map((m) => m.id).sort(), ['b2b', 'b2c', 'fisicos'], 'declaracao invalida nao altera o estado');
   } finally { await a.close(); }
 });
+
+test('[Q22/Q23] gateways e transportadoras externos: limite 0/0/5/10/20/30 e 0/0/5/10/20/ilimitado; Pay/fixture/manual fora da contagem; excedente negado e auditado', async () => {
+  assert.deepEqual(PLANS.map((p) => LIMITS.externalGateways[p]), [0, 0, 5, 10, 20, 30]); assert.deepEqual(PLANS.map((p) => LIMITS.externalCarriers[p]), [0, 0, 5, 10, 20, Infinity]);
+  const { a, call } = await seed('free');
+  try {
+    assert.equal((await call('POST', 'payments/providers', { name: 'Fixture A', kind: 'fixture' })).status, 201, 'fixture/Tentacle Pay fora da contagem'); assert.equal((await call('POST', 'payments/providers', { name: 'PSP Externo', kind: 'external' })).status, 422, 'Free: 0 externos');
+    assert.equal((await call('POST', 'shipping/carriers', { name: 'Manual', kind: 'manual' })).status, 201); assert.equal((await call('POST', 'shipping/carriers', { name: 'Transp Externa', kind: 'external' })).status, 422);
+    assert.ok(a.db.prepare("SELECT 1 FROM audit_events WHERE action='quota.externalGateways' AND decision='deny'").get()); assert.ok(a.db.prepare("SELECT 1 FROM audit_events WHERE action='quota.externalCarriers' AND decision='deny'").get());
+  } finally { await a.close(); }
+  const p = await seed('plus'); // limite 5
+  try {
+    for (let i = 0; i < 5; i += 1) assert.equal((await p.call('POST', 'payments/providers', { name: `PSP ${i}`, kind: 'external' })).status, 201, `externo ${i}`);
+    assert.equal((await p.call('POST', 'payments/providers', { name: 'PSP 6', kind: 'external' })).status, 422, 'sexto excede'); assert.equal((await p.call('POST', 'payments/providers', { name: 'Fixture B', kind: 'fixture' })).status, 201, 'fixture continua livre');
+    const ext = J(await p.call('GET', 'payments/providers')); assert.ok((ext.items ?? ext).filter((x) => x.kind === 'external').every((x) => /blocked/.test(x.status)), 'conector nao homologado fica bloqueado (sem credenciais)');
+  } finally { await p.a.close(); }
+});
+
+test('[Q33] pedidos por mes por plano: excedente negado, replay idempotente nao consome duas vezes', async () => {
+  assert.deepEqual(PLANS.map((p) => LIMITS.ordersPerMonth[p]), [100, 500, 2000, 10000, 50000, Infinity]);
+  const { a, call, P, buy, sid } = await seed('free');
+  try {
+    await P('O1'); const ins = a.db.prepare("INSERT INTO orders(id,store_id,idem_key,status,total_cents,items,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)"); const now = new Date().toISOString();
+    for (let i = 0; i < 98; i += 1) ins.run(`ord_x${i}`, sid, `k${i}`, 'paid', 100, '[]', 'x', now, now);
+    const key = 'idem-fixa-1'; const first = await buy([{ sku: 'O1-A', qty: 1 }], { key }); assert.equal(first.cf.status < 300, true, first.cf.text); // 99o pedido
+    const replay = await buy([{ sku: 'O1-A', qty: 1 }], { key }); void replay; const count = a.db.prepare('SELECT COUNT(*) n FROM orders WHERE store_id=?').get(sid).n; assert.equal(count, 99, 'replay nao cria outro pedido');
+    assert.equal((await buy([{ sku: 'O1-A', qty: 1 }])).cf.status < 300, true); // 100o
+    const over = await buy([{ sku: 'O1-A', qty: 1 }]); assert.equal(over.cf.status, 422, over.cf.text); assert.ok(a.db.prepare("SELECT 1 FROM audit_events WHERE action='quota.ordersPerMonth' AND decision='deny'").get());
+  } finally { await a.close(); }
+});

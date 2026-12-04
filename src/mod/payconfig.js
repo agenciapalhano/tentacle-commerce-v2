@@ -2,6 +2,7 @@
 // contingencia entre provedores (saude), politica de retentativa e high-ticket, conciliacao (pedidos x livro-razao x tentativas) e webhooks de saida
 // com selecao granular de campos. HONESTIDADE: nada e enviado a rede; entregas de webhook ficam "queued_simulated" assinadas (HMAC).
 import crypto from 'node:crypto';
+import { requireQuota } from '../entitlements.js';
 import { register } from './router.js';
 import { S, rec, bad, txt, int, oneOf, newId, nowIso, json } from './kit.js';
 
@@ -33,6 +34,7 @@ export function emitWebhook(db, s, event, data, now = nowIso()) { // enfileira (
 
 register([
   ['POST', '/api/stores/:sid/payments/providers', (c) => { const s = S(c, 'commerce.write', 'payments'); const b = c.body; const kind = oneOf(b.kind, ['fixture', 'external'], 'kind'); const methods = (Array.isArray(b.methods) ? b.methods : METHODS).map((m) => oneOf(m, METHODS, 'method')); const id = newId('pvd');
+    if (kind === 'external') requireQuota(c.engine, c.principal, s, 'externalGateways', c.engine.db.prepare("SELECT COUNT(*) n FROM pay_providers WHERE store_id=? AND kind='external'").get(s.id).n); // Q22: Tentacle Pay/fixture fora da contagem
     try { c.engine.db.prepare('INSERT INTO pay_providers(id,store_id,name,kind,status,methods,priority,health,active,created_at) VALUES (?,?,?,?,?,?,?,?,1,?)').run(id, s.id, txt(b.name, 60, 'name'), kind, kind === 'external' ? 'blocked_no_credentials' : 'sandbox', JSON.stringify(methods), int(b.priority ?? 100, 'priority', { max: 10000 }), 'up', nowIso()); } catch (e) { if (/UNIQUE/.test(e.message)) throw bad('CONFLICT', 'provedor ja existe'); throw e; }
     rec(c, s, 'payments.provider.create', id); return pv(c.engine.db.prepare('SELECT * FROM pay_providers WHERE id=?').get(id)); }],
   ['GET', '/api/stores/:sid/payments/providers', (c) => { const s = S(c, 'commerce.read', 'payments'); return c.engine.db.prepare('SELECT * FROM pay_providers WHERE store_id=? ORDER BY priority, name').all(s.id).map(pv); }],

@@ -1,6 +1,7 @@
 // Frete e logistica (PED-01, PED-02, PED-04, PED-06, NUV-021): transportadoras (manual/fixture/externa BLOQUEADA), regioes por UF/faixa de CEP,
 // tarifas (base + peso + item, frete gratis, minimo), cotacao deterministica, fulfillment com rastreio individual e em massa.
 // HONESTIDADE: nenhuma transportadora real e chamada; "external" fica sem cotacao e sem homologacao (sem credencial/contrato).
+import { requireQuota } from '../entitlements.js';
 import { register } from './router.js';
 import { S, rec, bad, txt, int, newId, nowIso, json, tx, parseCsv, oneOf } from './kit.js';
 import { setTracking } from '../orderflow.js';
@@ -38,6 +39,7 @@ function ship(c, s, f, { code, carrierName = '', url = '' }) {
 
 register([
   ['POST', '/api/stores/:sid/shipping/carriers', (c) => { const s = S(c, 'commerce.write', 'shipping'); const b = c.body; const kind = oneOf(b.kind, ['manual', 'fixture', 'external'], 'kind'); const id = newId('car');
+    if (kind === 'external') requireQuota(c.engine, c.principal, s, 'externalCarriers', c.engine.db.prepare("SELECT COUNT(*) n FROM carriers WHERE store_id=? AND kind='external'").get(s.id).n); // Q23: Envios/manual/fixture fora da contagem
     try { c.engine.db.prepare('INSERT INTO carriers(id,store_id,name,kind,status,homologated,config,active,created_at) VALUES (?,?,?,?,?,0,?,1,?)').run(id, s.id, txt(b.name, 60, 'name'), kind, kind === 'external' ? 'blocked_no_credentials' : 'sandbox', JSON.stringify({}), nowIso()); } catch (e) { if (/UNIQUE/.test(e.message)) throw bad('CONFLICT', 'transportadora ja existe'); throw e; }
     rec(c, s, 'shipping.carrier.create', id); return { id, kind, status: kind === 'external' ? 'blocked_no_credentials' : 'sandbox', homologated: false }; }],
   ['GET', '/api/stores/:sid/shipping/carriers', (c) => { const s = S(c, 'commerce.read', 'shipping'); return c.engine.db.prepare('SELECT id,name,kind,status,homologated,active FROM carriers WHERE store_id=? ORDER BY name').all(s.id).map((r) => ({ ...r, homologated: Boolean(r.homologated), active: Boolean(r.active) })); }],
