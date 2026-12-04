@@ -314,3 +314,29 @@ test('[COM-06] comunicacao: modelos com variaveis permitidas, jornada so com mod
     for (const [m, p, body] of [['GET', `/api/stores/${s1}/comms/templates`], ['POST', `/api/stores/${s1}/comms/tick`, {}], ['GET', `/api/stores/${s1}/comms/outbox`], ['POST', `/api/stores/${s1}/comms/optout`, { email: 'a@a.com' }]]) assert.equal((await a.call(m, p, { token: TB, body })).status, 404);
   } finally { await a.close(); }
 });
+
+test('[ANA-03] analytics por loja: pixels so configuracao, eventos minimizados, funil, atribuicao UTM, Live View, feeds, sitemap/robots, relatorios; isolamento', async () => {
+  const { a, TA, TB, s1, s2 } = await seed();
+  try {
+    const P = (p, body, m = 'POST') => a.call(m, `/api/stores/${s1}/${p}`, { token: TA, body });
+    assert.equal((await P('marketing/pixels', { kind: 'meta', pixelId: 'abc' })).status, 400); assert.equal((await P('marketing/pixels', { kind: 'nope', pixelId: '1' })).status, 400);
+    const px = J(await P('marketing/pixels', { kind: 'ga4', pixelId: 'G-ABCDEF123' })); assert.equal(px.active, false); assert.equal((await P(`marketing/pixels/${px.id}/status`, { to: 'active' })).status, 400, 'ativar exige confirm'); await P(`marketing/pixels/${px.id}/status`, { to: 'active', confirm: true });
+    const man = J(await a.call('GET', `/api/stores/${s1}/marketing/pixels/manifest`, { token: TA })); assert.match(man.loading, /bloqueado/); assert.equal(man.pixels[0].consentRequired, true);
+    await P('site', { slug: 'ana-loja', title: 'Ana Loja', previewEnabled: true }, 'PUT'); const ev = (sessionId, type, extra = {}) => a.call('POST', '/api/public/shop/ana-loja/events', { body: { sessionId, type, ...extra } });
+    assert.equal((await ev('s1', 'hack')).status, 400); assert.equal((await a.call('POST', '/api/public/shop/inexistente/events', { body: { type: 'page_view' } })).status, 404);
+    for (const [sid, t, x] of [['s1', 'page_view', { utm: { source: 'google', campaign: 'verao' } }], ['s1', 'view_item', { sku: 'P1-A' }], ['s1', 'add_to_cart', { sku: 'P1-A' }], ['s1', 'begin_checkout', {}], ['s1', 'purchase', { valueCents: 1000, utm: { source: 'google', campaign: 'verao' } }], ['s2', 'page_view', {}], ['s2', 'view_item', {}], ['s3', 'page_view', { utm: { source: '<x>', campaign: 'a' } }]]) assert.equal((await ev(sid, t, x)).status, 201);
+    const f = J(await a.call('GET', `/api/stores/${s1}/analytics/funnel`, { token: TA })).stages; assert.deepEqual(f.map((x) => x.sessions), [3, 2, 1, 1, 1]); assert.equal(f[1].rateFromPrevious, 66.67);
+    const at = J(await a.call('GET', `/api/stores/${s1}/analytics/attribution`, { token: TA })); assert.equal(at.rows[0].source, 'google'); assert.equal(at.rows[0].revenueCents, 1000); assert.match(at.cost, /indisponivel/); assert.ok(!JSON.stringify(at).includes('<x>'), 'utm saneado');
+    const live = J(await a.call('GET', `/api/stores/${s1}/analytics/live?windowMin=5`, { token: TA })); assert.equal(live.activeSessions, 3); assert.match(live.privacy, /sem IP/); assert.ok(!JSON.stringify(live).includes('email'));
+    // feeds / sitemap / robots
+    const pr = J(await a.call('GET', `/api/stores/${s1}/products`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${pr.id}`, { token: TA, body: { ...pr, title: 'Camiseta & Cia', status: 'active' } });
+    const g = await a.call('GET', `/api/stores/${s1}/feeds/google.xml`, { token: TA }); assert.match(g.headers.get('content-type'), /xml/); assert.match(g.text, /<g:price>10\.00 BRL<\/g:price>/); assert.match(g.text, /Camiseta &amp; Cia/); assert.equal((await a.call('GET', `/api/stores/${s1}/feeds/google.xml?base=http://x`, { token: TA })).status, 400);
+    assert.match((await a.call('GET', `/api/stores/${s1}/feeds/meta.csv`, { token: TA })).text, /in stock/); assert.match((await a.call('GET', '/api/public/shop/ana-loja/robots.txt')).text, /Disallow: \//); assert.match((await a.call('GET', '/api/public/shop/ana-loja/sitemap.xml')).text, /produto\/P1/);
+    assert.equal((await a.call('GET', `/api/stores/${s2}/feeds/google.xml`, { token: TA })).status, 409, 'loja sem site');
+    // relatorios
+    const o = J(await a.call('POST', `/api/stores/${s1}/orders`, { token: TA, headers: { 'Idempotency-Key': 'rp1' }, body: { items: [{ sku: 'P1-A', qty: 2 }] } })); await a.call('POST', `/api/stores/${s1}/orders/${o.id}/payment-events`, { token: TA, headers: { 'Idempotency-Key': 'rp1p' }, body: { kind: 'approved' } });
+    const rs = J(await a.call('GET', `/api/stores/${s1}/reports/sales?groupBy=product`, { token: TA })); assert.equal(rs.orders, 1); assert.equal(rs.grossCents, 2000); assert.equal(rs.groups[0].units, 2); assert.equal(rs.avgTicketCents, 2000); assert.equal((await a.call('GET', `/api/stores/${s1}/reports/sales?groupBy=x`, { token: TA })).status, 400); assert.equal((await a.call('GET', `/api/stores/${s1}/reports/sales?from=2030-01-01&to=2020-01-01`, { token: TA })).status, 400);
+    assert.equal(J(await a.call('GET', `/api/stores/${s1}/reports/customers`, { token: TA })).totalCustomers >= 0, true);
+    for (const [m, p] of [['GET', `/api/stores/${s1}/analytics/funnel`], ['GET', `/api/stores/${s1}/analytics/live`], ['GET', `/api/stores/${s1}/feeds/google.xml`], ['GET', `/api/stores/${s1}/reports/sales`], ['GET', `/api/stores/${s1}/marketing/pixels/manifest`]]) assert.equal((await a.call(m, p, { token: TB })).status, 404);
+  } finally { await a.close(); }
+});

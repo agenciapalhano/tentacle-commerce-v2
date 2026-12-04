@@ -6,3 +6,4 @@ import './promos.js';
 import './payconfig.js';
 import './storefront.js';
 import './comms.js';
+import './analytics.js';
