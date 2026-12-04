@@ -103,7 +103,7 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 ## Fechamento funcional (04/12/2026) — o que permanece com o proprietário/terceiros
 - **Acesso por plano** a Q49, Q26, Q28, LOJ-10, LOJ-11 e NUV-003: não definido nos documentos oficiais; bloqueado por padrão até o proprietário aprovar `feature_min_plan` em Parâmetros comerciais.
 - **Preços, comissões, descontos e taxas** (Q08, Q11, Q12, Q18, Q26, Q28): parâmetros existem, todos inativos; licença paga permanece `pending_payment` e nada é cobrado (Q50 NO-GO).
-- **17ª fonte de receita**: o texto do Q08 lista 16 nomes; a 17ª precisa ser indicada pelo proprietário.
+- **17 fontes de receita (Q08) — RESOLVIDO**: a 17ª é a separação entre assinaturas mensais e anuais/prepagas; publicidade patrocinada interna implementada (`src/mod/ads.js`). Valores continuam sem aprovação (proposta em `TABELA-COMERCIAL-CONSOLIDADA.md`).
 - **Conectores de terceiros (98)**: preparados (contrato + dry-run); chamada real exige credencial no cofre + autorização do proprietário (423).
 - **Hospedagem de binários/vídeo (Q49)**: bloqueada por ordem; o lojista informa URLs https próprias.
 - **NUV-003**: a extensão só exporta páginas do próprio titular, sob clique; uso sobre lojas de terceiros sem autorização continua vedado pelos termos das plataformas.

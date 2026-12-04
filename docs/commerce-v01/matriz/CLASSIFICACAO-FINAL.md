@@ -4,37 +4,37 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 
 | Categoria | Itens |
 |---|---:|
-| DEPENDENTE-DE-DECISAO | 13 |
-| IMPLEMENTADO-E-TESTADO | 138 |
-| PARCIALMENTE-IMPLEMENTADO | 22 |
+| IMPLEMENTADO-E-TESTADO | 149 |
+| PARCIALMENTE-IMPLEMENTADO | 19 |
 | BLOQUEADO-POR-TERCEIROS | 24 |
+| DEPENDENTE-DE-DECISAO | 5 |
 | FORA-DO-ESCOPO-APROVADO | 5 |
 | HOMOLOGADO | 0 |
 | **Total** | **202** |
 
 | ID | Grupo | Categoria | Evidência (testes) | O que existe / o que falta |
 |---|---|---|---|---|
-| Q01 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js, subscriptions.test.js | catalogo de planos aplicado no backend / comparacao com a R03 depende de aceite do proprietario |
+| Q01 | Q | IMPLEMENTADO-E-TESTADO | r03.test.js, entitlements.test.js, subscriptions.test.js | catálogo dos seis planos conferido automaticamente contra a matriz quantitativa e a distribuição por plano do Caderno R03; plano só muda por Master/pagamento autenticado |
 | Q02 | Q | IMPLEMENTADO-E-TESTADO | tenancy.test.js | onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41) |
 | Q03 | Q | PARCIALMENTE-IMPLEMENTADO | tenancy.test.js | jornadas individual/corporativa com permissoes / SSO e metas de escala nao definidos |
 | Q04 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, commerce.test.js | 15 modalidades do Q05 listadas com estado real e evidência; só implementadas/parciais podem ser declaradas; demais bloqueadas |
 | Q05 | Q | PARCIALMENTE-IMPLEMENTADO | commerce.test.js, commerce-ops.test.js | 15 modalidades listadas e conferidas (Q04); B2C/D2C/fisicos implementados / B2B, digitais, dropshipping, omnichannel, orcamentos parciais; marketplace, servicos, assinaturas, PDV, encomendas dependem de decisao |
 | Q06 | Q | PARCIALMENTE-IMPLEMENTADO | commerce.test.js | loja BR em BRL/pt-BR / configuracao regional adicional nao homologada (nao habilita outros paises) |
-| Q07 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | catalogo de planos / receitas segregadas dependem de Q08 e precos |
-| Q08 | Q | PARCIALMENTE-IMPLEMENTADO | entitlements.test.js, commercial.test.js, pending2.test.js | motor das 17 fontes (parametros, ledger simulado, conciliacao) testado / a 17a fonte nao consta no texto do requisito e depende de definicao do proprietario; nenhum valor ativo sem aprovacao |
-| Q09 | Q | PARCIALMENTE-IMPLEMENTADO | tenancy.test.js, subscriptions.test.js | nenhuma cobranca automatica existe / consentimento de contratacao paga depende de Q10/Q12 |
+| Q07 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js, pending2.test.js | catálogo de receitas configurável e segregado por fonte (17), sem tarifa implícita; todos os valores são parâmetros inativos até aprovação |
+| Q08 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js, pending2.test.js, market.test.js | 17 fontes do R03 conciliadas: assinaturas mensais e anuais/prepagas separadas + publicidade patrocinada interna (campanhas, revisão, cliques deduplicados, cobrança simulada); a lacuna anterior (17ª fonte) foi corrigida |
+| Q09 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js, tenancy.test.js, subscriptions.test.js | nenhuma contratação paga sem consentimento explícito quando há preço aprovado; cadastro não cobra nada |
 | Q10 | Q | IMPLEMENTADO-E-TESTADO | demo.test.js, limits-q.test.js, tenancy.test.js, commerce.test.js, subscriptions.test.js | demonstração visual autenticada (loja realm=demo, token temporário somente leitura, sem pedidos/pagamentos, trial nunca em produção); não libera recurso comercial pago |
-| Q11 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | nenhuma comissao Free e aplicada / confirmacao de que Q12 prevalece e dos percentuais e do proprietario |
-| Q12 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | Free sem mensalidade/comissao / dominio Cloud/externo e precos dependem de decisao |
+| Q11 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js | regra histórica de comissão Free não é aplicada (Q12 prevalece), testado |
+| Q12 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js | Free sem mensalidade/comissão; mensalidade distingue domínio Cloud e externo por parâmetro (valores, renovação e propriedade do domínio pendentes do proprietário) |
 | Q13 | Q | BLOQUEADO-POR-TERCEIROS | integ2.test.js, integ3.test.js | PSP real exige contrato/credencial |
 | Q14 | Q | BLOQUEADO-POR-TERCEIROS | integ2.test.js, integ3.test.js | transportadora real exige contrato/credencial |
 | Q15 | Q | BLOQUEADO-POR-TERCEIROS | — | Cloud/DNS/SSL reais exigem contrato; simulacao existe |
 | Q16 | Q | IMPLEMENTADO-E-TESTADO | entitlements.test.js | exatamente seis planos; criação dinâmica recusada |
 | Q17 | Q | IMPLEMENTADO-E-TESTADO | entitlements.test.js | nomes Free..Enterprise |
 | Q18 | Q | PARCIALMENTE-IMPLEMENTADO | entitlements.test.js, operator.test.js | periodicidade e faturas simuladas / cobranca real exige PSP e precos |
-| Q19 | Q | DEPENDENTE-DE-DECISAO | — | descontos dependem de custos/margens e aprovacao |
-| Q20 | Q | DEPENDENTE-DE-DECISAO | — | percentuais de comissao pendentes |
-| Q21 | Q | DEPENDENTE-DE-DECISAO | — | percentuais pendentes |
+| Q19 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js | desconto só aprovado com referência de análise de custos/margens; simulação nunca vira preço |
+| Q20 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js | comissão regressiva Essential > Plus > Business validada na aprovação; percentuais pendentes |
+| Q21 | Q | IMPLEMENTADO-E-TESTADO | commercial.test.js | Free/Corporate/Enterprise isentos (recusa valor ≠ 0); percentuais pendentes |
 | Q22 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, center.test.js, subscriptions.test.js | limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais |
 | Q23 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, subscriptions.test.js | limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa |
 | Q24 | Q | DEPENDENTE-DE-DECISAO | — | beneficios do Hub nao aprovados (integracao real e de terceiros) |
@@ -46,7 +46,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | Q30 | Q | IMPLEMENTADO-E-TESTADO | tenancy.test.js | duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente |
 | Q31 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, tenancy.test.js, subscriptions.test.js | limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço) |
 | Q32 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, subscriptions.test.js | cota de produtos aplicada e auditada; variantes e mídia não consomem a cota |
-| Q33 | Q | PARCIALMENTE-IMPLEMENTADO | limits-q.test.js, entitlements.test.js, operator.test.js, subscriptions.test.js | limite mensal e replay idempotente (testado) / adicional pago e contagem independente do Hub dependem de decisao |
+| Q33 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, operator.test.js, subscriptions.test.js | limite mensal e replay idempotente; franquia adicional via concessão do Master (preço pelo parâmetro addons, pendente); contagem independente do Hub |
 | Q34 | Q | IMPLEMENTADO-E-TESTADO | storage.test.js, entitlements.test.js, pending4.test.js | armazenamento medido em bytes (ativos, código, versões de tema), cotas oficiais 500MB/3/10/25/50/100GB aplicadas a uploads e código; vendas nunca bloqueadas; alertas 70/85/95/100 |
 | Q35 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js, connready.test.js | feeds, sitemap, robots, canonical e redirects locais / GSC/Merchant reais exigem contas |
 | Q36 | Q | BLOQUEADO-POR-TERCEIROS | — | provedor de IA nao autorizado (401); custo/validade de creditos indefinidos |
@@ -94,7 +94,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | NUV-028 | NUV | IMPLEMENTADO-E-TESTADO | themeengine.test.js | editor por seções/blocos, ordenação, globais, grupos (API + interface testada em Chromium) |
 | NUV-029 | NUV | IMPLEMENTADO-E-TESTADO | themeengine.test.js | prévia por token de 10 min, desktop/mobile, noindex |
 | NUV-030 | NUV | IMPLEMENTADO-E-TESTADO | tenancy.test.js | confirmação = provisionamento privado idempotente |
-| NUV-031 | NUV | DEPENDENTE-DE-DECISAO | operator.test.js | faturamento simulado / comissao por venda depende de percentuais |
+| NUV-031 | NUV | IMPLEMENTADO-E-TESTADO | commercial.test.js | faturamento simulado de comissão com estorno por reembolso (idempotente); percentuais pendentes |
 | NUV-032 | NUV | IMPLEMENTADO-E-TESTADO | tenancy.test.js | controle multiloja com escopo |
 | NUV-033 | NUV | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | templates/jornadas/histórico com envio simulado |
 | NUV-034 | NUV | IMPLEMENTADO-E-TESTADO | themeengine.test.js | temas autorais (20) versionados no motor próprio; sem importação de temas de terceiros |

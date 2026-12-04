@@ -18,15 +18,15 @@ async function setup(plan = 'free') {
     a.db.prepare("INSERT INTO checkout_sessions(id,store_id,state,lines,customer,cart_hash,order_id,created_by,created_at,expires_at) VALUES (?,?,'paid','[]',?, 'h', ?, 'sys', 1, 9999999999999)").run(`cs_${id}`, sid, JSON.stringify({ email }), id); return id; };
   return { ...w, T, U, sid, C, P, allow, paid };
 }
-const FEATS = ['q49.digital', 'q49.services', 'q49.recurring', 'q49.members'];
+const FEATS = ['q49.digital', 'q49.protection', 'q49.services', 'q49.recurring', 'q49.members'];
 
-test('[DGT-01] liberacao por plano e parametro: tudo negado por padrao; aprovado pelo proprietario libera por plano minimo; Master irrestrito; isolamento', async () => {
+test('[DGT-01] liberacao por plano e parametro: padrao R03; aprovado pelo proprietario sobrepoe por plano minimo; Master irrestrito; isolamento', async () => {
   const { a, C, T, U, sid, allow, M, store } = await setup('plus');
   try {
-    for (const [m, p, b] of [['GET', 'services'], ['GET', 'courses'], ['GET', 'recurring/plans'], ['GET', 'digital/licenses']]) { const r = await C(m, p, b); assert.equal(r.status, 403, p); assert.equal(r.json.error.detail.reason, 'PENDING_OWNER_DECISION'); }
+    for (const p of ['services', 'recurring/plans', 'digital/licenses']) assert.equal((await C('GET', p)).status, 200, `R03: ${p} liberado no Plus`); const cr = await C('GET', 'courses'); assert.equal(cr.status, 403, 'R03: cursos/membros so a partir do Business'); assert.equal(cr.json.error.detail.minPlan, 'business');
     await allow(['q49.services'], 3); assert.equal((await C('GET', 'services')).status, 403, 'plus < business'); assert.equal((await C('GET', 'services')).json.error.detail.minPlan, 'business');
     const biz = await store(T, 'Loja Biz', 'business'); assert.equal((await C('GET', 'services', undefined, T, biz)).status, 200);
-    await allow(['q49.members'], 2); assert.equal((await C('GET', 'courses')).status, 200); assert.equal((await C('GET', 'courses', undefined, U)).status, 404, 'isolamento');
+    await allow(['q49.members'], 2); assert.equal((await C('GET', 'courses')).status, 200, 'override do Master abaixo do padrao R03'); assert.equal((await C('GET', 'courses', undefined, U)).status, 404, 'isolamento');
     const mp = J(await a.call('POST', '/api/stores', { token: M, body: { name: 'Projeto Master', environment: 'sandbox' } })); a.db.prepare('UPDATE stores SET master=1 WHERE id=?').run(mp.id); assert.equal((await C('GET', 'recurring/plans', undefined, M, mp.id)).status, 200, 'Master sem limite comercial');
     assert.equal((await a.call('POST', '/api/master/commercial/params', { token: T, body: { source: 'features', kind: 'feature_min_plan', variant: 'q49.digital', value: 0 } })).status, 403, 'lojista nao libera recurso');
     assert.equal((await a.call('POST', '/api/master/commercial/params', { token: M, body: { source: 'features', kind: 'feature_min_plan', variant: 'inexistente', value: 0 } })).status, 400);

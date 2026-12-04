@@ -2,6 +2,7 @@
 //  Lojista: consulta plano, compara os seis planos, ve limites/consumo e SOLICITA upgrade/downgrade. Solicitar NAO ativa.
 //  Master (autorizado + MFA recente): atribui plano, concede demonstracao/promocao/excecao (justificativa + validade), suspende/reativa, decide e autoriza pedidos.
 //  Pagamento: eventos autenticados (HMAC) e idempotentes; sem gateway real configurado a cobranca fica BLOQUEADA (423) e nada e simulado como real.
+import { approved } from './commercial.js';
 import crypto from 'node:crypto';
 import { register, registerPublic } from './router.js';
 import { S, rec, bad, txt, int, oneOf, newId, nowIso, json } from './kit.js';
@@ -53,6 +54,8 @@ register([
     const sub = getSub(db, s, c.engine.now()); const cur = sub.state === 'active' || sub.state === 'payment_pending' ? sub.plan : 'free';
     if (key) { const ex = db.prepare('SELECT * FROM plan_requests WHERE store_id=? AND idempotency_key=?').get(s.id, key); if (ex) return { __status: 200, body: { ...reqView(ex), replay: true } }; }
     if (to === cur) throw bad('CONFLICT', 'a loja ja esta neste plano');
+    // Q09: nenhuma contratacao paga sem consentimento explicito quando ja existe preco aprovado para o plano
+    if (to !== 'free' && approved(db, 'subscription', 'price_monthly', { plan: to }) && c.body.consentPaidContract !== true) throw bad('BAD_REQUEST', 'consentPaidContract: confirme que entende que o plano e pago', { reason: 'CONSENT_REQUIRED' });
     if (db.prepare("SELECT 1 FROM plan_requests WHERE store_id=? AND status IN ('requested','awaiting_payment')").get(s.id)) throw bad('CONFLICT', 'ja existe uma solicitacao em aberto para esta loja');
     const id = newId('prq'); const kind = rank(to) > rank(cur) ? 'upgrade' : 'downgrade';
     try { db.prepare("INSERT INTO plan_requests(id,store_id,org_id,kind,from_plan,to_plan,status,reason,idempotency_key,requested_by,created_at) VALUES (?,?,?,?,?,?,'requested',?,?,?,?)").run(id, s.id, s.org_id, kind, cur, to, reason, key, c.principal.id, nowIso()); }

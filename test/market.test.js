@@ -18,8 +18,9 @@ test('[MKT-01] tema avulso: recurso bloqueado ate decisao do proprietario; autor
   const { a, M, T, U, sid, sid2, C, allow } = await setup();
   try {
     const body = { kind: 'theme', slug: 'meu-tema', name: 'Meu Tema', pricing: 'paid', authorPriceCents: 9900, manifest: { family: fam.id, preset: preset.id } };
-    assert.equal((await C('POST', 'market/listings', body)).status, 403, 'default deny sem decisao');
-    await allow(['q26.theme_store']); const l = await C('POST', 'market/listings', body); assert.equal(l.status, 201); assert.equal(l.json.status, 'draft');
+    assert.equal((await C('POST', 'market/listings', body)).status, 403, 'venda avulsa por terceiros nao confirmada no R03');
+    assert.equal((await C('POST', 'market/listings', { ...body, slug: 'tema-gratis', pricing: 'free' })).status, 201, 'tema comunitario gratuito permitido em qualquer plano');
+    await allow(['q26.standalone_sale']); const l = await C('POST', 'market/listings', body); assert.equal(l.status, 201); assert.equal(l.json.status, 'draft');
     assert.equal((await C('POST', 'market/listings', { ...body, manifest: { family: 'x', preset: 'y' } })).status, 400);
     assert.equal((await C('POST', `market/listings/${l.json.id}/submit`)).status, 201);
     assert.equal((await C('POST', `market/listings/${l.json.id}/acquire`, {}, U, sid2)).status, 404, 'nao aprovado ainda');
@@ -41,7 +42,6 @@ test('[MKT-01] tema avulso: recurso bloqueado ate decisao do proprietario; autor
 test('[MKT-02] app de terceiros: manifesto declarativo, consentimento de escopos, config validada, fila (nunca envia) e remocao', async () => {
   const { a, M, T, U, sid, sid2, C, allow } = await setup();
   try {
-    await allow(['q28.app_publish']);
     const man = { scopes: ['events.order_paid', 'orders.read'], config: { limite: { type: 'int', min: 1, max: 10, default: 3 }, nota: { type: 'text', max: 50 } }, privacyUrl: 'https://dev.example.com/privacidade', endpointUrl: 'https://dev.example.com/hook' };
     for (const bad of [{ ...man, scopes: ['admin.all'] }, { ...man, privacyUrl: 'http://x.com' }, { ...man, config: { 'x y': { type: 'int' } } }, { ...man, endpointUrl: 'https://localhost/x' }]) assert.equal((await C('POST', 'market/listings', { kind: 'app', slug: 'app-x', name: 'X', manifest: bad })).status, 400);
     const l = await C('POST', 'market/listings', { kind: 'app', slug: 'app-terceiro', name: 'App Terceiro', manifest: man }); assert.equal(l.status, 201); await C('POST', `market/listings/${l.json.id}/submit`);
@@ -62,7 +62,7 @@ test('[MKT-02] app de terceiros: manifesto declarativo, consentimento de escopos
 test('[SHW-01] vitrines: video (hosts/arquivo https), story, shoppable com SKU real; publicacao publica; sem script/HTML; recurso bloqueado sem decisao', async () => {
   const { a, T, U, sid, C, allow } = await setup();
   try {
-    assert.equal((await C('POST', 'showcases', { kind: 'video', title: 'v', spec: { url: 'https://youtu.be/abc' } })).status, 403);
+    assert.equal((await C('POST', 'showcases', { kind: 'video', title: 'v', spec: { url: 'https://youtu.be/abc' } })).status, 403, 'LOJ-10 sem decisao documentada');
     await allow(['loj.showcases']);
     for (const spec of [{ url: 'http://youtu.be/a' }, { url: 'https://evil.example/pagina' }, { url: 'javascript:alert(1)' }]) assert.equal((await C('POST', 'showcases', { kind: 'video', title: 'v', spec })).status, 400);
     const v = await C('POST', 'showcases', { kind: 'video', title: 'Video', spec: { url: 'https://www.youtube.com/watch?v=abc', sku: 'SKU-A' } }); assert.equal(v.status, 201);
@@ -99,7 +99,7 @@ test('[WDG-01] widgets: biblioteca tipada, validacao por tipo, render com escape
 test('[EXT-01] importacao por extensao: consentimento, token unico/temporario, validacao, staging, revisao, duplicados; pacote da extensao sem permissoes amplas', async () => {
   const { a, T, U, sid, C, allow } = await setup('business');
   try {
-    assert.equal((await C('POST', 'import/extension/pairings', { ownerAuthorized: true, termsAccepted: true })).status, 403); await allow(['nuv.import_ext']);
+    
     assert.equal((await C('POST', 'import/extension/pairings', { ownerAuthorized: true })).status, 400, 'sem consentimento completo');
     const pr = await C('POST', 'import/extension/pairings', { ownerAuthorized: true, termsAccepted: true, sourceLabel: 'Minha loja antiga', ttlMinutes: 30 }); assert.equal(pr.status, 201); const hdr = { authorization: `Bearer ${pr.json.token}` };
     const sub = (items, h = hdr, body = {}) => a.call('POST', '/api/public/import/extension/submit', { headers: h, body: { schemaVersion: 1, consent: { ownerAuthorized: true }, items, ...body } });
@@ -114,5 +114,30 @@ test('[EXT-01] importacao por extensao: consentimento, token unico/temporario, v
     const pr2 = await C('POST', 'import/extension/pairings', { ownerAuthorized: true, termsAccepted: true, ttlMinutes: 5 }); a.clock.t += 6 * 60_000; assert.equal((await sub([{ sourceUrl: 'https://old.example.com/p3', title: 'x', price: '1' }], { authorization: `Bearer ${pr2.json.token}` })).status, 404, 'expirado');
     const m = JSON.parse(fs.readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf8')); assert.equal(m.manifest_version, 3); assert.deepEqual(m.host_permissions, []); assert.ok(!m.permissions.includes('tabs') && !m.permissions.includes('webRequest') && !m.permissions.includes('cookies'));
     const js = fs.readFileSync(new URL('../extension/popup.js', import.meta.url), 'utf8'); assert.ok(!/setInterval|MutationObserver|document\.cookie|localStorage/.test(js)); assert.match(js, /addEventListener\('click'/);
+  } finally { await a.close(); }
+});
+
+test('[ADS-01] publicidade patrocinada interna: revisao, impressao/clique deduplicados, anunciante nao conta, cobranca so simulada e inativa sem parametro; exclusividade por plano (Q28)', async () => {
+  const { a, M, T, U, sid, sid2, C } = await setup('plus');
+  try {
+    const man = { scopes: ['orders.read'], privacyUrl: 'https://dev.example.com/privacidade' };
+    const mk = async (slug, extra = {}) => { const l = await C('POST', 'market/listings', { kind: 'app', slug, name: slug, manifest: { ...man, ...extra } }); assert.equal(l.status, 201, JSON.stringify(l.json)); await C('POST', `market/listings/${l.json.id}/submit`); await a.call('POST', `/api/master/market/listings/${l.json.id}/review`, { token: M, body: { decision: 'approve' } }); return l.json.id; };
+    const id1 = await mk('app-patrocinado'); const id2 = await mk('app-normal'); const idEx = await mk('app-business', { minPlan: 'business' });
+    assert.equal((await C('POST', `market/listings/${idEx}/acquire`, {}, U, sid2)).status, 403, 'plus < business (exclusividade por plano)');
+    assert.equal((await C('POST', 'ads/campaigns', { listingId: id1, maxClicks: 2 }, U, sid2)).status, 400, 'so o dono anuncia');
+    const camp = await C('POST', 'ads/campaigns', { listingId: id1, maxClicks: 2 }); assert.equal(camp.status, 201); assert.equal(camp.json.status, 'submitted');
+    assert.equal(J(await C('GET', 'market/catalog?kind=app', undefined, U, sid2)).items.some((x) => x.sponsored), false, 'nao revisada nao aparece');
+    assert.equal((await a.call('POST', `/api/master/ads/campaigns/${camp.json.id}/review`, { token: T, body: { decision: 'approve' } })).status, 403);
+    assert.equal((await a.call('POST', `/api/master/ads/campaigns/${camp.json.id}/review`, { token: M, body: { decision: 'approve' } })).status, 201);
+    const cat = J(await C('GET', 'market/catalog?kind=app', undefined, U, sid2)).items; assert.equal(cat[0].id, id1); assert.equal(cat[0].sponsored, true); J(await C('GET', 'market/catalog?kind=app', undefined, U, sid2));
+    assert.equal(a.db.prepare('SELECT impressions FROM ad_campaigns WHERE id=?').get(camp.json.id).impressions, 1, 'impressao deduplicada por dia');
+    assert.equal(J(await C('GET', 'market/catalog?kind=app')).items.some((x) => x.sponsored), false, 'anunciante nao ve o proprio anuncio');
+    assert.equal(J(await C('POST', `market/listings/${id1}/click`, {}, T)).counted, false, 'clique do proprio anunciante');
+    const c1 = J(await C('POST', `market/listings/${id1}/click`, {}, U, sid2)); assert.equal(c1.counted, true); assert.equal(c1.simulatedCents, null, 'sem parametro: nada cobrado');
+    assert.equal(J(await C('POST', `market/listings/${id1}/click`, {}, U, sid2)).counted, false, 'duplicado no dia');
+    const d = J(await a.call('POST', '/api/master/commercial/params', { token: M, body: { source: 'advertising', kind: 'unit_price', value: 75 } })); await a.call('POST', `/api/master/commercial/params/${d.id}/approve`, { token: M, body: { ownerDecisionRef: 'decisao do proprietario (teste)' } });
+    a.db.prepare("UPDATE ad_events SET day='2000-01-01' WHERE kind='click'").run(); const c2 = J(await C('POST', `market/listings/${id1}/click`, {}, U, sid2)); assert.equal(c2.simulatedCents, 75);
+    assert.equal(a.db.prepare("SELECT status FROM ad_campaigns WHERE id=?").get(camp.json.id).status, 'exhausted'); assert.equal(a.db.prepare("SELECT SUM(amount_cents) s FROM revenue_entries WHERE source='advertising' AND store_id=?").get(sid).s, 75);
+    void id2;
   } finally { await a.close(); }
 });

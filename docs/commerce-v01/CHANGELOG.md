@@ -84,3 +84,11 @@
 - feat(conectores): 98 provedores com contrato canônico, slots de credencial no cofre e dry-run com dados reais (`mod/connready.js`); chamada real = 423. Teste CON-01.
 - feat(UI): `web/loja-ext5.js` (lojista e Master). Chromium: `scripts/browser-ext5-check.mjs` (13/13).
 - Rollback: reverter o commit; as tabelas novas (schema6) são aditivas.
+
+## Bloco R03 — Fechamento definitivo dos requisitos residuais
+- feat(featuregate): matriz de planos do Caderno Mestre R03 aplicada como padrão (Q26/Q28/Q44/Q49); sobreposição pelo Master com decisão registrada; sem regra = negado.
+- feat(ads): publicidade patrocinada interna (campanhas, cliques, revisão Master, rótulo "Patrocinado", ordenação) — 17ª fonte; `advertising` em parâmetros comerciais.
+- feat(commercial): 17 fontes (assinatura mensal × anual/prepaga), termo de cobrança por loja (periodicidade, domínio Cloud/externo), regras Q19/Q20/Q21 (desconto exige `costMarginRef`; comissão regressiva e isentos), estorno por reembolso.
+- feat(subscriptions): consentimento Q09 na solicitação de plano pago com preço aprovado.
+- feat(market): venda avulsa de tema/template de terceiros sob `q26.standalone_sale`; exclusividade `minPlan`; conectores marcam marketplaces `via_hub`.
+- docs: `TABELA-COMERCIAL-CONSOLIDADA.md` (propostas inativas), matriz reclassificada: 149 IN / 19 PA / 24 BL / 5 DD / 5 FORA / 0 homologado. Q50 NO-GO.

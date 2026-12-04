@@ -11,14 +11,14 @@ async function setup(plan = 'enterprise') {
 }
 const loc = async (C, code, kind = 'warehouse') => J(await C('POST', 'stock/locations', { code, name: `Local ${code}`, kind }));
 
-test('[STK-01] progressao por plano e limites oficiais: Free/Essential 1 local; Plus 3; Business 10; fornecedores >= Essential; lotes/transferencias >= Business; reposicao/CD >= Corporate; WMS so Enterprise', async () => {
+test('[STK-01] progressao por plano e limites oficiais: Free/Essential 1 local; Plus 3; Business 10; fornecedores >= Plus; lotes/transferencias >= Business; reposicao/CD >= Corporate; WMS so Enterprise', async () => {
   const w = await setup('free'); const { a, C, sid, store, T } = w;
   try {
     assert.equal((await C('POST', 'stock/locations', { code: 'dep', name: 'Deposito' })).status, 403, 'Free nao cria locais');
     assert.equal((await C('POST', 'stock/suppliers', { name: 'F' })).status, 403);
     const lim = async (plan, n) => { const id = await store(T, `L-${plan}`, plan); const R = (code) => C('POST', 'stock/locations', { code, name: code }, T, id); let made = 0; for (let i = 0; i < n + 1; i++) { const r = await R(`l${i}`); if (r.status === 201) made++; else { assert.equal(r.status, 422, `${plan} ${i}: ${r.status}`); assert.equal(r.json.error.code, 'QUOTA_EXCEEDED'); } } return made + 1; };
     assert.equal(await lim('plus', 3), 3, 'Plus: 3 locais (inclui o principal)'); assert.equal(await lim('business', 10), 10);
-    const ess = await store(T, 'L-ess', 'essential'); assert.equal((await C('POST', 'stock/suppliers', { name: 'Forn' }, T, ess)).status, 201, 'Essential cadastra fornecedores');
+    const ess = await store(T, 'L-ess', 'essential'); assert.equal((await C('POST', 'stock/suppliers', { name: 'Forn' }, T, ess)).status, 403, 'R03: fornecedores a partir do Plus'); const pl0 = await store(T, 'L-plus0', 'plus'); assert.equal((await C('POST', 'stock/suppliers', { name: 'Forn' }, T, pl0)).status, 201, 'Plus cadastra fornecedores');
     assert.equal((await C('POST', 'stock/locations', { code: 'x', name: 'x' }, T, ess)).status, 403, 'Essential nao tem multiplos locais');
     const plus = await store(T, 'L-plus2', 'plus'); await w.prod(T, plus, 'P1'); assert.equal((await C('POST', 'stock/transfers', { from: 'a', to: 'b', items: [{ sku: 'x', qty: 1 }] }, T, plus)).status, 403);
     assert.equal((await C('PUT', 'stock/sku-config/P1-A', { trackLots: true }, T, plus)).status, 403);

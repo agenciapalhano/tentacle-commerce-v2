@@ -5,8 +5,10 @@ import { register } from './router.js';
 import { S, rec, bad, txt, int, oneOf, newId, nowIso, json, paging, tx } from './kit.js';
 import { OP, A } from './opkit.js';
 import { requireFeature } from '../featuregate.js';
+import { PLANS, planOf } from '../entitlements.js';
 import { approved, quoteCommission } from './commercial.js';
 import { enqueueMarketEvent } from '../market-core.js';
+import { sponsoredFor } from './ads.js';
 import { catalog as themeCatalog } from '../themes-lib/index.js';
 
 export const APP_SCOPES = Object.freeze(['products.read', 'orders.read', 'customers.read', 'storefront.banner', 'events.order_paid', 'events.order_refunded']);
@@ -20,19 +22,20 @@ export function validateManifest(kind, m) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) throw bad('BAD_REQUEST', 'manifest');
   if (kind === 'theme' || kind === 'template') {
     const f = themeCatalog().find((x) => x.id === m.family); const p = f?.presets.find((x) => x.id === m.preset); if (!p) throw bad('BAD_REQUEST', 'manifest: familia/variacao inexistente na biblioteca');
-    return { family: f.id, preset: p.id, previewUrl: m.previewUrl == null ? null : https(m.previewUrl, 'previewUrl') };
+    return { family: f.id, preset: p.id, minPlan: m.minPlan == null ? null : oneOf(m.minPlan, PLANS, 'manifest.minPlan'), previewUrl: m.previewUrl == null ? null : https(m.previewUrl, 'previewUrl') };
   }
   const scopes = Array.isArray(m.scopes) ? [...new Set(m.scopes)] : []; if (!scopes.length || scopes.some((x) => !APP_SCOPES.includes(x))) throw bad('BAD_REQUEST', 'manifest.scopes');
   const config = {}; for (const [k, d] of Object.entries(m.config ?? {})) { if (!/^[a-zA-Z][a-zA-Z0-9]{0,29}$/.test(k) || !CFG[d?.type] || Object.keys(config).length >= 20) throw bad('BAD_REQUEST', `manifest.config.${k}`); config[k] = { type: d.type, ...(d.min != null ? { min: d.min } : {}), ...(d.max != null ? { max: d.max } : {}), ...(d.default !== undefined ? { default: CFG[d.type](d.default, d, `default.${k}`) } : {}), required: Boolean(d.required) }; }
-  return { scopes, config, endpointUrl: m.endpointUrl == null ? null : https(m.endpointUrl, 'endpointUrl'), privacyUrl: https(m.privacyUrl, 'privacyUrl') };
+  const minPlan = m.minPlan == null ? null : oneOf(m.minPlan, PLANS, 'manifest.minPlan');
+  return { scopes, minPlan, config, endpointUrl: m.endpointUrl == null ? null : https(m.endpointUrl, 'endpointUrl'), privacyUrl: https(m.privacyUrl, 'privacyUrl') };
 }
 const pub = (l, db) => ({ id: l.id, kind: l.kind, slug: l.slug, name: l.name, summary: l.summary, version: l.version, firstParty: Boolean(l.first_party), pricing: l.pricing, authorPriceCents: l.pricing === 'paid' ? l.author_price_cents : 0, status: l.status, manifest: json(l.manifest, {}), acquirable: l.status === 'approved' && (l.pricing === 'free' || Boolean(priceSource(l) && approved(db, priceSource(l), 'unit_price') || approved(db, commSource(l), 'commission'))) });
 const priceSource = (l) => (l.kind === 'theme' ? 'themes' : l.kind === 'template' ? 'templates' : l.first_party ? 'apps_own' : null);
 const commSource = (l) => (l.kind === 'app' ? 'apps_third_party' : 'themes');
 const nf = (x) => { if (!x) throw bad('NOT_FOUND'); return x; };
 
-function create(c, { ownerOrg, ownerStore, firstParty }) {
-  const b = c.body ?? {}; const kind = oneOf(b.kind, ['theme', 'template', 'app'], 'kind'); const slug = String(b.slug ?? ''); if (!SLUG.test(slug)) throw bad('BAD_REQUEST', 'slug'); const version = String(b.version ?? '1.0.0'); if (!VER.test(version)) throw bad('BAD_REQUEST', 'version');
+function create(c, { ownerOrg, ownerStore, firstParty, store = null }) {
+  const b = c.body ?? {}; if (store && !firstParty && b.pricing === 'paid' && b.kind !== 'app') requireFeature(c.engine, c.principal, store, 'q26.standalone_sale'); const kind = oneOf(b.kind, ['theme', 'template', 'app'], 'kind'); const slug = String(b.slug ?? ''); if (!SLUG.test(slug)) throw bad('BAD_REQUEST', 'slug'); const version = String(b.version ?? '1.0.0'); if (!VER.test(version)) throw bad('BAD_REQUEST', 'version');
   const pricing = oneOf(b.pricing ?? 'free', ['free', 'paid'], 'pricing'); const price = pricing === 'paid' ? int(b.authorPriceCents, 'authorPriceCents', { min: 1, max: 100_000_00 }) : 0; const manifest = validateManifest(kind, b.manifest); const id = newId('mkt'); const now = nowIso();
   try { c.engine.db.prepare('INSERT INTO market_listings(id,kind,slug,owner_org_id,owner_store_id,first_party,name,summary,version,pricing,author_price_cents,manifest,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, kind, slug, ownerOrg, ownerStore, firstParty ? 1 : 0, txt(b.name, 80, 'name'), txt(b.summary ?? '', 300, 'summary', { empty: true }), version, pricing, price, JSON.stringify(manifest), firstParty ? 'approved' : 'draft', c.principal.id, now, now); } catch (e) { if (/UNIQUE/.test(String(e.message))) throw bad('CONFLICT', 'slug ja usado'); throw e; }
   return pub(c.engine.db.prepare('SELECT * FROM market_listings WHERE id=?').get(id), c.engine.db);
@@ -40,7 +43,7 @@ function create(c, { ownerOrg, ownerStore, firstParty }) {
 const mine = (c, s, id) => nf(c.engine.db.prepare('SELECT * FROM market_listings WHERE id=? AND owner_store_id=?').get(id, s.id));
 register([
   // --- autoria (lojista/desenvolvedor) ---
-  ['POST', '/api/stores/:sid/market/listings', (c) => { const s = S(c, 'commerce.write', 'apps'); G(c, s, c.body?.kind === 'app' ? 'q28.app_publish' : 'q26.theme_store'); const r = create(c, { ownerOrg: s.org_id, ownerStore: s.id, firstParty: false }); rec(c, s, 'market.listing.create', r.id); return r; }],
+  ['POST', '/api/stores/:sid/market/listings', (c) => { const s = S(c, 'commerce.write', 'apps'); G(c, s, c.body?.kind === 'app' ? 'q28.app_publish' : 'q26.theme_store'); const r = create(c, { ownerOrg: s.org_id, ownerStore: s.id, firstParty: false, store: s }); rec(c, s, 'market.listing.create', r.id); return r; }],
   ['GET', '/api/stores/:sid/market/listings', (c) => { const s = S(c, 'commerce.read', 'apps'); return { items: c.engine.db.prepare('SELECT * FROM market_listings WHERE owner_store_id=? ORDER BY created_at DESC').all(s.id).map((l) => pub(l, c.engine.db)) }; }],
   ['PUT', '/api/stores/:sid/market/listings/:id', (c) => { const s = S(c, 'commerce.write', 'apps'); const l = mine(c, s, c.params.id); if (!['draft', 'rejected'].includes(l.status)) throw bad('CONFLICT', 'so rascunho ou rejeitado pode ser editado'); const b = c.body ?? {};
     const manifest = b.manifest === undefined ? json(l.manifest, {}) : validateManifest(l.kind, b.manifest); const ver = b.version === undefined ? l.version : String(b.version); if (!VER.test(ver)) throw bad('BAD_REQUEST', 'version');
@@ -54,9 +57,12 @@ register([
     db.prepare('UPDATE market_listings SET status=?, review_note=?, updated_at=? WHERE id=?').run({ approve: 'approved', reject: 'rejected', suspend: 'suspended' }[d], note, nowIso(), l.id); A(c, `master.market.${d}`, l.id, note); return { id: l.id, status: { approve: 'approved', reject: 'rejected', suspend: 'suspended' }[d] }; }],
   // --- lojista: vitrine, licenca, instalar/aplicar ---
   ['GET', '/api/stores/:sid/market/catalog', (c) => { const s = S(c, 'commerce.read', 'apps'); const k = c.q.kind ? oneOf(String(c.q.kind), ['theme', 'template', 'app'], 'kind') : null; const db = c.engine.db;
-    return { items: db.prepare(`SELECT * FROM market_listings WHERE status='approved' ${k ? 'AND kind=?' : ''} ORDER BY first_party DESC, name`).all(...(k ? [k] : [])).map((l) => ({ ...pub(l, db), licensed: db.prepare("SELECT state FROM market_licenses WHERE store_id=? AND listing_id=?").get(s.id, l.id)?.state ?? null })) }; }],
+    const spons = new Set(sponsoredFor(c.engine, s, k)); const rows = db.prepare(`SELECT * FROM market_listings WHERE status='approved' ${k ? 'AND kind=?' : ''} ORDER BY first_party DESC, name`).all(...(k ? [k] : []));
+    rows.sort((a, b) => Number(spons.has(b.id)) - Number(spons.has(a.id)));
+    return { items: rows.map((l) => ({ ...pub(l, db), sponsored: spons.has(l.id), licensed: db.prepare("SELECT state FROM market_licenses WHERE store_id=? AND listing_id=?").get(s.id, l.id)?.state ?? null })) }; }],
   ['POST', '/api/stores/:sid/market/listings/:id/acquire', (c) => { const s = S(c, 'commerce.write', 'apps'); const db = c.engine.db; const l = nf(db.prepare("SELECT * FROM market_listings WHERE id=? AND status='approved'").get(c.params.id)); if (db.prepare('SELECT 1 FROM market_licenses WHERE store_id=? AND listing_id=?').get(s.id, l.id)) throw bad('CONFLICT', 'ja adquirido');
     if (l.owner_store_id === s.id) throw bad('CONFLICT', 'item proprio');
+    const mp = json(l.manifest, {}).minPlan; if (mp && !s.master && PLANS.indexOf(planOf(s)) < PLANS.indexOf(mp)) throw bad('PLAN_LIMIT', 'exclusividade por plano (Q28)', { minPlan: mp });
     let state = 'granted'; let price = 0; let sim = null;
     if (l.pricing === 'paid') { const src = priceSource(l) ?? commSource(l); const priced = approved(db, src, 'unit_price') || approved(db, commSource(l), 'commission'); if (!priced) throw bad('CONFLICT', 'PRICE_PENDING_OWNER: parametros comerciais ainda nao aprovados pelo proprietario', { reason: 'PRICE_PENDING_OWNER' }); state = 'pending_payment'; price = l.author_price_cents;
       const q = quoteCommission(db, commSource(l), price, {}); if (q.active) { db.prepare('INSERT OR IGNORE INTO revenue_entries(id,store_id,source,ref,basis_cents,amount_cents,param_id,detail,at) VALUES (?,?,?,?,?,?,?,?,?)').run(newId('rev'), s.id, commSource(l), `lic:${l.id}`, q.basisCents, q.amountCents, q.param, '{}', nowIso()); sim = q.amountCents; } }

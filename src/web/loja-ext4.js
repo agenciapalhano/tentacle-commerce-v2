@@ -26,9 +26,10 @@ export function installExt4({ S, h, api, act, VIEWS, MENU, MASTER, table, money,
       [...Object.keys(LN).map((k) => ({ cells: [LN[k], ...cmp.plans.map((p) => lim(p.limits[k]))] })), { cells: ['Valor mensal', ...cmp.plans.map((p) => (p.price.monthlyCents != null ? money(p.price.monthlyCents) : 'a definir'))] }]));
     v.append(h('p', { class: 'muted' }, 'Valores a definir pelo proprietário. Os limites seguem a tabela oficial e são aplicados no servidor.'));
     const to = h('select', { id: 'pl-to', 'aria-label': 'Plano desejado' }, PLANS.filter((p) => p !== sub.effectivePlan).map((p) => h('option', { value: p }, PN[p])));
+    const ck = h('input', { id: 'pl-consent', type: 'checkbox', 'aria-label': 'Consentimento de contratação paga' });
     const why = h('input', { id: 'pl-why', placeholder: 'Motivo da solicitação (opcional)', maxlength: '300' });
-    v.append(h('h2', {}, 'Solicitar upgrade ou downgrade'), h('div', { class: 'row' }, h('label', {}, 'Plano', to), h('div', { class: 'fill' }, why), h('button', { class: 'btn primary', id: 'pl-request', onclick: async () => {
-      if (await act(() => api('POST', `${base}/subscription/requests`, { toPlan: to.value, reason: why.value }), 'Solicitação registrada. O plano só muda após a decisão do Master.')) reload(); } }, 'Solicitar')));
+    v.append(h('h2', {}, 'Solicitar upgrade ou downgrade'), h('div', { class: 'row' }, h('label', {}, 'Plano', to), h('div', { class: 'fill' }, why), h('label', {}, ck, ' Entendo que o plano é pago'), h('button', { class: 'btn primary', id: 'pl-request', onclick: async () => {
+      if (await act(() => api('POST', `${base}/subscription/requests`, { toPlan: to.value, reason: why.value, consentPaidContract: ck.checked }), 'Solicitação registrada. O plano só muda após a decisão do Master.')) reload(); } }, 'Solicitar')));
     v.append(h('h2', {}, 'Minhas solicitações'), sub.requests.length ? table(['Quando', 'De', 'Para', 'Situação', ''], sub.requests.map((r) => ({ cells: [when(r.createdAt), PN[r.fromPlan], PN[r.toPlan], badge(RN[r.status] ?? r.status, r.status === 'applied' ? 'ok' : r.status === 'rejected' ? 'bad' : 'warn'),
       ['requested', 'awaiting_payment'].includes(r.status) ? h('button', { class: 'btn', 'data-cancel': r.id, onclick: async () => { if (await act(() => api('POST', `${base}/subscription/requests/${r.id}/cancel`, {}), 'Solicitação cancelada.')) reload(); } }, 'Cancelar') : ''] }))) : h('p', { class: 'muted' }, 'Nenhuma solicitação.'));
   };

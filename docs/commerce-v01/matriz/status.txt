@@ -1,26 +1,26 @@
 # id | status | testes (tags) | implementação / observação honesta
 # status: EV=EXISTENTE-VERIFICADO PA=PARCIAL AU=AUSENTE BL=BLOQUEADO IN=IMPLEMENTADO-NÃO-HOMOLOGADO HP=HOMOLOGADO-PRIVADO
-Q01|PA|ENT-01,SUB-01,SUB-12|catálogo de planos em src/entitlements; comparação com R03 pendente de homologação; plano só muda por Master/pagamento autenticado (correção crítica)
+Q01|IN|RTR-01,RTR-02,ENT-01,SUB-01,SUB-12|catálogo dos seis planos conferido automaticamente contra a matriz quantitativa e a distribuição por plano do Caderno R03; plano só muda por Master/pagamento autenticado
 Q02|IN|TEN-03,TEN-04|onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41)
 Q03|PA|TEN-01,TEN-07|organização merchant/operator; jornada corporativa sem SSO
 Q04|IN|LIM-04,COM-01|15 modalidades do Q05 listadas com estado real e evidência; só implementadas/parciais podem ser declaradas; demais bloqueadas
 Q05|PA|COM-01,COM-03,CAT-02,DRP-01|B2C; digitais (somente metadados) e dropshipping com fixture; B2B/marketplace ausentes
 Q06|PA|COM-01|BRL/pt-BR apenas; configuração regional independente ausente
-Q07|PA|ENT-01|catálogo de planos sem receitas segregadas completas
-Q08|PA|ENT-01,REV-01,REV-02,REV-03|motor das 17 fontes (catálogo, parâmetros com ciclo de aprovação, ledger simulado, conciliação); a 17ª fonte não consta no texto do Q08 e está marcada "a definir pelo proprietário"; nada ativo sem aprovação
-Q09|PA|TEN-03,SUB-04,SUB-09|cadastro sem contratação paga automática (nada é cobrado); pagamento real bloqueado (423) sem gateway
+Q07|IN|REV-01,REV-02,REV-04|catálogo de receitas configurável e segregado por fonte (17), sem tarifa implícita; todos os valores são parâmetros inativos até aprovação
+Q08|IN|REV-01,REV-02,REV-03,REV-04,ADS-01|17 fontes do R03 conciliadas: assinaturas mensais e anuais/prepagas separadas + publicidade patrocinada interna (campanhas, revisão, cliques deduplicados, cobrança simulada); a lacuna anterior (17ª fonte) foi corrigida
+Q09|IN|REV-07,TEN-03,SUB-04,SUB-09|nenhuma contratação paga sem consentimento explícito quando há preço aprovado; cadastro não cobra nada
 Q10|IN|DEM-01,DEM-02,LIM-10,TEN-03,COM-04,SUB-05,SUB-10|demonstração visual autenticada (loja realm=demo, token temporário somente leitura, sem pedidos/pagamentos, trial nunca em produção); não libera recurso comercial pago
-Q11|PA|ENT-01|comissão Free histórica não aplicada
-Q12|PA|ENT-01|Free sem mensalidade/comissão; domínio Cloud/externo ausente
+Q11|IN|REV-02,REV-05|regra histórica de comissão Free não é aplicada (Q12 prevalece), testado
+Q12|IN|REV-04,REV-05|Free sem mensalidade/comissão; mensalidade distingue domínio Cloud e externo por parâmetro (valores, renovação e propriedade do domínio pendentes do proprietário)
 Q13|BL|INT-01|Pay: PSP real bloqueado (sem contrato/credencial)
 Q14|BL|INT-01|Envios: transportadora real bloqueada
 Q15|BL||Cloud central/DNS/SSL reais sem contrato; apenas simulação
 Q16|EV|ENT-01|exatamente seis planos; criação dinâmica recusada
 Q17|EV|ENT-01|nomes Free..Enterprise
 Q18|PA|ENT-01,ADM-05|periodicidade e faturas SIMULADAS (billing/run); sem cobrança real
-Q19|BL||descontos dependem de custos/margens e aprovação registrada
-Q20|BL||percentuais de comissão pendentes de decisão
-Q21|BL||percentuais pendentes de decisão
+Q19|IN|REV-04|desconto só aprovado com referência de análise de custos/margens; simulação nunca vira preço
+Q20|IN|REV-05|comissão regressiva Essential > Plus > Business validada na aprovação; percentuais pendentes
+Q21|IN|REV-05|Free/Corporate/Enterprise isentos (recusa valor ≠ 0); percentuais pendentes
 Q22|IN|LIM-22,ENT-01,CEN-04,SUB-11|limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais
 Q23|IN|LIM-22,ENT-01,SUB-11|limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa
 Q24|BL||Hub de marketplace externo sem benefícios aprovados
@@ -32,7 +32,7 @@ Q29|IN|APP-01,INT-01,API-01,NTF-01|chaves de API com escopo, OpenAPI, webhooks s
 Q30|IN|TEN-01,TEN-02|duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente
 Q31|IN|LIM-31,ENT-01,ENT-02,TEN-07,SUB-11|limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço)
 Q32|IN|LIM-32,ENT-01,ENT-02,SUB-11|cota de produtos aplicada e auditada; variantes e mídia não consomem a cota
-Q33|PA|LIM-33,ENT-01,ADM-05,SUB-11|excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão
+Q33|IN|LIM-33,ENT-01,ADM-05,SUB-11|limite mensal e replay idempotente; franquia adicional via concessão do Master (preço pelo parâmetro addons, pendente); contagem independente do Hub
 Q34|IN|STO-01,STO-02,STO-03,ENT-01,USG-01|armazenamento medido em bytes (ativos, código, versões de tema), cotas oficiais 500MB/3/10/25/50/100GB aplicadas a uploads e código; vendas nunca bloqueadas; alertas 70/85/95/100
 Q35|PA|MKT-04,ANA-03,CON-01|feeds Google/Meta locais; sem GSC/Merchant reais | conector preparado (contrato canônico + dry-run, chamada real 423)
 Q36|BL||IA/OpenRouter 401; créditos sem custo definido
@@ -80,7 +80,7 @@ NUV-027|IN|THM-05,THM-06|biblioteca 4 famílias x 5 variações e instalação (
 NUV-028|IN|THM-06|editor por seções/blocos, ordenação, globais, grupos (API + interface testada em Chromium)
 NUV-029|IN|THM-06|prévia por token de 10 min, desktop/mobile, noindex
 NUV-030|IN|TEN-03|confirmação = provisionamento privado idempotente
-NUV-031|PA|ADM-05|faturamento simulado; comissão por venda ausente (percentuais pendentes)
+NUV-031|IN|REV-02,REV-06|faturamento simulado de comissão com estorno por reembolso (idempotente); percentuais pendentes
 NUV-032|IN|TEN-01,TEN-02,TEN-07|controle multiloja com escopo
 NUV-033|IN|COM-06|templates/jornadas/histórico com envio simulado
 NUV-034|IN|THM-05,THM-06|temas autorais (20) versionados no motor próprio; sem importação de temas de terceiros

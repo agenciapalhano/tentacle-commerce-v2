@@ -2,16 +2,16 @@
  "total": 163,
  "contagem": {
   "Q": {
-   "PARCIAL": 16,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 17,
-   "BLOQUEADO": 9,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 27,
+   "PARCIAL": 9,
+   "BLOQUEADO": 6,
    "EXISTENTE-VERIFICADO": 3,
    "AUSENTE": 5
   },
   "NUV": {
    "BLOQUEADO": 5,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 27,
-   "PARCIAL": 3
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 28,
+   "PARCIAL": 2
   },
   "ADM": {
    "IMPLEMENTADO-NÃO-HOMOLOGADO": 16,
@@ -29,13 +29,15 @@
    "id": "Q01",
    "grupo": "Q",
    "titulo": "Comparar política com R03; modelo personalizado sem substituição por pacote genérico.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "RTR-01",
+    "RTR-02",
     "ENT-01",
     "SUB-01",
     "SUB-12"
    ],
-   "nota": "catálogo de planos em src/entitlements; comparação com R03 pendente de homologação; plano só muda por Master/pagamento autenticado (correção crítica)"
+   "nota": "catálogo dos seis planos conferido automaticamente contra a matriz quantitativa e a distribuição por plano do Caderno R03; plano só muda por Master/pagamento autenticado"
   },
   {
    "id": "Q02",
@@ -97,36 +99,40 @@
    "id": "Q07",
    "grupo": "Q",
    "titulo": "Catálogo de receitas configurável e segregado conforme Q08; sem tarifa implícita.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ENT-01"
+    "REV-01",
+    "REV-02",
+    "REV-04"
    ],
-   "nota": "catálogo de planos sem receitas segregadas completas"
+   "nota": "catálogo de receitas configurável e segregado por fonte (17), sem tarifa implícita; todos os valores são parâmetros inativos até aprovação"
   },
   {
    "id": "Q08",
    "grupo": "Q",
    "titulo": "Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA, adicionais, Pay, Envios, Cloud, Hub, Enterprise, domínios, e-mails, publicidade; distinguir assinatura mensa",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ENT-01",
     "REV-01",
     "REV-02",
-    "REV-03"
+    "REV-03",
+    "REV-04",
+    "ADS-01"
    ],
-   "nota": "motor das 17 fontes (catálogo, parâmetros com ciclo de aprovação, ledger simulado, conciliação); a 17ª fonte não consta no texto do Q08 e está marcada \"a definir pelo proprietário\"; nada ativo sem aprovação"
+   "nota": "17 fontes do R03 conciliadas: assinaturas mensais e anuais/prepagas separadas + publicidade patrocinada interna (campanhas, revisão, cliques deduplicados, cobrança simulada); a lacuna anterior (17ª fonte) foi corrigida"
   },
   {
    "id": "Q09",
    "grupo": "Q",
    "titulo": "Cadastro inicial segue Q10; nenhuma contratação paga automática sem consentimento.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "REV-07",
     "TEN-03",
     "SUB-04",
     "SUB-09"
    ],
-   "nota": "cadastro sem contratação paga automática (nada é cobrado); pagamento real bloqueado (423) sem gateway"
+   "nota": "nenhuma contratação paga sem consentimento explícito quando há preço aprovado; cadastro não cobra nada"
   },
   {
    "id": "Q10",
@@ -148,21 +154,23 @@
    "id": "Q11",
    "grupo": "Q",
    "titulo": "Verificar que regra histórica de comissão Free não é aplicada; Q12 prevalece.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ENT-01"
+    "REV-02",
+    "REV-05"
    ],
-   "nota": "comissão Free histórica não aplicada"
+   "nota": "regra histórica de comissão Free não é aplicada (Q12 prevalece), testado"
   },
   {
    "id": "Q12",
    "grupo": "Q",
    "titulo": "Free sem mensalidade/comissão, subdomínio e hospedagem; pagos distinguem domínio Cloud/externo; bloquear cobrança até preços e propriedade/renovação definidos.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ENT-01"
+    "REV-04",
+    "REV-05"
    ],
-   "nota": "Free sem mensalidade/comissão; domínio Cloud/externo ausente"
+   "nota": "Free sem mensalidade/comissão; mensalidade distingue domínio Cloud e externo por parâmetro (valores, renovação e propriedade do domínio pendentes do proprietário)"
   },
   {
    "id": "Q13",
@@ -227,25 +235,31 @@
    "id": "Q19",
    "grupo": "Q",
    "titulo": "Descontos só após custos/margens e aprovação registrada; simulação não vira preço.",
-   "status": "BLOQUEADO",
-   "testes": [],
-   "nota": "descontos dependem de custos/margens e aprovação registrada"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "REV-04"
+   ],
+   "nota": "desconto só aprovado com referência de análise de custos/margens; simulação nunca vira preço"
   },
   {
    "id": "Q20",
    "grupo": "Q",
    "titulo": "Comissão regressiva e Pay obrigatório nos dois primeiros; taxa processamento separada.",
-   "status": "BLOQUEADO",
-   "testes": [],
-   "nota": "percentuais de comissão pendentes de decisão"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "REV-05"
+   ],
+   "nota": "comissão regressiva Essential > Plus > Business validada na aprovação; percentuais pendentes"
   },
   {
    "id": "Q21",
    "grupo": "Q",
    "titulo": "Free/Corporate/Enterprise zero; Essential > Plus > Business; percentuais pendentes.",
-   "status": "BLOQUEADO",
-   "testes": [],
-   "nota": "percentuais pendentes de decisão"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "REV-05"
+   ],
+   "nota": "Free/Corporate/Enterprise isentos (recusa valor ≠ 0); percentuais pendentes"
   },
   {
    "id": "Q22",
@@ -381,14 +395,14 @@
    "id": "Q33",
    "grupo": "Q",
    "titulo": "Pedidos/mês 100/500/2000/10000/50000/ilimitado; adicional e contagem independente Hub; duplicata não consome duas vezes.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "LIM-33",
     "ENT-01",
     "ADM-05",
     "SUB-11"
    ],
-   "nota": "excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão"
+   "nota": "limite mensal e replay idempotente; franquia adicional via concessão do Master (preço pelo parâmetro addons, pendente); contagem independente do Hub"
   },
   {
    "id": "Q34",
@@ -877,11 +891,12 @@
    "id": "NUV-031",
    "grupo": "NUV",
    "titulo": "Billing de comissão/ciclos, estorno e status de inadimplência. OBS/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "ADM-05"
+    "REV-02",
+    "REV-06"
    ],
-   "nota": "faturamento simulado; comissão por venda ausente (percentuais pendentes)"
+   "nota": "faturamento simulado de comissão com estorno por reembolso (idempotente); percentuais pendentes"
   },
   {
    "id": "NUV-032",

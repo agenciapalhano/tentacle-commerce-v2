@@ -2,10 +2,10 @@
  "geradoEm": "2026-12-04",
  "total": 202,
  "contagem": {
-  "DEPENDENTE-DE-DECISAO": 13,
-  "IMPLEMENTADO-E-TESTADO": 138,
-  "PARCIALMENTE-IMPLEMENTADO": 22,
+  "IMPLEMENTADO-E-TESTADO": 149,
+  "PARCIALMENTE-IMPLEMENTADO": 19,
   "BLOQUEADO-POR-TERCEIROS": 24,
+  "DEPENDENTE-DE-DECISAO": 5,
   "FORA-DO-ESCOPO-APROVADO": 5,
   "HOMOLOGADO": 0
  },
@@ -15,18 +15,21 @@
    "id": "Q01",
    "grupo": "Q",
    "titulo": "Comparar política com R03; modelo personalizado sem substituição por pacote genérico.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
+    "RTR-01",
+    "RTR-02",
     "ENT-01",
     "SUB-01",
     "SUB-12"
    ],
    "arquivosDeTeste": [
+    "r03.test.js",
     "entitlements.test.js",
     "subscriptions.test.js"
    ],
-   "motivo": "catalogo de planos aplicado no backend | comparacao com a R03 depende de aceite do proprietario",
+   "motivo": "catálogo dos seis planos conferido automaticamente contra a matriz quantitativa e a distribuição por plano do Caderno R03; plano só muda por Master/pagamento autenticado",
    "homologado": false
   },
   {
@@ -116,53 +119,59 @@
    "id": "Q07",
    "grupo": "Q",
    "titulo": "Catálogo de receitas configurável e segregado conforme Q08; sem tarifa implícita.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "ENT-01"
+    "REV-01",
+    "REV-02",
+    "REV-04"
    ],
    "arquivosDeTeste": [
-    "entitlements.test.js"
+    "commercial.test.js",
+    "pending2.test.js"
    ],
-   "motivo": "catalogo de planos | receitas segregadas dependem de Q08 e precos",
+   "motivo": "catálogo de receitas configurável e segregado por fonte (17), sem tarifa implícita; todos os valores são parâmetros inativos até aprovação",
    "homologado": false
   },
   {
    "id": "Q08",
    "grupo": "Q",
    "titulo": "Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA, adiciona",
-   "categoria": "PARCIALMENTE-IMPLEMENTADO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "ENT-01",
     "REV-01",
     "REV-02",
-    "REV-03"
+    "REV-03",
+    "REV-04",
+    "ADS-01"
    ],
    "arquivosDeTeste": [
-    "entitlements.test.js",
     "commercial.test.js",
-    "pending2.test.js"
+    "pending2.test.js",
+    "market.test.js"
    ],
-   "motivo": "motor das 17 fontes (parametros, ledger simulado, conciliacao) testado | a 17a fonte nao consta no texto do requisito e depende de definicao do proprietario; nenhum valor ativo sem aprovacao",
+   "motivo": "17 fontes do R03 conciliadas: assinaturas mensais e anuais/prepagas separadas + publicidade patrocinada interna (campanhas, revisão, cliques deduplicados, cobrança simulada); a lacuna anterior (17ª fonte) foi corrigida",
    "homologado": false
   },
   {
    "id": "Q09",
    "grupo": "Q",
    "titulo": "Cadastro inicial segue Q10; nenhuma contratação paga automática sem consentimento.",
-   "categoria": "PARCIALMENTE-IMPLEMENTADO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
+    "REV-07",
     "TEN-03",
     "SUB-04",
     "SUB-09"
    ],
    "arquivosDeTeste": [
+    "commercial.test.js",
     "tenancy.test.js",
     "subscriptions.test.js"
    ],
-   "motivo": "nenhuma cobranca automatica existe | consentimento de contratacao paga depende de Q10/Q12",
+   "motivo": "nenhuma contratação paga sem consentimento explícito quando há preço aprovado; cadastro não cobra nada",
    "homologado": false
   },
   {
@@ -194,30 +203,32 @@
    "id": "Q11",
    "grupo": "Q",
    "titulo": "Verificar que regra histórica de comissão Free não é aplicada; Q12 prevalece.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "ENT-01"
+    "REV-02",
+    "REV-05"
    ],
    "arquivosDeTeste": [
-    "entitlements.test.js"
+    "commercial.test.js"
    ],
-   "motivo": "nenhuma comissao Free e aplicada | confirmacao de que Q12 prevalece e dos percentuais e do proprietario",
+   "motivo": "regra histórica de comissão Free não é aplicada (Q12 prevalece), testado",
    "homologado": false
   },
   {
    "id": "Q12",
    "grupo": "Q",
    "titulo": "Free sem mensalidade/comissão, subdomínio e hospedagem; pagos distinguem domínio Cloud/externo; bloquear cobrança até pr",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "ENT-01"
+    "REV-04",
+    "REV-05"
    ],
    "arquivosDeTeste": [
-    "entitlements.test.js"
+    "commercial.test.js"
    ],
-   "motivo": "Free sem mensalidade/comissao | dominio Cloud/externo e precos dependem de decisao",
+   "motivo": "Free sem mensalidade/comissão; mensalidade distingue domínio Cloud e externo por parâmetro (valores, renovação e propriedade do domínio pendentes do proprietário)",
    "homologado": false
   },
   {
@@ -314,33 +325,45 @@
    "id": "Q19",
    "grupo": "Q",
    "titulo": "Descontos só após custos/margens e aprovação registrada; simulação não vira preço.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "BL",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "descontos dependem de custos/margens e aprovacao",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "REV-04"
+   ],
+   "arquivosDeTeste": [
+    "commercial.test.js"
+   ],
+   "motivo": "desconto só aprovado com referência de análise de custos/margens; simulação nunca vira preço",
    "homologado": false
   },
   {
    "id": "Q20",
    "grupo": "Q",
    "titulo": "Comissão regressiva e Pay obrigatório nos dois primeiros; taxa processamento separada.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "BL",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "percentuais de comissao pendentes",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "REV-05"
+   ],
+   "arquivosDeTeste": [
+    "commercial.test.js"
+   ],
+   "motivo": "comissão regressiva Essential > Plus > Business validada na aprovação; percentuais pendentes",
    "homologado": false
   },
   {
    "id": "Q21",
    "grupo": "Q",
    "titulo": "Free/Corporate/Enterprise zero; Essential > Plus > Business; percentuais pendentes.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "BL",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "percentuais pendentes",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "REV-05"
+   ],
+   "arquivosDeTeste": [
+    "commercial.test.js"
+   ],
+   "motivo": "Free/Corporate/Enterprise isentos (recusa valor ≠ 0); percentuais pendentes",
    "homologado": false
   },
   {
@@ -551,8 +574,8 @@
    "id": "Q33",
    "grupo": "Q",
    "titulo": "Pedidos/mês 100/500/2000/10000/50000/ilimitado; adicional e contagem independente Hub; duplicata não consome duas vezes.",
-   "categoria": "PARCIALMENTE-IMPLEMENTADO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
     "LIM-33",
     "ENT-01",
@@ -565,7 +588,7 @@
     "operator.test.js",
     "subscriptions.test.js"
    ],
-   "motivo": "limite mensal e replay idempotente (testado) | adicional pago e contagem independente do Hub dependem de decisao",
+   "motivo": "limite mensal e replay idempotente; franquia adicional via concessão do Master (preço pelo parâmetro addons, pendente); contagem independente do Hub",
    "homologado": false
   },
   {
@@ -1289,15 +1312,16 @@
    "id": "NUV-031",
    "grupo": "NUV",
    "titulo": "Billing de comissão/ciclos, estorno e status de inadimplência. OBS/CAND.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "ADM-05"
+    "REV-02",
+    "REV-06"
    ],
    "arquivosDeTeste": [
-    "operator.test.js"
+    "commercial.test.js"
    ],
-   "motivo": "faturamento simulado | comissao por venda depende de percentuais",
+   "motivo": "faturamento simulado de comissão com estorno por reembolso (idempotente); percentuais pendentes",
    "homologado": false
   },
   {

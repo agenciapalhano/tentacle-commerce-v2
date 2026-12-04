@@ -79,3 +79,10 @@ export const SCHEMA6G = `
 CREATE TABLE IF NOT EXISTS integration_runs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, provider TEXT NOT NULL, capability TEXT NOT NULL, ok INTEGER NOT NULL, errors TEXT NOT NULL DEFAULT '[]', payload_sha TEXT NOT NULL, by_user TEXT NOT NULL, at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_integration_runs ON integration_runs(store_id, provider);
 `;
+
+// R03: periodicidade/dominio da assinatura (Q12/Q18) e publicidade patrocinada interna (Q08).
+export const SCHEMA6H = `
+CREATE TABLE IF NOT EXISTS store_billing_terms(store_id TEXT PRIMARY KEY, period TEXT NOT NULL DEFAULT 'monthly' CHECK(period IN ('monthly','quarterly','semiannual','annual')), domain_mode TEXT NOT NULL DEFAULT 'none' CHECK(domain_mode IN ('none','cloud','external')), updated_by TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ad_campaigns(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, listing_id TEXT NOT NULL, surface TEXT NOT NULL CHECK(surface IN ('market_catalog')), max_clicks INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('submitted','active','paused','rejected','exhausted')), review_note TEXT NOT NULL DEFAULT '', impressions INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ad_events(id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL, viewer_store_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('impression','click')), day TEXT NOT NULL, at TEXT NOT NULL, UNIQUE(campaign_id, viewer_store_id, kind, day));
+`;

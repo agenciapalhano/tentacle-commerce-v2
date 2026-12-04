@@ -39,3 +39,4 @@ import './market.js';
 import './showcase.js';
 import './extimport.js';
 import './connready.js';
+import './ads.js';

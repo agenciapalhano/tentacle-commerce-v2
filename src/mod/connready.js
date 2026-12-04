@@ -11,7 +11,7 @@ import { OP } from './opkit.js';
 const CAT = JSON.parse(fs.readFileSync(new URL('../../catalog/integrations.json', import.meta.url), 'utf8'));
 const SLOTS = { pagamentos: ['api_key', 'webhook_secret'], logistica: ['api_key'], marketplaces: ['client_id', 'client_secret', 'refresh_token'], 'erp-fiscal': ['api_key'], marketing: ['access_token'], atendimento: ['api_key'], email: ['api_key'], busca: ['api_key'], conteudo: ['api_key'], infra: ['api_token'], identidade: ['client_id', 'client_secret'], ia: ['api_key'], plataformas: ['access_token'] };
 const CAPS = { pagamentos: ['payment.charge', 'orders.export'], logistica: ['shipping.quote'], marketplaces: ['products.export', 'orders.export'], 'erp-fiscal': ['orders.export', 'products.export'], marketing: ['products.export', 'analytics.event'], atendimento: ['message.send', 'orders.export'], email: ['message.send'], busca: ['products.export'], conteudo: ['products.export'], infra: [], identidade: ['auth.oidc'], ia: ['ai.inference'], plataformas: ['products.export', 'orders.export'] };
-const PROV = CAT.providers.map((p) => ({ id: p.id, name: p.name, category: p.category, slots: SLOTS[p.category] ?? ['api_key'], capabilities: CAPS[p.category] ?? [] }));
+const PROV = CAT.providers.map((p) => ({ id: p.id, name: p.name, category: p.category, route: p.category === 'marketplaces' ? 'via_hub' : 'direct', slots: SLOTS[p.category] ?? ['api_key'], capabilities: CAPS[p.category] ?? [] }));
 export const providers = () => PROV;
 const prov = (id) => { const p = PROV.find((x) => x.id === String(id)); if (!p) throw bad('NOT_FOUND'); return p; };
 const sha = (v) => crypto.createHash('sha256').update(v).digest('hex');
@@ -34,7 +34,7 @@ const MAP = {
 };
 register([
   ['GET', '/api/stores/:sid/integrations/readiness', (c) => { const s = S(c, 'commerce.read', 'settings'); const cat = c.q.category ? String(c.q.category) : null; const db = c.engine.db;
-    return { items: PROV.filter((p) => !cat || p.category === cat).map((p) => ({ id: p.id, name: p.name, category: p.category, capabilities: p.capabilities, ...stateOf(db, s.org_id, p) })), note: 'Dry-run com dados reais da loja; nenhuma chamada externa. Credenciais ficam no cofre (nome conn.<provedor>.<slot>).' }; }],
+    return { items: PROV.filter((p) => !cat || p.category === cat).map((p) => ({ id: p.id, name: p.name, category: p.category, route: p.route, capabilities: p.capabilities, ...stateOf(db, s.org_id, p) })), note: 'Dry-run com dados reais da loja; nenhuma chamada externa. Credenciais ficam no cofre (nome conn.<provedor>.<slot>).' }; }],
   ['GET', '/api/stores/:sid/integrations/:provider', (c) => { const s = S(c, 'commerce.read', 'settings'); const p = prov(c.params.provider); return { ...p, ...stateOf(c.engine.db, s.org_id, p), runs: c.engine.db.prepare('SELECT id, capability, ok, at FROM integration_runs WHERE store_id=? AND provider=? ORDER BY at DESC LIMIT 20').all(s.id, p.id) }; }],
   ['POST', '/api/stores/:sid/integrations/:provider/dry-run', (c) => { const s = S(c, 'commerce.write', 'settings'); const p = prov(c.params.provider); const b = c.body ?? {}; const cap = oneOf(b.capability, p.capabilities, 'capability'); const errors = []; let payload = null;
     try { payload = MAP[cap](c, s, b); } catch (e) { if (e.code === 'BAD_REQUEST' || e.code === 'CONFLICT') errors.push(e.message); else throw e; }
