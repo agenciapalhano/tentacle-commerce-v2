@@ -1,6 +1,6 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
-  "geradoEm": "2026-12-04T17:29:06.962Z",
+  "geradoEm": "2026-12-04T18:04:50.092Z",
   "resultado": "PASS",
   "total": 32,
   "checks": [
@@ -97,7 +97,7 @@
     {
       "id": "tema-ativo-refletido-na-api",
       "pass": true,
-      "detail": "{\"themeId\":\"thm_5c4e9477d676\",\"version\":2}"
+      "detail": "{\"themeId\":\"thm_087417de6e2c\",\"version\":2}"
     },
     {
       "id": "restaura-versao-como-novo-rascunho",
@@ -112,12 +112,12 @@
     {
       "id": "kraken-lista-ferramentas-tipadas",
       "pass": true,
-      "detail": "20 ferramentas executaveis"
+      "detail": "22 ferramentas executaveis"
     },
     {
       "id": "kraken-ferramenta-de-leitura-executa-autorizada",
       "pass": true,
-      "detail": "{\n  \"status\": \"ok\",\n  \"tool\": \"theme.list\",\n  \"data\": [\n    {\n      \"id\": \"thm_5"
+      "detail": "{\n  \"status\": \"ok\",\n  \"tool\": \"theme.list\",\n  \"data\": [\n    {\n      \"id\": \"thm_0"
     },
     {
       "id": "clientes-lista-e-busca",

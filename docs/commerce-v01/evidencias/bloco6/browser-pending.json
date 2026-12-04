@@ -1,0 +1,118 @@
+{
+  "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
+  "geradoEm": "2026-12-04T18:04:18.701Z",
+  "resultado": "PASS",
+  "total": 22,
+  "checks": [
+    {
+      "id": "menu-novos-itens-ativos",
+      "pass": true,
+      "detail": "itens existentes + push"
+    },
+    {
+      "id": "liveview-geografia-por-uf",
+      "pass": true,
+      "detail": "SP=2 RJ=1"
+    },
+    {
+      "id": "liveview-modo-tv",
+      "pass": true,
+      "detail": "agregados, 15 s"
+    },
+    {
+      "id": "pagamentos-parcelas-e-pix",
+      "pass": true,
+      "detail": "Pix: R$ 95,00 (desconto R$ 5,00)"
+    },
+    {
+      "id": "pagamentos-verifica-pix-pendentes",
+      "pass": true,
+      "detail": "Verificação concluída."
+    },
+    {
+      "id": "avaliacoes-simulacao-nao-grava",
+      "pass": true,
+      "detail": "dry-run"
+    },
+    {
+      "id": "avaliacoes-exige-atestado",
+      "pass": true,
+      "detail": "Marque o atestado e a confirmação."
+    },
+    {
+      "id": "avaliacoes-importa-como-pendente",
+      "pass": true,
+      "detail": "pendente, nao verificada"
+    },
+    {
+      "id": "avaliacoes-modera",
+      "pass": true,
+      "detail": "Avaliação publicada."
+    },
+    {
+      "id": "avaliacoes-desfaz-importacao",
+      "pass": true,
+      "detail": "Importação desfeita."
+    },
+    {
+      "id": "relatorios-gera-com-colunas",
+      "pass": true,
+      "detail": "produtos"
+    },
+    {
+      "id": "relatorios-salva-configuracao",
+      "pass": true,
+      "detail": "Relatório salvo."
+    },
+    {
+      "id": "relatorios-exporta-csv",
+      "pass": true,
+      "detail": "download"
+    },
+    {
+      "id": "push-cria-campanha-rascunho",
+      "pass": true,
+      "detail": "Campanha criada."
+    },
+    {
+      "id": "apps-cadastra-cliente-oauth",
+      "pass": true,
+      "detail": "cliente listado (MFA exigido na criacao)"
+    },
+    {
+      "id": "preferencias-limites-de-carrinho",
+      "pass": true,
+      "detail": "Preferências salvas."
+    },
+    {
+      "id": "preferencias-protege-vitrine-por-senha",
+      "pass": true,
+      "detail": "vitrine bloqueada sem senha"
+    },
+    {
+      "id": "preferencias-remove-protecao",
+      "pass": true,
+      "detail": "Proteção removida."
+    },
+    {
+      "id": "master-biblioteca-4-familias",
+      "pass": true,
+      "detail": "20 variacoes sob controle do Master"
+    },
+    {
+      "id": "master-integracoes-lista-conectores",
+      "pass": true,
+      "detail": "5 conectores"
+    },
+    {
+      "id": "master-apps-lista-revisao",
+      "pass": true,
+      "detail": "apps"
+    },
+    {
+      "id": "sem-erros-de-pagina-nem-violacao-de-csp",
+      "pass": true,
+      "detail": "4 mensagens"
+    }
+  ]
+}

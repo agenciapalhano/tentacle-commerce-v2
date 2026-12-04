@@ -1,6 +1,6 @@
 {
  "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
- "geradoEm": "2026-12-04T17:00:08.551Z",
+ "geradoEm": "2026-12-04T18:04:06.622Z",
  "resultado": "PASS",
  "total": 27,
  "checks": [
@@ -57,7 +57,7 @@
   {
    "id": "colaborador-so-ve-pedidos-no-menu",
    "pass": true,
-   "detail": "Dashboard VENDAS Pedidos Abandonados planejado LOJA VIRTUAL Live View planejado"
+   "detail": "Dashboard VENDAS Pedidos Abandonados planejado LOJA VIRTUAL Live View"
   },
   {
    "id": "acesso-direto-por-url-sem-permissao-e-bloqueado",

@@ -54,3 +54,5 @@ tr.click { cursor: pointer; } tr.click:hover { background: var(--raise); }
 .pv.mobile { width: 390px; }
 h3 { font-size: 1.02rem; margin: 18px 0 6px; }
 pre.mono { white-space: pre-wrap; max-height: 320px; overflow: auto; }
+.ufgrid { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); } .ufgrid .uf { padding: 8px 10px; margin: 0; text-align: center; } .ufgrid .uf b { font-size: 1.1rem; } .ufgrid .uf.hot { border-color: var(--accent); background: var(--raise); }
+.tvkpi .kpi b { font-size: 2.6rem; }
