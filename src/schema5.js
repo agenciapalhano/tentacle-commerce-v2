@@ -94,3 +94,9 @@ export const SCHEMA5M = `
 CREATE TABLE IF NOT EXISTS connector_instances(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, connector TEXT NOT NULL, status TEXT NOT NULL, scopes TEXT NOT NULL, secret_ref TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id, connector));
 CREATE TABLE IF NOT EXISTS connector_runs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, instance_id TEXT NOT NULL, kind TEXT NOT NULL, event_id TEXT NOT NULL, status TEXT NOT NULL, payload_hash TEXT NOT NULL, report TEXT NOT NULL, at TEXT NOT NULL, UNIQUE(instance_id, event_id));
 `;
+export const SCHEMA5N = `
+CREATE TABLE IF NOT EXISTS store_themes(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, family TEXT NOT NULL, preset TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS theme_pkg_versions(theme_id TEXT NOT NULL, version INTEGER NOT NULL, store_id TEXT NOT NULL, files TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','saved','approved','published','archived')), note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL, created_at TEXT NOT NULL, approved_by TEXT, approved_at TEXT, PRIMARY KEY(theme_id,version));
+CREATE TABLE IF NOT EXISTS theme_active2(store_id TEXT PRIMARY KEY, theme_id TEXT NOT NULL, version INTEGER NOT NULL, prev_theme TEXT, prev_version INTEGER, changed_at TEXT NOT NULL, changed_by TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS theme_preview_tokens(token TEXT PRIMARY KEY, store_id TEXT NOT NULL, theme_id TEXT NOT NULL, version INTEGER NOT NULL, template TEXT NOT NULL, handle TEXT NOT NULL DEFAULT '', device TEXT NOT NULL, expires_ms INTEGER NOT NULL);
+`;

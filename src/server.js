@@ -244,8 +244,9 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
           if (rec0.n > 120) return fail(req, res, 'RATE_LIMITED', corr);
           const body = ['POST', 'PUT'].includes(req.method) ? await readBody(req, pub.max) : {};
           const out = await pub.fn({ engine, params: pub.params, q: Object.fromEntries(url.searchParams), body, headers: req.headers, db });
-          if (out?.__text !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': `${out.__type ?? 'text/plain'}; charset=utf-8` }); return res.end(out.__text); }
-          if (out?.__html !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8' }); return res.end(out.__html); }
+          if (out?.__text !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': `${out.__type ?? 'text/plain'}; charset=utf-8`, ...(out.__headers ?? {}) }); return res.end(out.__text); }
+          if (out?.__html !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8', ...(out.__headers ?? {}) }); return res.end(out.__html); }
+          if (out?.__text !== undefined && false) return;
           if (out?.__notFound) return fail(req, res, 'NOT_FOUND', corr);
           return send(req, res, out?.__status ?? 200, out?.__status ? out.body : out);
         } }
