@@ -12,6 +12,7 @@ import { createProduct, updateProduct } from '../commerce.js';
 import { PERMS } from '../tenancy.js';
 import { govOf } from './operator.js';
 import { limitOf } from '../entitlements.js';
+import { listStoreThemes, themeStructure, previewSectionEdit, applySectionEdit, createPreviewToken } from './themeengine.js';
 
 const redact = (t) => String(t).replace(/\b(sk-[A-Za-z0-9_-]{8,}|tck_[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{16,})/g, '[segredo-removido]').replace(/(senha|password|token)\s*[:=]\s*\S+/gi, '$1=[removido]');
 // ---- validador JSON Schema minimo (type, required, enum, min/max, additionalProperties:false, items)
@@ -62,6 +63,14 @@ export const TOOLS = {
   'promotions.create': { kind: 'write', area: 'marketing', action: 'commerce.write', title: 'Criar promocao (rascunho)', schema: { type: 'object', required: ['name', 'kind'], properties: { name: { type: 'string', maxLength: 80 }, kind: { type: 'string', enum: ['percent', 'fixed', 'free_shipping'] }, value: { type: 'integer', minimum: 0, maximum: 100000000 }, code: { type: 'string', maxLength: 30 }, minCents: { type: 'integer', minimum: 0, maximum: 100000000 } }, additionalProperties: false },
     preview: (c, s, i) => ({ action: 'criar promocao em RASCUNHO (nao ativa)', after: i, impact: 'so passa a valer apos ativacao com previa e confirmacao no modulo de promocoes' }),
     exec: (c, s, i) => { const id = newId('pro'); c.engine.db.prepare("INSERT INTO store_promos(id,store_id,name,code,kind,value,conditions,priority,stackable,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,100,0,'draft',?,?,?)").run(id, s.id, i.name, i.code ? i.code.toUpperCase() : null, i.kind, i.value ?? 0, JSON.stringify(i.minCents ? { minCents: i.minCents } : {}), `kraken:${c.principal.id}`, nowIso(), nowIso()); return { promotionId: id, status: 'draft' }; } },
+  // KRA-07: conteudo/design via editor REAL de temas (somente rascunho, previa, diff por campo; nunca publica)
+  'theme.list': { kind: 'read', area: 'themes', action: 'commerce.read', title: 'Listar temas instalados', schema: { type: 'object', properties: {}, additionalProperties: false }, run: (c, s) => listStoreThemes(c.engine.db, s) },
+  'theme.get_structure': { kind: 'read', area: 'themes', action: 'commerce.read', title: 'Estrutura do tema (secoes e configuracoes)', schema: { type: 'object', required: ['themeId'], properties: { themeId: { type: 'string', maxLength: 60 }, template: { type: 'string', enum: ['index', 'product', 'collection', 'page'] } }, additionalProperties: false }, run: (c, s, i) => themeStructure(c.engine.db, s, i.themeId, i.template ?? 'index') },
+  'theme.preview_url': { kind: 'read', area: 'themes', action: 'commerce.read', title: 'URL de previa privada do tema', schema: { type: 'object', required: ['themeId'], properties: { themeId: { type: 'string', maxLength: 60 }, template: { type: 'string', enum: ['index', 'product', 'collection', 'page'] }, device: { type: 'string', enum: ['desktop', 'mobile'] } }, additionalProperties: false }, run: (c, s, i) => ({ url: createPreviewToken(c, s, i.themeId, i.template ?? 'index', i.device ?? 'desktop'), expiresInSeconds: 600 }) },
+  'theme.update_section': { kind: 'write', area: 'themes', action: 'commerce.write', title: 'Editar texto/configuracao de secao do tema (rascunho)', schema: { type: 'object', required: ['themeId', 'sectionId', 'settings'], properties: { themeId: { type: 'string', maxLength: 60 }, template: { type: 'string', enum: ['index', 'product', 'collection', 'page'] }, sectionId: { type: 'string', maxLength: 60 }, settings: { type: 'object' } }, additionalProperties: false },
+    preview: (c, s, i) => ({ action: 'alterar rascunho do tema (nao publica)', ...previewSectionEdit(c.engine.db, s, i.themeId, { template: i.template ?? 'index', id: i.sectionId, settings: i.settings }), reversal: 'restaurar a versao anterior no editor' }),
+    exec: (c, s, i) => applySectionEdit(c, s, i.themeId, { template: i.template ?? 'index', id: i.sectionId, settings: i.settings }) },
+  'theme.publish': { kind: 'blocked', title: 'Publicar tema', reason: 'publicacao exige aprovacao separada e confirmacao no editor de temas' },
   // bloqueadas por politica (KRA-05): nunca executadas de forma autonoma
   'orders.cancel': { kind: 'blocked', title: 'Cancelar pedido', reason: 'alto impacto: use o fluxo de pedidos com MFA e autorizacao separada' },
   'orders.refund': { kind: 'blocked', title: 'Reembolsar', reason: 'alto impacto: use o fluxo de reembolso com aprovador e MFA' },

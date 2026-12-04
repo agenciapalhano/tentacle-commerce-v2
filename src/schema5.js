@@ -100,3 +100,9 @@ CREATE TABLE IF NOT EXISTS theme_pkg_versions(theme_id TEXT NOT NULL, version IN
 CREATE TABLE IF NOT EXISTS theme_active2(store_id TEXT PRIMARY KEY, theme_id TEXT NOT NULL, version INTEGER NOT NULL, prev_theme TEXT, prev_version INTEGER, changed_at TEXT NOT NULL, changed_by TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS theme_preview_tokens(token TEXT PRIMARY KEY, store_id TEXT NOT NULL, theme_id TEXT NOT NULL, version INTEGER NOT NULL, template TEXT NOT NULL, handle TEXT NOT NULL DEFAULT '', device TEXT NOT NULL, expires_ms INTEGER NOT NULL);
 `;
+export const SCHEMA5O = `
+CREATE TABLE IF NOT EXISTS migration_runs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, hash TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('dry_run','imported','rolled_back')), summary TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id,hash,status));
+CREATE TABLE IF NOT EXISTS migration_items(run_id TEXT NOT NULL, kind TEXT NOT NULL, ref_id TEXT NOT NULL, PRIMARY KEY(run_id,kind,ref_id));
+CREATE TABLE IF NOT EXISTS store_redirects(store_id TEXT NOT NULL, from_path TEXT NOT NULL, to_path TEXT NOT NULL, code INTEGER NOT NULL DEFAULT 301, run_id TEXT, PRIMARY KEY(store_id,from_path));
+CREATE TABLE IF NOT EXISTS migrated_orders(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, run_id TEXT NOT NULL, ext_id TEXT NOT NULL, email TEXT NOT NULL, total_cents INTEGER NOT NULL, status TEXT NOT NULL, placed_at TEXT NOT NULL, items TEXT NOT NULL, UNIQUE(store_id,ext_id));
+`;

@@ -75,3 +75,45 @@ test('[THM-06] editor: instalar, secoes (add/ordem/config/remover), globais, ras
     for (let i = 0; i < 14; i++) await M('POST', 'themes', { family: 'mono', preset: 'fardo' }); assert.equal((await M('POST', 'themes', { family: 'mono', preset: 'fardo' })).status, 409);
   } finally { await a.close(); }
 });
+
+test('[KRA-07] Kraken edita tema pelo editor real: previa/diff por campo, somente rascunho, confirmacao, reversao e publicacao bloqueada', async () => {
+  const { a, TA, s1, M } = await seed();
+  try {
+    const K = (m, p, body) => a.call(m, `/api/stores/${s1}/kraken/${p}`, { token: TA, body }); const th = J(await M('POST', 'themes', { family: 'mono', preset: 'norte' }));
+    assert.equal(J(await K('POST', 'call', { tool: 'theme.list', input: {} })).data.length, 1); const st = J(await K('POST', 'call', { tool: 'theme.get_structure', input: { themeId: th.id } })); assert.ok(st.data.sections.find((x) => x.id === 'hero'));
+    assert.match(J(await K('POST', 'call', { tool: 'theme.preview_url', input: { themeId: th.id } })).data.url, /^\/api\/public\/theme-preview\//);
+    const pr = J(await K('POST', 'call', { tool: 'theme.update_section', input: { themeId: th.id, sectionId: 'hero', settings: { title: 'Novo título sugerido' } } })); assert.equal(pr.status, 'proposal'); assert.equal(pr.preview.diff.title.after, 'Novo título sugerido');
+    assert.equal(J(await M('GET', `themes/${th.id}`)).versions.length, 1, 'nada muda antes de confirmar');
+    assert.equal((await K('POST', `proposals/${pr.proposalId}/confirm`, {})).status, 201); const d = J(await M('GET', `themes/${th.id}`)); assert.equal(d.versions[0].status, 'draft'); assert.equal(d.versions.length, 2);
+    assert.equal(J(await K('POST', 'call', { tool: 'theme.publish', input: {} })).status, 'refused');
+    assert.equal((await K('POST', 'call', { tool: 'theme.update_section', input: { themeId: th.id, sectionId: 'hero', settings: { image: 'javascript:alert(1)' } } })).status, 400);
+    assert.equal(J(await M('POST', `themes/${th.id}/restore`, { version: 1 })).status, 'draft', 'reversao pelo editor');
+    // sem escopo: atendimento nao edita tema
+  } finally { await a.close(); }
+});
+
+test('[MIG-01] migracao de loja: dry-run, importacao idempotente em rascunho, slugs/SEO/ALT/hierarquia, 301, SSR com JSON-LD/canonical, rollback e isolamento', async () => {
+  const { a, TA, TB, s1, b1, M } = await seed();
+  try {
+    const I = (p, body, T = TA, sid = s1, m = 'POST') => a.call(m, `/api/stores/${sid}/migration/${p}`, { token: T, body });
+    const pkg = { format: 'tentacle-migration/1', categories: [{ slug: 'roupas', name: 'Roupas' }, { slug: 'camisetas', name: 'Camisetas', parent: 'roupas' }],
+      products: [{ sku: 'MIG-1', title: 'Camiseta Africana', handle: 'camiseta-africana', description: 'Algodão', priceCents: 8900, status: 'active', categories: ['camisetas'], tags: ['verao'], images: [{ url: 'https://exemplo.test/a.jpg', alt: 'Camiseta estampada' }], seo: { title: 'Camiseta Africana | Loja', description: 'Compre', canonical: 'https://exemplo.test/produto/camiseta-africana' }, originalPath: '/produtos/camiseta-africana.html', variants: [{ sku: 'MIG-1-P', option: 'P', priceCents: 8900, stock: 7 }] }],
+      collections: [{ slug: 'verao', name: 'Verão', products: ['MIG-1'], originalPath: '/colecao/verao' }], customers: [{ email: 'cliente@x.com', name: 'Cli' }], orders: [{ id: 'A-100', email: 'cliente@x.com', totalCents: 8900, status: 'paid', placedAt: '2025-01-01T00:00:00Z', items: [{ sku: 'MIG-1', qty: 1 }] }],
+      pages: [{ slug: 'sobre', title: 'Sobre', body: 'Nossa história', originalPath: '/pagina/sobre' }], menus: [{ name: 'main', items: [{ type: 'page', ref: 'sobre', label: 'Sobre' }] }], redirects: [{ from: '/antigo', to: '/' }] };
+    assert.equal((await I('dry-run', { package: { format: 'x' } })).status, 400);
+    const bad = structuredClone(pkg); bad.products[0].images[0].url = 'http://inseguro/x.jpg'; bad.categories[1].parent = 'nao-existe'; const dr0 = J(await I('dry-run', { package: bad })); assert.ok(dr0.errors >= 2); assert.equal((await I('import', { package: bad, confirm: true })).status, 400);
+    const dr = J(await I('dry-run', { package: pkg })); assert.equal(dr.errors, 0); assert.equal(dr.summary.products, 1); assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=MIG`, { token: TA })).length, 0, 'dry-run nao grava');
+    assert.equal((await I('import', { package: pkg })).status, 400, 'exige confirmacao'); const imp = J(await I('import', { package: pkg, confirm: true, preserveStatus: true })); assert.equal(imp.result.products, 1); assert.equal(imp.result.orders, 1); assert.ok(imp.result.redirects >= 4);
+    const again = await I('import', { package: pkg, confirm: true }); assert.equal(again.status, 200); assert.equal(again.json.replayed, true);
+    const prod = J(await a.call('GET', `/api/stores/${s1}/products?q=MIG-1`, { token: TA }))[0]; assert.equal(prod.status, 'active'); assert.equal(a.db.prepare('SELECT slug FROM product_seo WHERE product_id=?').get(prod.id).slug, 'camiseta-africana'); assert.equal(a.db.prepare('SELECT alt FROM product_media WHERE product_id=?').get(prod.id).alt, 'Camiseta estampada'); assert.equal(a.db.prepare("SELECT stock FROM variants WHERE sku='MIG-1-P'").get().stock, 7);
+    assert.equal(a.db.prepare("SELECT parent_id FROM categories WHERE slug='camisetas'").get().parent_id, a.db.prepare("SELECT id FROM categories WHERE slug='roupas'").get().id, 'hierarquia'); assert.equal(a.db.prepare("SELECT consent_marketing c FROM customers WHERE email_norm='cliente@x.com'").get().c, 0, 'consentimento nao herdado');
+    const red = J(await I('redirects', undefined, TA, s1, 'GET')); assert.ok(red.find((r) => r.from === '/produtos/camiseta-africana.html' && r.to === '/produto/camiseta-africana' && r.code === 301)); assert.match((await I('redirects.csv', undefined, TA, s1, 'GET')).text, /\/antigo,\//);
+    const rd = J(await a.call('GET', '/api/public/shop/loja-t/redirect?path=/produtos/camiseta-africana.html', {})); assert.equal(rd.code, 301); assert.match(rd.location, /produto\/camiseta-africana$/); assert.equal((await a.call('GET', '/api/public/shop/loja-t/redirect?path=/nao', {})).status, 404);
+    // SSR com tema: slug preservado, canonical e JSON-LD
+    const th = J(await M('POST', 'themes', { family: 'padrao', preset: 'casa-pratica' })); await M('POST', `themes/${th.id}/sections`, { type: 'faq' }); await M('POST', `themes/${th.id}/save`, {}); await M('POST', `themes/${th.id}/approve`, { version: 2, selfApprove: true }); await M('POST', `themes/${th.id}/publish`, { version: 2, confirm: true });
+    const pg = await a.call('GET', '/api/public/shop/loja-t/produto/camiseta-africana', {}); assert.equal(pg.status, 200); assert.match(pg.text, /rel="canonical" href="https:\/\/exemplo.test\/produto\/camiseta-africana"/); assert.match(pg.text, /alt="Camiseta estampada"/); assert.match(pg.text, /"@type":"Product"/); assert.match(pg.text, /<title>Camiseta Africana \| Loja/);
+    // isolamento e rollback
+    assert.equal((await I('runs', undefined, TB, s1, 'GET')).status, 404); assert.equal(J(await I('runs', undefined, TB, b1, 'GET')).length, 0); assert.equal((await I(`runs/${imp.runId}/rollback`, {})).status, 400, 'exige confirmacao');
+    assert.equal((await I(`runs/${imp.runId}/rollback`, { confirm: true })).status, 201); assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=MIG`, { token: TA })).length, 0); assert.equal(J(await I('redirects', undefined, TA, s1, 'GET')).length, 0); assert.equal(a.db.prepare('SELECT COUNT(*) n FROM migrated_orders').get().n, 0);
+  } finally { await a.close(); }
+});

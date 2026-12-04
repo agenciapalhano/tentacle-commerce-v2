@@ -14,3 +14,4 @@ import './operator.js';
 import './infra.js';
 import './connectors.js';
 import './themeengine.js';
+import './migration.js';
