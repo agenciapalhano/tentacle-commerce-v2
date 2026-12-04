@@ -25,6 +25,10 @@ CREATE INDEX IF NOT EXISTS ev_del_s ON ev_deliveries(org_id, status, next_at_ms)
 `;
 
 export const SCHEMA4 = `
+CREATE TABLE IF NOT EXISTS order_lifecycle(order_id TEXT PRIMARY KEY, store_id TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('payment_review','picking','invoiced','shipped','delivered')), updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS order_timeline(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL, source TEXT NOT NULL CHECK(source IN ('manual','gateway','tracking','note','system')), from_state TEXT NOT NULL, to_state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS order_timeline_o ON order_timeline(order_id);
+CREATE TABLE IF NOT EXISTS order_tracking(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, store_id TEXT NOT NULL, code TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', carrier TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, actor TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ct_sessions(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, project_id TEXT NOT NULL, branch TEXT NOT NULL, status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, last_at TEXT NOT NULL, closed_at TEXT);
 CREATE TABLE IF NOT EXISTS ct_cmds(id TEXT PRIMARY KEY, session_id TEXT NOT NULL, org_id TEXT NOT NULL, seq INTEGER NOT NULL, command TEXT NOT NULL, status TEXT NOT NULL, exit_code INTEGER, pid INTEGER, queued_at TEXT NOT NULL, started_at TEXT, ended_at TEXT, created_by TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ct_cmds_s ON ct_cmds(session_id, seq);

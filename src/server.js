@@ -39,6 +39,7 @@ import * as FAM from './families.js';
 import { compare as perfCompare } from './perf.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
+import { changeState, markPaymentReview, setTracking, addNote, getOrderDetail, searchOrders, STATES as ORDER_STATES } from './orderflow.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
 import { createBuild, listBuilds, saveVersion, buildState, getVersion, activateVersion, rollbackBuild, BUILD_KINDS, PLATFORMS } from './builder.js';
@@ -498,6 +499,13 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         else if (area === 'plan' && !a1 && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, setStorePlan(engine, principal, sid, b.plan)); }
         else if (area === 'stock' && !a1 && req.method === 'POST') { const b = await readBody(req); const out = adjustStock(engine, principal, sid, { sku: b.sku, delta: b.delta, eventId: req.headers['idempotency-key'] ?? b.eventId, reason: b.reason }); return send(req, res, out.replayed ? 200 : 201, out); }
         else if (area === 'orders') {
+          if (!a1 && req.method === 'GET' && req.url.includes('?')) { const qs = Object.fromEntries(new URL(req.url, 'http://x').searchParams); return send(req, res, 200, searchOrders(engine, principal, sid, qs)); }
+          if (a1 === 'states' && req.method === 'GET') return send(req, res, 200, ORDER_STATES);
+          if (a1 && !a2 && req.method === 'GET') return send(req, res, 200, getOrderDetail(engine, principal, sid, a1));
+          if (a2 === 'state' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, changeState(engine, principal, sid, a1, { to: b.to, note: b.note })); }
+          if (a2 === 'review' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, markPaymentReview(engine, principal, sid, a1, { reason: b.reason })); }
+          if (a2 === 'tracking' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 200, setTracking(engine, principal, sid, a1, b)); }
+          if (a2 === 'notes' && req.method === 'POST') { const b = await readBody(req); return send(req, res, 201, addNote(engine, principal, sid, a1, { note: b.note })); }
           if (!a1) { if (req.method === 'GET') return send(req, res, 200, listOrders(engine, principal, sid)); if (req.method === 'POST') { const b = await readBody(req); const out = createOrder(engine, principal, sid, { items: b.items }, req.headers['idempotency-key']); return send(req, res, out.replayed ? 200 : 201, out); } }
           else if (a2 === 'payment-events' && req.method === 'POST') { const b = await readBody(req); const out = paymentEvent(engine, principal, sid, a1, { eventId: req.headers['idempotency-key'] ?? b.eventId, kind: b.kind }); return send(req, res, out.replayed ? 200 : 201, out); }
         } else if (area === 'theme') {
