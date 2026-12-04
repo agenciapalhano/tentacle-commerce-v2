@@ -2,8 +2,8 @@
  "total": 163,
  "contagem": {
   "Q": {
-   "PARCIAL": 26,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 7,
+   "PARCIAL": 21,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 12,
    "BLOQUEADO": 9,
    "EXISTENTE-VERIFICADO": 3,
    "AUSENTE": 5
@@ -11,8 +11,8 @@
   "NUV": {
    "BLOQUEADO": 5,
    "AUSENTE": 1,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 24,
-   "PARCIAL": 5
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 26,
+   "PARCIAL": 3
   },
   "ADM": {
    "IMPLEMENTADO-NÃO-HOMOLOGADO": 16,
@@ -20,8 +20,8 @@
   },
   "ARTIGO": {
    "BLOQUEADO": 16,
-   "PARCIAL": 8,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 33,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 38,
+   "PARCIAL": 3,
    "EXISTENTE-VERIFICADO": 2,
    "AUSENTE": 2
   }
@@ -63,11 +63,12 @@
    "id": "Q04",
    "grupo": "Q",
    "titulo": "Conferir modalidades configuráveis contra Q05, sem omissões.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "LIM-04",
     "COM-01"
    ],
-   "nota": "modalidades configuráveis só no nível de catálogo/pedido"
+   "nota": "15 modalidades do Q05 listadas com estado real e evidência; só implementadas/parciais podem ser declaradas; demais bloqueadas"
   },
   {
    "id": "Q05",
@@ -128,10 +129,11 @@
    "titulo": "Cadastro gratuito, sandbox separado, loja básica e reativação preservada; negar trial pago/premium/app e demo sem cadastro; demo visual distinta, acesso a esclarecer.",
    "status": "PARCIAL",
    "testes": [
+    "LIM-10",
     "TEN-03",
     "COM-04"
    ],
-   "nota": "sandbox separado existe; reativação preservada parcial"
+   "nota": "Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário"
   },
   {
    "id": "Q11",
@@ -240,22 +242,24 @@
    "id": "Q22",
    "grupo": "Q",
    "titulo": "Limites externos 0/0/5/10/20/30; Pay fora da contagem; negar excedente e conector não homologado.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "LIM-22",
     "ENT-01",
     "CEN-04"
    ],
-   "nota": "limites literais 0/0/5/10/20/30; ativação exige homologação; contagem completa ausente"
+   "nota": "limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais"
   },
   {
    "id": "Q23",
    "grupo": "Q",
    "titulo": "Limites 0/0/5/10/20/ilimitado; Envios fora da contagem; exigir homologação.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "LIM-22",
     "ENT-01"
    ],
-   "nota": "limites literais; homologação de transportadora ausente"
+   "nota": "limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa"
   },
   {
    "id": "Q24",
@@ -337,24 +341,26 @@
    "id": "Q31",
    "grupo": "Q",
    "titulo": "Limites usuários incluindo dono 1/3/5/15/30/ilimitado; MFA, papéis e auditoria; adicional autorizado.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "LIM-31",
     "ENT-01",
     "ENT-02",
     "TEN-07"
    ],
-   "nota": "limites literais; MFA/papéis/auditoria presentes"
+   "nota": "limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço)"
   },
   {
    "id": "Q32",
    "grupo": "Q",
    "titulo": "Limites produtos 100/500/2000/10000/50000/ilimitado; variantes/mídia separados; testar limite e excedente.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "LIM-32",
     "ENT-01",
     "ENT-02"
    ],
-   "nota": "cota de produtos aplicada; variantes/mídia separadas ausentes"
+   "nota": "cota de produtos aplicada e auditada; variantes e mídia não consomem a cota"
   },
   {
    "id": "Q33",
@@ -362,10 +368,11 @@
    "titulo": "Pedidos/mês 100/500/2000/10000/50000/ilimitado; adicional e contagem independente Hub; duplicata não consome duas vezes.",
    "status": "PARCIAL",
    "testes": [
+    "LIM-33",
     "ENT-01",
     "ADM-05"
    ],
-   "nota": "contagem de pedidos usada na simulação de troca de plano; bloqueio mensal em tempo real ausente"
+   "nota": "excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão"
   },
   {
    "id": "Q34",
@@ -420,7 +427,7 @@
     "PRM-01",
     "PAY-01"
    ],
-   "nota": "One Step, bump/upsell/downsell, biblioteca, experimentos A/B de checkout e roteamento de pagamento por regra; editor visual completo permanece parcial (CHK-02)"
+   "nota": "One Step, bump/upsell/downsell, biblioteca, experimentos A/B de checkout, roteamento de pagamento por regra e editor completo (CHK-02); modelos adicionais seguem o plano (Corporate+)"
   },
   {
    "id": "Q39",
@@ -673,11 +680,12 @@
    "id": "NUV-015",
    "grupo": "NUV",
    "titulo": "Revisão visual/diff de alterações propostas por IA. DOC.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-05"
+    "COM-05",
+    "KRA-13"
    ],
-   "nota": "rascunho de IA só com revisão humana; diff visual ausente"
+   "nota": "rascunho de IA só com revisão humana; prévia antes/depois (diff campo a campo) no widget e na tela do Kraken"
   },
   {
    "id": "NUV-016",
@@ -876,12 +884,13 @@
    "id": "NUV-035",
    "grupo": "NUV",
    "titulo": "Importação/migração por plataforma com manifesto de capacidades e relatório de perdas. OBS/CAND.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "NUV-035",
     "THM-03",
     "IMP-01"
    ],
-   "nota": "manifesto de capacidades parcial"
+   "nota": "manifesto de capacidades do importador e relatório de perdas por pacote (campos descartados, seções ignoradas, limitações permanentes)"
   },
   {
    "id": "ADM-01",
@@ -1072,11 +1081,12 @@
    "id": "PG-02",
    "grupo": "ARTIGO",
    "titulo": "Cartão recusado ou em análise",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "PG-02",
     "COM-04"
    ],
-   "nota": "recusado/aprovado sandbox"
+   "nota": "transações recusadas/em análise com motivo traduzido, histórico de tentativas, mensagem ao cliente editável; sem dado sensível"
   },
   {
    "id": "PG-03",
@@ -1110,11 +1120,12 @@
    "id": "PG-06",
    "grupo": "ARTIGO",
    "titulo": "Credencial exposta no suporte",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "PG-06",
     "CEN-01"
    ],
-   "nota": "cofre nunca devolve segredo"
+   "nota": "credenciais mascaradas (4 últimos), campo vazio preserva, rotação invalida a anterior, redação de segredos em texto de suporte"
   },
   {
    "id": "PG-07",
@@ -1220,11 +1231,11 @@
    "id": "CHK-02",
    "grupo": "ARTIGO",
    "titulo": "Editor de checkout",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "CHK-02"
    ],
-   "nota": "editor de checkout parcial"
+   "nota": "editor de checkout: modelo digital + 3 físicos, botão, aviso, entrega, pagamento (ordem/recusa), pós-pagamento, pré-visualização por dispositivo, links; preço sempre do servidor"
   },
   {
    "id": "CHK-03",
@@ -1535,11 +1546,12 @@
    "id": "ACC-02",
    "grupo": "ARTIGO",
    "titulo": "Problemas de login",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "ACC-02",
     "SEC-01"
    ],
-   "nota": "login/MFA"
+   "nota": "ajuda pública sem enumerar usuários, troca de senha (senha atual, política, MFA fresco, encerra outras sessões), recuperação assistida com código de uso único"
   },
   {
    "id": "ACC-03",
@@ -1555,11 +1567,12 @@
    "id": "ACC-04",
    "grupo": "ARTIGO",
    "titulo": "Alteração de credenciais",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "SEC-01"
+    "ACC-02",
+    "PG-06"
    ],
-   "nota": "alteração de credenciais"
+   "nota": "alteração de credenciais: senha (ACC-02) e credenciais de integração com rotação e máscara (PG-06)"
   },
   {
    "id": "ACC-05",

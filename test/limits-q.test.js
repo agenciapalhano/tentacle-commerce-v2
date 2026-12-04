@@ -7,7 +7,7 @@ import { MODALITIES } from '../src/mod/modalities.js';
 
 const accept = async (a, T, sid, userId) => { const inv = J(await a.call('POST', '/api/tenancy/invites', { token: T, body: { storeIds: [sid], profile: 'employee', label: userId } })); return a.call('POST', '/api/invites/accept', { body: { token: inv.token, userId, password: 'Senha!Forte123' } }); };
 
-test('[Q31] limite de usuarios incluindo o dono (1/3/5/15/30/ilimitado), reativacao tambem conta, assento adicional so pela operadora com motivo, auditoria', async () => {
+test('[LIM-31] limite de usuarios incluindo o dono (1/3/5/15/30/ilimitado), reativacao tambem conta, assento adicional so pela operadora com motivo, auditoria', async () => {
   assert.deepEqual(PLANS.map((p) => LIMITS.users[p]), [1, 3, 5, 15, 30, Infinity]);
   const { a, T, sid, call } = await seed('essential'); // limite 3 = dono + 2
   try {
@@ -23,7 +23,7 @@ test('[Q31] limite de usuarios incluindo o dono (1/3/5/15/30/ilimitado), reativa
   } finally { await a.close(); }
 });
 
-test('[Q31] assento adicional concedido pela operadora aumenta o limite (sem preco)', async () => {
+test('[LIM-31] assento adicional concedido pela operadora aumenta o limite (sem preco)', async () => {
   const { a, M, T, sid, call } = await seed('essential');
   try {
     assert.equal((await accept(a, T, sid, 'usr1')).status, 201); assert.equal((await accept(a, T, sid, 'usr2')).status, 201); assert.equal((await accept(a, T, sid, 'usr3')).status, 422);
@@ -34,7 +34,7 @@ test('[Q31] assento adicional concedido pela operadora aumenta o limite (sem pre
   } finally { await a.close(); }
 });
 
-test('[Q32] limite de produtos por plano; variantes e midia nao contam como produtos; excedente recusado e auditado', async () => {
+test('[LIM-32] limite de produtos por plano; variantes e midia nao contam como produtos; excedente recusado e auditado', async () => {
   assert.deepEqual(PLANS.map((p) => LIMITS.products[p]), [100, 500, 2000, 10000, 50000, Infinity]);
   const { a, call, P, sid } = await seed('free');
   try {
@@ -50,7 +50,7 @@ test('[Q32] limite de produtos por plano; variantes e midia nao contam como prod
   } finally { await a.close(); }
 });
 
-test('[Q10] cadastro gratuito: loja nasce no plano Free e em sandbox; plano superior so por operadora; sem trial pago; reativacao preserva dados', async () => {
+test('[LIM-10] cadastro gratuito: loja nasce no plano Free e em sandbox; plano superior so por operadora; sem trial pago; reativacao preserva dados', async () => {
   const { a, M, T, sid, call, P, buy } = await seed('free');
   try {
     const st = J(await a.call('POST', '/api/stores', { token: T, body: { name: 'Nova Loja Gratis' } })); assert.equal(st.plan, 'free'); assert.equal(st.environment, 'sandbox');
@@ -70,7 +70,7 @@ test('[Q10] cadastro gratuito: loja nasce no plano Free e em sandbox; plano supe
   } finally { await a.close(); }
 });
 
-test('[Q04] modalidades configuraveis conferidas contra Q05: todas listadas, estado real, so declaravel o implementado/parcial', async () => {
+test('[LIM-04] modalidades configuraveis conferidas contra Q05: todas listadas, estado real, so declaravel o implementado/parcial', async () => {
   const { a, call } = await seed('free');
   try {
     const need = ['b2c', 'd2c', 'b2b', 'marketplace_proprio', 'dropshipping_nacional', 'dropshipping_internacional', 'fisicos', 'digitais', 'servicos', 'assinaturas', 'pdv', 'omnichannel', 'internacional', 'encomendas', 'orcamentos'];
@@ -82,7 +82,7 @@ test('[Q04] modalidades configuraveis conferidas contra Q05: todas listadas, est
   } finally { await a.close(); }
 });
 
-test('[Q22/Q23] gateways e transportadoras externos: limite 0/0/5/10/20/30 e 0/0/5/10/20/ilimitado; Pay/fixture/manual fora da contagem; excedente negado e auditado', async () => {
+test('[LIM-22] gateways e transportadoras externos: limite 0/0/5/10/20/30 e 0/0/5/10/20/ilimitado; Pay/fixture/manual fora da contagem; excedente negado e auditado', async () => {
   assert.deepEqual(PLANS.map((p) => LIMITS.externalGateways[p]), [0, 0, 5, 10, 20, 30]); assert.deepEqual(PLANS.map((p) => LIMITS.externalCarriers[p]), [0, 0, 5, 10, 20, Infinity]);
   const { a, call } = await seed('free');
   try {
@@ -98,7 +98,7 @@ test('[Q22/Q23] gateways e transportadoras externos: limite 0/0/5/10/20/30 e 0/0
   } finally { await p.a.close(); }
 });
 
-test('[Q33] pedidos por mes por plano: excedente negado, replay idempotente nao consome duas vezes', async () => {
+test('[LIM-33] pedidos por mes por plano: excedente negado, replay idempotente nao consome duas vezes', async () => {
   assert.deepEqual(PLANS.map((p) => LIMITS.ordersPerMonth[p]), [100, 500, 2000, 10000, 50000, Infinity]);
   const { a, call, P, buy, sid } = await seed('free');
   try {

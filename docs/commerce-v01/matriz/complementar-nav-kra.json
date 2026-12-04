@@ -4,10 +4,10 @@
   [
    "NAV-01",
    "Dashboard",
-   "PA",
-   "ANA-03",
+   "IN",
+   "ANA-03,NAV-01",
    "PED-08,LOJ-07",
-   "metricas/funil/live via API; painel original preservado; carrossel/modal nao implementados"
+   "Dashboard por período (Hoje/Ontem/Semana/Mês/Ano/Tudo, UTC-3), vendas, sessões LIVE, ações rápidas, aprovação por método, série horária, pedidos recentes, carrossel e guia inicial dispensável; painel original preservado; Chromium"
   ],
   [
    "NAV-02",
@@ -103,7 +103,7 @@
    "IN",
    "PRM-01,DIG-01,PAY-02",
    "CHK-01,CHK-02",
-   "One Step, bump/upsell, biblioteca ADM-09, checkout digital, parcelamento/Pix; upsell pós-aprovação em novo checkout ausente (NAV-18)"
+   "One Step, bump/upsell/downsell, biblioteca ADM-09, editor CHK-02 (modelo digital e 3 físicos, botão, aviso, entrega, pagamento, pós-pagamento, pré-visualização por dispositivo, links), parcelamento/Pix"
   ],
   [
    "NAV-14",
@@ -236,18 +236,18 @@
   [
    "KRA-01",
    "Interface Nuvora/widget",
-   "PA",
-   "KRA-10",
+   "IN",
+   "KRA-10,KRA-11",
    "NUV-025",
-   "API de conversas/atalhos/ajuda; widget visual NAO construido (personalizacao posterior)"
+   "Widget funcional (botão inferior direito + atalho no cabeçalho; abas Início/Mensagens/Notícias/Ajuda; atalhos reais; sem modelo não inventa resposta; anexos declarados indisponíveis); sem personalização estética; Chromium"
   ],
   [
    "KRA-02",
    "Configuracao guiada",
-   "PA",
-   "KRA-10",
+   "IN",
+   "KRA-10,KRA-12",
    "",
-   "store.readiness + help.docs (base versionada v1); preparar alteracao limitado ao catalogo"
+   "Checklist guiado (11 etapas) com rota exata, progresso real e preparação de alteração por proposta com diff; não conecta, não publica, não cobra"
   ],
   [
    "KRA-03",
@@ -260,10 +260,10 @@
   [
    "KRA-04",
    "Promocoes Lumi",
-   "PA",
-   "KRA-10",
+   "IN",
+   "KRA-10,KRA-13",
    "CHK-03",
-   "cria rascunho por proposta; ativacao pelo modulo de promocoes com previa"
+   "Consultar, criar, editar (diff), ativar/pausar com validação de vigência/valor e prévia, desempenho; ativação só por proposta confirmada"
   ],
   [
    "KRA-05",
@@ -308,10 +308,10 @@
   [
    "KRA-10",
    "Homologacao",
-   "PA",
-   "KRA-10",
+   "IN",
+   "KRA-10,KRA-11,KRA-12,KRA-13,KRA-14",
    "",
-   "teste backend (2 lojas, 2 papeis, modelo falho, escopo, idempotencia, logs sem segredo); Chromium nao aplicavel sem UI"
+   "Testes backend (2 lojas, 2 papéis, modelo indisponível/falho, escopo, idempotência, logs sem segredo, rascunho por texto com campos incertos, foto bloqueada) + Chromium do widget; HOMOLOGAÇÃO do proprietário não concedida"
   ]
  ]
 }

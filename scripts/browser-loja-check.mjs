@@ -25,7 +25,7 @@ const M = await apiLogin('master'); await a.mfa(M, 'master');
 const mk = await a.call('POST', '/api/master/orgs', { token: M, body: { id: 'org-x', name: 'Org X', ownerId: 'dono-x' } });
 const owner = mk.json.owner; a.users['dono-x'] = { totpSecret: owner.totpSecret };
 const O = await apiLogin('dono-x', owner.temporaryPassword); await a.mfa(O, 'dono-x');
-const mkStore = async (name) => (await a.call('POST', '/api/stores', { token: O, body: { name, environment: 'sandbox' } })).json.id;
+const mkStore = async (name) => (await a.call('POST', '/api/stores', { token: O, body: { name, environment: 'sandbox', plan: 'corporate' } })).json.id;
 const s1 = await mkStore('Loja Aurora'); const s2 = await mkStore('Loja Boreal');
 await a.call('POST', `/api/stores/${s1}/products`, { token: O, body: { sku: 'CAM', title: 'Camiseta', priceCents: 5990, variants: [{ sku: 'CAM-M', option: 'M', priceCents: 5990, stock: 9 }] } });
 const oid = (await a.call('POST', `/api/stores/${s1}/orders`, { token: O, headers: { 'Idempotency-Key': 'k1' }, body: { items: [{ sku: 'CAM-M', qty: 2 }] } })).json.id;

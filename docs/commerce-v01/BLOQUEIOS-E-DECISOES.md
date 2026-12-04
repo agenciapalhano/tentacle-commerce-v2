@@ -2,38 +2,21 @@
 
 Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantido. Nada foi homologado.
 
-## A. Programação restante (executável, não concluída nesta rodada) (17)
+## A. Programação restante (executável, não concluída nesta rodada) (0)
 
 | ID | Status | Descrição / motivo |
 |---|---|---|
-| Q04 | PARCIAL | modalidades configuráveis só no nível de catálogo/pedido |
-| Q10 | PARCIAL | sandbox separado existe; reativação preservada parcial |
-| Q31 | PARCIAL | limites literais; MFA/papéis/auditoria presentes |
-| Q32 | PARCIAL | cota de produtos aplicada; variantes/mídia separadas ausentes |
-| Q44 | PARCIAL | movimentos de estoque idempotentes; locais/transferências ausentes |
-| Q49 | PARCIAL | produtos digitais: metadados, URL do arquivo hospedado pelo lojista, chave de licença e link temporário pós-pagamento; a plataforma NÃO armazena os binários |
-| NUV-015 | PARCIAL | rascunho de IA só com revisão humana; diff visual ausente |
-| NUV-035 | PARCIAL | manifesto de capacidades parcial |
-| PG-02 | PARCIAL | recusado/aprovado sandbox |
-| PG-06 | PARCIAL | cofre nunca devolve segredo |
-| CHK-02 | PARCIAL | editor de checkout parcial |
-| ACC-02 | PARCIAL | login/MFA |
-| NAV-01 | PARCIAL | metricas/funil/live via API; painel original preservado; carrossel/modal nao implementados |
-| KRA-01 | PARCIAL | API de conversas/atalhos/ajuda; widget visual NAO construido (personalizacao posterior) |
-| KRA-02 | PARCIAL | store.readiness + help.docs (base versionada v1); preparar alteracao limitado ao catalogo |
-| KRA-04 | PARCIAL | cria rascunho por proposta; ativacao pelo modulo de promocoes com previa |
-| KRA-10 | PARCIAL | teste backend (2 lojas, 2 papeis, modelo falho, escopo, idempotencia, logs sem segredo); Chromium nao aplicavel sem UI |
 
-## B. Parciais cujo restante depende de terceiros ou decisão (24)
+## B. Parciais cujo restante depende de terceiros ou decisão (23)
 
 | ID | Status | Descrição / motivo |
 |---|---|---|
 | Q03 | PARCIAL | organização merchant/operator; jornada corporativa sem SSO |
 | Q12 | PARCIAL | Free sem mensalidade/comissão; domínio Cloud/externo ausente |
 | Q18 | PARCIAL | periodicidade e faturas SIMULADAS (billing/run); sem cobrança real |
-| Q22 | PARCIAL | limites literais 0/0/5/10/20/30; ativação exige homologação; contagem completa ausente |
-| Q23 | PARCIAL | limites literais; homologação de transportadora ausente |
-| Q33 | PARCIAL | contagem de pedidos usada na simulação de troca de plano; bloqueio mensal em tempo real ausente |
+| Q22 | IMPLEMENTADO-NÃO-HOMOLOGADO | limite de gateways externos aplicado (Pay/fixture fora da contagem); conector real fica bloqueado sem credenciais |
+| Q23 | IMPLEMENTADO-NÃO-HOMOLOGADO | limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa |
+| Q33 | PARCIAL | excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão |
 | Q35 | PARCIAL | feeds Google/Meta locais; sem GSC/Merchant reais |
 | Q37 | PARCIAL | jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes |
 | Q39 | PARCIAL | funil, atribuição e relatórios internos; GA4/BI ausentes |
@@ -46,7 +29,6 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 | PG-08 | PARCIAL | política de retentativa/contingência; reprocessamento real ausente |
 | PED-07 | PARCIAL | conciliação com fixture; Pix real ausente |
 | ACC-03 | PARCIAL | cobrança SaaS simulada; nada é cobrado |
-| ACC-04 | PARCIAL | alteração de credenciais |
 | NAV-15 | PARCIAL | contrato DNS/SSL simulado; DNS real bloqueado |
 | NAV-21 | PARCIAL | somente configuracao + manifesto; nenhum pixel real ativado |
 | NAV-22 | PARCIAL | contrato, saúde, regras, contingência, high-ticket, parcelamento/Pix; 51 gateways reais bloqueados (credenciais/contratos) |
@@ -85,7 +67,7 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 | ACC-07 | BLOQUEADO | assistente/suporte humano |
 | COM-03 | BLOQUEADO | WhatsApp real |
 
-## D. Decisões exclusivas do proprietário (21)
+## D. Decisões exclusivas do proprietário (24)
 
 | ID | Status | Descrição / motivo |
 |---|---|---|
@@ -95,16 +77,19 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 | Q07 | PARCIAL | catálogo de planos sem receitas segregadas completas |
 | Q08 | PARCIAL | 17 fontes de receita R03 não conciliadas |
 | Q09 | PARCIAL | cadastro sem contratação paga automática (nada é cobrado) |
+| Q10 | PARCIAL | Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário |
 | Q11 | PARCIAL | comissão Free histórica não aplicada |
 | Q20 | BLOQUEADO | percentuais de comissão pendentes de decisão |
 | Q21 | BLOQUEADO | percentuais pendentes de decisão |
 | Q26 | PARCIAL | biblioteca R05; venda avulsa pendente |
 | Q28 | PARCIAL | apps homologados em teste; comissão pendente |
 | Q40 | AUSENTE | módulo fiscal inexistente — fora do escopo aprovado até confirmação expressa do proprietário (não implementado por decisão de escopo) |
+| Q44 | PARCIAL | movimentos de estoque idempotentes; locais/transferências ausentes |
 | Q45 | AUSENTE | B2B/atacado — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
 | Q46 | AUSENTE | multi-idioma/moeda — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
 | Q47 | AUSENTE | PDV — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
 | Q48 | AUSENTE | marketplace próprio — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
+| Q49 | PARCIAL | produtos digitais: metadados, URL do arquivo hospedado pelo lojista, chave de licença e link temporário pós-pagamento; a plataforma NÃO armazena os binários |
 | NUV-003 | AUSENTE | extensão Chrome não construída: depende de decisão do proprietário (termos da plataforma de referência restringem raspagem/engenharia reversa) |
 | LOJ-10 | AUSENTE | vídeos/stories: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |
 | LOJ-11 | AUSENTE | widgets: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |

@@ -48,3 +48,12 @@
 - Master: biblioteca de temas, integrações e apps (TML-01); campanhas push simuladas, apps fixados e OAuth2 PKCE (NTF-01); Kraken: auditoria de imagens e ALT em lote (KRA-05); links de carrinho (LNK-01); correção de e-mail do pedido (ORD-05); verificação Google e imagem SEO (SIT-02); proteção da vitrine por senha.
 - Interface: `src/web/loja-ext2.js` (sem redesenho; componentes existentes). Chromium: `scripts/browser-pending-check.mjs` (23 verificações).
 - Documentação: `LIQUID-SUBSET.md`, `INTEGRACOES.md`, `BLOQUEIOS-E-DECISOES.md`, matriz `AUDITORIA-INDIVIDUAL.{md,json}`, pacote `deploy/package/COMMERCE-V01.md`. Jornada integrada JRN-01. Suíte: 340/340.
+
+## Continuidade integral (04/12/2026)
+- Kraken: backend (2c35cd2) + widget funcional (`loja-ext3.js`), prévia antes/depois de propostas.
+- Checkout: editor CHK-02 com modelo digital, frete/pagamento/botão/pós-pagamento; cota de pedidos/mês no confirm.
+- Suporte (`support.js`): transações, mensagens de pagamento, credenciais mascaradas, redação, troca de senha, recuperação por código.
+- Migração: manifesto e relatório de perdas (`migration2.js`). Dashboard (`dashboard.js`). Assentos (`seats.js`). Modalidades (`modalities.js`).
+- Cotas: usuários (Q31), produtos (Q32), gateways/transportadoras externos (Q22/Q23), pedidos (Q33).
+- Schema: `SCHEMA5R` (store_pay_messages, credential_hints, account_recovery, dashboard_prefs, store_seat_grants, store_modalities).
+- Docs: `PROPOSTA-Q44-Q49.md`, `matriz/CLASSIFICACAO-FINAL`. Testes: 357; Chromium: 463 (11 scripts, incl. `browser-final-check.mjs`).

@@ -45,3 +45,15 @@ Convide e ganhe (NAV-28); B2B, multi-idioma/moeda, PDV, marketplace, módulo fis
 **Bloqueios externos (27 + conectores reais):** PSPs/Pix reais, transportadoras, CJ, WhatsApp/e-mail/push reais, pixels/GA4/Meta/Merchant, ERP/NF-e, DNS/SSL/hospedagem, modelo de IA autorizado.
 
 **Decisões exclusivas do proprietário (21):** preços/comissões/taxas (Q07, Q08, Q11, Q12, Q19–Q21, Q28, ACC-09), escopo de B2B/PDV/marketplace/multi-idioma/fiscal (Q40, Q45–Q48), extensão Chrome (NUV-003), vídeos/stories e widgets (LOJ-10/11), aprovação visual das variações de tema, domínio/DNS de homologação, escolha de PSP/transportadora/modelo de IA, remoção do NO-GO Q50.
+
+## Atualização final — Continuidade integral (04/12/2026)
+**Evidências:** `npm test` **357/357** (344 preservados + 13 novos: KRA-11..14, checkout-editor, support, migration-loss, dashboard, limits-q). Chromium **463/463** em 11 scripts (b2 44, b3 119, b4 35, loja 27, nav 20, security 54, tree 30, workspace 45, themes 32, pending 23, final 34). Commit 2c35cd2 (backend Kraken) confirmado e preservado.
+
+**Concluído (implementado e testado, NÃO homologado):** widget Kraken funcional (início/mensagens/notícias/ajuda, checklist guiado, atalhos, proposta com prévia antes/depois, confirmar/rejeitar) sem personalização estética; editor de checkout CHK-02 (modelo, marca, aviso, frete, pagamento, botão, pós-pagamento, bumps, prévia desktop/tablet/mobile, salvar/aprovar/ativar/reverter); PG-02/PG-06/ACC-02 (transações, mensagens de pagamento, credenciais mascaradas, redação, troca de senha, recuperação por código de uso único); NUV-035 (relatório de perdas da migração) e NAV-01 (dashboard com períodos, KPIs, horário de Brasília, guia); Q31 (usuários incl. dono, assento adicional só pela operadora), Q32 (produtos), Q22/Q23 (gateways/transportadoras externos), Q33 (pedidos/mês, aplicado também no checkout), Q04 (15 modalidades com estado real).
+
+**Correções de lacunas reais encontradas:** cota de usuários, de pedidos no checkout e de gateways/transportadoras não eram aplicadas; não havia troca de senha nem recuperação de acesso. Os scripts Chromium `loja` e `final` passaram a criar a loja de teste em plano com mais de 1 usuário (efeito da nova cota Q31).
+
+**Classificação dos 202 requisitos** (`matriz/CLASSIFICACAO-FINAL.{md,json}`): implementado-e-testado 130; parcialmente implementado 21; dependente de decisão 22; bloqueado por terceiros 24; fora do escopo aprovado 5 (Q40, Q45–Q48); **homologado 0**.
+
+**Decisões do proprietário:** Q44/Q49 — proposta técnica em `PROPOSTA-Q44-Q49.md` (opções A/B/C, impactos, riscos); nenhuma alteração estrutural feita. Q10 (visual da demonstração e regra de acesso) permanece parcial. Observação: o proprietário da loja pode atribuir plano a si mesmo (`POST /api/stores/:sid/plan`, simulação sem cobrança); definir a regra depende de decisão sobre cobrança.
+**Bloqueios externos inalterados:** PSPs/Pix/transportadoras/CJ/WhatsApp/e-mail/push/pixels/ERP/NF-e/DNS reais, modelo de IA autorizado. Orçamento adicional zero; **Q50 NO-GO comercial**; nada publicado.
