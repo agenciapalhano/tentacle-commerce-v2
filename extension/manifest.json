@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Tentacle - Exportar pagina de produto (importacao autorizada)",
+  "version": "1.0.0",
+  "description": "Exporta, sob comando manual, os dados estruturados da pagina de produto aberta para a SUA loja Tentacle. Sem rastreio automatico.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [],
+  "optional_host_permissions": ["https://*/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Tentacle - Exportar pagina" },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

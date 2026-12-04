@@ -46,3 +46,6 @@ Novas tabelas idempotentes (`SCHEMA5R`, executado em `src/db.js`): store_pay_mes
 
 ## Correção crítica de planos/assinaturas (04/12/2026)
 Novas tabelas aditivas (`SCHEMA5S`, em `src/db.js`): store_subscriptions, plan_requests, plan_changes, commercial_grants, billing_events; colunas `stores.realm` e `stores.limit_overrides`. Nova rota pública de eventos de pagamento (423 sem segredo; segredos só por nome de variável `TENTACLE_BILLING_SECRET_<ORIGEM>`). Novo estático `/loja-ext4.js`. Testes: 369; Chromium: 482 (12 scripts, incl. `browser-plans-check.mjs`). Cobrança real continua bloqueada; Q50 NO-GO.
+
+## Adendo — fechamento funcional
+Esquemas novos em `src/schema6.js` (aditivos). Extensão de navegador em `extension/` (carregar descompactada; só uso autorizado). Segredos de recorrência: `TENTACLE_RECURRING_SECRET_<FONTE>`. Nenhuma operação externa é executada sem credencial e autorização do proprietário.

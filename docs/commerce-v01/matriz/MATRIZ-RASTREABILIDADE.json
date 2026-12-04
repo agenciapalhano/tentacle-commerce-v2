@@ -2,16 +2,15 @@
  "total": 163,
  "contagem": {
   "Q": {
-   "PARCIAL": 21,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 12,
+   "PARCIAL": 16,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 17,
    "BLOQUEADO": 9,
    "EXISTENTE-VERIFICADO": 3,
    "AUSENTE": 5
   },
   "NUV": {
    "BLOQUEADO": 5,
-   "AUSENTE": 1,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 26,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 27,
    "PARCIAL": 3
   },
   "ADM": {
@@ -20,10 +19,9 @@
   },
   "ARTIGO": {
    "BLOQUEADO": 16,
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 38,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 40,
    "PARCIAL": 3,
-   "EXISTENTE-VERIFICADO": 2,
-   "AUSENTE": 2
+   "EXISTENTE-VERIFICADO": 2
   }
  },
  "itens": [
@@ -111,9 +109,12 @@
    "titulo": "Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA, adicionais, Pay, Envios, Cloud, Hub, Enterprise, domínios, e-mails, publicidade; distinguir assinatura mensa",
    "status": "PARCIAL",
    "testes": [
-    "ENT-01"
+    "ENT-01",
+    "REV-01",
+    "REV-02",
+    "REV-03"
    ],
-   "nota": "17 fontes de receita R03 não conciliadas"
+   "nota": "motor das 17 fontes (catálogo, parâmetros com ciclo de aprovação, ledger simulado, conciliação); a 17ª fonte não consta no texto do Q08 e está marcada \"a definir pelo proprietário\"; nada ativo sem aprovação"
   },
   {
    "id": "Q09",
@@ -131,15 +132,17 @@
    "id": "Q10",
    "grupo": "Q",
    "titulo": "Cadastro gratuito, sandbox separado, loja básica e reativação preservada; negar trial pago/premium/app e demo sem cadastro; demo visual distinta, acesso a esclarecer.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "DEM-01",
+    "DEM-02",
     "LIM-10",
     "TEN-03",
     "COM-04",
     "SUB-05",
     "SUB-10"
    ],
-   "nota": "Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário; demonstração só em ambiente não comercial, expira sozinha"
+   "nota": "demonstração visual autenticada (loja realm=demo, token temporário somente leitura, sem pedidos/pagamentos, trial nunca em produção); não libera recurso comercial pago"
   },
   {
    "id": "Q11",
@@ -294,11 +297,12 @@
    "id": "Q26",
    "grupo": "Q",
    "titulo": "Temas inclusos progressivos, comunitários com licença compatível e premium próprios; venda avulsa pendente.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "MKT-01",
     "THM-02"
    ],
-   "nota": "biblioteca R05; venda avulsa pendente"
+   "nota": "biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança)"
   },
   {
    "id": "Q27",
@@ -314,12 +318,13 @@
    "id": "Q28",
    "grupo": "Q",
    "titulo": "Instalar/atualizar/remover app homologado em ambiente de teste; permissões revogadas, catálogo e cobrança conforme plano; comissão pendente.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "MKT-02",
     "APP-01",
     "APP-02"
    ],
-   "nota": "apps homologados em teste; comissão pendente"
+   "nota": "App Store com apps próprios e de terceiros (manifesto declarativo, revisão, consentimento de escopos, fila sem envio); comissão como parâmetro pendente do proprietário"
   },
   {
    "id": "Q29",
@@ -391,10 +396,13 @@
    "titulo": "500MB/3/10/25/50/100GB; alertas 70/85/95/100%; no limite bloquear upload, não vendas; backup separado.",
    "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
+    "STO-01",
+    "STO-02",
+    "STO-03",
     "ENT-01",
     "USG-01"
    ],
-   "nota": "consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários)"
+   "nota": "armazenamento medido em bytes (ativos, código, versões de tema), cotas oficiais 500MB/3/10/25/50/100GB aplicadas a uploads e código; vendas nunca bloqueadas; alertas 70/85/95/100"
   },
   {
    "id": "Q35",
@@ -403,9 +411,10 @@
    "status": "PARCIAL",
    "testes": [
     "MKT-04",
-    "ANA-03"
+    "ANA-03",
+    "CON-01"
    ],
-   "nota": "feeds Google/Meta locais; sem GSC/Merchant reais"
+   "nota": "feeds Google/Meta locais; sem GSC/Merchant reais "
   },
   {
    "id": "Q36",
@@ -423,9 +432,10 @@
    "testes": [
     "MKT-05",
     "MKT-01",
-    "COM-06"
+    "COM-06",
+    "CON-01"
    ],
-   "nota": "jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes"
+   "nota": "jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes "
   },
   {
    "id": "Q38",
@@ -447,9 +457,10 @@
    "status": "PARCIAL",
    "testes": [
     "MKT-03",
-    "ANA-03"
+    "ANA-03",
+    "CON-01"
    ],
-   "nota": "funil, atribuição e relatórios internos; GA4/BI ausentes"
+   "nota": "funil, atribuição e relatórios internos; GA4/BI ausentes "
   },
   {
    "id": "Q40",
@@ -465,9 +476,10 @@
    "titulo": "IA primeira camada, chamados, prioridade, especialista, SLA e dedicado conforme plano; escalonamento registrado; SLA numérico pendente.",
    "status": "PARCIAL",
    "testes": [
-    "ADM-12"
+    "ADM-12",
+    "CON-01"
    ],
-   "nota": "chamados com resposta e nota interna; SLA e canais externos ausentes"
+   "nota": "chamados com resposta e nota interna; SLA e canais externos ausentes "
   },
   {
    "id": "Q42",
@@ -477,9 +489,10 @@
    "testes": [
     "CEN-01",
     "TEN-04",
-    "TEN-05"
+    "TEN-05",
+    "CON-01"
    ],
-   "nota": "MFA, auditoria, isolamento; SSO/restauração isolada ausentes"
+   "nota": "MFA, auditoria, isolamento; SSO/restauração isolada ausentes "
   },
   {
    "id": "Q43",
@@ -495,11 +508,17 @@
    "id": "Q44",
    "grupo": "Q",
    "titulo": "Estoque básico/movimentos, fornecedores e 3 locais, 10/transferência/lotes, 30/CD/reposição, ilimitado/WMS; conciliar movimentos sem duplicidade.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "COM-03"
+    "STK-01",
+    "STK-02",
+    "STK-03",
+    "STK-04",
+    "STK-05",
+    "STK-06",
+    "STK-07"
    ],
-   "nota": "movimentos de estoque idempotentes; locais/transferências ausentes"
+   "nota": "locais, saldos, transferências, lotes/validade (FEFO), fornecedores, reposição, pedidos de compra (sem envio real) e WMS (bins, ondas, picking, contagens); limites por plano"
   },
   {
    "id": "Q45",
@@ -537,12 +556,15 @@
    "id": "Q49",
    "grupo": "Q",
    "titulo": "Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; links temporários, revogação e ciclos; sem promessa anticópia absoluta.",
-   "status": "PARCIAL",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
-    "CAT-02",
-    "DIG-01"
+    "DGT-01",
+    "DGT-02",
+    "DGT-03",
+    "DGT-04",
+    "DGT-05"
    ],
-   "nota": "produtos digitais: metadados, URL do arquivo hospedado pelo lojista, chave de licença e link temporário pós-pagamento; a plataforma NÃO armazena os binários"
+   "nota": "digitais com licenças/ativações/revogação, serviços e agendamentos, assinaturas do lojista (evento autenticado do gateway), cursos e área de membros; hospedagem de binários/vídeo bloqueada por ordem (URLs https do lojista); acesso por plano depende de aprovação do proprietário"
   },
   {
    "id": "Q50",
@@ -574,9 +596,11 @@
    "id": "NUV-003",
    "grupo": "NUV",
    "titulo": "Extensão comercial Chrome com escopo e importação revisável. OBS/DOC.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "extensão Chrome não construída: depende de decisão do proprietário (termos da plataforma de referência restringem raspagem/engenharia reversa)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "EXT-01"
+   ],
+   "nota": "extensão própria MV3 (pasta extension/) para importação autorizada: consentimento, token temporário, staging revisável, sem rastreio automático; não é raspagem em massa"
   },
   {
    "id": "NUV-004",
@@ -645,9 +669,10 @@
    "status": "PARCIAL",
    "testes": [
     "MKT-05",
-    "COM-06"
+    "COM-06",
+    "CON-01"
    ],
-   "nota": "jornadas/consentimento; envio real ausente"
+   "nota": "jornadas/consentimento; envio real ausente "
   },
   {
    "id": "NUV-011",
@@ -1058,9 +1083,10 @@
    "titulo": "Infraestrutura",
    "status": "PARCIAL",
    "testes": [
-    "ADM-12"
+    "ADM-12",
+    "CON-01"
    ],
-   "nota": "domínios/DNS/SSL contratos simulados; infraestrutura real ausente"
+   "nota": "domínios/DNS/SSL contratos simulados; infraestrutura real ausente "
   },
   {
    "id": "ADM-16",
@@ -1156,9 +1182,10 @@
    "titulo": "Retentativa e high-ticket",
    "status": "PARCIAL",
    "testes": [
-    "PAY-01"
+    "PAY-01",
+    "CON-01"
    ],
-   "nota": "política de retentativa/contingência; reprocessamento real ausente"
+   "nota": "política de retentativa/contingência; reprocessamento real ausente "
   },
   {
    "id": "PRO-01",
@@ -1405,9 +1432,10 @@
    "titulo": "Conciliação Pix pendente",
    "status": "PARCIAL",
    "testes": [
-    "PAY-01"
+    "PAY-01",
+    "CON-01"
    ],
-   "nota": "conciliação com fixture; Pix real ausente"
+   "nota": "conciliação com fixture; Pix real ausente "
   },
   {
    "id": "PED-08",
@@ -1534,17 +1562,21 @@
    "id": "LOJ-10",
    "grupo": "ARTIGO",
    "titulo": "Vídeos, stories e atalhos",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "vídeos/stories: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "SHW-01"
+   ],
+   "nota": "vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário"
   },
   {
    "id": "LOJ-11",
    "grupo": "ARTIGO",
    "titulo": "Widgets e código externo",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "widgets: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "WDG-01"
+   ],
+   "nota": "biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário"
   },
   {
    "id": "ACC-01",

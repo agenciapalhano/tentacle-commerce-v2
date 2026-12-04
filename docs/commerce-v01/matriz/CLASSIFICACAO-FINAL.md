@@ -4,9 +4,9 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 
 | Categoria | Itens |
 |---|---:|
-| DEPENDENTE-DE-DECISAO | 22 |
-| IMPLEMENTADO-E-TESTADO | 130 |
-| PARCIALMENTE-IMPLEMENTADO | 21 |
+| DEPENDENTE-DE-DECISAO | 13 |
+| IMPLEMENTADO-E-TESTADO | 138 |
+| PARCIALMENTE-IMPLEMENTADO | 22 |
 | BLOQUEADO-POR-TERCEIROS | 24 |
 | FORA-DO-ESCOPO-APROVADO | 5 |
 | HOMOLOGADO | 0 |
@@ -21,9 +21,9 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | Q05 | Q | PARCIALMENTE-IMPLEMENTADO | commerce.test.js, commerce-ops.test.js | 15 modalidades listadas e conferidas (Q04); B2C/D2C/fisicos implementados / B2B, digitais, dropshipping, omnichannel, orcamentos parciais; marketplace, servicos, assinaturas, PDV, encomendas dependem de decisao |
 | Q06 | Q | PARCIALMENTE-IMPLEMENTADO | commerce.test.js | loja BR em BRL/pt-BR / configuracao regional adicional nao homologada (nao habilita outros paises) |
 | Q07 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | catalogo de planos / receitas segregadas dependem de Q08 e precos |
-| Q08 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | fontes de receita listadas / conciliacao das 17 fontes depende de precos/comissoes |
+| Q08 | Q | PARCIALMENTE-IMPLEMENTADO | entitlements.test.js, commercial.test.js, pending2.test.js | motor das 17 fontes (parametros, ledger simulado, conciliacao) testado / a 17a fonte nao consta no texto do requisito e depende de definicao do proprietario; nenhum valor ativo sem aprovacao |
 | Q09 | Q | PARCIALMENTE-IMPLEMENTADO | tenancy.test.js, subscriptions.test.js | nenhuma cobranca automatica existe / consentimento de contratacao paga depende de Q10/Q12 |
-| Q10 | Q | DEPENDENTE-DE-DECISAO | limits-q.test.js, tenancy.test.js, commerce.test.js, subscriptions.test.js | Free/sandbox, sem demo publica, reativacao preservada (testado) / demo visual distinta e regra de acesso a esclarecer |
+| Q10 | Q | IMPLEMENTADO-E-TESTADO | demo.test.js, limits-q.test.js, tenancy.test.js, commerce.test.js, subscriptions.test.js | demonstração visual autenticada (loja realm=demo, token temporário somente leitura, sem pedidos/pagamentos, trial nunca em produção); não libera recurso comercial pago |
 | Q11 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | nenhuma comissao Free e aplicada / confirmacao de que Q12 prevalece e dos percentuais e do proprietario |
 | Q12 | Q | DEPENDENTE-DE-DECISAO | entitlements.test.js | Free sem mensalidade/comissao / dominio Cloud/externo e precos dependem de decisao |
 | Q13 | Q | BLOQUEADO-POR-TERCEIROS | integ2.test.js, integ3.test.js | PSP real exige contrato/credencial |
@@ -39,41 +39,41 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | Q23 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, subscriptions.test.js | limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa |
 | Q24 | Q | DEPENDENTE-DE-DECISAO | — | beneficios do Hub nao aprovados (integracao real e de terceiros) |
 | Q25 | Q | IMPLEMENTADO-E-TESTADO | commerce.test.js, importer.test.js, commerce-ops.test.js, themeengine.test.js | importação/exportação CSV de catálogo e clientes; migração com redirects 301 e SEO de origem (dry-run, desfazer) |
-| Q26 | Q | DEPENDENTE-DE-DECISAO | themes.test.js | biblioteca de temas R05 / venda avulsa pendente |
+| Q26 | Q | IMPLEMENTADO-E-TESTADO | market.test.js, marketing.test.js, themes.test.js | biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança) |
 | Q27 | Q | IMPLEMENTADO-E-TESTADO | entitlements.test.js | gradação cumulativa verificada no construtor |
-| Q28 | Q | DEPENDENTE-DE-DECISAO | apps.test.js | apps em teste / comissao e cobranca pendentes |
+| Q28 | Q | IMPLEMENTADO-E-TESTADO | market.test.js, marketing.test.js, apps.test.js | App Store com apps próprios e de terceiros (manifesto declarativo, revisão, consentimento de escopos, fila sem envio); comissão como parâmetro pendente do proprietário |
 | Q29 | Q | IMPLEMENTADO-E-TESTADO | apps.test.js, integ2.test.js, integ3.test.js, commerce-ops.test.js, pending3.test.js | chaves de API com escopo, OpenAPI, webhooks simulados e OAuth 2.0 (code+PKCE, escopos não administrativos, tokens de 1 h); sem portal público/marketplace de terceiros |
 | Q30 | Q | IMPLEMENTADO-E-TESTADO | tenancy.test.js | duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente |
 | Q31 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, tenancy.test.js, subscriptions.test.js | limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço) |
 | Q32 | Q | IMPLEMENTADO-E-TESTADO | limits-q.test.js, entitlements.test.js, subscriptions.test.js | cota de produtos aplicada e auditada; variantes e mídia não consomem a cota |
 | Q33 | Q | PARCIALMENTE-IMPLEMENTADO | limits-q.test.js, entitlements.test.js, operator.test.js, subscriptions.test.js | limite mensal e replay idempotente (testado) / adicional pago e contagem independente do Hub dependem de decisao |
-| Q34 | Q | IMPLEMENTADO-E-TESTADO | entitlements.test.js, pending4.test.js | consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários) |
-| Q35 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js | feeds, sitemap, robots, canonical e redirects locais / GSC/Merchant reais exigem contas |
+| Q34 | Q | IMPLEMENTADO-E-TESTADO | storage.test.js, entitlements.test.js, pending4.test.js | armazenamento medido em bytes (ativos, código, versões de tema), cotas oficiais 500MB/3/10/25/50/100GB aplicadas a uploads e código; vendas nunca bloqueadas; alertas 70/85/95/100 |
+| Q35 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js, connready.test.js | feeds, sitemap, robots, canonical e redirects locais / GSC/Merchant reais exigem contas |
 | Q36 | Q | BLOQUEADO-POR-TERCEIROS | — | provedor de IA nao autorizado (401); custo/validade de creditos indefinidos |
-| Q37 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js | jornadas e recuperacao com envio simulado / e-mail/WhatsApp reais exigem contrato |
+| Q37 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, market.test.js, commerce-ops.test.js, connready.test.js | jornadas e recuperacao com envio simulado / e-mail/WhatsApp reais exigem contrato |
 | Q38 | Q | IMPLEMENTADO-E-TESTADO | checkout.test.js, checkout-editor.test.js, commerce-ops.test.js | One Step, bump/upsell/downsell, biblioteca, experimentos A/B de checkout, roteamento de pagamento por regra e editor completo (CHK-02); modelos adicionais seguem o plano (Corporate+) |
-| Q39 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js | funil, atribuicao e relatorios internos / GA4/BI externos |
+| Q39 | Q | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js, connready.test.js | funil, atribuicao e relatorios internos / GA4/BI externos |
 | Q40 | Q | FORA-DO-ESCOPO-APROVADO | — | modulo fiscal fora do escopo aprovado ate confirmacao expressa |
-| Q41 | Q | DEPENDENTE-DE-DECISAO | operator.test.js | chamados, prioridade e escalonamento / SLA numerico e canais externos pendentes |
-| Q42 | Q | PARCIALMENTE-IMPLEMENTADO | center.test.js, tenancy.test.js | MFA, auditoria, isolamento, backup / SSO, restauracao isolada comprovada, retencao/RPO/RTO |
+| Q41 | Q | DEPENDENTE-DE-DECISAO | operator.test.js, connready.test.js | chamados, prioridade e escalonamento / SLA numerico e canais externos pendentes |
+| Q42 | Q | PARCIALMENTE-IMPLEMENTADO | center.test.js, tenancy.test.js, connready.test.js | MFA, auditoria, isolamento, backup / SSO, restauracao isolada comprovada, retencao/RPO/RTO |
 | Q43 | Q | IMPLEMENTADO-E-TESTADO | operator.test.js | ciclo de vida: past_due/grace/suspended/reativação com dados preservados (simulado, sem cobrança) |
-| Q44 | Q | DEPENDENTE-DE-DECISAO | commerce.test.js | movimentos idempotentes / locais/transferencias/lotes: ver PROPOSTA-Q44-Q49.md |
+| Q44 | Q | IMPLEMENTADO-E-TESTADO | stockpro.test.js | locais, saldos, transferências, lotes/validade (FEFO), fornecedores, reposição, pedidos de compra (sem envio real) e WMS (bins, ondas, picking, contagens); limites por plano |
 | Q45 | Q | FORA-DO-ESCOPO-APROVADO | — | B2B/atacado fora do escopo aprovado ate confirmacao |
 | Q46 | Q | FORA-DO-ESCOPO-APROVADO | — | multi-idioma/moeda fora do escopo aprovado ate confirmacao |
 | Q47 | Q | FORA-DO-ESCOPO-APROVADO | — | PDV fora do escopo aprovado ate confirmacao |
 | Q48 | Q | FORA-DO-ESCOPO-APROVADO | — | marketplace proprio fora do escopo aprovado ate confirmacao |
-| Q49 | Q | DEPENDENTE-DE-DECISAO | commerce-ops.test.js, pending1.test.js | digitais com URL do lojista, licenca e link temporario / servicos, assinaturas, membros e hospedagem: ver PROPOSTA-Q44-Q49.md |
+| Q49 | Q | IMPLEMENTADO-E-TESTADO | q49.test.js | digitais com licenças/ativações/revogação, serviços e agendamentos, assinaturas do lojista (evento autenticado do gateway), cursos e área de membros; hospedagem de binários/vídeo bloqueada por ordem (URLs https do lojist |
 | Q50 | Q | DEPENDENTE-DE-DECISAO | — | NO-GO comercial mantido; piloto/publicacao exigem autorizacao do proprietario |
 | NUV-001 | NUV | BLOQUEADO-POR-TERCEIROS | — | exige API oficial autorizada |
 | NUV-002 | NUV | BLOQUEADO-POR-TERCEIROS | importer.test.js | formato/direitos do importador nao verificados |
-| NUV-003 | NUV | DEPENDENTE-DE-DECISAO | — | extensao de navegador nao construida: termos da plataforma de referencia restringem raspagem; decisao do proprietario |
+| NUV-003 | NUV | IMPLEMENTADO-E-TESTADO | market.test.js | extensão própria MV3 (pasta extension/) para importação autorizada: consentimento, token temporário, staging revisável, sem rastreio automático; não é raspagem em massa |
 | NUV-004 | NUV | IMPLEMENTADO-E-TESTADO | pending4.test.js | link de carrinho/produto com 1 a 20 itens, validado, público sem dado pessoal, contagem de acessos e revogação |
 | NUV-005 | NUV | IMPLEMENTADO-E-TESTADO | pending4.test.js | carrinho com vários itens por link (cupom opcional); resolução pública e revogação |
 | NUV-006 | NUV | IMPLEMENTADO-E-TESTADO | pending1.test.js | checkout digital: sem frete, licença reservada na captura, download por link temporário após pedido+e-mail; armazenamento de binário não incluído |
 | NUV-007 | NUV | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | roteamento por regra/valor com contingência (provedores fixture) |
 | NUV-008 | NUV | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | contingência de provedor por saúde (fixture) |
 | NUV-009 | NUV | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | webhooks de saída assinados e simulados; seleção de campos do payload por endpoint (fields) |
-| NUV-010 | NUV | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js | jornadas e consentimento / envio real ausente |
+| NUV-010 | NUV | PARCIALMENTE-IMPLEMENTADO | marketing.test.js, commerce-ops.test.js, connready.test.js | jornadas e consentimento / envio real ausente |
 | NUV-011 | NUV | BLOQUEADO-POR-TERCEIROS | — | WhatsApp real sem autorizacao |
 | NUV-012 | NUV | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | Live View baseada em eventos locais |
 | NUV-013 | NUV | IMPLEMENTADO-E-TESTADO | pending2.test.js | modo TV: agregados (online, carrinhos, pedidos e receita 24 h, UF), atualização de 15 s, sem dado pessoal; interface testada em Chromium |
@@ -113,7 +113,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | ADM-12 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js | suporte com notas internas e isolamento por loja |
 | ADM-13 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js | avisos da operadora registrados como queued_simulated |
 | ADM-14 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js, kraken.test.js | chave geral, ferramentas desligáveis e teto de créditos |
-| ADM-15 | ADM | PARCIALMENTE-IMPLEMENTADO | operator.test.js | dominios/DNS/SSL como contrato simulado / infraestrutura real ausente |
+| ADM-15 | ADM | PARCIALMENTE-IMPLEMENTADO | operator.test.js, connready.test.js | dominios/DNS/SSL como contrato simulado / infraestrutura real ausente |
 | ADM-16 | ADM | IMPLEMENTADO-E-TESTADO | operator-provision.test.js, tenancy.test.js | busca de auditoria com filtros |
 | ADM-17 | ADM | IMPLEMENTADO-E-TESTADO | operator.test.js | solicitações de titular (exportar/apagar) e configurações |
 | PG-01 | ARTIGO | BLOQUEADO-POR-TERCEIROS | pending1.test.js | logica Pix local (desconto, expiracao, alerta) / Pix real exige PSP |
@@ -123,12 +123,12 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | PG-05 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | catálogo de provedores fixture/bloqueados |
 | PG-06 | ARTIGO | IMPLEMENTADO-E-TESTADO | support.test.js, center.test.js | credenciais mascaradas (4 últimos), campo vazio preserva, rotação invalida a anterior, redação de segredos em texto de suporte |
 | PG-07 | ARTIGO | BLOQUEADO-POR-TERCEIROS | — | conexoes reais |
-| PG-08 | ARTIGO | PARCIALMENTE-IMPLEMENTADO | commerce-ops.test.js | retentativa e contingencia em fixture / reprocessamento real exige PSP |
+| PG-08 | ARTIGO | PARCIALMENTE-IMPLEMENTADO | commerce-ops.test.js, connready.test.js | retentativa e contingencia em fixture / reprocessamento real exige PSP |
 | PRO-01 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce.test.js | cadastro/variantes/estoque |
 | PRO-02 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce.test.js, pending3.test.js | CSV de catálogo/clientes e relatórios em CSV/JSON (neutralização de fórmula) |
 | PRO-03 | ARTIGO | BLOQUEADO-POR-TERCEIROS | — | fornecedor real |
 | PRO-04 | ARTIGO | IMPLEMENTADO-E-TESTADO | themeengine.test.js, importer.test.js | migração por pacote com dry-run, confirmação, redirects 301 e desfazer; leitura de plataformas específicas (WBuy) bloqueada sem formato/direitos |
-| PRO-05 | ARTIGO | IMPLEMENTADO-E-TESTADO | pending2.test.js | moderação, importação de avaliações reais com atestado/dry-run/idempotência/desfazer, compra verificada; nenhuma avaliação é gerada |
+| PRO-05 | ARTIGO | IMPLEMENTADO-E-TESTADO | commercial.test.js, pending2.test.js | moderação, importação de avaliações reais com atestado/dry-run/idempotência/desfazer, compra verificada; nenhuma avaliação é gerada |
 | PRO-06 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | coleções manuais e por regra |
 | PRO-07 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | edição em massa com prévia e idempotência |
 | CHK-01 | ARTIGO | IMPLEMENTADO-E-TESTADO | checkout.test.js, commerce-ops.test.js, pending1.test.js | bump/upsell/downsell (upsell pós-aprovação abre nova sessão de checkout com consentimento explícito), entrega digital pós-pagamento |
@@ -149,7 +149,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | PED-04 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | frete grátis e brindes por promoção |
 | PED-05 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | clientes, histórico, busca, deduplicação, CSV e apagamento |
 | PED-06 | ARTIGO | BLOQUEADO-POR-TERCEIROS | — | Melhor Envio real |
-| PED-07 | ARTIGO | PARCIALMENTE-IMPLEMENTADO | commerce-ops.test.js | conciliacao com fixture / Pix real ausente |
+| PED-07 | ARTIGO | PARCIALMENTE-IMPLEMENTADO | commerce-ops.test.js, connready.test.js | conciliacao com fixture / Pix real ausente |
 | PED-08 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | relatórios de vendas/clientes e funil |
 | PED-09 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | webhooks de saída HMAC simulados |
 | PED-10 | ARTIGO | IMPLEMENTADO-E-TESTADO | pending4.test.js | correção do e-mail do pedido com motivo, auditoria, recusa de e-mail alheio, sem exibir o e-mail anterior |
@@ -162,8 +162,8 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | LOJ-07 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js, pending2.test.js | Live View local com geografia e modo TV |
 | LOJ-08 | ARTIGO | IMPLEMENTADO-E-TESTADO | pending4.test.js | meta de verificação do Google na vitrine e no tema; a verificação efetiva é feita pelo Google |
 | LOJ-09 | ARTIGO | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | formulário de contato com honeypot |
-| LOJ-10 | ARTIGO | DEPENDENTE-DE-DECISAO | — | especificacao funcional nao definida |
-| LOJ-11 | ARTIGO | DEPENDENTE-DE-DECISAO | — | especificacao funcional nao definida |
+| LOJ-10 | ARTIGO | IMPLEMENTADO-E-TESTADO | market.test.js | vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário |
+| LOJ-11 | ARTIGO | IMPLEMENTADO-E-TESTADO | market.test.js | biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário |
 | ACC-01 | ARTIGO | IMPLEMENTADO-E-TESTADO | tenancy.test.js | funcionários, convites, perfis |
 | ACC-02 | ARTIGO | IMPLEMENTADO-E-TESTADO | support.test.js, sec-server.test.js | ajuda pública sem enumerar usuários, troca de senha (senha atual, política, MFA fresco, encerra outras sessões), recuperação assistida com código de uso único |
 | ACC-03 | ARTIGO | PARCIALMENTE-IMPLEMENTADO | operator.test.js | cobranca SaaS simulada / cobranca real exige PSP e precos |
@@ -187,7 +187,7 @@ Gerada por `node scripts/classify-final.mjs` (2026-12-04). Menu, contrato, fixtu
 | NAV-08 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | CRUD + render publico previa |
 | NAV-09 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | menu principal; rodape/rastreio HTML personalizado nao implementados |
 | NAV-10 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js, pending3.test.js, pending4.test.js | preferências da vitrine, limites de carrinho (pedido mínimo, itens, quantidade), proteção por senha com bloqueio por tentativas, verificação Google e imagem SEO global (https) |
-| NAV-11 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | pending2.test.js | moderação e importação de avaliações reais (atestado, dry-run, desfazer); não há geração de avaliações (não inventar depoimentos) |
+| NAV-11 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commercial.test.js, pending2.test.js | moderação e importação de avaliações reais (atestado, dry-run, desfazer); não há geração de avaliações (não inventar depoimentos) |
 | NAV-12 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js, pending2.test.js | eventos locais, grade por UF (aproximada por prefixo de CEP) e modo TV; sem mapa cartográfico |
 | NAV-13 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js, pending1.test.js | One Step, bump/upsell/downsell, biblioteca ADM-09, editor CHK-02 (modelo digital e 3 físicos, botão, aviso, entrega, pagamento, pós-pagamento, pré-visualização por dispositivo, links), parcelamento/Pix |
 | NAV-14 | COMPLEMENTAR | IMPLEMENTADO-E-TESTADO | commerce-ops.test.js | zonas/tarifas/frete gratis; SuperFrete/Melhor Envio reais bloqueados |

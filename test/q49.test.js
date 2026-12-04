@@ -1,4 +1,4 @@
-// Q49 - digitais (revogacao, validade, ativacoes, log), servicos/agendamentos, recorrencia, cursos e area de membros. Tags Q49-xx.
+// Q49 - digitais (revogacao, validade, ativacoes, log), servicos/agendamentos, recorrencia, cursos e area de membros. Tags DGT-xx.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -20,7 +20,7 @@ async function setup(plan = 'free') {
 }
 const FEATS = ['q49.digital', 'q49.services', 'q49.recurring', 'q49.members'];
 
-test('[Q49-01] liberacao por plano e parametro: tudo negado por padrao; aprovado pelo proprietario libera por plano minimo; Master irrestrito; isolamento', async () => {
+test('[DGT-01] liberacao por plano e parametro: tudo negado por padrao; aprovado pelo proprietario libera por plano minimo; Master irrestrito; isolamento', async () => {
   const { a, C, T, U, sid, allow, M, store } = await setup('plus');
   try {
     for (const [m, p, b] of [['GET', 'services'], ['GET', 'courses'], ['GET', 'recurring/plans'], ['GET', 'digital/licenses']]) { const r = await C(m, p, b); assert.equal(r.status, 403, p); assert.equal(r.json.error.detail.reason, 'PENDING_OWNER_DECISION'); }
@@ -34,7 +34,7 @@ test('[Q49-01] liberacao por plano e parametro: tudo negado por padrao; aprovado
   } finally { await a.close(); }
 });
 
-test('[Q49-02] digitais: politica de validade/ativacoes, licenca validada por dispositivo, limite de ativacoes, revogacao, renovacao e registro de acessos', async () => {
+test('[DGT-02] digitais: politica de validade/ativacoes, licenca validada por dispositivo, limite de ativacoes, revogacao, renovacao e registro de acessos', async () => {
   const { a, C, P, sid, T, allow, prod, paid } = await setup('plus');
   try {
     await allow(FEATS); await prod(T, sid, 'EB1'); assert.equal((await C('PUT', 'digital/EB1-A', { kind: 'license' })).status, 200);
@@ -55,7 +55,7 @@ test('[Q49-02] digitais: politica de validade/ativacoes, licenca validada por di
   } finally { await a.close(); }
 });
 
-test('[Q49-03] servicos e agendamentos: disponibilidade, folga, antecedencia, bloqueio de dia, reserva paga com retencao, concorrencia sem dupla reserva, cancelamento e baixa', async () => {
+test('[DGT-03] servicos e agendamentos: disponibilidade, folga, antecedencia, bloqueio de dia, reserva paga com retencao, concorrencia sem dupla reserva, cancelamento e baixa', async () => {
   const { a, C, P, sid, T, allow, prod, paid } = await setup('plus');
   try {
     await allow(FEATS); await prod(T, sid, 'AULA'); assert.equal((await C('POST', 'services', { name: 'X', durationMin: 4 })).status, 400);
@@ -81,7 +81,7 @@ test('[Q49-03] servicos e agendamentos: disponibilidade, folga, antecedencia, bl
   } finally { await a.close(); }
 });
 
-test('[Q49-04] recorrencia: ciclos, fatura aberta, carencia, expiracao, cancelamento, pausa, ciclos maximos; pagamento so por evento autenticado idempotente (423 sem segredo)', async () => {
+test('[DGT-04] recorrencia: ciclos, fatura aberta, carencia, expiracao, cancelamento, pausa, ciclos maximos; pagamento so por evento autenticado idempotente (423 sem segredo)', async () => {
   const { a, C, P, sid, T, allow, prod, paid } = await setup('plus');
   try {
     await allow(FEATS); await prod(T, sid, 'CLUBE'); const pl = J(await C('POST', 'recurring/plans', { sku: 'CLUBE-A', name: 'Clube mensal', interval: 'monthly', graceDays: 2, maxCycles: 3 })); assert.equal(pl.interval, 'monthly');
@@ -109,7 +109,7 @@ test('[Q49-04] recorrencia: ciclos, fatura aberta, carencia, expiracao, cancelam
   } finally { await a.close(); }
 });
 
-test('[Q49-05] cursos e area de membros: acesso por compra/assinatura/gratuito, liberacao gradual, quiz, progresso, certificado verificavel, revogacao e rotacao de token; conteudo so por URL https do lojista', async () => {
+test('[DGT-05] cursos e area de membros: acesso por compra/assinatura/gratuito, liberacao gradual, quiz, progresso, certificado verificavel, revogacao e rotacao de token; conteudo so por URL https do lojista', async () => {
   const { a, C, P, sid, T, allow, prod, paid } = await setup('plus');
   try {
     await allow(FEATS); await prod(T, sid, 'CURSO'); await prod(T, sid, 'CLUBE'); const pl = J(await C('POST', 'recurring/plans', { sku: 'CLUBE-A', name: 'Clube', interval: 'monthly' }));

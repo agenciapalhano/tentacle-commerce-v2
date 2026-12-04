@@ -91,7 +91,7 @@ function sweep(engine, s) {
 }
 
 export function startSession(engine, principal, storeId, { items, customer = {} }) {
-  const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s);
+  const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s); if (s.realm === 'demo') throw bad('CONFLICT', 'loja de demonstracao nao aceita checkout');
   if (!Array.isArray(items) || !items.length || items.length > 50) throw bad('BAD_REQUEST', 'items');
   // O cliente NUNCA envia preco: so sku e quantidade. Qualquer campo de preco/total e ignorado e rejeitado se presente.
   const lines = items.map((it) => {
@@ -180,7 +180,7 @@ const shapeAttempt = (a) => ({ id: a.id, sessionId: a.session_id, quoteId: a.quo
 
 // Confirma a cotacao: cria PaymentAttempt IDEMPOTENTE (mesma Idempotency-Key => mesma tentativa, sem nova cobranca).
 export function confirm(engine, principal, storeId, sessionId, { quoteId, method, token = null, card = null, installments = 1 }, idemKey) {
-  const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s);
+  const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s); if (s.realm === 'demo') throw bad('CONFLICT', 'loja de demonstracao nao confirma pagamentos');
   if (typeof idemKey !== 'string' || !idemKey || idemKey.length > 120) throw bad('BAD_REQUEST', 'Idempotency-Key');
   const prior = engine.db.prepare('SELECT * FROM payment_attempts WHERE store_id=? AND idem_key=?').get(s.id, idemKey);
   if (prior) { if (prior.session_id !== sessionId) throw bad('CONFLICT', 'IDEMPOTENCY_KEY_REUSED'); return { ...shapeAttempt(prior), replayed: true }; }

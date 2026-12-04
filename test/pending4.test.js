@@ -49,7 +49,7 @@ test('[SIT-02] verificacao Google: token validado, exibido na vitrine legada e n
 test('[USG-01] consumo dos limites do plano com alertas 70/85/95/100, idempotentes, isolados por loja; armazenamento declarado como nao medido', async () => {
   const { a, call, P, org } = await seed('free');
   try {
-    const r0 = J(await call('GET', 'usage')); assert.equal(r0.plan, 'free'); assert.deepEqual(r0.notMeasured, ['storageMb']); assert.equal(r0.items.find((i) => i.resource === 'products').limit, 100); assert.equal(r0.items.find((i) => i.resource === 'products').level, null);
+    const r0 = J(await call('GET', 'usage')); assert.equal(r0.plan, 'free'); assert.deepEqual(r0.notMeasured, []); assert.equal(r0.items.find((i) => i.resource === 'products').limit, 100); assert.equal(r0.items.find((i) => i.resource === 'products').level, null);
     for (let i = 0; i < 72; i++) await P(`U${i}`); // 72 de 100 = 72%
     const r1 = J(await call('GET', 'usage')); const p1 = r1.items.find((i) => i.resource === 'products'); assert.equal(p1.percent, 72); assert.equal(p1.level, 70);
     const c1 = J(await call('POST', 'usage/check', {})); assert.ok(c1.created >= 1); assert.equal(J(await call('POST', 'usage/check', {})).created, 0, 'idempotente');

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
 import { requireCap, entitled } from './entitlements.js';
+import { enqueueMarketEvent } from './market-core.js';
 
 const CATALOG = JSON.parse(fs.readFileSync(new URL('../catalog/apps.json', import.meta.url), 'utf8')).apps;
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
@@ -143,6 +144,7 @@ export function evaluate(engine, s, lines, subtotal) {
 
 // ---------------- cashback / fidelidade (ledger por cliente; recompensa so apos pedido pago; estornada no reembolso) ----------------
 export function onOrderPaid(engine, s, { orderId, totalCents, customerEmail }) {
+  try { enqueueMarketEvent(engine, s, 'order.paid', { orderId, totalCents }); } catch { /* fila de apps de terceiros nunca bloqueia a venda */ }
   if (!customerEmail) return [];
   const who = customerEmail.toLowerCase(); const made = []; const at = nowIso();
   const cb = appConfig(engine, s, 'cashback'); const fl = appConfig(engine, s, 'fidelidade');

@@ -6,10 +6,10 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 
 | Grupo | EXISTENTE-VERIFICADO | PARCIAL | AUSENTE | BLOQUEADO | IMPLEMENTADO-NÃO-HOMOLOGADO | HOMOLOGADO-PRIVADO |
 |---|---|---|---|---|---|---|
-| Q | 3 | 21 | 5 | 9 | 12 | 0 |
-| NUV | 0 | 3 | 1 | 5 | 26 | 0 |
+| Q | 3 | 16 | 5 | 9 | 17 | 0 |
+| NUV | 0 | 3 | 0 | 5 | 27 | 0 |
 | ADM | 0 | 1 | 0 | 0 | 16 | 0 |
-| ARTIGO | 2 | 3 | 2 | 16 | 38 | 0 |
+| ARTIGO | 2 | 3 | 0 | 16 | 40 | 0 |
 
 ## Q
 
@@ -22,9 +22,9 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | Q05 | Demonstrar cada modalidade B2C/B2B/D2C, marketplace próprio, dropshipping nacional/internacional, físicos/digi | PARCIAL | COM-01, COM-03, CAT-02, DRP-01 | B2C; digitais (somente metadados) e dropshipping com fixture; B2B/marketplace ausentes |
 | Q06 | Loja BR em BRL/português; configuração regional independente sem habilitar países não homologados. | PARCIAL | COM-01 | BRL/pt-BR apenas; configuração regional independente ausente |
 | Q07 | Catálogo de receitas configurável e segregado conforme Q08; sem tarifa implícita. | PARCIAL | ENT-01 | catálogo de planos sem receitas segregadas completas |
-| Q08 | Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA | PARCIAL | ENT-01 | 17 fontes de receita R03 não conciliadas |
+| Q08 | Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA | PARCIAL | ENT-01, REV-01, REV-02, REV-03 | motor das 17 fontes (catálogo, parâmetros com ciclo de aprovação, ledger simulado, conciliação); a 17ª fonte não consta no texto do Q08 e está marcada "a definir pelo proprietário"; nada ativo sem aprovação |
 | Q09 | Cadastro inicial segue Q10; nenhuma contratação paga automática sem consentimento. | PARCIAL | TEN-03, SUB-04, SUB-09 | cadastro sem contratação paga automática (nada é cobrado); pagamento real bloqueado (423) sem gateway |
-| Q10 | Cadastro gratuito, sandbox separado, loja básica e reativação preservada; negar trial pago/premium/app e demo  | PARCIAL | LIM-10, TEN-03, COM-04, SUB-05, SUB-10 | Free/sandbox, sem demo pública e reativação preservada verificados; demo visual distinta e regra de acesso dependem de decisão do proprietário; demonstração só em ambiente não comercial, expira sozinha |
+| Q10 | Cadastro gratuito, sandbox separado, loja básica e reativação preservada; negar trial pago/premium/app e demo  | IMPLEMENTADO-NÃO-HOMOLOGADO | DEM-01, DEM-02, LIM-10, TEN-03, COM-04, SUB-05, SUB-10 | demonstração visual autenticada (loja realm=demo, token temporário somente leitura, sem pedidos/pagamentos, trial nunca em produção); não libera recurso comercial pago |
 | Q11 | Verificar que regra histórica de comissão Free não é aplicada; Q12 prevalece. | PARCIAL | ENT-01 | comissão Free histórica não aplicada |
 | Q12 | Free sem mensalidade/comissão, subdomínio e hospedagem; pagos distinguem domínio Cloud/externo; bloquear cobra | PARCIAL | ENT-01 | Free sem mensalidade/comissão; domínio Cloud/externo ausente |
 | Q13 | Pay prioritária; Free/Essential não ativam gateway externo; demais respeitam Q22. | BLOQUEADO | INT-01 | Pay: PSP real bloqueado (sem contrato/credencial) |
@@ -40,30 +40,30 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | Q23 | Limites 0/0/5/10/20/ilimitado; Envios fora da contagem; exigir homologação. | IMPLEMENTADO-NÃO-HOMOLOGADO | LIM-22, ENT-01, SUB-11 | limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa |
 | Q24 | Todos os planos acessam marketplace externo somente via Hub; assinatura e franquia independentes; benefícios p | BLOQUEADO | — | Hub de marketplace externo sem benefícios aprovados |
 | Q25 | Importar progressivamente produtos; categorias/imagens; clientes/estoque; pedidos/histórico/SEO/redirects; val | IMPLEMENTADO-NÃO-HOMOLOGADO | COM-02, IMP-01, CAT-01, MIG-01 | importação/exportação CSV de catálogo e clientes; migração com redirects 301 e SEO de origem (dry-run, desfazer) |
-| Q26 | Temas inclusos progressivos, comunitários com licença compatível e premium próprios; venda avulsa pendente. | PARCIAL | THM-02 | biblioteca R05; venda avulsa pendente |
+| Q26 | Temas inclusos progressivos, comunitários com licença compatível e premium próprios; venda avulsa pendente. | IMPLEMENTADO-NÃO-HOMOLOGADO | MKT-01, THM-02 | biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança) |
 | Q27 | Verificar editor visual básico/completo, CSS, Liquid/HTML/CSS/JS, componentes/versões, APIs por plano; publica | EXISTENTE-VERIFICADO | ENT-03 | gradação cumulativa verificada no construtor |
-| Q28 | Instalar/atualizar/remover app homologado em ambiente de teste; permissões revogadas, catálogo e cobrança conf | PARCIAL | APP-01, APP-02 | apps homologados em teste; comissão pendente |
+| Q28 | Instalar/atualizar/remover app homologado em ambiente de teste; permissões revogadas, catálogo e cobrança conf | IMPLEMENTADO-NÃO-HOMOLOGADO | MKT-02, APP-01, APP-02 | App Store com apps próprios e de terceiros (manifesto declarativo, revisão, consentimento de escopos, fila sem envio); comissão como parâmetro pendente do proprietário |
 | Q29 | Free sem API própria; Essential produtos/estoque/pedidos; Plus webhooks/OAuth; Business avançada; Corporate lo | IMPLEMENTADO-NÃO-HOMOLOGADO | APP-01, INT-01, API-01, NTF-01 | chaves de API com escopo, OpenAPI, webhooks simulados e OAuth 2.0 (code+PKCE, escopos não administrativos, tokens de 1 h); sem portal público/marketplace de terceiros |
 | Q30 | Uma conta, duas lojas: dados, estoque, cobrança e permissões separados; ação em A não altera B. | IMPLEMENTADO-NÃO-HOMOLOGADO | TEN-01, TEN-02 | duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente |
 | Q31 | Limites usuários incluindo dono 1/3/5/15/30/ilimitado; MFA, papéis e auditoria; adicional autorizado. | IMPLEMENTADO-NÃO-HOMOLOGADO | LIM-31, ENT-01, ENT-02, TEN-07, SUB-11 | limite de usuários (incluindo o titular) aplicado no convite e na reativação; assento adicional só pela operadora, com motivo e auditoria (sem preço) |
 | Q32 | Limites produtos 100/500/2000/10000/50000/ilimitado; variantes/mídia separados; testar limite e excedente. | IMPLEMENTADO-NÃO-HOMOLOGADO | LIM-32, ENT-01, ENT-02, SUB-11 | cota de produtos aplicada e auditada; variantes e mídia não consomem a cota |
 | Q33 | Pedidos/mês 100/500/2000/10000/50000/ilimitado; adicional e contagem independente Hub; duplicata não consome d | PARCIAL | LIM-33, ENT-01, ADM-05, SUB-11 | excedente mensal negado antes de cobrar e replay idempotente não consome duas vezes; adicional pago e contagem independente do Hub dependem de decisão |
-| Q34 | 500MB/3/10/25/50/100GB; alertas 70/85/95/100%; no limite bloquear upload, não vendas; backup separado. | IMPLEMENTADO-NÃO-HOMOLOGADO | ENT-01, USG-01 | consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários) |
-| Q35 | Conferir progressão meta/URL/sitemap/robots, GSC/estruturados/canonical/redirect, auditoria/keywords/Merchant, | PARCIAL | MKT-04, ANA-03 | feeds Google/Meta locais; sem GSC/Merchant reais |
+| Q34 | 500MB/3/10/25/50/100GB; alertas 70/85/95/100%; no limite bloquear upload, não vendas; backup separado. | IMPLEMENTADO-NÃO-HOMOLOGADO | STO-01, STO-02, STO-03, ENT-01, USG-01 | armazenamento medido em bytes (ativos, código, versões de tema), cotas oficiais 500MB/3/10/25/50/100GB aplicadas a uploads e código; vendas nunca bloqueadas; alertas 70/85/95/100 |
+| Q35 | Conferir progressão meta/URL/sitemap/robots, GSC/estruturados/canonical/redirect, auditoria/keywords/Merchant, | PARCIAL | MKT-04, ANA-03, CON-01 | feeds Google/Meta locais; sem GSC/Merchant reais  |
 | Q36 | Créditos 50/200/500/1500/5000/15000; recarga, reserva e débito único; custo/validade pendentes; sem fallback p | BLOQUEADO | — | IA/OpenRouter 401; créditos sem custo definido |
-| Q37 | Validar progressão cupons/cadastro, carrinho/e-mail/segmentação, CRM/WhatsApp/avaliações, funis/fidelidade/cas | PARCIAL | MKT-05, MKT-01, COM-06 | jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes |
+| Q37 | Validar progressão cupons/cadastro, carrinho/e-mail/segmentação, CRM/WhatsApp/avaliações, funis/fidelidade/cas | PARCIAL | MKT-05, MKT-01, COM-06, CON-01 | jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes  |
 | Q38 | Checkout responsivo One Step; identidade progressiva, campos/bump, upsell/downsell/A-B, regras e APIs por plan | IMPLEMENTADO-NÃO-HOMOLOGADO | CHK-01, CHK-02, PRM-01, PAY-01 | One Step, bump/upsell/downsell, biblioteca, experimentos A/B de checkout, roteamento de pagamento por regra e editor completo (CHK-02); modelos adicionais seguem o plano (Corporate+) |
-| Q39 | Conferir indicadores básicos, ticket/conversão, GA4/funil/exportação, CAC/LTV/ROAS/coortes, previsão/multicana | PARCIAL | MKT-03, ANA-03 | funil, atribuição e relatórios internos; GA4/BI ausentes |
+| Q39 | Conferir indicadores básicos, ticket/conversão, GA4/funil/exportação, CAC/LTV/ROAS/coortes, previsão/multicana | PARCIAL | MKT-03, ANA-03, CON-01 | funil, atribuição e relatórios internos; GA4/BI ausentes  |
 | Q40 | Cadastro fiscal/NCM, NF-e/XML/DANFE, NFC-e/cancelamento/correção, lote/contabilidade, CNPJs autorizados, ERP/A | AUSENTE | — | módulo fiscal inexistente — fora do escopo aprovado até confirmação expressa do proprietário (não implementado por decisão de escopo) |
-| Q41 | IA primeira camada, chamados, prioridade, especialista, SLA e dedicado conforme plano; escalonamento registrad | PARCIAL | ADM-12 | chamados com resposta e nota interna; SLA e canais externos ausentes |
-| Q42 | SSL/MFA/isolamento/backup em todos; sessões, auditoria, restauração, SSO e governança progressivos; restauraçã | PARCIAL | CEN-01, TEN-04, TEN-05 | MFA, auditoria, isolamento; SSO/restauração isolada ausentes |
+| Q41 | IA primeira camada, chamados, prioridade, especialista, SLA e dedicado conforme plano; escalonamento registrad | PARCIAL | ADM-12, CON-01 | chamados com resposta e nota interna; SLA e canais externos ausentes  |
+| Q42 | SSL/MFA/isolamento/backup em todos; sessões, auditoria, restauração, SSO e governança progressivos; restauraçã | PARCIAL | CEN-01, TEN-04, TEN-05, CON-01 | MFA, auditoria, isolamento; SSO/restauração isolada ausentes  |
 | Q43 | Vencimento, suspensão após tolerância aprovada, preservação, migração Free elegível, pagamento conciliado e no | IMPLEMENTADO-NÃO-HOMOLOGADO | ADM-05 | ciclo de vida: past_due/grace/suspended/reativação com dados preservados (simulado, sem cobrança) |
-| Q44 | Estoque básico/movimentos, fornecedores e 3 locais, 10/transferência/lotes, 30/CD/reposição, ilimitado/WMS; co | PARCIAL | COM-03 | movimentos de estoque idempotentes; locais/transferências ausentes |
+| Q44 | Estoque básico/movimentos, fornecedores e 3 locais, 10/transferência/lotes, 30/CD/reposição, ilimitado/WMS; co | IMPLEMENTADO-NÃO-HOMOLOGADO | STK-01, STK-02, STK-03, STK-04, STK-05, STK-06, STK-07 | locais, saldos, transferências, lotes/validade (FEFO), fornecedores, reposição, pedidos de compra (sem envio real) e WMS (bins, ondas, picking, contagens); limites por plano |
 | Q45 | CPF/CNPJ, atacado/mínimo, tabelas/grupos/orçamento, catálogos/representantes/aprovação, portal/crédito/contrat | AUSENTE | — | B2B/atacado — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
 | Q46 | BRL/português, destinos, 3 idiomas/moedas, 10/10, mercados/domínios/tributos, Enterprise sem limite comercial  | AUSENTE | — | multi-idioma/moeda — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
 | Q47 | Venda manual, caixa, 3 PDVs, 10/trocas/retirada, 30/filiais, ilimitado/ERP; conciliar estoque/fiscal; offline/ | AUSENTE | — | PDV — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
 | Q48 | Free/Essential módulo avulso; 10/50/250/ilimitado vendedores; pedidos multivendedor, frete, disputas e repasse | AUSENTE | — | marketplace próprio — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
-| Q49 | Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; li | PARCIAL | CAT-02, DIG-01 | produtos digitais: metadados, URL do arquivo hospedado pelo lojista, chave de licença e link temporário pós-pagamento; a plataforma NÃO armazena os binários |
+| Q49 | Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; li | IMPLEMENTADO-NÃO-HOMOLOGADO | DGT-01, DGT-02, DGT-03, DGT-04, DGT-05 | digitais com licenças/ativações/revogação, serviços e agendamentos, assinaturas do lojista (evento autenticado do gateway), cursos e área de membros; hospedagem de binários/vídeo bloqueada por ordem (URLs https do lojista); acesso por plano depende de aprovação do proprietário |
 | Q50 | Evidências dos 50 requisitos, UX desktop/mobile, segurança, desempenho, recuperação, contratos e custos; pilot | BLOQUEADO | — | NO-GO comercial mantido; piloto/publicação exigem autorização |
 
 ## NUV
@@ -72,14 +72,14 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 |---|---|---|---|---|
 | NUV-001 | Conector Nuvorafy, apenas se API oficial autorizada e contrato disponível. PEND. | BLOQUEADO | — | conector exige API oficial autorizada |
 | NUV-002 | Importador WBuy, com formato e direitos de uso verificados. DOC. | BLOQUEADO | IMP-01 | importador WBuy sem formato/direitos verificados |
-| NUV-003 | Extensão comercial Chrome com escopo e importação revisável. OBS/DOC. | AUSENTE | — | extensão Chrome não construída: depende de decisão do proprietário (termos da plataforma de referência restringem raspagem/engenharia reversa) |
+| NUV-003 | Extensão comercial Chrome com escopo e importação revisável. OBS/DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | EXT-01 | extensão própria MV3 (pasta extension/) para importação autorizada: consentimento, token temporário, staging revisável, sem rastreio automático; não é raspagem em massa |
 | NUV-004 | Link de checkout por produto/variante, com validação no servidor. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | LNK-01 | link de carrinho/produto com 1 a 20 itens, validado, público sem dado pessoal, contagem de acessos e revogação |
 | NUV-005 | Link de carrinho múltiplo e preservação UTM autorizada. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | LNK-01 | carrinho com vários itens por link (cupom opcional); resolução pública e revogação |
 | NUV-006 | Checkout de produto digital, entrega/acesso conforme modelo. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | DIG-01 | checkout digital: sem frete, licença reservada na captura, download por link temporário após pedido+e-mail; armazenamento de binário não incluído |
 | NUV-007 | Roteamento financeiro por valor, modalidade e capacidade. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | PAY-01 | roteamento por regra/valor com contingência (provedores fixture) |
 | NUV-008 | Contingência de PSP com reconciliação e idempotência. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | PAY-01 | contingência de provedor por saúde (fixture) |
 | NUV-009 | Seleção granular de payload de webhook. DOC. | IMPLEMENTADO-NÃO-HOMOLOGADO | PAY-01 | webhooks de saída assinados e simulados; seleção de campos do payload por endpoint (fields) |
-| NUV-010 | Jornadas de recuperação comercial com consentimento e dedup. DOC. | PARCIAL | MKT-05, COM-06 | jornadas/consentimento; envio real ausente |
+| NUV-010 | Jornadas de recuperação comercial com consentimento e dedup. DOC. | PARCIAL | MKT-05, COM-06, CON-01 | jornadas/consentimento; envio real ausente  |
 | NUV-011 | Contingência de números de WhatsApp com autorização. DOC. | BLOQUEADO | — | WhatsApp real sem autorização |
 | NUV-012 | Live View de comércio com eventos minimizados. OBS. | IMPLEMENTADO-NÃO-HOMOLOGADO | ANA-03 | Live View baseada em eventos locais |
 | NUV-013 | Modo TV para operação. DOC/PEND. | IMPLEMENTADO-NÃO-HOMOLOGADO | ANA-04 | modo TV: agregados (online, carrinhos, pedidos e receita 24 h, UF), atualização de 15 s, sem dado pessoal; interface testada em Chromium |
@@ -124,7 +124,7 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | ADM-12 | Suporte | IMPLEMENTADO-NÃO-HOMOLOGADO | ADM-12 | suporte com notas internas e isolamento por loja |
 | ADM-13 | Comunicação | IMPLEMENTADO-NÃO-HOMOLOGADO | ADM-12 | avisos da operadora registrados como queued_simulated |
 | ADM-14 | IA | IMPLEMENTADO-NÃO-HOMOLOGADO | ADM-12, KRA-10 | chave geral, ferramentas desligáveis e teto de créditos |
-| ADM-15 | Infraestrutura | PARCIAL | ADM-12 | domínios/DNS/SSL contratos simulados; infraestrutura real ausente |
+| ADM-15 | Infraestrutura | PARCIAL | ADM-12, CON-01 | domínios/DNS/SSL contratos simulados; infraestrutura real ausente  |
 | ADM-16 | Segurança e auditoria | IMPLEMENTADO-NÃO-HOMOLOGADO | TEN-06 | busca de auditoria com filtros |
 | ADM-17 | Privacidade e configurações | IMPLEMENTADO-NÃO-HOMOLOGADO | ADM-12 | solicitações de titular (exportar/apagar) e configurações |
 
@@ -139,7 +139,7 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | PG-05 | Catálogo e solicitação de provedor | IMPLEMENTADO-NÃO-HOMOLOGADO | PAY-01 | catálogo de provedores fixture/bloqueados |
 | PG-06 | Credencial exposta no suporte | IMPLEMENTADO-NÃO-HOMOLOGADO | PG-06, CEN-01 | credenciais mascaradas (4 últimos), campo vazio preserva, rotação invalida a anterior, redação de segredos em texto de suporte |
 | PG-07 | Conexões Mercado Pago, PagBank, Appmax | BLOQUEADO | — | conexões reais |
-| PG-08 | Retentativa e high-ticket | PARCIAL | PAY-01 | política de retentativa/contingência; reprocessamento real ausente |
+| PG-08 | Retentativa e high-ticket | PARCIAL | PAY-01, CON-01 | política de retentativa/contingência; reprocessamento real ausente  |
 | PRO-01 | Cadastro, variações e estoque | EXISTENTE-VERIFICADO | COM-01 | cadastro/variantes/estoque |
 | PRO-02 | Importação CSV e JSON | IMPLEMENTADO-NÃO-HOMOLOGADO | COM-02, RPT-01 | CSV de catálogo/clientes e relatórios em CSV/JSON (neutralização de fórmula) |
 | PRO-03 | CJ Dropshipping | BLOQUEADO | — | CJ |
@@ -165,7 +165,7 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | PED-04 | Frete grátis, brindes e mínimo | IMPLEMENTADO-NÃO-HOMOLOGADO | PRM-01 | frete grátis e brindes por promoção |
 | PED-05 | Clientes e histórico | IMPLEMENTADO-NÃO-HOMOLOGADO | CUS-01, CUS-02 | clientes, histórico, busca, deduplicação, CSV e apagamento |
 | PED-06 | Melhor Envio | BLOQUEADO | — | Melhor Envio real |
-| PED-07 | Conciliação Pix pendente | PARCIAL | PAY-01 | conciliação com fixture; Pix real ausente |
+| PED-07 | Conciliação Pix pendente | PARCIAL | PAY-01, CON-01 | conciliação com fixture; Pix real ausente  |
 | PED-08 | Relatórios e funil | IMPLEMENTADO-NÃO-HOMOLOGADO | ANA-03 | relatórios de vendas/clientes e funil |
 | PED-09 | Webhooks de loja | IMPLEMENTADO-NÃO-HOMOLOGADO | PAY-01 | webhooks de saída HMAC simulados |
 | PED-10 | Correção de e-mail de comprador | IMPLEMENTADO-NÃO-HOMOLOGADO | ORD-05 | correção do e-mail do pedido com motivo, auditoria, recusa de e-mail alheio, sem exibir o e-mail anterior |
@@ -178,8 +178,8 @@ Gerada por `scripts/traceability.mjs` a partir de `requisitos-fonte.json` e `sta
 | LOJ-07 | Live View e modo TV | IMPLEMENTADO-NÃO-HOMOLOGADO | ANA-03, ANA-04 | Live View local com geografia e modo TV |
 | LOJ-08 | Verificação Google TXT | IMPLEMENTADO-NÃO-HOMOLOGADO | SIT-02 | meta de verificação do Google na vitrine e no tema; a verificação efetiva é feita pelo Google |
 | LOJ-09 | Formulário de contato | IMPLEMENTADO-NÃO-HOMOLOGADO | SIT-01 | formulário de contato com honeypot |
-| LOJ-10 | Vídeos, stories e atalhos | AUSENTE | — | vídeos/stories: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |
-| LOJ-11 | Widgets e código externo | AUSENTE | — | widgets: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |
+| LOJ-10 | Vídeos, stories e atalhos | IMPLEMENTADO-NÃO-HOMOLOGADO | SHW-01 | vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário |
+| LOJ-11 | Widgets e código externo | IMPLEMENTADO-NÃO-HOMOLOGADO | WDG-01 | biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário |
 | ACC-01 | Funcionários | IMPLEMENTADO-NÃO-HOMOLOGADO | TEN-04, TEN-05 | funcionários, convites, perfis |
 | ACC-02 | Problemas de login | IMPLEMENTADO-NÃO-HOMOLOGADO | ACC-02, SEC-01 | ajuda pública sem enumerar usuários, troca de senha (senha atual, política, MFA fresco, encerra outras sessões), recuperação assistida com código de uso único |
 | ACC-03 | Cobrança SaaS | PARCIAL | ADM-05 | cobrança SaaS simulada; nada é cobrado |

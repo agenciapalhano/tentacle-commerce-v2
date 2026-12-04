@@ -2,9 +2,9 @@
  "geradoEm": "2026-12-04",
  "total": 202,
  "contagem": {
-  "DEPENDENTE-DE-DECISAO": 22,
-  "IMPLEMENTADO-E-TESTADO": 130,
-  "PARCIALMENTE-IMPLEMENTADO": 21,
+  "DEPENDENTE-DE-DECISAO": 13,
+  "IMPLEMENTADO-E-TESTADO": 138,
+  "PARCIALMENTE-IMPLEMENTADO": 22,
   "BLOQUEADO-POR-TERCEIROS": 24,
   "FORA-DO-ESCOPO-APROVADO": 5,
   "HOMOLOGADO": 0
@@ -131,15 +131,20 @@
    "id": "Q08",
    "grupo": "Q",
    "titulo": "Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA, adiciona",
-   "categoria": "DEPENDENTE-DE-DECISAO",
+   "categoria": "PARCIALMENTE-IMPLEMENTADO",
    "statusMatriz": "PA",
    "tags": [
-    "ENT-01"
+    "ENT-01",
+    "REV-01",
+    "REV-02",
+    "REV-03"
    ],
    "arquivosDeTeste": [
-    "entitlements.test.js"
+    "entitlements.test.js",
+    "commercial.test.js",
+    "pending2.test.js"
    ],
-   "motivo": "fontes de receita listadas | conciliacao das 17 fontes depende de precos/comissoes",
+   "motivo": "motor das 17 fontes (parametros, ledger simulado, conciliacao) testado | a 17a fonte nao consta no texto do requisito e depende de definicao do proprietario; nenhum valor ativo sem aprovacao",
    "homologado": false
   },
   {
@@ -164,9 +169,11 @@
    "id": "Q10",
    "grupo": "Q",
    "titulo": "Cadastro gratuito, sandbox separado, loja básica e reativação preservada; negar trial pago/premium/app e demo sem cadast",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
+    "DEM-01",
+    "DEM-02",
     "LIM-10",
     "TEN-03",
     "COM-04",
@@ -174,12 +181,13 @@
     "SUB-10"
    ],
    "arquivosDeTeste": [
+    "demo.test.js",
     "limits-q.test.js",
     "tenancy.test.js",
     "commerce.test.js",
     "subscriptions.test.js"
    ],
-   "motivo": "Free/sandbox, sem demo publica, reativacao preservada (testado) | demo visual distinta e regra de acesso a esclarecer",
+   "motivo": "demonstração visual autenticada (loja realm=demo, token temporário somente leitura, sem pedidos/pagamentos, trial nunca em produção); não libera recurso comercial pago",
    "homologado": false
   },
   {
@@ -411,15 +419,18 @@
    "id": "Q26",
    "grupo": "Q",
    "titulo": "Temas inclusos progressivos, comunitários com licença compatível e premium próprios; venda avulsa pendente.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
+    "MKT-01",
     "THM-02"
    ],
    "arquivosDeTeste": [
+    "market.test.js",
+    "marketing.test.js",
     "themes.test.js"
    ],
-   "motivo": "biblioteca de temas R05 | venda avulsa pendente",
+   "motivo": "biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança)",
    "homologado": false
   },
   {
@@ -441,16 +452,19 @@
    "id": "Q28",
    "grupo": "Q",
    "titulo": "Instalar/atualizar/remover app homologado em ambiente de teste; permissões revogadas, catálogo e cobrança conforme plano",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
+    "MKT-02",
     "APP-01",
     "APP-02"
    ],
    "arquivosDeTeste": [
+    "market.test.js",
+    "marketing.test.js",
     "apps.test.js"
    ],
-   "motivo": "apps em teste | comissao e cobranca pendentes",
+   "motivo": "App Store com apps próprios e de terceiros (manifesto declarativo, revisão, consentimento de escopos, fila sem envio); comissão como parâmetro pendente do proprietário",
    "homologado": false
   },
   {
@@ -561,14 +575,18 @@
    "categoria": "IMPLEMENTADO-E-TESTADO",
    "statusMatriz": "IN",
    "tags": [
+    "STO-01",
+    "STO-02",
+    "STO-03",
     "ENT-01",
     "USG-01"
    ],
    "arquivosDeTeste": [
+    "storage.test.js",
     "entitlements.test.js",
     "pending4.test.js"
    ],
-   "motivo": "consumo dos limites com alertas 70/85/95/100 (idempotentes); armazenamento em MB não medido (a plataforma não guarda binários)",
+   "motivo": "armazenamento medido em bytes (ativos, código, versões de tema), cotas oficiais 500MB/3/10/25/50/100GB aplicadas a uploads e código; vendas nunca bloqueadas; alertas 70/85/95/100",
    "homologado": false
   },
   {
@@ -579,11 +597,13 @@
    "statusMatriz": "PA",
    "tags": [
     "MKT-04",
-    "ANA-03"
+    "ANA-03",
+    "CON-01"
    ],
    "arquivosDeTeste": [
     "marketing.test.js",
-    "commerce-ops.test.js"
+    "commerce-ops.test.js",
+    "connready.test.js"
    ],
    "motivo": "feeds, sitemap, robots, canonical e redirects locais | GSC/Merchant reais exigem contas",
    "homologado": false
@@ -608,11 +628,14 @@
    "tags": [
     "MKT-05",
     "MKT-01",
-    "COM-06"
+    "COM-06",
+    "CON-01"
    ],
    "arquivosDeTeste": [
     "marketing.test.js",
-    "commerce-ops.test.js"
+    "market.test.js",
+    "commerce-ops.test.js",
+    "connready.test.js"
    ],
    "motivo": "jornadas e recuperacao com envio simulado | e-mail/WhatsApp reais exigem contrato",
    "homologado": false
@@ -645,11 +668,13 @@
    "statusMatriz": "PA",
    "tags": [
     "MKT-03",
-    "ANA-03"
+    "ANA-03",
+    "CON-01"
    ],
    "arquivosDeTeste": [
     "marketing.test.js",
-    "commerce-ops.test.js"
+    "commerce-ops.test.js",
+    "connready.test.js"
    ],
    "motivo": "funil, atribuicao e relatorios internos | GA4/BI externos",
    "homologado": false
@@ -672,10 +697,12 @@
    "categoria": "DEPENDENTE-DE-DECISAO",
    "statusMatriz": "PA",
    "tags": [
-    "ADM-12"
+    "ADM-12",
+    "CON-01"
    ],
    "arquivosDeTeste": [
-    "operator.test.js"
+    "operator.test.js",
+    "connready.test.js"
    ],
    "motivo": "chamados, prioridade e escalonamento | SLA numerico e canais externos pendentes",
    "homologado": false
@@ -689,11 +716,13 @@
    "tags": [
     "CEN-01",
     "TEN-04",
-    "TEN-05"
+    "TEN-05",
+    "CON-01"
    ],
    "arquivosDeTeste": [
     "center.test.js",
-    "tenancy.test.js"
+    "tenancy.test.js",
+    "connready.test.js"
    ],
    "motivo": "MFA, auditoria, isolamento, backup | SSO, restauracao isolada comprovada, retencao/RPO/RTO",
    "homologado": false
@@ -717,15 +746,21 @@
    "id": "Q44",
    "grupo": "Q",
    "titulo": "Estoque básico/movimentos, fornecedores e 3 locais, 10/transferência/lotes, 30/CD/reposição, ilimitado/WMS; conciliar mo",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "COM-03"
+    "STK-01",
+    "STK-02",
+    "STK-03",
+    "STK-04",
+    "STK-05",
+    "STK-06",
+    "STK-07"
    ],
    "arquivosDeTeste": [
-    "commerce.test.js"
+    "stockpro.test.js"
    ],
-   "motivo": "movimentos idempotentes | locais/transferencias/lotes: ver PROPOSTA-Q44-Q49.md",
+   "motivo": "locais, saldos, transferências, lotes/validade (FEFO), fornecedores, reposição, pedidos de compra (sem envio real) e WMS (bins, ondas, picking, contagens); limites por plano",
    "homologado": false
   },
   {
@@ -776,17 +811,19 @@
    "id": "Q49",
    "grupo": "Q",
    "titulo": "Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; links tempor",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "PA",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
    "tags": [
-    "CAT-02",
-    "DIG-01"
+    "DGT-01",
+    "DGT-02",
+    "DGT-03",
+    "DGT-04",
+    "DGT-05"
    ],
    "arquivosDeTeste": [
-    "commerce-ops.test.js",
-    "pending1.test.js"
+    "q49.test.js"
    ],
-   "motivo": "digitais com URL do lojista, licenca e link temporario | servicos, assinaturas, membros e hospedagem: ver PROPOSTA-Q44-Q49.md",
+   "motivo": "digitais com licenças/ativações/revogação, serviços e agendamentos, assinaturas do lojista (evento autenticado do gateway), cursos e área de membros; hospedagem de binários/vídeo bloqueada por ordem (URLs https do lojista); acesso por plano depende de aprovação do proprietário",
    "homologado": false
   },
   {
@@ -830,11 +867,15 @@
    "id": "NUV-003",
    "grupo": "NUV",
    "titulo": "Extensão comercial Chrome com escopo e importação revisável. OBS/DOC.",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "extensao de navegador nao construida: termos da plataforma de referencia restringem raspagem; decisao do proprietario",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "EXT-01"
+   ],
+   "arquivosDeTeste": [
+    "market.test.js"
+   ],
+   "motivo": "extensão própria MV3 (pasta extension/) para importação autorizada: consentimento, token temporário, staging revisável, sem rastreio automático; não é raspagem em massa",
    "homologado": false
   },
   {
@@ -935,11 +976,13 @@
    "statusMatriz": "PA",
    "tags": [
     "MKT-05",
-    "COM-06"
+    "COM-06",
+    "CON-01"
    ],
    "arquivosDeTeste": [
     "marketing.test.js",
-    "commerce-ops.test.js"
+    "commerce-ops.test.js",
+    "connready.test.js"
    ],
    "motivo": "jornadas e consentimento | envio real ausente",
    "homologado": false
@@ -1558,10 +1601,12 @@
    "categoria": "PARCIALMENTE-IMPLEMENTADO",
    "statusMatriz": "PA",
    "tags": [
-    "ADM-12"
+    "ADM-12",
+    "CON-01"
    ],
    "arquivosDeTeste": [
-    "operator.test.js"
+    "operator.test.js",
+    "connready.test.js"
    ],
    "motivo": "dominios/DNS/SSL como contrato simulado | infraestrutura real ausente",
    "homologado": false
@@ -1705,10 +1750,12 @@
    "categoria": "PARCIALMENTE-IMPLEMENTADO",
    "statusMatriz": "PA",
    "tags": [
-    "PAY-01"
+    "PAY-01",
+    "CON-01"
    ],
    "arquivosDeTeste": [
-    "commerce-ops.test.js"
+    "commerce-ops.test.js",
+    "connready.test.js"
    ],
    "motivo": "retentativa e contingencia em fixture | reprocessamento real exige PSP",
    "homologado": false
@@ -1783,6 +1830,7 @@
     "REV-01"
    ],
    "arquivosDeTeste": [
+    "commercial.test.js",
     "pending2.test.js"
    ],
    "motivo": "moderação, importação de avaliações reais com atestado/dry-run/idempotência/desfazer, compra verificada; nenhuma avaliação é gerada",
@@ -2072,10 +2120,12 @@
    "categoria": "PARCIALMENTE-IMPLEMENTADO",
    "statusMatriz": "PA",
    "tags": [
-    "PAY-01"
+    "PAY-01",
+    "CON-01"
    ],
    "arquivosDeTeste": [
-    "commerce-ops.test.js"
+    "commerce-ops.test.js",
+    "connready.test.js"
    ],
    "motivo": "conciliacao com fixture | Pix real ausente",
    "homologado": false
@@ -2265,22 +2315,30 @@
    "id": "LOJ-10",
    "grupo": "ARTIGO",
    "titulo": "Vídeos, stories e atalhos",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "especificacao funcional nao definida",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "SHW-01"
+   ],
+   "arquivosDeTeste": [
+    "market.test.js"
+   ],
+   "motivo": "vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário",
    "homologado": false
   },
   {
    "id": "LOJ-11",
    "grupo": "ARTIGO",
    "titulo": "Widgets e código externo",
-   "categoria": "DEPENDENTE-DE-DECISAO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "especificacao funcional nao definida",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "WDG-01"
+   ],
+   "arquivosDeTeste": [
+    "market.test.js"
+   ],
+   "motivo": "biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário",
    "homologado": false
   },
   {
@@ -2645,6 +2703,7 @@
     "REV-01"
    ],
    "arquivosDeTeste": [
+    "commercial.test.js",
     "pending2.test.js"
    ],
    "motivo": "moderação e importação de avaliações reais (atestado, dry-run, desfazer); não há geração de avaliações (não inventar depoimentos)",

@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { nowIso } from './db.js';
 import { audit } from './audit.js';
 import { requireCap, entitled } from './entitlements.js';
+import { assertStorageRoom } from './storage-core.js';
 import { cleanPage, sanitizeCss } from './builder.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
@@ -78,6 +79,7 @@ export function saveFile(engine, principal, storeId, { path, content }) {
   if (diagnostics.some((x) => x.severity === 'error')) throw Object.assign(bad('BAD_REQUEST', 'VALIDATION_FAILED'), { detail: { diagnostics } });
   if (!db.prepare('SELECT 1 FROM code_files WHERE store_id=? AND path=?').get(s.id, path) && db.prepare('SELECT COUNT(DISTINCT path) c FROM code_files WHERE store_id=?').get(s.id).c >= MAX_FILES) throw bad('LIMIT_EXCEEDED', 'MAX_FILES');
   const last = db.prepare('SELECT hash, version FROM code_files WHERE store_id=? AND path=? ORDER BY version DESC LIMIT 1').get(s.id, path); const h = sha(content); if (last?.hash === h) return { path, version: last.version, hash: h, unchanged: true, diagnostics };
+  assertStorageRoom(engine, principal, s, Buffer.byteLength(content));
   const v = (last?.version ?? 0) + 1; db.prepare('INSERT INTO code_files(store_id,path,version,content,hash,diagnostics,created_by,created_at) VALUES (?,?,?,?,?,?,?,?)').run(s.id, path, v, content, h, JSON.stringify(diagnostics), principal.id, nowIso());
   audit(db, { actor: principal.id, orgId: s.org_id, action: 'code.save', resource: `${s.id}/${path}@v${v}`, decision: 'allow', now: engine.now() }); return { path, version: v, hash: h, unchanged: false, diagnostics };
 }

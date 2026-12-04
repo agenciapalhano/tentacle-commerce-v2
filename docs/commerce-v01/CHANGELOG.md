@@ -70,3 +70,17 @@
 - Interface: `src/web/loja-ext4.js` (Planos e Taxas do lojista; "Assinaturas e exceções" do Master), sem redesenho.
 - Testes: SUB-01..12 (+12). Suíte: **369/369**. Chromium: **482/482** (12 scripts, incl. `browser-plans-check.mjs` 19). Varredura de segredos da árvore e do histórico: sem indícios.
 - Rollback: reverter o commit; tabelas/colunas (`realm`, `limit_overrides`) são aditivas. Q50 NO-GO mantido; nada publicado, cobrado ou enviado.
+
+## Fechamento funcional (04/12/2026) — Q44, Q49, Q34, Q10, Q26, Q28, LOJ-10/11, NUV-003, conectores, 17 fontes
+- feat(Q44): estoque avançado (`src/stock-core.js`, `mod/stockpro.js`, `mod/wms.js`): locais, saldo por local, transferências (expedir/receber), lotes e validade (FEFO), fornecedores, reposição, pedidos de compra (sem envio real) e WMS (bins, endereçamento, ondas, picking, contagens). `variants.stock` continua sendo o total vendável. Testes STK-01..07.
+- feat(Q49): digitais com licenças/ativações/revogação, serviços e agendamentos, assinaturas do lojista (só por evento HMAC autenticado do gateway; 423 sem segredo), cursos e área de membros (`mod/q49.js`). Hospedagem de binários/vídeo permanece bloqueada. Testes DGT-01..05.
+- feat(Q08): parâmetros comerciais com ciclo rascunho→aprovado (decisão registrada), 17 fontes de receita, ledger simulado e conciliação (`mod/commercial.js`). Sem valores padrão; nada ativo sem aprovação do proprietário. A 17ª fonte não consta no texto do Q08 e está marcada "a definir". Testes REV-01..03.
+- feat(gate): `featuregate.js` — acesso por plano a Q49/Q26/Q28/LOJ-10/LOJ-11/NUV-003 é negado por padrão até parâmetro `features/feature_min_plan` aprovado.
+- feat(Q34): armazenamento medido em bytes (ativos, código, versões de tema) e cotas oficiais aplicadas a uploads/código; vendas nunca bloqueadas; backups fora da cota. Testes STO-01..03.
+- feat(Q10): demonstrações visuais autenticadas (`mod/demo.js`): loja `realm=demo`, token temporário somente leitura, sem pedidos/checkout/pagamento; trial nunca em produção. Testes DEM-01..02.
+- feat(Q26/Q28): marketplace (`mod/market.js`): temas/templates e apps próprios e de terceiros, manifesto declarativo (nenhum código de terceiros executa), revisão do Master, licença, consentimento de escopos, fila de eventos sem envio. Preço/comissão só após aprovação (licença paga = `pending_payment`). Testes MKT-01..02.
+- feat(LOJ-10/11): vídeos, stories e vitrines shoppable; biblioteca de 7 widgets tipados com render escapado (`mod/showcase.js`). Testes SHW-01, WDG-01.
+- feat(NUV-003): extensão própria MV3 em `extension/` + importação autorizada (`mod/extimport.js`): consentimento, token temporário, staging revisável; sem rastreio automático. Teste EXT-01.
+- feat(conectores): 98 provedores com contrato canônico, slots de credencial no cofre e dry-run com dados reais (`mod/connready.js`); chamada real = 423. Teste CON-01.
+- feat(UI): `web/loja-ext5.js` (lojista e Master). Chromium: `scripts/browser-ext5-check.mjs` (13/13).
+- Rollback: reverter o commit; as tabelas novas (schema6) são aditivas.

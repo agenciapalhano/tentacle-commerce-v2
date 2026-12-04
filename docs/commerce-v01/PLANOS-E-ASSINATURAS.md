@@ -45,3 +45,6 @@ Exceções comerciais (`commercial_grants`, kind `limit`/`exception`) sobrepõem
 
 ## Revisão complementar de endpoints comerciais (item 08)
 Falhas equivalentes encontradas e corrigidas: (1) `POST /api/stores {plan}` permitia escolher qualquer plano; (2) `POST /api/stores {master:true}` permitia ao titular criar projeto Master sem limites; (3) a tela “Projetos de loja” (studio) oferecia troca de plano. Verificados sem falha: `/api/master/*` (operadora + MFA), limite de lojas (`setOrgLimit`, Master), assentos adicionais (Master), preços de plano (Master + referência do proprietário), faturas.
+
+## Recursos por plano ainda não definidos (04/12/2026)
+Q49, Q26, Q28, LOJ-10, LOJ-11 e NUV-003 usam `featuregate.js`: negado por padrão; o Master libera por plano via parâmetro `features/feature_min_plan` aprovado com decisão registrada. Limites oficiais dos seis planos (incl. locais de estoque e armazenamento) permanecem inalterados.

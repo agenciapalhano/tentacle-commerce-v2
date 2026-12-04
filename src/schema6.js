@@ -47,3 +47,35 @@ CREATE TABLE IF NOT EXISTS course_lessons(id TEXT PRIMARY KEY, course_id TEXT NO
 CREATE TABLE IF NOT EXISTS course_enrollments(id TEXT PRIMARY KEY, course_id TEXT NOT NULL, store_id TEXT NOT NULL, email TEXT NOT NULL, source TEXT NOT NULL CHECK(source IN ('order','subscription','manual','free')), ref TEXT, status TEXT NOT NULL CHECK(status IN ('active','revoked','expired')), token_hash TEXT NOT NULL, starts_ms INTEGER NOT NULL, expires_ms INTEGER, certificate_code TEXT, created_at TEXT NOT NULL, UNIQUE(course_id, email));
 CREATE TABLE IF NOT EXISTS lesson_progress(enrollment_id TEXT NOT NULL, lesson_id TEXT NOT NULL, completed_at TEXT NOT NULL, score INTEGER, PRIMARY KEY(enrollment_id, lesson_id));
 `;
+
+export const SCHEMA6D = `
+CREATE TABLE IF NOT EXISTS store_assets(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, sha256 TEXT NOT NULL, data BLOB NOT NULL, alt TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id, name));
+CREATE INDEX IF NOT EXISTS idx_store_assets_store ON store_assets(store_id);
+`;
+
+// Q10 - demonstracoes visuais autenticadas (somente leitura, token temporario, nunca libera recurso comercial pago).
+export const SCHEMA6E = `
+CREATE TABLE IF NOT EXISTS demo_accesses(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, label TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, expires_ms INTEGER NOT NULL, max_views INTEGER NOT NULL, views INTEGER NOT NULL DEFAULT 0, revoked INTEGER NOT NULL DEFAULT 0, created_by TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS demo_views(id INTEGER PRIMARY KEY AUTOINCREMENT, access_id TEXT NOT NULL, outcome TEXT NOT NULL, at TEXT NOT NULL);
+`;
+
+// Q26/Q28 - marketplace (temas/templates/apps de terceiros e proprios), LOJ-10 vitrines de midia, LOJ-11 widgets, NUV-003 importacao autorizada por extensao.
+export const SCHEMA6F = `
+CREATE TABLE IF NOT EXISTS market_listings(id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('theme','template','app')), slug TEXT NOT NULL, owner_org_id TEXT NOT NULL, owner_store_id TEXT, first_party INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '', version TEXT NOT NULL, pricing TEXT NOT NULL CHECK(pricing IN ('free','paid')), author_price_cents INTEGER NOT NULL DEFAULT 0, manifest TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','submitted','approved','rejected','suspended')), review_note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(kind, slug));
+CREATE TABLE IF NOT EXISTS market_licenses(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, listing_id TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('granted','pending_payment','revoked')), price_cents INTEGER NOT NULL DEFAULT 0, scopes TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL, UNIQUE(store_id, listing_id));
+CREATE TABLE IF NOT EXISTS market_app_installs(store_id TEXT NOT NULL, listing_id TEXT NOT NULL, config TEXT NOT NULL DEFAULT '{}', enabled INTEGER NOT NULL DEFAULT 1, installed_at TEXT NOT NULL, PRIMARY KEY(store_id, listing_id));
+CREATE TABLE IF NOT EXISTS market_app_outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, store_id TEXT NOT NULL, listing_id TEXT NOT NULL, event TEXT NOT NULL, payload TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'queued' CHECK(state IN ('queued')), at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS showcases(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('video','story','shoppable')), title TEXT NOT NULL, spec TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_showcases_store ON showcases(store_id);
+CREATE TABLE IF NOT EXISTS store_widgets(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, type TEXT NOT NULL, name TEXT NOT NULL, placement TEXT NOT NULL, props TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_widgets_store ON store_widgets(store_id);
+CREATE TABLE IF NOT EXISTS ext_pairings(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, source_label TEXT NOT NULL, expires_ms INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, uses INTEGER NOT NULL DEFAULT 0, consent_by TEXT NOT NULL, consent_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ext_staging(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, pairing_id TEXT NOT NULL, source_url TEXT NOT NULL, product TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'staged' CHECK(state IN ('staged','imported','rejected','duplicate')), note TEXT NOT NULL DEFAULT '', at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_ext_staging_store ON ext_staging(store_id);
+`;
+
+// Prontidao de conectores de terceiros: execucoes em dry-run (nenhuma chamada de rede).
+export const SCHEMA6G = `
+CREATE TABLE IF NOT EXISTS integration_runs(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, provider TEXT NOT NULL, capability TEXT NOT NULL, ok INTEGER NOT NULL, errors TEXT NOT NULL DEFAULT '[]', payload_sha TEXT NOT NULL, by_user TEXT NOT NULL, at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_integration_runs ON integration_runs(store_id, provider);
+`;

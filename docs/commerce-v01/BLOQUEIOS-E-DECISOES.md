@@ -99,3 +99,12 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 ## Planos e assinaturas (04/12/2026)
 - **Bloqueado por terceiros:** confirmação real de pagamento (gateway/PSP) — rota `/api/public/billing/events/:source` responde 423 sem segredo configurado; nenhum pagamento é simulado como real.
 - **Decisão do proprietário:** preços dos planos (Q12/Q28) — sem preço aprovado nenhum pagamento ativa plano; regra de demonstração visual (Q10); medição de armazenamento em MB; funcionalidades de locais de estoque/PDV/sellers (sem implementação, sem limite a aplicar).
+
+## Fechamento funcional (04/12/2026) — o que permanece com o proprietário/terceiros
+- **Acesso por plano** a Q49, Q26, Q28, LOJ-10, LOJ-11 e NUV-003: não definido nos documentos oficiais; bloqueado por padrão até o proprietário aprovar `feature_min_plan` em Parâmetros comerciais.
+- **Preços, comissões, descontos e taxas** (Q08, Q11, Q12, Q18, Q26, Q28): parâmetros existem, todos inativos; licença paga permanece `pending_payment` e nada é cobrado (Q50 NO-GO).
+- **17ª fonte de receita**: o texto do Q08 lista 16 nomes; a 17ª precisa ser indicada pelo proprietário.
+- **Conectores de terceiros (98)**: preparados (contrato + dry-run); chamada real exige credencial no cofre + autorização do proprietário (423).
+- **Hospedagem de binários/vídeo (Q49)**: bloqueada por ordem; o lojista informa URLs https próprias.
+- **NUV-003**: a extensão só exporta páginas do próprio titular, sob clique; uso sobre lojas de terceiros sem autorização continua vedado pelos termos das plataformas.
+- **Q50**: NO-GO comercial mantido. Homologado = 0.

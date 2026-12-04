@@ -1,104 +1,74 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
-  "geradoEm": "2026-12-04T22:14:39.890Z",
-  "resultado": "PASS",
-  "total": 19,
-  "passaram": 19,
+  "geradoEm": "2026-12-04T23:17:25.445Z",
+  "resultado": "FALHOU",
+  "total": 13,
+  "passaram": 11,
   "checks": [
     {
-      "id": "lojista-ve-plano-atual-e-estado",
-      "pass": true,
-      "detail": "Plano atual: Gratuito"
+      "id": "estoque-cria-local-e-lista-saldos",
+      "pass": false,
+      "detail": "local e SKU visiveis"
     },
     {
-      "id": "lojista-ve-cobranca-bloqueada",
-      "pass": true,
-      "detail": "nenhum pagamento simulado"
+      "id": "armazenamento-mostra-uso-e-limite",
+      "pass": false,
+      "detail": "0 MB de 25600 MB 0% envios liberados"
     },
     {
-      "id": "lojista-compara-os-seis-planos",
+      "id": "master-cria-item-proprio-aprovado",
       "pass": true,
-      "detail": "RECURSO | GRATUITO (ATUAL) | ESSENTIAL | PLUS | BUSINESS | CORPORATE | ENTERPRISE"
+      "detail": "status 201"
     },
     {
-      "id": "lojista-ve-limites-e-consumo",
+      "id": "lojista-adquire-tema-gratuito",
       "pass": true,
-      "detail": "tabela de consumo"
+      "detail": "licenca concedida"
     },
     {
-      "id": "lojista-solicita-upgrade-sem-ativar",
+      "id": "vitrines-bloqueadas-ate-decisao-do-proprietario",
       "pass": true,
-      "detail": "plano no servidor: free"
+      "detail": "default deny"
     },
     {
-      "id": "lojista-nao-altera-plano-pela-api",
+      "id": "vitrine-video-criada-apos-liberacao",
       "pass": true,
-      "detail": "POST /plan -> 403"
+      "detail": "video salvo"
     },
     {
-      "id": "lojista-nao-abre-segunda-solicitacao-nem-forca-estado",
+      "id": "vitrine-rejeita-url-insegura",
       "pass": true,
-      "detail": "-> 409"
+      "detail": "url javascript: recusada"
     },
     {
-      "id": "lojista-nao-acessa-rotas-master",
+      "id": "widget-barra-de-aviso-criado",
       "pass": true,
-      "detail": "-> 403"
+      "detail": "widget salvo"
     },
     {
-      "id": "master-ve-solicitacao-pendente",
+      "id": "conectores-98-provedores-bloqueados-ate-credencial",
       "pass": true,
-      "detail": "lista de solicitacoes"
+      "detail": "98 provedores"
     },
     {
-      "id": "master-exige-justificativa",
+      "id": "master-ve-17-fontes-de-receita",
       "pass": true,
-      "detail": "justificativa curta recusada"
+      "detail": "17 fontes (a 17a a definir pelo proprietario)"
     },
     {
-      "id": "master-aprova-e-plano-continua-gratuito-ate-pagar",
+      "id": "demo-autenticada-somente-leitura",
       "pass": true,
-      "detail": "aguardando pagamento"
+      "detail": "view 200"
     },
     {
-      "id": "master-atribui-plano-manual",
+      "id": "master-ve-fila-de-revisao",
       "pass": true,
-      "detail": "plano efetivo: plus"
-    },
-    {
-      "id": "master-concede-excecao-de-limite-com-validade",
-      "pass": true,
-      "detail": "limite excepcional vigente"
-    },
-    {
-      "id": "master-revoga-excecao",
-      "pass": true,
-      "detail": "volta ao limite do plano"
-    },
-    {
-      "id": "master-suspende-assinatura",
-      "pass": true,
-      "detail": "direitos pagos removidos"
-    },
-    {
-      "id": "master-reativa-assinatura",
-      "pass": true,
-      "detail": "plano restaurado"
-    },
-    {
-      "id": "master-historico-de-alteracoes",
-      "pass": true,
-      "detail": "11 registros (responsavel, organizacao, de/para, origem, justificativa)"
-    },
-    {
-      "id": "lojista-ve-plano-concedido-pelo-master",
-      "pass": true,
-      "detail": "estado active, plano plus"
+      "detail": "fila exibida"
     },
     {
       "id": "sem-erros-de-pagina-nem-violacao-de-csp",
       "pass": true,
-      "detail": "2 mensagens"
+      "detail": "3 mensagens"
     }
   ]
 }

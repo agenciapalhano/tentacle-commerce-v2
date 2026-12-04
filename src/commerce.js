@@ -158,7 +158,7 @@ const stockOf = (db, storeId, sku) => ({ sku, stock: db.prepare('SELECT stock FR
 // ---------------- pedidos e pagamento (sandbox simulado) ----------------
 const shapeO = (o) => ({ id: o.id, status: o.status, totalCents: o.total_cents, items: JSON.parse(o.items), provider: o.provider, createdAt: o.created_at, updatedAt: o.updated_at });
 export function createOrder(engine, principal, storeId, { items }, idemKey) {
-  const s = store(engine, principal, storeId, 'commerce.write', 'orders');
+  const s = store(engine, principal, storeId, 'commerce.write', 'orders'); if (s.realm === 'demo') throw bad('CONFLICT', 'loja de demonstracao nao aceita pedidos');
   if (typeof idemKey !== 'string' || !idemKey || idemKey.length > 120) throw bad('BAD_REQUEST', 'Idempotency-Key');
   const prior = engine.db.prepare('SELECT * FROM orders WHERE store_id=? AND idem_key=?').get(s.id, idemKey); if (prior) return { ...shapeO(prior), replayed: true };
   if (!Array.isArray(items) || !items.length || items.length > 50) throw bad('BAD_REQUEST', 'items');

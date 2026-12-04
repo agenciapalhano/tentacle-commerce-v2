@@ -9,6 +9,9 @@ export const FEATURES = Object.freeze({
   'q49.members': 'Cursos e área de membros',
   'q26.theme_store': 'Venda avulsa de temas',
   'q28.app_publish': 'Publicação de aplicativos próprios e de terceiros na App Store',
+  'loj.showcases': 'Vídeos, stories e vitrines interativas (LOJ-10)',
+  'loj.widgets': 'Biblioteca de widgets personalizáveis (LOJ-11)',
+  'nuv.import_ext': 'Importação autorizada por extensão própria (NUV-003)',
 });
 export function featureMinPlan(db, id) { const p = db.prepare("SELECT value FROM commercial_params WHERE status='approved' AND source='features' AND kind='feature_min_plan' AND variant=?").get(id); return p ? PLANS[p.value] : null; }
 export function featureState(db, store, id) {
