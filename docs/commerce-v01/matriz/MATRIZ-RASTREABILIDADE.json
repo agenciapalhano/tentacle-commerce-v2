@@ -1,0 +1,1519 @@
+{
+ "total": 163,
+ "contagem": {
+  "Q": {
+   "PARCIAL": 28,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 2,
+   "BLOQUEADO": 9,
+   "EXISTENTE-VERIFICADO": 3,
+   "AUSENTE": 8
+  },
+  "NUV": {
+   "BLOQUEADO": 6,
+   "AUSENTE": 13,
+   "PARCIAL": 13,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 3
+  },
+  "ADM": {
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 5,
+   "AUSENTE": 9,
+   "PARCIAL": 3
+  },
+  "ARTIGO": {
+   "AUSENTE": 28,
+   "PARCIAL": 11,
+   "BLOQUEADO": 13,
+   "EXISTENTE-VERIFICADO": 2,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 7
+  }
+ },
+ "itens": [
+  {
+   "id": "Q01",
+   "grupo": "Q",
+   "titulo": "Comparar política com R03; modelo personalizado sem substituição por pacote genérico.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "catálogo de planos em src/entitlements; comparação com R03 pendente de homologação"
+  },
+  {
+   "id": "Q02",
+   "grupo": "Q",
+   "titulo": "Novo lojista cadastra e configura loja sem intervenção de agência; onboarding e suporte IA disponíveis conforme plano.",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-03",
+    "TEN-04"
+   ],
+   "nota": "onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41)"
+  },
+  {
+   "id": "Q03",
+   "grupo": "Q",
+   "titulo": "Validar jornadas individual e corporativa com permissões e capacidades correspondentes; metas de escala a definir.",
+   "status": "PARCIAL",
+   "testes": [
+    "TEN-01",
+    "TEN-07"
+   ],
+   "nota": "organização merchant/operator; jornada corporativa sem SSO"
+  },
+  {
+   "id": "Q04",
+   "grupo": "Q",
+   "titulo": "Conferir modalidades configuráveis contra Q05, sem omissões.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-01"
+   ],
+   "nota": "modalidades configuráveis só no nível de catálogo/pedido"
+  },
+  {
+   "id": "Q05",
+   "grupo": "Q",
+   "titulo": "Demonstrar cada modalidade B2C/B2B/D2C, marketplace próprio, dropshipping nacional/internacional, físicos/digitais, serviços, assinaturas, PDV, omnichannel, internacional, encomendas e orçamentos; bloquear declaração int",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-01",
+    "COM-03"
+   ],
+   "nota": "B2C básico; B2B/D2C/marketplace/dropshipping/digitais ausentes"
+  },
+  {
+   "id": "Q06",
+   "grupo": "Q",
+   "titulo": "Loja BR em BRL/português; configuração regional independente sem habilitar países não homologados.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-01"
+   ],
+   "nota": "BRL/pt-BR apenas; configuração regional independente ausente"
+  },
+  {
+   "id": "Q07",
+   "grupo": "Q",
+   "titulo": "Catálogo de receitas configurável e segregado conforme Q08; sem tarifa implícita.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "catálogo de planos sem receitas segregadas completas"
+  },
+  {
+   "id": "Q08",
+   "grupo": "Q",
+   "titulo": "Conciliar as 17 fontes R03: assinatura, comissão, temas, templates, apps próprios, comissão apps terceiros, IA, adicionais, Pay, Envios, Cloud, Hub, Enterprise, domínios, e-mails, publicidade; distinguir assinatura mensa",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "17 fontes de receita R03 não conciliadas"
+  },
+  {
+   "id": "Q09",
+   "grupo": "Q",
+   "titulo": "Cadastro inicial segue Q10; nenhuma contratação paga automática sem consentimento.",
+   "status": "PARCIAL",
+   "testes": [
+    "TEN-03"
+   ],
+   "nota": "cadastro sem contratação paga automática (nada é cobrado)"
+  },
+  {
+   "id": "Q10",
+   "grupo": "Q",
+   "titulo": "Cadastro gratuito, sandbox separado, loja básica e reativação preservada; negar trial pago/premium/app e demo sem cadastro; demo visual distinta, acesso a esclarecer.",
+   "status": "PARCIAL",
+   "testes": [
+    "TEN-03",
+    "COM-04"
+   ],
+   "nota": "sandbox separado existe; reativação preservada parcial"
+  },
+  {
+   "id": "Q11",
+   "grupo": "Q",
+   "titulo": "Verificar que regra histórica de comissão Free não é aplicada; Q12 prevalece.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "comissão Free histórica não aplicada"
+  },
+  {
+   "id": "Q12",
+   "grupo": "Q",
+   "titulo": "Free sem mensalidade/comissão, subdomínio e hospedagem; pagos distinguem domínio Cloud/externo; bloquear cobrança até preços e propriedade/renovação definidos.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "Free sem mensalidade/comissão; domínio Cloud/externo ausente"
+  },
+  {
+   "id": "Q13",
+   "grupo": "Q",
+   "titulo": "Pay prioritária; Free/Essential não ativam gateway externo; demais respeitam Q22.",
+   "status": "BLOQUEADO",
+   "testes": [
+    "INT-01"
+   ],
+   "nota": "Pay: PSP real bloqueado (sem contrato/credencial)"
+  },
+  {
+   "id": "Q14",
+   "grupo": "Q",
+   "titulo": "Envios prioritária; Free/Essential não ativam logística externa; demais respeitam Q23.",
+   "status": "BLOQUEADO",
+   "testes": [
+    "INT-01"
+   ],
+   "nota": "Envios: transportadora real bloqueada"
+  },
+  {
+   "id": "Q15",
+   "grupo": "Q",
+   "titulo": "Provisionar capacidade por plano com Cloud central e DNS/SSL comprovados; falha não marca loja pronta.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "Cloud central/DNS/SSL reais sem contrato; apenas simulação"
+  },
+  {
+   "id": "Q16",
+   "grupo": "Q",
+   "titulo": "Catálogo contém exatamente seis planos fixos; criação dinâmica recusada.",
+   "status": "EXISTENTE-VERIFICADO",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "exatamente seis planos; criação dinâmica recusada"
+  },
+  {
+   "id": "Q17",
+   "grupo": "Q",
+   "titulo": "Nomes Free, Essential, Plus, Business, Corporate, Enterprise; não usar três planos legados.",
+   "status": "EXISTENTE-VERIFICADO",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "nomes Free..Enterprise"
+  },
+  {
+   "id": "Q18",
+   "grupo": "Q",
+   "titulo": "Cinco pagos oferecem mensal/trimestral/semestral/anual; Free não gera fatura de assinatura.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "periodicidades no catálogo; faturas ausentes"
+  },
+  {
+   "id": "Q19",
+   "grupo": "Q",
+   "titulo": "Descontos só após custos/margens e aprovação registrada; simulação não vira preço.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "descontos dependem de custos/margens e aprovação registrada"
+  },
+  {
+   "id": "Q20",
+   "grupo": "Q",
+   "titulo": "Comissão regressiva e Pay obrigatório nos dois primeiros; taxa processamento separada.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "percentuais de comissão pendentes de decisão"
+  },
+  {
+   "id": "Q21",
+   "grupo": "Q",
+   "titulo": "Free/Corporate/Enterprise zero; Essential > Plus > Business; percentuais pendentes.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "percentuais pendentes de decisão"
+  },
+  {
+   "id": "Q22",
+   "grupo": "Q",
+   "titulo": "Limites externos 0/0/5/10/20/30; Pay fora da contagem; negar excedente e conector não homologado.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01",
+    "CEN-04"
+   ],
+   "nota": "limites literais 0/0/5/10/20/30; ativação exige homologação; contagem completa ausente"
+  },
+  {
+   "id": "Q23",
+   "grupo": "Q",
+   "titulo": "Limites 0/0/5/10/20/ilimitado; Envios fora da contagem; exigir homologação.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "limites literais; homologação de transportadora ausente"
+  },
+  {
+   "id": "Q24",
+   "grupo": "Q",
+   "titulo": "Todos os planos acessam marketplace externo somente via Hub; assinatura e franquia independentes; benefícios pendentes de matriz aprovada.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "Hub de marketplace externo sem benefícios aprovados"
+  },
+  {
+   "id": "Q25",
+   "grupo": "Q",
+   "titulo": "Importar progressivamente produtos; categorias/imagens; clientes/estoque; pedidos/histórico/SEO/redirects; validação avançada; dados compatíveis; relatório de erros e reconciliação.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-02",
+    "IMP-01"
+   ],
+   "nota": "importação CSV; clientes/pedidos/SEO/redirects ausentes"
+  },
+  {
+   "id": "Q26",
+   "grupo": "Q",
+   "titulo": "Temas inclusos progressivos, comunitários com licença compatível e premium próprios; venda avulsa pendente.",
+   "status": "PARCIAL",
+   "testes": [
+    "THM-02"
+   ],
+   "nota": "biblioteca R05; venda avulsa pendente"
+  },
+  {
+   "id": "Q27",
+   "grupo": "Q",
+   "titulo": "Verificar editor visual básico/completo, CSS, Liquid/HTML/CSS/JS, componentes/versões, APIs por plano; publicação controlada e isolamento.",
+   "status": "EXISTENTE-VERIFICADO",
+   "testes": [
+    "ENT-03"
+   ],
+   "nota": "gradação cumulativa verificada no construtor"
+  },
+  {
+   "id": "Q28",
+   "grupo": "Q",
+   "titulo": "Instalar/atualizar/remover app homologado em ambiente de teste; permissões revogadas, catálogo e cobrança conforme plano; comissão pendente.",
+   "status": "PARCIAL",
+   "testes": [
+    "APP-01",
+    "APP-02"
+   ],
+   "nota": "apps homologados em teste; comissão pendente"
+  },
+  {
+   "id": "Q29",
+   "grupo": "Q",
+   "titulo": "Free sem API própria; Essential produtos/estoque/pedidos; Plus webhooks/OAuth; Business avançada; Corporate lote/sandbox; Enterprise limites personalizados; rate limits pendentes.",
+   "status": "PARCIAL",
+   "testes": [
+    "APP-01",
+    "INT-01"
+   ],
+   "nota": "APIs por plano parciais; webhooks/OAuth ausentes"
+  },
+  {
+   "id": "Q30",
+   "grupo": "Q",
+   "titulo": "Uma conta, duas lojas: dados, estoque, cobrança e permissões separados; ação em A não altera B.",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-01",
+    "TEN-02"
+   ],
+   "nota": "duas lojas por conta, dados/estoque/permissões independentes; cobrança separada ausente"
+  },
+  {
+   "id": "Q31",
+   "grupo": "Q",
+   "titulo": "Limites usuários incluindo dono 1/3/5/15/30/ilimitado; MFA, papéis e auditoria; adicional autorizado.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01",
+    "ENT-02",
+    "TEN-07"
+   ],
+   "nota": "limites literais; MFA/papéis/auditoria presentes"
+  },
+  {
+   "id": "Q32",
+   "grupo": "Q",
+   "titulo": "Limites produtos 100/500/2000/10000/50000/ilimitado; variantes/mídia separados; testar limite e excedente.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01",
+    "ENT-02"
+   ],
+   "nota": "cota de produtos aplicada; variantes/mídia separadas ausentes"
+  },
+  {
+   "id": "Q33",
+   "grupo": "Q",
+   "titulo": "Pedidos/mês 100/500/2000/10000/50000/ilimitado; adicional e contagem independente Hub; duplicata não consome duas vezes.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "limite literal; contagem mensal de pedidos não aplicada"
+  },
+  {
+   "id": "Q34",
+   "grupo": "Q",
+   "titulo": "500MB/3/10/25/50/100GB; alertas 70/85/95/100%; no limite bloquear upload, não vendas; backup separado.",
+   "status": "PARCIAL",
+   "testes": [
+    "ENT-01"
+   ],
+   "nota": "limites literais; alertas 70/85/95/100 ausentes"
+  },
+  {
+   "id": "Q35",
+   "grupo": "Q",
+   "titulo": "Conferir progressão meta/URL/sitemap/robots, GSC/estruturados/canonical/redirect, auditoria/keywords/Merchant, IA/concorrentes/lote, automação/internacional/GEO/AEO, APIs/relatórios.",
+   "status": "PARCIAL",
+   "testes": [
+    "MKT-04"
+   ],
+   "nota": "SEO local de fixture; sem GSC/Merchant"
+  },
+  {
+   "id": "Q36",
+   "grupo": "Q",
+   "titulo": "Créditos 50/200/500/1500/5000/15000; recarga, reserva e débito único; custo/validade pendentes; sem fallback pago automático.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "IA/OpenRouter 401; créditos sem custo definido"
+  },
+  {
+   "id": "Q37",
+   "grupo": "Q",
+   "titulo": "Validar progressão cupons/cadastro, carrinho/e-mail/segmentação, CRM/WhatsApp/avaliações, funis/fidelidade/cashback/A-B, multicanal/predição, jornadas/API; consentimento e sem duplicação Marketing Hub.",
+   "status": "PARCIAL",
+   "testes": [
+    "MKT-05",
+    "MKT-01"
+   ],
+   "nota": "CRM/consentimento; carrinho/e-mail reais ausentes"
+  },
+  {
+   "id": "Q38",
+   "grupo": "Q",
+   "titulo": "Checkout responsivo One Step; identidade progressiva, campos/bump, upsell/downsell/A-B, regras e APIs por plano; valor final confirmado e sem pagamento duplicado.",
+   "status": "PARCIAL",
+   "testes": [
+    "CHK-01",
+    "CHK-02"
+   ],
+   "nota": "One Step existente; upsell/A-B/regras ausentes"
+  },
+  {
+   "id": "Q39",
+   "grupo": "Q",
+   "titulo": "Conferir indicadores básicos, ticket/conversão, GA4/funil/exportação, CAC/LTV/ROAS/coortes, previsão/multicanal, BI/API/warehouse; reconciliar com dados de referência.",
+   "status": "PARCIAL",
+   "testes": [
+    "MKT-03"
+   ],
+   "nota": "métricas determinísticas; GA4/BI ausentes"
+  },
+  {
+   "id": "Q40",
+   "grupo": "Q",
+   "titulo": "Cadastro fiscal/NCM, NF-e/XML/DANFE, NFC-e/cancelamento/correção, lote/contabilidade, CNPJs autorizados, ERP/API; validar sandbox fiscal; fornecedor e franquias pendentes.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "módulo fiscal inexistente"
+  },
+  {
+   "id": "Q41",
+   "grupo": "Q",
+   "titulo": "IA primeira camada, chamados, prioridade, especialista, SLA e dedicado conforme plano; escalonamento registrado; SLA numérico pendente.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "suporte/SLA inexistente (ADM-12)"
+  },
+  {
+   "id": "Q42",
+   "grupo": "Q",
+   "titulo": "SSL/MFA/isolamento/backup em todos; sessões, auditoria, restauração, SSO e governança progressivos; restauração isolada comprovada; retenção/RPO/RTO pendentes.",
+   "status": "PARCIAL",
+   "testes": [
+    "CEN-01",
+    "TEN-04",
+    "TEN-05"
+   ],
+   "nota": "MFA, auditoria, isolamento; SSO/restauração isolada ausentes"
+  },
+  {
+   "id": "Q43",
+   "grupo": "Q",
+   "titulo": "Vencimento, suspensão após tolerância aprovada, preservação, migração Free elegível, pagamento conciliado e novo ciclo único, upgrade/downgrade/cancelamento/exportação; tolerância e reembolso pendentes.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "inadimplência/ciclo de vida de assinatura inexistente (ADM-07)"
+  },
+  {
+   "id": "Q44",
+   "grupo": "Q",
+   "titulo": "Estoque básico/movimentos, fornecedores e 3 locais, 10/transferência/lotes, 30/CD/reposição, ilimitado/WMS; conciliar movimentos sem duplicidade.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-03"
+   ],
+   "nota": "movimentos de estoque idempotentes; locais/transferências ausentes"
+  },
+  {
+   "id": "Q45",
+   "grupo": "Q",
+   "titulo": "CPF/CNPJ, atacado/mínimo, tabelas/grupos/orçamento, catálogos/representantes/aprovação, portal/crédito/contratos, ERP/API; crédito não habilitado sem homologação.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "B2B/atacado ausente"
+  },
+  {
+   "id": "Q46",
+   "grupo": "Q",
+   "titulo": "BRL/português, destinos, 3 idiomas/moedas, 10/10, mercados/domínios/tributos, Enterprise sem limite comercial predefinido; somente países homologados.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "multi-idioma/moeda ausente"
+  },
+  {
+   "id": "Q47",
+   "grupo": "Q",
+   "titulo": "Venda manual, caixa, 3 PDVs, 10/trocas/retirada, 30/filiais, ilimitado/ERP; conciliar estoque/fiscal; offline/equipamentos pendentes.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "PDV ausente"
+  },
+  {
+   "id": "Q48",
+   "grupo": "Q",
+   "titulo": "Free/Essential módulo avulso; 10/50/250/ilimitado vendedores; pedidos multivendedor, frete, disputas e repasses segregados; split bloqueado sem contrato.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "marketplace próprio ausente"
+  },
+  {
+   "id": "Q49",
+   "grupo": "Q",
+   "titulo": "Digitais/serviços, entrega/agendamento, licenças/recorrência, membros/cursos, proteção e APIs progressivas; links temporários, revogação e ciclos; sem promessa anticópia absoluta.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "digitais/serviços ausentes"
+  },
+  {
+   "id": "Q50",
+   "grupo": "Q",
+   "titulo": "Evidências dos 50 requisitos, UX desktop/mobile, segurança, desempenho, recuperação, contratos e custos; piloto e publicação exigem autorizações distintas.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "NO-GO comercial mantido; piloto/publicação exigem autorização"
+  },
+  {
+   "id": "NUV-001",
+   "grupo": "NUV",
+   "titulo": "Conector Nuvorafy, apenas se API oficial autorizada e contrato disponível. PEND.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "conector exige API oficial autorizada"
+  },
+  {
+   "id": "NUV-002",
+   "grupo": "NUV",
+   "titulo": "Importador WBuy, com formato e direitos de uso verificados. DOC.",
+   "status": "BLOQUEADO",
+   "testes": [
+    "IMP-01"
+   ],
+   "nota": "importador WBuy sem formato/direitos verificados"
+  },
+  {
+   "id": "NUV-003",
+   "grupo": "NUV",
+   "titulo": "Extensão comercial Chrome com escopo e importação revisável. OBS/DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "extensão Chrome ausente"
+  },
+  {
+   "id": "NUV-004",
+   "grupo": "NUV",
+   "titulo": "Link de checkout por produto/variante, com validação no servidor. DOC.",
+   "status": "PARCIAL",
+   "testes": [
+    "CHK-01"
+   ],
+   "nota": "link de checkout por produto parcial"
+  },
+  {
+   "id": "NUV-005",
+   "grupo": "NUV",
+   "titulo": "Link de carrinho múltiplo e preservação UTM autorizada. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "carrinho múltiplo por link"
+  },
+  {
+   "id": "NUV-006",
+   "grupo": "NUV",
+   "titulo": "Checkout de produto digital, entrega/acesso conforme modelo. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "checkout digital"
+  },
+  {
+   "id": "NUV-007",
+   "grupo": "NUV",
+   "titulo": "Roteamento financeiro por valor, modalidade e capacidade. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "roteamento financeiro"
+  },
+  {
+   "id": "NUV-008",
+   "grupo": "NUV",
+   "titulo": "Contingência de PSP com reconciliação e idempotência. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "contingência de PSP"
+  },
+  {
+   "id": "NUV-009",
+   "grupo": "NUV",
+   "titulo": "Seleção granular de payload de webhook. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "seleção de payload de webhook"
+  },
+  {
+   "id": "NUV-010",
+   "grupo": "NUV",
+   "titulo": "Jornadas de recuperação comercial com consentimento e dedup. DOC.",
+   "status": "PARCIAL",
+   "testes": [
+    "MKT-05"
+   ],
+   "nota": "consentimento/dedup; jornadas reais ausentes"
+  },
+  {
+   "id": "NUV-011",
+   "grupo": "NUV",
+   "titulo": "Contingência de números de WhatsApp com autorização. DOC.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "WhatsApp real sem autorização"
+  },
+  {
+   "id": "NUV-012",
+   "grupo": "NUV",
+   "titulo": "Live View de comércio com eventos minimizados. OBS.",
+   "status": "PARCIAL",
+   "testes": [],
+   "nota": "Live View marcada PLANEJADO no painel"
+  },
+  {
+   "id": "NUV-013",
+   "grupo": "NUV",
+   "titulo": "Modo TV para operação. DOC/PEND.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "modo TV"
+  },
+  {
+   "id": "NUV-014",
+   "grupo": "NUV",
+   "titulo": "Geografia de visitas com privacidade; validar origem. PEND.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "geografia de visitas"
+  },
+  {
+   "id": "NUV-015",
+   "grupo": "NUV",
+   "titulo": "Revisão visual/diff de alterações propostas por IA. DOC.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-05"
+   ],
+   "nota": "rascunho de IA só com revisão humana; diff visual ausente"
+  },
+  {
+   "id": "NUV-016",
+   "grupo": "NUV",
+   "titulo": "Reversão individual de campos e rollback da release. DOC.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-05"
+   ],
+   "nota": "rollback de versão de tema; reversão por campo ausente"
+  },
+  {
+   "id": "NUV-017",
+   "grupo": "NUV",
+   "titulo": "Conector CJ Dropshipping, de responsabilidade do Tentacle Drop, sujeito a contrato. DOC.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "CJ/Tentacle Drop sujeito a contrato (DEC-01)"
+  },
+  {
+   "id": "NUV-018",
+   "grupo": "NUV",
+   "titulo": "Mapeamento de SKU/variantes de fornecedores. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "mapeamento SKU fornecedor"
+  },
+  {
+   "id": "NUV-019",
+   "grupo": "NUV",
+   "titulo": "Encaminhamento de pedidos com aprovação e dedup. DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "encaminhamento de pedidos"
+  },
+  {
+   "id": "NUV-020",
+   "grupo": "NUV",
+   "titulo": "Pagamento de fornecedor com autorização explícita. DOC.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "pagamento de fornecedor exige autorização"
+  },
+  {
+   "id": "NUV-021",
+   "grupo": "NUV",
+   "titulo": "Sincronização de rastreio e edição em massa. OBS/DOC.",
+   "status": "PARCIAL",
+   "testes": [
+    "ORD-01"
+   ],
+   "nota": "rastreio por pedido; sincronização/massa ausentes"
+  },
+  {
+   "id": "NUV-022",
+   "grupo": "NUV",
+   "titulo": "App fixável em menu, escopo e revogação. DOC.",
+   "status": "PARCIAL",
+   "testes": [
+    "APP-01"
+   ],
+   "nota": "app com escopo/revogação; fixar no menu ausente"
+  },
+  {
+   "id": "NUV-023",
+   "grupo": "NUV",
+   "titulo": "Portal de integração de terceiros, OpenAPI/versionamento próprios. OBS/CAND.",
+   "status": "PARCIAL",
+   "testes": [
+    "STU-01"
+   ],
+   "nota": "API Studio/OpenAPI; portal de terceiros ausente"
+  },
+  {
+   "id": "NUV-024",
+   "grupo": "NUV",
+   "titulo": "Parcelamento e Pix consistentes entre vitrine e checkout. OBS/DOC.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "parcelamento/Pix consistente"
+  },
+  {
+   "id": "NUV-025",
+   "grupo": "NUV",
+   "titulo": "Assistente contextual e encaminhamento humano. OBS/DOC.",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "assistente IA bloqueado"
+  },
+  {
+   "id": "NUV-026",
+   "grupo": "NUV",
+   "titulo": "Onboarding Engine completo, incluindo etapas adaptativas e rascunho. OBS/CAND.",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-03"
+   ],
+   "nota": "onboarding 7 etapas; adaptativo ausente"
+  },
+  {
+   "id": "NUV-027",
+   "grupo": "NUV",
+   "titulo": "Catálogo família/preset/demo/instalação com classificação de segmento. OBS/CAND.",
+   "status": "PARCIAL",
+   "testes": [
+    "THM-02"
+   ],
+   "nota": "catálogo de temas; segmento/instalação parciais"
+  },
+  {
+   "id": "NUV-028",
+   "grupo": "NUV",
+   "titulo": "Editor de seções: árvore, canvas, propriedades, arraste, visibilidade. OBS/CAND.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-05"
+   ],
+   "nota": "editor de seções parcial"
+  },
+  {
+   "id": "NUV-029",
+   "grupo": "NUV",
+   "titulo": "Preview privado desktop/tablet/mobile, sem vazamento de rascunho. OBS/CAND.",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-05"
+   ],
+   "nota": "prévia privada"
+  },
+  {
+   "id": "NUV-030",
+   "grupo": "NUV",
+   "titulo": "Provisionamento idempotente, privado e checklist pós-onboarding. CAND.",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-03"
+   ],
+   "nota": "confirmação = provisionamento privado idempotente"
+  },
+  {
+   "id": "NUV-031",
+   "grupo": "NUV",
+   "titulo": "Billing de comissão/ciclos, estorno e status de inadimplência. OBS/CAND.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "billing de comissão"
+  },
+  {
+   "id": "NUV-032",
+   "grupo": "NUV",
+   "titulo": "Controle multiloja com escopo e separação de identidade. OBS/CAND.",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-01",
+    "TEN-02",
+    "TEN-07"
+   ],
+   "nota": "controle multiloja com escopo"
+  },
+  {
+   "id": "NUV-033",
+   "grupo": "NUV",
+   "titulo": "Biblioteca de notificações/push e status operacional. OBS/CAND.",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "biblioteca de notificações (apenas outbox ORD)"
+  },
+  {
+   "id": "NUV-034",
+   "grupo": "NUV",
+   "titulo": "Temas autorais com revisão, versionamento, licença e compatibilidade. DOC/CAND.",
+   "status": "PARCIAL",
+   "testes": [
+    "THM-01",
+    "THM-02",
+    "THM-03"
+   ],
+   "nota": "temas autorais versionados"
+  },
+  {
+   "id": "NUV-035",
+   "grupo": "NUV",
+   "titulo": "Importação/migração por plataforma com manifesto de capacidades e relatório de perdas. OBS/CAND.",
+   "status": "PARCIAL",
+   "testes": [
+    "THM-03",
+    "IMP-01"
+   ],
+   "nota": "manifesto de capacidades parcial"
+  },
+  {
+   "id": "ADM-01",
+   "grupo": "ADM",
+   "titulo": "Dashboard Master",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-06"
+   ],
+   "nota": "overview Master com indicadores reais; receita/GMV ausentes"
+  },
+  {
+   "id": "ADM-02",
+   "grupo": "ADM",
+   "titulo": "Lojistas",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-06"
+   ],
+   "nota": "lista/ficha de organizações; chamados ausentes"
+  },
+  {
+   "id": "ADM-03",
+   "grupo": "ADM",
+   "titulo": "Multiloja",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-06"
+   ],
+   "nota": "catálogo global de lojas com bloqueio"
+  },
+  {
+   "id": "ADM-04",
+   "grupo": "ADM",
+   "titulo": "Usuários e permissões",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-04",
+    "TEN-05",
+    "TEN-06"
+   ],
+   "nota": "convites, suspensão, revogação; sessões ausentes"
+  },
+  {
+   "id": "ADM-05",
+   "grupo": "ADM",
+   "titulo": "Planos e limites",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "planos e limites (apenas limite de lojas por org)"
+  },
+  {
+   "id": "ADM-06",
+   "grupo": "ADM",
+   "titulo": "Financeiro da operadora",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "financeiro da operadora"
+  },
+  {
+   "id": "ADM-07",
+   "grupo": "ADM",
+   "titulo": "Inadimplência e ciclo de vida",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "inadimplência"
+  },
+  {
+   "id": "ADM-08",
+   "grupo": "ADM",
+   "titulo": "Biblioteca de temas",
+   "status": "PARCIAL",
+   "testes": [
+    "THM-02"
+   ],
+   "nota": "biblioteca de temas sem painel Master"
+  },
+  {
+   "id": "ADM-09",
+   "grupo": "ADM",
+   "titulo": "Biblioteca de checkout",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "biblioteca de checkout"
+  },
+  {
+   "id": "ADM-10",
+   "grupo": "ADM",
+   "titulo": "Integrações e gateways",
+   "status": "PARCIAL",
+   "testes": [
+    "CEN-04"
+   ],
+   "nota": "integrações sem painel Master completo"
+  },
+  {
+   "id": "ADM-11",
+   "grupo": "ADM",
+   "titulo": "Aplicativos",
+   "status": "PARCIAL",
+   "testes": [
+    "APP-01"
+   ],
+   "nota": "apps sem revisão Master"
+  },
+  {
+   "id": "ADM-12",
+   "grupo": "ADM",
+   "titulo": "Suporte",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "suporte"
+  },
+  {
+   "id": "ADM-13",
+   "grupo": "ADM",
+   "titulo": "Comunicação",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "comunicação"
+  },
+  {
+   "id": "ADM-14",
+   "grupo": "ADM",
+   "titulo": "IA",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "IA"
+  },
+  {
+   "id": "ADM-15",
+   "grupo": "ADM",
+   "titulo": "Infraestrutura",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "infraestrutura"
+  },
+  {
+   "id": "ADM-16",
+   "grupo": "ADM",
+   "titulo": "Segurança e auditoria",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-06"
+   ],
+   "nota": "busca de auditoria com filtros"
+  },
+  {
+   "id": "ADM-17",
+   "grupo": "ADM",
+   "titulo": "Privacidade e configurações",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "privacidade/solicitações"
+  },
+  {
+   "id": "PG-01",
+   "grupo": "ARTIGO",
+   "titulo": "Ativação Pix e visibilidade no checkout",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "Pix real"
+  },
+  {
+   "id": "PG-02",
+   "grupo": "ARTIGO",
+   "titulo": "Cartão recusado ou em análise",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-04"
+   ],
+   "nota": "recusado/aprovado sandbox"
+  },
+  {
+   "id": "PG-03",
+   "grupo": "ARTIGO",
+   "titulo": "Conexão de gateway",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "gateway real"
+  },
+  {
+   "id": "PG-04",
+   "grupo": "ARTIGO",
+   "titulo": "Alerta por e-mail de falhas Pix",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "alerta Pix"
+  },
+  {
+   "id": "PG-05",
+   "grupo": "ARTIGO",
+   "titulo": "Catálogo e solicitação de provedor",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "catálogo de provedor"
+  },
+  {
+   "id": "PG-06",
+   "grupo": "ARTIGO",
+   "titulo": "Credencial exposta no suporte",
+   "status": "PARCIAL",
+   "testes": [
+    "CEN-01"
+   ],
+   "nota": "cofre nunca devolve segredo"
+  },
+  {
+   "id": "PG-07",
+   "grupo": "ARTIGO",
+   "titulo": "Conexões Mercado Pago, PagBank, Appmax",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "conexões reais"
+  },
+  {
+   "id": "PG-08",
+   "grupo": "ARTIGO",
+   "titulo": "Retentativa e high-ticket",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "retentativa"
+  },
+  {
+   "id": "PRO-01",
+   "grupo": "ARTIGO",
+   "titulo": "Cadastro, variações e estoque",
+   "status": "EXISTENTE-VERIFICADO",
+   "testes": [
+    "COM-01"
+   ],
+   "nota": "cadastro/variantes/estoque"
+  },
+  {
+   "id": "PRO-02",
+   "grupo": "ARTIGO",
+   "titulo": "Importação CSV e JSON",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-02"
+   ],
+   "nota": "CSV; JSON ausente"
+  },
+  {
+   "id": "PRO-03",
+   "grupo": "ARTIGO",
+   "titulo": "CJ Dropshipping",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "CJ"
+  },
+  {
+   "id": "PRO-04",
+   "grupo": "ARTIGO",
+   "titulo": "Migração de catálogo",
+   "status": "PARCIAL",
+   "testes": [
+    "IMP-01"
+   ],
+   "nota": "migração parcial"
+  },
+  {
+   "id": "PRO-05",
+   "grupo": "ARTIGO",
+   "titulo": "Avaliações de produtos",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "avaliações"
+  },
+  {
+   "id": "PRO-06",
+   "grupo": "ARTIGO",
+   "titulo": "Coleções e contagem zero",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "coleções"
+  },
+  {
+   "id": "PRO-07",
+   "grupo": "ARTIGO",
+   "titulo": "Edição em massa",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "edição em massa"
+  },
+  {
+   "id": "CHK-01",
+   "grupo": "ARTIGO",
+   "titulo": "Upsell após pagamento",
+   "status": "PARCIAL",
+   "testes": [
+    "CHK-01"
+   ],
+   "nota": "upsell pós-pagamento ausente"
+  },
+  {
+   "id": "CHK-02",
+   "grupo": "ARTIGO",
+   "titulo": "Editor de checkout",
+   "status": "PARCIAL",
+   "testes": [
+    "CHK-02"
+   ],
+   "nota": "editor de checkout parcial"
+  },
+  {
+   "id": "CHK-03",
+   "grupo": "ARTIGO",
+   "titulo": "Cupons",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "cupons"
+  },
+  {
+   "id": "CHK-04",
+   "grupo": "ARTIGO",
+   "titulo": "Order bump",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "order bump"
+  },
+  {
+   "id": "MA-01",
+   "grupo": "ARTIGO",
+   "titulo": "GA4 e Google Ads",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "GA4 real"
+  },
+  {
+   "id": "MA-02",
+   "grupo": "ARTIGO",
+   "titulo": "Meta Pixel e CAPI",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "Meta real"
+  },
+  {
+   "id": "MA-03",
+   "grupo": "ARTIGO",
+   "titulo": "Pixels TikTok e Kwai",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "pixels reais"
+  },
+  {
+   "id": "MA-04",
+   "grupo": "ARTIGO",
+   "titulo": "UTM e Utmify",
+   "status": "PARCIAL",
+   "testes": [
+    "MKT-06"
+   ],
+   "nota": "UTM"
+  },
+  {
+   "id": "MA-05",
+   "grupo": "ARTIGO",
+   "titulo": "Catálogos Pinterest e TikTok",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "catálogos reais"
+  },
+  {
+   "id": "MA-06",
+   "grupo": "ARTIGO",
+   "titulo": "Pinterest Tag",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "Pinterest"
+  },
+  {
+   "id": "MA-07",
+   "grupo": "ARTIGO",
+   "titulo": "Conversão paga ausente",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "conversão paga"
+  },
+  {
+   "id": "MA-08",
+   "grupo": "ARTIGO",
+   "titulo": "Google Merchant e catálogo Meta",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "Merchant/Meta"
+  },
+  {
+   "id": "PED-01",
+   "grupo": "ARTIGO",
+   "titulo": "Frete manual e regional",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "frete manual/regional"
+  },
+  {
+   "id": "PED-02",
+   "grupo": "ARTIGO",
+   "titulo": "Código de rastreio",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ORD-02"
+   ],
+   "nota": "rastreio por pedido"
+  },
+  {
+   "id": "PED-03",
+   "grupo": "ARTIGO",
+   "titulo": "Estados e efeitos do pedido",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ORD-01",
+    "ORD-03"
+   ],
+   "nota": "10 estados, efeitos idempotentes"
+  },
+  {
+   "id": "PED-04",
+   "grupo": "ARTIGO",
+   "titulo": "Frete grátis, brindes e mínimo",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "frete grátis/brindes"
+  },
+  {
+   "id": "PED-05",
+   "grupo": "ARTIGO",
+   "titulo": "Clientes e histórico",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "clientes e histórico (CSV pendente)"
+  },
+  {
+   "id": "PED-06",
+   "grupo": "ARTIGO",
+   "titulo": "Melhor Envio",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "Melhor Envio real"
+  },
+  {
+   "id": "PED-07",
+   "grupo": "ARTIGO",
+   "titulo": "Conciliação Pix pendente",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "conciliação Pix"
+  },
+  {
+   "id": "PED-08",
+   "grupo": "ARTIGO",
+   "titulo": "Relatórios e funil",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "relatórios/funil"
+  },
+  {
+   "id": "PED-09",
+   "grupo": "ARTIGO",
+   "titulo": "Webhooks de loja",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "webhooks de loja"
+  },
+  {
+   "id": "PED-10",
+   "grupo": "ARTIGO",
+   "titulo": "Correção de e-mail de comprador",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "correção de e-mail"
+  },
+  {
+   "id": "LOJ-01",
+   "grupo": "ARTIGO",
+   "titulo": "DNS e domínio personalizado",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "DNS real"
+  },
+  {
+   "id": "LOJ-02",
+   "grupo": "ARTIGO",
+   "titulo": "Páginas institucionais",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "páginas institucionais"
+  },
+  {
+   "id": "LOJ-03",
+   "grupo": "ARTIGO",
+   "titulo": "Menu da vitrine",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "menu da vitrine"
+  },
+  {
+   "id": "LOJ-04",
+   "grupo": "ARTIGO",
+   "titulo": "Tema e editor visual",
+   "status": "PARCIAL",
+   "testes": [
+    "COM-05"
+   ],
+   "nota": "tema/editor"
+  },
+  {
+   "id": "LOJ-05",
+   "grupo": "ARTIGO",
+   "titulo": "Checklist da loja",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-03"
+   ],
+   "nota": "checklist = onboarding"
+  },
+  {
+   "id": "LOJ-06",
+   "grupo": "ARTIGO",
+   "titulo": "Identidade e logo",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-03"
+   ],
+   "nota": "identidade na etapa 5"
+  },
+  {
+   "id": "LOJ-07",
+   "grupo": "ARTIGO",
+   "titulo": "Live View e modo TV",
+   "status": "PARCIAL",
+   "testes": [],
+   "nota": "Live View PLANEJADO"
+  },
+  {
+   "id": "LOJ-08",
+   "grupo": "ARTIGO",
+   "titulo": "Verificação Google TXT",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "verificação Google"
+  },
+  {
+   "id": "LOJ-09",
+   "grupo": "ARTIGO",
+   "titulo": "Formulário de contato",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "formulário de contato"
+  },
+  {
+   "id": "LOJ-10",
+   "grupo": "ARTIGO",
+   "titulo": "Vídeos, stories e atalhos",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "vídeos/stories"
+  },
+  {
+   "id": "LOJ-11",
+   "grupo": "ARTIGO",
+   "titulo": "Widgets e código externo",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "widgets"
+  },
+  {
+   "id": "ACC-01",
+   "grupo": "ARTIGO",
+   "titulo": "Funcionários",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-04",
+    "TEN-05"
+   ],
+   "nota": "funcionários, convites, perfis"
+  },
+  {
+   "id": "ACC-02",
+   "grupo": "ARTIGO",
+   "titulo": "Problemas de login",
+   "status": "PARCIAL",
+   "testes": [
+    "SEC-01"
+   ],
+   "nota": "login/MFA"
+  },
+  {
+   "id": "ACC-03",
+   "grupo": "ARTIGO",
+   "titulo": "Cobrança SaaS",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "cobrança SaaS"
+  },
+  {
+   "id": "ACC-04",
+   "grupo": "ARTIGO",
+   "titulo": "Alteração de credenciais",
+   "status": "PARCIAL",
+   "testes": [
+    "SEC-01"
+   ],
+   "nota": "alteração de credenciais"
+  },
+  {
+   "id": "ACC-05",
+   "grupo": "ARTIGO",
+   "titulo": "Programa de indicações",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "indicações"
+  },
+  {
+   "id": "ACC-06",
+   "grupo": "ARTIGO",
+   "titulo": "Multiloja",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-01",
+    "TEN-02"
+   ],
+   "nota": "multiloja"
+  },
+  {
+   "id": "ACC-07",
+   "grupo": "ARTIGO",
+   "titulo": "Assistente e suporte humano",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "assistente/suporte humano"
+  },
+  {
+   "id": "ACC-08",
+   "grupo": "ARTIGO",
+   "titulo": "Bloqueio e suspensão",
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "TEN-05",
+    "TEN-06"
+   ],
+   "nota": "bloqueio e suspensão"
+  },
+  {
+   "id": "ACC-09",
+   "grupo": "ARTIGO",
+   "titulo": "Conciliação da taxa Pix",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "taxa Pix"
+  },
+  {
+   "id": "ACC-10",
+   "grupo": "ARTIGO",
+   "titulo": "2FA",
+   "status": "EXISTENTE-VERIFICADO",
+   "testes": [
+    "SEC-01"
+   ],
+   "nota": "2FA TOTP"
+  },
+  {
+   "id": "COM-01",
+   "grupo": "ARTIGO",
+   "titulo": "E-mails automáticos",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "e-mails automáticos (apenas outbox)"
+  },
+  {
+   "id": "COM-02",
+   "grupo": "ARTIGO",
+   "titulo": "Recuperação de carrinhos",
+   "status": "AUSENTE",
+   "testes": [],
+   "nota": "carrinho abandonado"
+  },
+  {
+   "id": "COM-03",
+   "grupo": "ARTIGO",
+   "titulo": "WhatsApp e jornadas",
+   "status": "BLOQUEADO",
+   "testes": [],
+   "nota": "WhatsApp real"
+  }
+ ]
+}

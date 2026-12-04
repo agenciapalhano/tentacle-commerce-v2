@@ -70,7 +70,7 @@ export const EDITOR_CSP = "default-src 'none'; script-src 'self'; style-src 'sel
 const MONACO_ROOT = path.join(WEB, 'vendor', 'monaco');
 const MONACO_TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json; charset=utf-8' };
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
-const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
+const STATIC = { '/loja.js': ['loja.js', JS], '/loja.css': ['loja.css', 'text/css; charset=utf-8'], '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS], '/router.js': ['router.js', JS], '/nav-views.js': ['nav-views.js', JS], '/tree-views.js': ['tree-views.js', JS], '/b2-views.js': ['b2-views.js', JS], '/b3-views.js': ['b3-views.js', JS], '/b3kit.js': ['b3kit.js', JS], '/b3-arch.js': ['b3-arch.js', JS], '/b3-more.js': ['b3-more.js', JS], '/b3-int.js': ['b3-int.js', JS], '/b3-ops.js': ['b3-ops.js', JS], '/b3-studios.js': ['b3-studios.js', JS], '/b4-views.js': ['b4-views.js', JS], '/project-views.js': ['project-views.js', JS],
   '/editor.html': ['editor.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': EDITOR_CSP }], '/editor.js': ['editor.js', JS, { 'Content-Security-Policy': EDITOR_CSP }], '/editor.css': ['editor.css', 'text/css; charset=utf-8'], '/editor-worker.js': ['editor-worker.js', JS, { 'Content-Security-Policy': EDITOR_CSP }],
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
@@ -172,6 +172,10 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         const [file, type, extra = {}] = STATIC[p];
         res.writeHead(200, { ...baseHeaders(req), ...extra, 'Content-Type': type });
         return res.end(fs.readFileSync(path.join(WEB, file)));
+      }
+      if (req.method === 'GET' && (p === '/loja' || p.startsWith('/loja/')) && /^\/loja(\/[A-Za-z0-9][A-Za-z0-9._-]*)*\/?$/.test(p)) { // painel da loja: mesma pagina; o acesso e decidido pela API
+        res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(fs.readFileSync(path.join(WEB, 'loja.html')));
       }
       if (req.method === 'GET' && (p === '/tdc' || p.startsWith('/tdc/')) && /^\/tdc(\/[A-Za-z0-9][A-Za-z0-9._-]*)*\/?$/.test(p)) { // deep link: a pagina e a mesma; quem decide acesso e a API (sessao)
         res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8' });
