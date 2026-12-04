@@ -2,6 +2,7 @@
 // busca/filtros e efeitos idempotentes (reposicao de estoque, notificacao enfileirada - NUNCA enviada aqui).
 // O status legado de `orders` (6 valores) continua sendo a fonte do pagamento; a tabela order_lifecycle so guarda os
 // estados de operacao (analise, separacao, faturado, transporte, entregue). O estado efetivo e derivado e nunca fica obsoleto.
+import { loadStore } from './tenancy.js';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
 
@@ -15,12 +16,7 @@ const MANUAL = { approved: ['picking', 'cancelled', 'refunded'], picking: ['invo
 const DEDUCTED = new Set(['approved', 'picking', 'invoiced', 'shipped', 'delivered']); // estoque ja baixado
 const NOTIFY = { approved: 'order_approved', shipped: 'order_shipped', cancelled: 'order_cancelled', refunded: 'order_refunded', declined: 'order_declined', awaiting_payment: 'order_created' };
 
-const store = (engine, principal, id, action) => {
-  const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(id);
-  if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
-  engine._assert(principal, action, { orgId: s.org_id });
-  return s;
-};
+const store = (engine, principal, id, action) => loadStore(engine, principal, id, action, 'orders');
 const getOrder = (db, s, id) => { const o = db.prepare('SELECT * FROM orders WHERE id=? AND store_id=?').get(id, s.id); if (!o) throw bad('NOT_FOUND'); return o; };
 
 export function effectiveState(db, o) {

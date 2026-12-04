@@ -45,6 +45,9 @@ export const ACTION_ROLES = Object.freeze({
   'commerce.refund': ['owner', 'approver'],
   'commerce.publish': ['owner', 'approver'],
   'studio.master': ['owner', 'member'],
+  'master.read': ['owner', 'member', 'viewer'],
+  'master.write': ['owner', 'member'],
+  'master.admin': ['owner'],
   'commerce.plan': ['owner'],
   'design.read': ['owner', 'member', 'viewer', 'approver'],
   'design.write': ['owner', 'member'],
@@ -99,7 +102,7 @@ export const ACTION_ROLES = Object.freeze({
 
 const HUMAN_ONLY = new Set(['task.approve', 'task.reject', 'pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile', 'credential.write', 'integration.manage', 'org.update']);
 // Administracao e promocao de ambiente exigem MFA recente (TOTP) alem do papel.
-const MFA_ACTIONS = new Set(['pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile', 'credential.write', 'integration.manage', 'org.update']);
+const MFA_ACTIONS = new Set(['master.admin', 'pilot.grant', 'agent.suspend', 'agent.resume', 'org.suspend', 'org.resume', 'user.revoke', 'session.revoke', 'budget.set', 'restore.reconcile', 'credential.write', 'integration.manage', 'org.update']);
 export const MFA_FRESH_MS = 10 * 60 * 1000;
 
 export function authorize(principal, action, resource, { now = Date.now(), enforceMfa = true } = {}) {

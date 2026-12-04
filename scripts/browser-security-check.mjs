@@ -27,7 +27,9 @@ page.on('pageerror', (e) => pageErrors.push(e.message));
 page.on('dialog', (d) => d.accept()); // guarda de trabalho nao salvo (roteador): aqui a jornada confirma a saida; o comportamento da guarda e provado em browser-nav-check.mjs
 
 const login = async (user) => { await page.fill('#user', user); await page.fill('#password', a.pw); await page.click('#login-btn'); await page.waitForSelector('#workspace:not([hidden])'); };
-const nav = async (label) => { await page.locator('.menu .mi.sub', { hasText: label }).first().click(); };
+// Dentro de um ambiente (rota /tdc/ambientes/*), o menu proprio do ambiente substitui o global: o item "Matriz de testes" chama-se "Casos e matriz".
+const NAV_ALIAS = { 'Matriz de testes': ['Matriz de testes', 'Casos e matriz'] };
+const nav = async (label) => { for (const l of NAV_ALIAS[label] ?? [label]) { const it = page.locator('.menu .mi.sub', { hasText: l }).first(); if (await it.count()) { await it.click(); return; } } const back = page.locator('.menu .mi.sub', { hasText: 'Voltar ao Painel Geral' }); if (await back.count()) { await back.first().click(); await page.waitForURL('**/tdc/painel'); } await page.locator('.menu .mi.sub', { hasText: label }).first().click(); };
 const draft = () => page.evaluate(() => sessionStorage.getItem('tdc.draft'));
 const text = () => page.locator('body').innerText();
 const shot = (name, full = false) => page.screenshot({ path: path.join(out, name), fullPage: full });

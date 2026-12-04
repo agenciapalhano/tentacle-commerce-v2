@@ -25,6 +25,14 @@ CREATE INDEX IF NOT EXISTS ev_del_s ON ev_deliveries(org_id, status, next_at_ms)
 `;
 
 export const SCHEMA4 = `
+CREATE TABLE IF NOT EXISTS org_profile(org_id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'merchant' CHECK(kind IN ('merchant','operator')), status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','suspended')), strict INTEGER NOT NULL DEFAULT 0, store_limit INTEGER NOT NULL DEFAULT 10, reason TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS store_state(store_id TEXT PRIMARY KEY, status TEXT NOT NULL CHECK(status IN ('active','blocked')), reason TEXT NOT NULL DEFAULT '', by TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS store_members(store_id TEXT NOT NULL, user_id TEXT NOT NULL, profile TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','suspended','revoked')), added_by TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(store_id, user_id));
+CREATE INDEX IF NOT EXISTS store_members_u ON store_members(user_id);
+CREATE TABLE IF NOT EXISTS store_profiles(org_id TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, permissions TEXT NOT NULL, PRIMARY KEY(org_id, id));
+CREATE TABLE IF NOT EXISTS staff_invites(id TEXT PRIMARY KEY, org_id TEXT NOT NULL, store_ids TEXT NOT NULL, profile TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', token_hash TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('pending','accepted','revoked')), expires_ms INTEGER NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, accepted_by TEXT, accepted_ms INTEGER);
+CREATE TABLE IF NOT EXISTS store_settings(store_id TEXT PRIMARY KEY, data TEXT NOT NULL, version INTEGER NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS store_onboarding(store_id TEXT PRIMARY KEY, data TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('in_progress','provisioned')), updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS order_lifecycle(order_id TEXT PRIMARY KEY, store_id TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('payment_review','picking','invoiced','shipped','delivered')), updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS order_timeline(id TEXT PRIMARY KEY, store_id TEXT NOT NULL, order_id TEXT NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL, source TEXT NOT NULL CHECK(source IN ('manual','gateway','tracking','note','system')), from_state TEXT NOT NULL, to_state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS order_timeline_o ON order_timeline(order_id);

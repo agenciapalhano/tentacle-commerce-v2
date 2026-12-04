@@ -1,6 +1,7 @@
 // Product Page Studio + Mobile Experience Studio (R01 secoes 4-5). Configuracao versionada por loja e ESCOPO (produto > categoria > padrao),
 // renderizada com dados REAIS do motor comercial local (produto, variantes, estoque, avaliacoes aprovadas, frete por CEP do checkout, recomendacoes).
 // Mobile: configuracao propria e versionada que se aplica ao MESMO motor visual (tokens, ordem, visibilidade, propriedades por dispositivo).
+import { loadStore } from './tenancy.js';
 import crypto from 'node:crypto';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
@@ -11,7 +12,7 @@ import { listReviews } from './apps.js';
 import { shippingQuote } from './checkout.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
-const store = (engine, principal, id, action) => { const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(id); if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND'); engine._assert(principal, action, { orgId: s.org_id }); return s; };
+const store = (engine, principal, id, action) => loadStore(engine, principal, id, action, 'themes');
 const sec = (id, type, props = {}, extra = {}) => ({ id, type, props, ...extra });
 const sha = (o) => crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
 

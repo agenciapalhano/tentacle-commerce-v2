@@ -11,7 +11,8 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.env.EVIDENCE_DIR ? path.resolve(process.env.EVIDENCE_DIR) : path.join(root, 'docs/evidencias/r2-navegacao'); fs.mkdirSync(out, { recursive: true });
-const checks = []; const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
+const checks = []; const toSpec = (page) => page.evaluate(() => { const to = `${location.pathname}/especificacao`; history.pushState({ i: 99, from: location.pathname, ctx: {} }, '', to); dispatchEvent(new PopStateEvent('popstate', { state: history.state })); });
+const ok = (id, pass, detail) => { checks.push({ id, pass: Boolean(pass), detail }); console.log(`${pass ? 'PASS' : 'FALHOU'}  ${id}  ${detail ?? ''}`); };
 const a = await bootApi({ serverOpts: { background: true } });
 const browser = await chromium.launch();
 const errors = [];
@@ -59,6 +60,8 @@ try {
   await d.locator('.menu .mi.sub', { hasText: 'Infraestrutura' }).first().click(); await d.locator('#view h1', { hasText: 'Infraestrutura' }).waitFor();
   await shot(d, 'nav-4-central-custodia.png');
   await d.locator('.card', { hasText: 'Cloud Terminal Engine' }).click(); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
+  // A capacidade ganhou tela funcional propria; os 4 estados separados ficam na pagina de especificacao e contrato da mesma capacidade (navegacao no cliente: a sessao vive so na memoria).
+  await toSpec(d); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
   const estados = await d.locator('.states .gauge').count(); const sepText = await d.locator('.states').innerText();
   ok('nav-capacidade-separa-implementacao-interface-teste-homologacao', estados === 4 && /Homologação operacional/.test(sepText) && /Não homologada/.test(sepText), '4 dimensões separadas; nenhuma capacidade aparece homologada');
   const firstEntry = (await d.locator('.nav-entry').first().innerText()).split(/\s+/).find((w) => w.length > 4) ?? 'Cloud'; await d.fill('#cap-filter', firstEntry); await d.waitForTimeout(150);
@@ -69,7 +72,7 @@ try {
   await shot(d, 'nav-5-capacidade-version-center.png');
 
   // abrir destino especificado e Voltar contextual
-  await d.locator('.menu .mi.sub', { hasText: 'Infraestrutura' }).first().click(); await d.locator('.card', { hasText: 'Cloud Terminal Engine' }).click(); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
+  await d.locator('.menu .mi.sub', { hasText: 'Infraestrutura' }).first().click(); await d.locator('.card', { hasText: 'Cloud Terminal Engine' }).click(); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor(); await toSpec(d); await d.locator('#view h1', { hasText: 'Cloud Terminal Engine' }).waitFor();
   const origem = url(d); if (await d.locator('#cap-filter').count()) await d.fill('#cap-filter', ''); const abrir = d.locator('.nav-entry .btn.primary').first(); await abrir.waitFor({ timeout: 6000 }).catch(() => {});
   if (await abrir.count()) { await abrir.click(); await d.waitForFunction((o) => location.pathname !== o, origem); const destino = url(d); await d.click('#nav-back'); await d.waitForFunction((o) => location.pathname === o, origem); ok('nav-abrir-destino-e-voltar-contextual', destino !== origem && url(d) === origem, `${origem} → ${destino} → voltar`); }
   else ok('nav-abrir-destino-e-voltar-contextual', false, `nenhum destino navegável em ${url(d)}: ${await d.locator('.nav-entry').count()} entradas`);

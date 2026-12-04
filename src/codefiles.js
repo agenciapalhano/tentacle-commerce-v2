@@ -2,6 +2,7 @@
 // Plus: CSS | Business: Liquid, HTML, CSS, JavaScript | Corporate: componentes personalizados | Enterprise: APIs/desenvolvimento completo | Master: tudo (politicas mantidas).
 // Nada e executado: JavaScript e apenas compilado para checar sintaxe (vm.Script, sem rodar) e armazenado; a previa isolada nao executa JS.
 // Monaco Editor NAO esta vendorizado (peso/CSP); a UI usa editor proprio com numeros de linha e diagnosticos.
+import { loadStore } from './tenancy.js';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { nowIso } from './db.js';
@@ -17,7 +18,7 @@ export function capFor(path) {
   if (dir === 'api') return 'dev.full'; if (dir === 'components') return 'components.custom'; if (dir === 'settings') return 'visual.full';
   return ext === 'css' ? 'code.css' : 'code.html'; // html, js, liquid, twig (Business)
 }
-const store = (engine, principal, id, action) => { const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(id); if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND'); engine._assert(principal, action, { orgId: s.org_id }); return s; };
+const store = (engine, principal, id, action) => loadStore(engine, principal, id, action, 'themes');
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
 
 // ---------- validadores ----------

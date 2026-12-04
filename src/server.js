@@ -39,6 +39,8 @@ import * as FAM from './families.js';
 import { compare as perfCompare } from './perf.js';
 import { importThemeZip, listImports, getImport, resolveLicense, ZIP_LIMITS } from './themezip.js';
 import { createStore, listStores, createProduct, updateProduct, getProduct, listProducts, importProducts, proposeAiDraft, reviewAiDraft, adjustStock, createOrder, listOrders, paymentEvent, saveTheme, setStorePlan, storeEntitlements, themeState, themePreview, activateTheme, rollbackTheme } from './commerce.js';
+import { listProfiles, saveProfile, createInvite, listInvites, revokeInvite, acceptInvite, listMembers, setMember, setUserAccess, listOrgUsers, updateStore, getSettings, putSettings, getOnboarding, saveOnboardingStep, myPermissions, orgGate, isOperator } from './tenancy.js';
+import * as MASTER from './master.js';
 import { changeState, markPaymentReview, setTracking, addNote, getOrderDetail, searchOrders, STATES as ORDER_STATES } from './orderflow.js';
 import { defineCase, recordRun, matrix, history } from './testing.js';
 import { putCredential, listCredentials, revokeCredential, vaultConfigured } from './vault.js';
@@ -221,12 +223,19 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         const sec = /^Bearer\s+(tdcgw_[\w-]{20,80})$/.exec(req.headers.authorization ?? '')?.[1]; const gb = req.method === 'POST' ? await readBody(req) : undefined;
         return send(req, res, 200, gatewayCall(engine, { apiKey: m[1], secret: sec, method: req.method, path: m[2] ?? '/', body: gb, env: String(req.headers['x-tdc-env'] ?? 'teste') }));
       }
+      if (req.method === 'POST' && p === '/api/invites/accept') {
+        const b = await readBody(req); const ipk = `inv|${req.socket.remoteAddress}`; const now = engine.now(); const rec = attempts.get(ipk) ?? { n: 0, from: now };
+        if (now - rec.from > loginLimit.windowMs) { rec.n = 0; rec.from = now; }
+        if (rec.n >= loginLimit.max * 2) return fail(req, res, 'RATE_LIMITED', corr);
+        try { return send(req, res, 201, acceptInvite(engine, { token: b.token, userId: b.userId, password: b.password })); } catch (e) { rec.n += 1; attempts.set(ipk, rec); throw e; }
+      }
       { const dl = privateDownload(engine, req.method, p, req.headers.authorization); if (dl) { res.writeHead(dl.status, { ...dl.headers, 'X-Content-Type-Options': 'nosniff' }); return res.end(dl.body); } }
       if (!p.startsWith('/api/')) return fail(req, res, 'NOT_FOUND', corr);
       const principal = principalOf(req);
       if (!principal) return fail(req, res, 'UNAUTHENTICATED', corr);
 
-      if (req.method === 'GET' && p === '/api/me') return send(req, res, 200, { id: principal.id, orgId: principal.orgId, roles: principal.roles, kind: principal.kind, synthetic: principal.synthetic, mfaVerified: principal.mfaAt != null });
+      if (p !== '/api/logout' && orgGate(db, principal.orgId)) { audit(db, { actor: principal.id, orgId: principal.orgId, action: 'org.gate', decision: 'deny', reason: 'ORG_SUSPENDED', now: engine.now() }); return fail(req, res, 'FORBIDDEN', corr); }
+      if (req.method === 'GET' && p === '/api/me') return send(req, res, 200, { id: principal.id, orgId: principal.orgId, roles: principal.roles, kind: principal.kind, synthetic: principal.synthetic, mfaVerified: principal.mfaAt != null, operator: isOperator(db, principal.orgId) });
       if (req.method === 'POST' && p === '/api/logout') { revokeSession(db, principal.sessionId, principal.id, engine.now()); return send(req, res, 200, { ok: true }); }
       if (req.method === 'POST' && p === '/api/mfa') { const b = await readBody(req); return verifyMfa(db, principal, b.code, engine.now()) ? send(req, res, 200, { ok: true }) : fail(req, res, 'UNAUTHENTICATED', corr); }
 
@@ -328,6 +337,46 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         if (area === 'rollback' && req.method === 'POST') return send(req, res, 200, rollbackBuild(engine, principal, bid));
       }
       // ---- Commerce Studio (pagamento = sandbox simulado; nenhuma cobranca ou chamada a terceiros) ----
+      // ---- Master (operadora): somente organizacao 'operator' (ADM-01..17, estrutura inicial) ----
+      m = /^\/api\/master\/(sections|overview|orgs|stores|staff|audit)(?:\/([\w-]{1,60}))?(?:\/(status|limit|state))?$/.exec(p);
+      if (m) {
+        const [, area, id, sub] = m; const qs = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+        if (area === 'sections' && req.method === 'GET') return send(req, res, 200, MASTER.sections(engine, principal));
+        if (area === 'overview' && req.method === 'GET') return send(req, res, 200, MASTER.overview(engine, principal));
+        if (area === 'orgs' && !id && req.method === 'GET') return send(req, res, 200, MASTER.listOrgs(engine, principal, qs));
+        if (area === 'orgs' && !id && req.method === 'POST') return send(req, res, 201, MASTER.createOrg(engine, principal, await readBody(req)));
+        if (area === 'orgs' && id && sub === 'status' && req.method === 'POST') return send(req, res, 200, MASTER.setOrgStatus(engine, principal, id, await readBody(req)));
+        if (area === 'orgs' && id && sub === 'limit' && req.method === 'POST') return send(req, res, 200, MASTER.setOrgLimit(engine, principal, id, await readBody(req)));
+        if (area === 'stores' && !id && req.method === 'GET') return send(req, res, 200, MASTER.listAllStores(engine, principal, qs));
+        if (area === 'stores' && id && sub === 'state' && req.method === 'POST') return send(req, res, 200, MASTER.setStoreState(engine, principal, id, await readBody(req)));
+        if (area === 'staff' && req.method === 'GET') return send(req, res, 200, MASTER.listStaffGlobal(engine, principal));
+        if (area === 'audit' && req.method === 'GET') return send(req, res, 200, MASTER.searchAudit(engine, principal, qs));
+      }
+      // ---- Lojista: equipe, perfis, convites, configuracao, onboarding ----
+      m = /^\/api\/tenancy\/(profiles|invites|users)(?:\/([\w.-]{1,80}))?(?:\/(revoke|access))?$/.exec(p);
+      if (m) {
+        const [, area, id, sub] = m;
+        if (area === 'profiles' && !id && req.method === 'GET') return send(req, res, 200, listProfiles(engine, principal));
+        if (area === 'profiles' && !id && req.method === 'POST') return send(req, res, 201, saveProfile(engine, principal, await readBody(req)));
+        if (area === 'invites' && !id && req.method === 'GET') return send(req, res, 200, listInvites(engine, principal));
+        if (area === 'invites' && !id && req.method === 'POST') return send(req, res, 201, createInvite(engine, principal, await readBody(req)));
+        if (area === 'invites' && id && sub === 'revoke' && req.method === 'POST') return send(req, res, 200, revokeInvite(engine, principal, id));
+        if (area === 'users' && !id && req.method === 'GET') return send(req, res, 200, listOrgUsers(engine, principal));
+        if (area === 'users' && id && sub === 'access' && req.method === 'POST') return send(req, res, 200, setUserAccess(engine, principal, id, await readBody(req)));
+      }
+      m = /^\/api\/stores\/([\w]+)\/(members|settings|onboarding|me)(?:\/([\w.-]{1,80}))?$/.exec(p);
+      if (m) {
+        const [, sid, area, a1] = m;
+        if (area === 'members' && !a1 && req.method === 'GET') return send(req, res, 200, listMembers(engine, principal, sid));
+        if (area === 'members' && a1 && req.method === 'POST') return send(req, res, 200, setMember(engine, principal, sid, a1, await readBody(req)));
+        if (area === 'settings' && !a1 && req.method === 'GET') return send(req, res, 200, getSettings(engine, principal, sid));
+        if (area === 'settings' && !a1 && req.method === 'PUT') { const b = await readBody(req); return send(req, res, 200, putSettings(engine, principal, sid, { data: b.data, ifVersion: b.ifVersion })); }
+        if (area === 'onboarding' && !a1 && req.method === 'GET') return send(req, res, 200, getOnboarding(engine, principal, sid));
+        if (area === 'onboarding' && a1 && req.method === 'POST') return send(req, res, 200, saveOnboardingStep(engine, principal, sid, a1, await readBody(req)));
+        if (area === 'me' && !a1 && req.method === 'GET') return send(req, res, 200, myPermissions(engine, principal, sid));
+      }
+      m = /^\/api\/stores\/([\w]+)$/.exec(p);
+      if (m && req.method === 'PUT') { const b = await readBody(req); return send(req, res, 200, updateStore(engine, principal, m[1], { name: b.name })); }
       if (req.method === 'GET' && p === '/api/stores') return send(req, res, 200, listStores(engine, principal));
       if (req.method === 'POST' && p === '/api/stores') { const b = await readBody(req); return send(req, res, 201, createStore(engine, principal, { name: b.name, environment: b.environment, currency: b.currency, plan: b.plan, master: b.master === true })); }
       // ---- Design Studio ----

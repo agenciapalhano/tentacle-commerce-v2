@@ -1,6 +1,7 @@
 // Commerce App Store (R01 secao 8): 15 apps com manifesto, esquema de configuracao validado, escopos, versoes, ciclo de vida
 // (instalar/configurar/atualizar/desativar/remover/revogar/rollback), logs e regras executadas no BACKEND.
 // HONESTIDADE: os apps rodam no motor local. Nenhuma mensagem (e-mail/SMS/WhatsApp) e enviada: ficam na fila "queued" ate haver canal homologado.
+import { loadStore } from './tenancy.js';
 import fs from 'node:fs';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
@@ -10,11 +11,7 @@ const CATALOG = JSON.parse(fs.readFileSync(new URL('../catalog/apps.json', impor
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const byId = (id) => CATALOG.find((a) => a.id === id);
 const SKU = /^[A-Za-z0-9][A-Za-z0-9._\-]{0,39}$/;
-const store = (engine, principal, id, action) => {
-  const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(id);
-  if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
-  engine._assert(principal, action, { orgId: s.org_id }); return s;
-};
+const store = (engine, principal, id, action) => loadStore(engine, principal, id, action, 'apps');
 const cmpVer = (a, b) => { const x = a.split('.').map(Number); const y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 const latest = (m) => m.versions.map((v) => v.version).sort(cmpVer).at(-1);
 

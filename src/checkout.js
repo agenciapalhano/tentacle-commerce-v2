@@ -2,6 +2,7 @@
 // HONESTIDADE: o PSP aqui e um FIXTURE LOCAL identificado ("psp-fixture"), com webhook assinado por HMAC. Nao ha cobranca real nem chamada a
 // Mercado Pago/Stripe/etc. Conector real depende de conta de teste do proprietario (estado: requires_permission no Integration Center).
 // Navegador nunca prova pagamento: so o webhook assinado (ou a reconciliacao) muda a tentativa para "captured".
+import { loadStore } from './tenancy.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { newId, nowIso } from './db.js';
 import { audit } from './audit.js';
@@ -15,12 +16,7 @@ export const ATTEMPT_STATES = ['created', 'requires_action', 'pending', 'authori
 export const METHODS = ['card', 'pix', 'boleto'];
 const FORBIDDEN_CARD_KEYS = /^(pan|cardnumber|card_number|number|cvv|cvc|securitycode|security_code)$/i;
 
-const store = (engine, principal, id, action) => {
-  const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(id);
-  if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND');
-  engine._assert(principal, action, { orgId: s.org_id });
-  return s;
-};
+const store = (engine, principal, id, action) => loadStore(engine, principal, id, action, 'checkout');
 const iso = (ms) => new Date(ms).toISOString();
 const ts = (engine) => Number(engine.now());
 

@@ -6,6 +6,7 @@ import { newId, nowIso } from './db.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
 import { onRestock } from './apps.js';
+import { loadStore, myStoreIds, orgProfile, needsMembership } from './tenancy.js';
 import { PLANS, planOf, requireQuota, entitlementsOf } from './entitlements.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
@@ -13,12 +14,7 @@ const SKU = /^[A-Za-z0-9][A-Za-z0-9._\-]{0,39}$/;
 const txt = (v, max, f, { empty = false } = {}) => { if (typeof v !== 'string' || (!empty && !v.trim()) || v.length > max) throw bad('BAD_REQUEST', f); return v.trim(); };
 const cents = (v, f) => { if (!Number.isInteger(v) || v < 0 || v > 100_000_000) throw bad('BAD_REQUEST', f); return v; };
 
-const store = (engine, principal, id, action) => {
-  const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(id);
-  if (!s || s.org_id !== principal.orgId) throw bad('NOT_FOUND'); // outra organizacao = inexistente
-  engine._assert(principal, action, { orgId: s.org_id });
-  return s;
-};
+const store = (engine, principal, id, action, area = 'catalog') => loadStore(engine, principal, id, action, area);
 
 export function createStore(engine, principal, { name, environment = 'sandbox', currency = 'BRL', plan = 'free', master = false }) {
   engine._assert(principal, 'commerce.write', { orgId: principal.orgId });
@@ -26,16 +22,23 @@ export function createStore(engine, principal, { name, environment = 'sandbox', 
   if (!PLANS.includes(plan)) throw bad('BAD_REQUEST', 'plano');
   if (!ENVIRONMENTS.includes(environment)) throw bad('BAD_REQUEST', 'ambiente');
   if (!/^[A-Z]{3}$/.test(currency)) throw bad('BAD_REQUEST', 'currency');
-  const id = newId('sto');
-  try { engine.db.prepare('INSERT INTO stores(id,org_id,name,environment,currency,plan,master,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, txt(name, 80, 'name'), environment, currency, plan, master ? 1 : 0, principal.id, nowIso()); } catch (e) { if (e.code === 'BAD_REQUEST') throw e; throw bad('CONFLICT', 'loja ja existe'); }
+  const id = newId('sto'); const db0 = engine.db; const lim = orgProfile(db0, principal.orgId).store_limit;
+  db0.exec('BEGIN IMMEDIATE'); // limite de lojas aplicado de forma transacional (concorrencia)
+  try {
+    if (db0.prepare('SELECT COUNT(*) c FROM stores WHERE org_id=?').get(principal.orgId).c >= lim) throw Object.assign(new Error('QUOTA_EXCEEDED'), { code: 'QUOTA_EXCEEDED', detail: { quota: 'stores', limit: lim } });
+    db0.prepare('INSERT INTO stores(id,org_id,name,environment,currency,plan,master,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run(id, principal.orgId, txt(name, 80, 'name'), environment, currency, plan, master ? 1 : 0, principal.id, nowIso());
+    if (!principal.roles.includes('owner')) db0.prepare("INSERT OR IGNORE INTO store_members(store_id,user_id,profile,status,added_by,at) VALUES (?,?,'manager','active',?,?)").run(id, principal.id, principal.id, nowIso());
+    db0.exec('COMMIT');
+  } catch (e) { try { db0.exec('ROLLBACK'); } catch { /* ja encerrada */ } if (/UNIQUE/.test(String(e.message))) throw bad('CONFLICT', 'nome ja usado na organizacao'); throw e; }
   audit(engine.db, { actor: principal.id, orgId: principal.orgId, action: 'commerce.store.create', resource: id, decision: 'allow', now: engine.now() });
   return { id, name: name.trim(), environment, currency, plan: master ? null : plan, master: Boolean(master) };
 }
 export function listStores(engine, principal) {
-  engine._assert(principal, 'commerce.read', { orgId: principal.orgId });
-  const db = engine.db;
-  return db.prepare('SELECT * FROM stores WHERE org_id=? ORDER BY created_at DESC, id').all(principal.orgId).map((s) => ({
+  if (needsMembership(engine.db, principal)) engine._assert({ ...principal, roles: ['viewer'] }, 'commerce.read', { orgId: principal.orgId }); else engine._assert(principal, 'commerce.read', { orgId: principal.orgId });
+  const db = engine.db; const mine = new Set(myStoreIds(db, principal));
+  return db.prepare('SELECT * FROM stores WHERE org_id=? ORDER BY created_at DESC, id').all(principal.orgId).filter((s) => mine.has(s.id)).map((s) => ({
     id: s.id, name: s.name, environment: s.environment, currency: s.currency, plan: s.master ? null : planOf(s), master: Boolean(s.master),
+    state: db.prepare('SELECT status FROM store_state WHERE store_id=?').get(s.id)?.status ?? 'active', onboarding: db.prepare('SELECT status FROM store_onboarding WHERE store_id=?').get(s.id)?.status ?? 'in_progress',
     products: db.prepare('SELECT COUNT(*) c FROM products WHERE store_id=?').get(s.id).c, orders: db.prepare('SELECT COUNT(*) c FROM orders WHERE store_id=?').get(s.id).c,
     paidCents: db.prepare("SELECT COALESCE(SUM(total_cents),0) c FROM orders WHERE store_id=? AND status='paid'").get(s.id).c,
     lowStock: db.prepare('SELECT COUNT(*) c FROM variants WHERE store_id=? AND stock<=2').get(s.id).c,
@@ -128,7 +131,7 @@ export function reviewAiDraft(engine, principal, storeId, productId, decision) {
 
 // ---------------- estoque (movimento idempotente por event_id) ----------------
 export function adjustStock(engine, principal, storeId, { sku, delta, eventId, reason = 'ajuste manual' }) {
-  const s = store(engine, principal, storeId, 'commerce.write');
+  const s = store(engine, principal, storeId, 'commerce.write', 'stock');
   if (typeof eventId !== 'string' || !eventId || eventId.length > 120) throw bad('BAD_REQUEST', 'eventId');
   if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1_000_000) throw bad('BAD_REQUEST', 'delta');
   const db = engine.db; if (db.prepare('SELECT 1 FROM stock_events WHERE store_id=? AND event_id=? AND sku=?').get(s.id, eventId, sku)) return { replayed: true, ...stockOf(db, s.id, sku) };
@@ -146,7 +149,7 @@ const stockOf = (db, storeId, sku) => ({ sku, stock: db.prepare('SELECT stock FR
 // ---------------- pedidos e pagamento (sandbox simulado) ----------------
 const shapeO = (o) => ({ id: o.id, status: o.status, totalCents: o.total_cents, items: JSON.parse(o.items), provider: o.provider, createdAt: o.created_at, updatedAt: o.updated_at });
 export function createOrder(engine, principal, storeId, { items }, idemKey) {
-  const s = store(engine, principal, storeId, 'commerce.write');
+  const s = store(engine, principal, storeId, 'commerce.write', 'orders');
   if (typeof idemKey !== 'string' || !idemKey || idemKey.length > 120) throw bad('BAD_REQUEST', 'Idempotency-Key');
   const prior = engine.db.prepare('SELECT * FROM orders WHERE store_id=? AND idem_key=?').get(s.id, idemKey); if (prior) return { ...shapeO(prior), replayed: true };
   if (!Array.isArray(items) || !items.length || items.length > 50) throw bad('BAD_REQUEST', 'items');
@@ -162,12 +165,12 @@ export function createOrder(engine, principal, storeId, { items }, idemKey) {
   return { ...shapeO(engine.db.prepare('SELECT * FROM orders WHERE id=?').get(id)), replayed: false };
 }
 export function listOrders(engine, principal, storeId) {
-  const s = store(engine, principal, storeId, 'commerce.read');
+  const s = store(engine, principal, storeId, 'commerce.read', 'orders');
   return engine.db.prepare('SELECT * FROM orders WHERE store_id=? ORDER BY created_at DESC, rowid DESC LIMIT 200').all(s.id).map(shapeO);
 }
 // Evento de pagamento: approved | failed | refunded. O mesmo event_id nunca altera estado nem estoque duas vezes.
 export function paymentEvent(engine, principal, storeId, orderId, { eventId, kind }) {
-  const s = store(engine, principal, storeId, kind === 'refunded' ? 'commerce.refund' : 'commerce.write');
+  const s = store(engine, principal, storeId, kind === 'refunded' ? 'commerce.refund' : 'commerce.write', 'orders');
   if (kind === 'refunded') engine._assert(principal, 'commerce.refund', { orgId: s.org_id, critical: true }); // reembolso = acao critica (MFA)
   if (typeof eventId !== 'string' || !eventId || eventId.length > 120) throw bad('BAD_REQUEST', 'eventId');
   if (!['approved', 'failed', 'refunded'].includes(kind)) throw bad('BAD_REQUEST', 'kind');
@@ -196,7 +199,7 @@ export function paymentEvent(engine, principal, storeId, orderId, { eventId, kin
 
 // ---------------- tema versionado com rollback ----------------
 export function saveTheme(engine, principal, storeId, { name, sections }) {
-  const s = store(engine, principal, storeId, 'commerce.write');
+  const s = store(engine, principal, storeId, 'commerce.write', 'themes');
   if (!Array.isArray(sections) || !sections.length || sections.length > 40 || sections.some((x) => typeof x?.type !== 'string' || !/^[a-z][a-z0-9_-]{1,30}$/.test(x.type))) throw bad('BAD_REQUEST', 'sections');
   const data = JSON.stringify(sections); if (data.length > 200_000) throw bad('BAD_REQUEST', 'tema grande demais');
   const v = (engine.db.prepare('SELECT MAX(version) v FROM theme_versions WHERE store_id=?').get(s.id).v ?? 0) + 1;
@@ -204,15 +207,15 @@ export function saveTheme(engine, principal, storeId, { name, sections }) {
   return { version: v, name: name.trim(), sections: sections.length };
 }
 export function themeState(engine, principal, storeId) {
-  const s = store(engine, principal, storeId, 'commerce.read'); const a = engine.db.prepare('SELECT * FROM theme_active WHERE store_id=?').get(s.id);
+  const s = store(engine, principal, storeId, 'commerce.read', 'themes'); const a = engine.db.prepare('SELECT * FROM theme_active WHERE store_id=?').get(s.id);
   return { active: a?.version ?? null, previous: a?.previous ?? null, versions: engine.db.prepare('SELECT version,name,created_by createdBy,created_at createdAt FROM theme_versions WHERE store_id=? ORDER BY version DESC').all(s.id) };
 }
 export function themePreview(engine, principal, storeId, version) {
-  const s = store(engine, principal, storeId, 'commerce.read'); const t = engine.db.prepare('SELECT * FROM theme_versions WHERE store_id=? AND version=?').get(s.id, version); if (!t) throw bad('NOT_FOUND');
+  const s = store(engine, principal, storeId, 'commerce.read', 'themes'); const t = engine.db.prepare('SELECT * FROM theme_versions WHERE store_id=? AND version=?').get(s.id, version); if (!t) throw bad('NOT_FOUND');
   return { version: t.version, name: t.name, sections: JSON.parse(t.data) };
 }
 export function activateTheme(engine, principal, storeId, version) {
-  const s = store(engine, principal, storeId, 'commerce.read'); engine._assert(principal, 'commerce.publish', { orgId: s.org_id, critical: true }); // publicar tema = MFA
+  const s = store(engine, principal, storeId, 'commerce.read', 'themes'); engine._assert(principal, 'commerce.publish', { orgId: s.org_id, critical: true }); // publicar tema = MFA
   const v = Number(version); if (!engine.db.prepare('SELECT 1 FROM theme_versions WHERE store_id=? AND version=?').get(s.id, v)) throw bad('NOT_FOUND', 'versao');
   const a = engine.db.prepare('SELECT * FROM theme_active WHERE store_id=?').get(s.id); if (a?.version === v) return { ...themeState(engine, principal, storeId), replayed: true };
   engine.db.prepare('INSERT INTO theme_active(store_id,version,previous,changed_at) VALUES (?,?,?,?) ON CONFLICT(store_id) DO UPDATE SET version=excluded.version, previous=excluded.previous, changed_at=excluded.changed_at').run(s.id, v, a?.version ?? null, nowIso());
@@ -220,7 +223,7 @@ export function activateTheme(engine, principal, storeId, version) {
   return { ...themeState(engine, principal, storeId), replayed: false };
 }
 export function rollbackTheme(engine, principal, storeId) {
-  const s = store(engine, principal, storeId, 'commerce.read'); engine._assert(principal, 'commerce.publish', { orgId: s.org_id, critical: true });
+  const s = store(engine, principal, storeId, 'commerce.read', 'themes'); engine._assert(principal, 'commerce.publish', { orgId: s.org_id, critical: true });
   const a = engine.db.prepare('SELECT * FROM theme_active WHERE store_id=?').get(s.id); if (!a?.previous) throw bad('NOTHING_TO_ROLLBACK', 'nao ha versao anterior');
   engine.db.prepare('UPDATE theme_active SET version=?, previous=NULL, changed_at=? WHERE store_id=?').run(a.previous, nowIso(), s.id);
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.theme.rollback', resource: `${s.id}@v${a.version}->v${a.previous}`, decision: 'allow', now: engine.now() });
@@ -229,11 +232,11 @@ export function rollbackTheme(engine, principal, storeId) {
 
 // Plano da loja: decisao interna de configuracao (nao altera cobranca). Mudanca = acao critica do dono com MFA.
 export function setStorePlan(engine, principal, storeId, plan) {
-  const s = store(engine, principal, storeId, 'commerce.read'); engine._assert(principal, 'commerce.plan', { orgId: s.org_id, critical: true });
+  const s = store(engine, principal, storeId, 'commerce.read', 'settings'); engine._assert(principal, 'commerce.plan', { orgId: s.org_id, critical: true });
   if (s.master) throw bad('BAD_REQUEST', 'projeto Master nao tem plano comercial');
   if (!PLANS.includes(plan)) throw bad('BAD_REQUEST', 'plano');
   engine.db.prepare('UPDATE stores SET plan=? WHERE id=?').run(plan, s.id);
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.plan.set', resource: s.id, decision: 'allow', reason: `${planOf(s)}->${plan}`, now: engine.now() });
   return entitlementsOf({ ...s, plan });
 }
-export function storeEntitlements(engine, principal, storeId) { return entitlementsOf(store(engine, principal, storeId, 'commerce.read')); }
+export function storeEntitlements(engine, principal, storeId) { return entitlementsOf(store(engine, principal, storeId, 'commerce.read', 'settings')); }
