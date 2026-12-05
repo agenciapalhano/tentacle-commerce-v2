@@ -172,6 +172,12 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       if (req.method === 'GET' && p.startsWith('/vendor/monaco/vs/') && /^\/vendor\/monaco\/vs\/[A-Za-z0-9_.\/-]+$/.test(p) && !p.includes('..') && MONACO_TYPES[path.extname(p)]) { // editor vendorizado: so arquivos existentes dentro da pasta, tipos fixos
         const f = path.join(WEB, p); if (f.startsWith(MONACO_ROOT + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { ...baseHeaders(req), 'Content-Security-Policy': EDITOR_CSP, 'Cache-Control': 'private, max-age=3600', 'Content-Type': MONACO_TYPES[path.extname(p)] }); return res.end(fs.readFileSync(f)); }
       }
+      if (req.method === 'GET' && (p === '/painel' || p.startsWith('/painel/'))) { // painel V02 (SPA com rotas por hash); o acesso e decidido pela API
+        res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(path.join(WEB, 'v2', 'painel.html')));
+      }
+      if (req.method === 'GET' && /^\/v2\/[a-z0-9-]+\.(js|css|png)$/.test(p) && fs.existsSync(path.join(WEB, p))) { // ativos do painel V02: so nomes simples dentro de web/v2
+        res.writeHead(200, { ...baseHeaders(req), 'Content-Type': p.endsWith('.js') ? JS : p.endsWith('.css') ? 'text/css; charset=utf-8' : 'image/png' }); return res.end(fs.readFileSync(path.join(WEB, p)));
+      }
       if (req.method === 'GET' && STATIC[p]) {
         const [file, type, extra = {}] = STATIC[p];
         res.writeHead(200, { ...baseHeaders(req), ...extra, 'Content-Type': type });

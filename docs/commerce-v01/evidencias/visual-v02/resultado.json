@@ -1,0 +1,101 @@
+{
+ "checks": [
+  {
+   "id": "V2-01 login + shell",
+   "pass": true,
+   "detail": "sidebar+topbar"
+  },
+  {
+   "id": "V2-02 todas as abas do lojista renderizam",
+   "pass": true,
+   "detail": "140 abas; falhas: nenhuma"
+  },
+  {
+   "id": "V2-03 lista de produtos",
+   "pass": true,
+   "detail": "tabela com 3 produtos"
+  },
+  {
+   "id": "V2-04 busca na tabela",
+   "pass": true,
+   "detail": "filtro"
+  },
+  {
+   "id": "V2-05 criar produto (contrato existente)",
+   "pass": true,
+   "detail": "quarto produto"
+  },
+  {
+   "id": "V2-06 aba Ativos filtra",
+   "pass": true,
+   "detail": "só ativos"
+  },
+  {
+   "id": "V2-07 estado vazio com guia de 3 passos",
+   "pass": true,
+   "detail": "empty state"
+  },
+  {
+   "id": "V2-08 criar cupom",
+   "pass": true,
+   "detail": "cupom listado"
+  },
+  {
+   "id": "V2-09 onboarding/checklist",
+   "pass": true,
+   "detail": "etapa atual"
+  },
+  {
+   "id": "V2-10 Kraken widget (canto inferior direito)",
+   "pass": true,
+   "detail": "abas Início/Mensagens/Notícias/Ajuda"
+  },
+  {
+   "id": "V2-11 atalho de ajuda no topo abre Kraken",
+   "pass": true,
+   "detail": "header"
+  },
+  {
+   "id": "V2-12 modo escuro",
+   "pass": true,
+   "detail": "dark"
+  },
+  {
+   "id": "V2-13 mobile: menu recolhido e acionavel",
+   "pass": true,
+   "detail": "drawer"
+  },
+  {
+   "id": "V2-14 mobile sem rolagem horizontal da página",
+   "pass": true,
+   "detail": "sem overflow"
+  },
+  {
+   "id": "V2-15 todas as abas Master renderizam",
+   "pass": true,
+   "detail": "33 abas; falhas: nenhuma"
+  },
+  {
+   "id": "V2-16 Master sem menu de loja",
+   "pass": true,
+   "detail": "separação Master/lojista"
+  },
+  {
+   "id": "V2-17 sem violação de CSP nem erro de script",
+   "pass": true,
+   "detail": "limpo"
+  }
+ ],
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+ ]
+}
