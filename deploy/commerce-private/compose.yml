@@ -28,6 +28,7 @@ services:
     networks: [commerce-private]
 networks:
   commerce-private:
-    internal: true
+    # Bridge exclusiva do Commerce: permite o mapeamento somente em loopback.
+    internal: false
 volumes:
   commerce-data: {}
