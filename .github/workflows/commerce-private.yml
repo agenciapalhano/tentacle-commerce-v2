@@ -1,0 +1,51 @@
+name: Commerce privado - CI e imagem
+on:
+  push:
+    branches: ['chatgpt/commerce-v13.1-privada']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: commerce-private-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/chatgpt/commerce-v13.1-privada' && vars.COMMERCE_ACTIONS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testes
+        run: npm test
+      - name: Compilar imagem privada
+        run: docker build -f deploy/commerce-private/Dockerfile -t commerce-ci:${GITHUB_SHA} .
+      - name: Verificar configuracao privada
+        run: docker compose -f deploy/commerce-private/compose.yml config --quiet
+  package:
+    needs: validate
+    if: vars.COMMERCE_PRIVATE_PACKAGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar e enviar imagem ao registro privado
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          docker build -f deploy/commerce-private/Dockerfile -t "$image:$GITHUB_SHA" .
+          docker push "$image:$GITHUB_SHA"
+          docker image inspect "$image:$GITHUB_SHA" --format '{{join .RepoDigests "\n"}}' >> "$GITHUB_STEP_SUMMARY"
