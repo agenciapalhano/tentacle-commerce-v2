@@ -1,0 +1,13 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const require=createRequire(import.meta.url);
+const pkg=process.argv[2] ?? require.resolve('tailwindcss/package.json');
+const base=dirname(pkg); const meta=JSON.parse(await readFile(pkg,'utf8'));
+if(meta.version!=='4.1.10')throw Error('Use tailwindcss 4.1.10 para reprodução do build.');
+const {compile}=await import(pathToFileURL(join(base,'dist/lib.mjs')).href);
+const theme=await readFile(join(base,'theme.css'),'utf8');
+const source=await readFile(new URL('./nuvora-reference.css',import.meta.url),'utf8');
+const out=await compile(theme+'\n'+source+'\n@tailwind utilities;');
+await writeFile(new URL('../src/web/v2/design-system.css',import.meta.url),out.build([]));

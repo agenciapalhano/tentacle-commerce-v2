@@ -1,0 +1,2 @@
+# V13.1 — correção de instalação/migração
+Base V13 aprovada. Alteração exclusivamente pontual: frontend envia confirm:true após confirmação explícita e verifica bytes reais do objeto JSON perante limite de 200000; identificação de imagem/versão privada atualizada. Visual, logos, boas-vindas e backend intactos. Sem publicação ou instalação. Usar a documentação V13 e o kit de migração Sabedoria Africana R01. Verificar servidor por preflight read-only antes da instalação.

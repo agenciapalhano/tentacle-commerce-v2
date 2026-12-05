@@ -1,3 +1,0 @@
-# Recuperação visual das interfaces originalmente aprovadas — PENDENTE OBRIGATÓRIO
-
-As telas originalmente aprovadas **não estão disponíveis** nas fontes acessíveis a esta sessão. As interfaces atuais são funcionais (painel único, vanilla JS, sem estilos inline) e **não são equivalentes** às originais; nenhuma tela foi inventada para preencher essa lacuna. Item mantido como pendência obrigatória: precisa que o proprietário forneça os originais (arquivos/capturas) ou indique a fonte; então cada tela é recuperada e comparada, uma a uma, com registro de diferenças. Ver `docs/bloco4/MATRIZ-94-CAPACIDADES.md` (todas as 94 listam esta pendência).

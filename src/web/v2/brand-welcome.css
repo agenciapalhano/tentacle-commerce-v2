@@ -1,0 +1,21 @@
+/* V12: somente marca e diálogo de boas-vindas. Não altera a composição aprovada V11. */
+.top .logo{background:transparent;padding:0;border-radius:0;object-fit:contain}
+.commerce-welcome{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(740px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);padding:24px;box-shadow:0 24px 75px rgba(0,0,0,.24)}
+.commerce-welcome::backdrop{background:rgba(16,24,21,.55);backdrop-filter:blur(2px)}
+.welcome-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.welcome-head h2{font-size:21px;font-weight:650;line-height:1.35;margin:0}
+.welcome-close{font:24px/1 system-ui,sans-serif;border:0;background:transparent;color:var(--mu);width:32px;height:32px;border-radius:7px;cursor:pointer;flex-shrink:0}
+.welcome-close:hover{background:var(--bg);color:var(--tx)}
+#welcome-description{font-size:13px;color:var(--mu);margin:6px 0 18px}
+.welcome-media{aspect-ratio:16/9;background:#141a17;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:#e5ebe7}
+.welcome-media video{width:100%;height:100%;object-fit:contain;background:#141a17}
+.welcome-video-placeholder{display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center;padding:16px}
+.welcome-video-placeholder strong{font-size:16px;font-weight:600}
+.welcome-video-placeholder small{font-size:12px;color:#abbab0}
+.welcome-play{border:1px solid #547364;border-radius:50%;width:56px;height:56px;display:grid;place-items:center;font-size:22px;color:#b1d8c3;padding-left:3px}
+.welcome-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;flex-wrap:wrap}
+.welcome-optout{font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px;cursor:pointer}
+.welcome-optout input{width:16px;height:16px;accent-color:var(--ac)}
+@media(max-width:480px){.commerce-welcome{padding:16px}.welcome-head h2{font-size:18px}.welcome-footer .btn{width:100%}.welcome-video-placeholder small{font-size:11px}.welcome-play{width:38px;height:38px;font-size:15px}}
+/* V13: independent nested menu, preserve approved V12 appearance */
+.side .nav-branch{display:flex;align-items:center;min-width:0;gap:2px}.side .nav-branch>a{flex:1;min-width:0}.side .nav-expander{border:0;background:transparent;color:var(--side-tx);display:grid;place-items:center;border-radius:7px;flex:none;width:28px;height:32px;cursor:pointer}.side .nav-expander:hover{background:var(--side-hi)}.side .nav-expander[aria-expanded=true] svg{transform:rotate(90deg)}.collapsed .side .nav-expander{display:none}@media(max-width:860px){.collapsed .side .nav-expander{display:grid}}

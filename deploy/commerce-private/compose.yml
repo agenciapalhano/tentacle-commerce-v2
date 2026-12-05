@@ -1,0 +1,33 @@
+# Candidato privado; não aplicado. Projeto/volume próprios, sem DNS, Traefik ou portas públicas.
+name: tentacle-commerce-private
+services:
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/commerce-private/Dockerfile
+    image: tentacle-commerce:v13.1-private
+    environment:
+      TDC_PILOT_HOME: /data
+      TDC_ENV: sandbox
+      TDC_BIND: 0.0.0.0
+      TDC_HTTPS: '0'
+      TDC_BUILD_ID: commerce-v13.1-private
+      TDC_COLLECTOR: '0'
+    ports:
+      - '127.0.0.1:${COMMERCE_PORT:-18788}:8787'
+    volumes:
+      - commerce-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 128
+    mem_limit: 2g
+    cpus: 1.5
+    restart: 'no'
+    networks: [commerce-private]
+networks:
+  commerce-private:
+    internal: true
+volumes:
+  commerce-data: {}

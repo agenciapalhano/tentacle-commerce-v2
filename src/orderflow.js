@@ -96,7 +96,7 @@ export function searchOrders(engine, principal, storeId, { state = '', q = '', f
   if (state && !STATES.includes(state)) throw bad('BAD_REQUEST', 'state');
   const lim = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 200); const off = Math.max(parseInt(offset, 10) || 0, 0);
   const needle = String(q).trim().toLowerCase().slice(0, 80);
-  const rows = db.prepare("SELECT * FROM orders WHERE store_id=?1 AND (?2 = '' OR created_at >= ?2) AND (?3 = '' OR created_at <= ?3) ORDER BY created_at DESC, rowid DESC").all(s.id, String(from), String(to));
+  const rows = db.prepare("SELECT * FROM orders WHERE store_id=? AND (? = '' OR created_at >= ?) AND (? = '' OR created_at <= ?) ORDER BY created_at DESC, rowid DESC").all(s.id, String(from), String(from), String(to), String(to));
   const cust = new Map(db.prepare('SELECT order_id, customer FROM checkout_sessions WHERE store_id=? AND order_id IS NOT NULL').all(s.id).map((r) => [r.order_id, String(r.customer).toLowerCase()]));
   const out = rows.filter((o) => (!state || effectiveState(db, o) === state) && (!needle || o.id.toLowerCase().includes(needle) || o.items.toLowerCase().includes(needle) || (cust.get(o.id) ?? '').includes(needle)));
   const counts = {}; for (const o of rows) { const e = effectiveState(db, o); counts[e] = (counts[e] ?? 0) + 1; }

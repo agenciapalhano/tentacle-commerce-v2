@@ -1,6 +1,0 @@
-# Políticas aplicadas, observabilidade e recebimento de distribuição (itens 03)
-
-**Políticas de segurança (01-02)** — `src/policyenf.js` + `engine._assert`: políticas em status `enforced` restringem o RBAC (negar, ou exigir MFA recente) para papéis listados; nunca ampliam; ações protegidas (`sec.read`, `sec.write`, `session.read`, `session.create`) não podem ser bloqueadas; aplicar/liberar exige MFA (`POST /api/security/policies/:key/enforce`). Teste B4-07.
-**Observabilidade (05-01)** — `src/collector.js`: amostra de processo/banco/disco e métricas por organização (tarefas, apps, comandos, negativas 5 min, eventos pendentes) a cada 30 s no `serve`, retenção 7 dias, alertas avaliados automaticamente, `GET /api/infra/prometheus` autenticado e isolado por organização. Teste B4-08.
-**Recebimento de distribuição (07-05/06/07, 06-03)** — `src/recvdist.js`: valida assinatura HMAC do manifesto e SHA-256 de cada arquivo, cria release imutável `dist-<commit12>`, promove (regras de staging) e inicia o app contido no ambiente de destino; adulteração e outra organização são barradas antes de qualquer efeito. Teste B4-09.
-**Já reais antes do Bloco 4 e mantidos**: isolamento de terminal e apps, backup/restauração com prova, custódia com SHA-256, versões com evidência, orquestração de agentes.

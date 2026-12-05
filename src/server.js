@@ -73,7 +73,32 @@ export const EDITOR_CSP = "default-src 'none'; script-src 'self'; style-src 'sel
 const MONACO_ROOT = path.join(WEB, 'vendor', 'monaco');
 const MONACO_TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json; charset=utf-8' };
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
-const STATIC = { '/loja.js': ['loja.js', JS], '/loja-ext.js': ['loja-ext.js', JS], '/loja-ext2.js': ['loja-ext2.js', JS], '/loja-ext3.js': ['loja-ext3.js', JS], '/loja-ext4.js': ['loja-ext4.js', JS], '/loja-ext5.js': ['loja-ext5.js', JS],  '/loja-ext6.js': ['loja-ext6.js', JS],  '/parceiros.js': ['parceiros.js', JS], '/parceiros.html': ['parceiros.html', 'text/html; charset=utf-8'], '/loja.css': ['loja.css', 'text/css; charset=utf-8'], '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
+const STATIC = {
+  '/painel': ['v2/painel.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'] + "; media-src 'self'" }],
+  '/v2/core.js': ['v2/core.js', JS],
+  '/v2/icons.js': ['v2/icons.js', JS],
+  '/v2/kit.js': ['v2/kit.js', JS],
+  '/v2/kraken.js': ['v2/kraken.js', JS],
+  '/v2/logo.png': ['v2/logo.png', 'image/png'],
+  '/v2/logo-claro.png': ['v2/logo-claro.png', 'image/png'],
+  '/v2/logo-escuro.png': ['v2/logo-escuro.png', 'image/png'],
+  '/v2/welcome.js': ['v2/welcome.js', JS],
+  '/v2/brand-welcome.css': ['v2/brand-welcome.css', 'text/css; charset=utf-8'],
+  '/v2/pages-a.js': ['v2/pages-a.js', JS],
+  '/v2/pages-b.js': ['v2/pages-b.js', JS],
+  '/v2/pages-m.js': ['v2/pages-m.js', JS],
+  '/v2/painel.css': ['v2/painel.css', 'text/css; charset=utf-8'],
+  '/v2/design-system.css': ['v2/design-system.css', 'text/css; charset=utf-8'],
+  '/v2/refinamento.css': ['v2/refinamento.css', 'text/css; charset=utf-8'],
+  '/v2/painel.html': ['v2/painel.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'] + "; media-src 'self'" }],
+  '/v2/ui.js': ['v2/ui.js', JS],
+  '/v2/visual-centers.js': ['v2/visual-centers.js', JS],
+  '/v2/visual-commerce.js': ['v2/visual-commerce.js', JS],
+  '/v2/visual-final.js': ['v2/visual-final.js', JS],
+  '/v2/visual-main.js': ['v2/visual-main.js', JS],
+  '/v2/visual-master.js': ['v2/visual-master.js', JS],
+  '/v2/visual-operations.js': ['v2/visual-operations.js', JS],
+ '/loja.js': ['loja.js', JS], '/loja-ext.js': ['loja-ext.js', JS], '/loja-ext2.js': ['loja-ext2.js', JS], '/loja-ext3.js': ['loja-ext3.js', JS], '/loja-ext4.js': ['loja-ext4.js', JS], '/loja-ext5.js': ['loja-ext5.js', JS],  '/loja-ext6.js': ['loja-ext6.js', JS],  '/parceiros.js': ['parceiros.js', JS], '/parceiros.html': ['parceiros.html', 'text/html; charset=utf-8'], '/loja.css': ['loja.css', 'text/css; charset=utf-8'], '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/studio.js': ['studio.js', JS], '/studio2.js': ['studio2.js', JS], '/router.js': ['router.js', JS], '/nav-views.js': ['nav-views.js', JS], '/tree-views.js': ['tree-views.js', JS], '/b2-views.js': ['b2-views.js', JS], '/b3-views.js': ['b3-views.js', JS], '/b3kit.js': ['b3kit.js', JS], '/b3-arch.js': ['b3-arch.js', JS], '/b3-more.js': ['b3-more.js', JS], '/b3-int.js': ['b3-int.js', JS], '/b3-ops.js': ['b3-ops.js', JS], '/b3-studios.js': ['b3-studios.js', JS], '/b4-views.js': ['b4-views.js', JS], '/project-views.js': ['project-views.js', JS],
   '/editor.html': ['editor.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': EDITOR_CSP }], '/editor.js': ['editor.js', JS, { 'Content-Security-Policy': EDITOR_CSP }], '/editor.css': ['editor.css', 'text/css; charset=utf-8'], '/editor-worker.js': ['editor-worker.js', JS, { 'Content-Security-Policy': EDITOR_CSP }],
   '/builder.html': ['builder.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': BUILDER_CSP }], '/builder.js': ['builder.js', JS, { 'Content-Security-Policy': BUILDER_CSP }], '/builder.css': ['builder.css', 'text/css; charset=utf-8'],
@@ -171,6 +196,12 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       }
       if (req.method === 'GET' && p.startsWith('/vendor/monaco/vs/') && /^\/vendor\/monaco\/vs\/[A-Za-z0-9_.\/-]+$/.test(p) && !p.includes('..') && MONACO_TYPES[path.extname(p)]) { // editor vendorizado: so arquivos existentes dentro da pasta, tipos fixos
         const f = path.join(WEB, p); if (f.startsWith(MONACO_ROOT + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { ...baseHeaders(req), 'Content-Security-Policy': EDITOR_CSP, 'Cache-Control': 'private, max-age=3600', 'Content-Type': MONACO_TYPES[path.extname(p)] }); return res.end(fs.readFileSync(f)); }
+      }
+      if (req.method === 'GET' && p === '/v2/welcome.mp4') {
+        const f=path.join(WEB,'v2','welcome.mp4');
+        if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return send(req,res,404,{error:{code:'NOT_FOUND',message:'Vídeo ainda não disponível.'}});
+        res.writeHead(200,{...baseHeaders(req),'Content-Type':'video/mp4','Content-Length':fs.statSync(f).size});
+        return fs.createReadStream(f).pipe(res);
       }
       if (req.method === 'GET' && STATIC[p]) {
         const [file, type, extra = {}] = STATIC[p];

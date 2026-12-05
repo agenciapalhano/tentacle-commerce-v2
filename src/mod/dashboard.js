@@ -1,7 +1,7 @@
 // NAV-01: indicadores do Dashboard por periodo (Hoje/Ontem/Semana/Mes/Ano/Tudo) em horario de Brasilia (UTC-3, sem horario de verao). Somente leitura de dados reais da loja;
 // nada e estimado. Conversao = pedidos pagos / sessoes de vitrine distintas no periodo (nula sem sessoes). O guia inicial pode ser dispensado por usuario.
 import { register } from './router.js';
-import { S, bad } from './kit.js';
+import { S, bad, json, extra } from './kit.js';
 import { guidedSetup, NEWS } from './kraken-ext.js';
 
 const TZ = -3 * 3_600_000; const DAY = 86_400_000; export const PERIODS = ['today', 'yesterday', 'week', 'month', 'year', 'all'];
@@ -35,6 +35,17 @@ register([
       approval, recent, hourly: { points: hours, note: period === 'today' || period === 'yesterday' ? 'receita por hora do dia' : 'receita por hora do dia somada no período' },
       summary: { approved: paid.length, pending, ticketCents: paid.length ? Math.round(sales / paid.length) : 0, conversion: sessions ? Math.round((paid.length / sessions) * 1000) / 10 : null, sessions },
       news: NEWS, guide: { show: !dismissed, ...(() => { const g = guidedSetup(db, s); return { progress: g.progress, next: g.next }; })() } };
+  }],
+  // V13: lista real de checkouts abandonados, sem usar fila de comunicação como fonte.
+  ['GET', '/api/stores/:sid/checkout/abandoned', (c) => {
+    const s=S(c,'commerce.read','orders');extra(c,s,'abandoned.read');const db=c.engine.db,now=c.engine.now(),period=c.q.period??'all';
+    if(!PERIODS.includes(period))throw bad('BAD_REQUEST','period');
+    const limit=Number(c.q.limit??25),offset=Number(c.q.offset??0),q=String(c.q.q??'').trim().toLowerCase();
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100||!Number.isSafeInteger(offset)||offset<0||q.length>160)throw bad('BAD_REQUEST','filtros');
+    const w=windowOf(period,now),cut=now-3600000;
+    const rows=db.prepare("SELECT cs.id,cs.state,cs.customer,cs.lines,cs.created_at,qq.body quote FROM checkout_sessions cs LEFT JOIN checkout_quotes qq ON qq.id=cs.quote_id AND qq.session_id=cs.id WHERE cs.store_id=? AND cs.order_id IS NULL AND cs.state IN ('draft','quoted','confirmation_required','payment_pending','expired') AND cs.created_at<? AND cs.created_at>=? AND cs.created_at<? ORDER BY cs.created_at DESC").all(s.id,cut,w.from-3600000,w.to-3600000);
+    const items=rows.map(r=>{const customer=json(r.customer,{})??{},lines=json(r.lines,[])??[],quote=json(r.quote,{})??{};return {id:r.id,state:r.state,customer:String(customer.name??'').slice(0,120),createdAt:iso(r.created_at),abandonedAt:iso(r.created_at+3600000),valueCents:Number.isSafeInteger(quote.totalCents)?quote.totalCents:lines.reduce((a,l)=>a+(Number.isSafeInteger(l.unitCents)&&Number.isSafeInteger(l.qty)?l.unitCents*l.qty:0),0)};}).filter(r=>!q||(r.id+' '+r.customer).toLowerCase().includes(q));
+    return {items:items.slice(offset,offset+limit),total:items.length,potentialCents:items.reduce((a,r)=>a+r.valueCents,0),paymentPending:items.filter(r=>r.state==='payment_pending').length,policy:'60min desde a criação, sem pedido; valor da última cotação ou subtotal registrado'};
   }],
   ['POST', '/api/stores/:sid/dashboard/guide/dismiss', (c) => { const s = S(c, 'commerce.read', 'orders'); c.engine.db.prepare('INSERT INTO dashboard_prefs(store_id,user_id,guide_dismissed) VALUES (?,?,1) ON CONFLICT(store_id,user_id) DO UPDATE SET guide_dismissed=1').run(s.id, c.principal.id); return { __status: 200, body: { dismissed: true } }; }],
   ['POST', '/api/stores/:sid/dashboard/guide/restore', (c) => { const s = S(c, 'commerce.read', 'orders'); c.engine.db.prepare('INSERT INTO dashboard_prefs(store_id,user_id,guide_dismissed) VALUES (?,?,0) ON CONFLICT(store_id,user_id) DO UPDATE SET guide_dismissed=0').run(s.id, c.principal.id); return { __status: 200, body: { dismissed: false } }; }],
