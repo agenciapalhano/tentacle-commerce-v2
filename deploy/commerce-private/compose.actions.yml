@@ -1,0 +1,30 @@
+# Deployment only from a previously validated private registry image.
+name: tentacle-commerce-private
+services:
+  web:
+    image: ${COMMERCE_IMAGE:?Informe imagem privada GHCR por digest}
+    environment:
+      TDC_PILOT_HOME: /data
+      TDC_ENV: sandbox
+      TDC_BIND: 0.0.0.0
+      TDC_HTTPS: '0'
+      TDC_BUILD_ID: ${COMMERCE_BUILD_ID:?Informe SHA validado}
+      TDC_COLLECTOR: '0'
+    ports:
+      - '127.0.0.1:${COMMERCE_PORT:-18788}:8787'
+    volumes:
+      - commerce-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 128
+    mem_limit: 2g
+    cpus: 1.5
+    restart: 'no'
+    networks: [commerce-private]
+networks:
+  commerce-private:
+    internal: true
+volumes:
+  commerce-data: {}
