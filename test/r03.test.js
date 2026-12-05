@@ -18,7 +18,7 @@ test('[RTR-02] Q44/Q49: distribuicao por plano aprovada (sem decisao pendente) e
     const at = (id) => PLANS.filter((p) => st(p, id))[0];
     assert.equal(at('q49.services'), 'essential'); assert.equal(at('q49.digital'), 'plus'); assert.equal(at('q49.recurring'), 'plus'); assert.equal(at('q49.members'), 'business'); assert.equal(at('q49.protection'), 'corporate');
     assert.equal(at('q26.theme_store'), 'free'); assert.equal(at('q28.app_publish'), 'free'); assert.equal(at('nuv.import_ext'), 'free');
-    assert.equal(at('q26.standalone_sale'), undefined, 'venda avulsa nao confirmada'); assert.equal(at('loj.widgets'), undefined, 'sem decisao documentada');
+    assert.equal(at('q26.standalone_sale'), 'free', 'venda avulsa autorizada em 04/12/2026'); assert.equal(at('loj.showcases'), 'plus'); assert.equal(at('loj.widgets'), 'plus', 'LOJ-10/11 a partir do Plus (decisao de 04/12/2026)');
     const cap = (k) => PLANS.find((p) => CAPS[k]?.(p) ?? false) ?? null; void cap;
     assert.ok(R03_DEFAULTS['q49.members'] === 3);
   } finally { await a.close(); }

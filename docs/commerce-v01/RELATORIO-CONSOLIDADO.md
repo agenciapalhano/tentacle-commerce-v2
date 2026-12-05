@@ -66,3 +66,6 @@ Convide e ganhe (NAV-28); B2B, multi-idioma/moeda, PDV, marketplace, módulo fis
 ## Fechamento funcional (04/12/2026)
 Classificação atual dos 202 requisitos (`node scripts/classify-final.mjs`): **138 implementado e testado**, 22 parcial, 13 dependente de decisão, 24 bloqueado por terceiros, 5 fora do escopo, **0 homologado**. Q50 permanece **NO-GO comercial**.
 Novos módulos: estoque avançado/WMS (Q44), digitais/serviços/assinaturas/cursos (Q49), parâmetros comerciais e 17 fontes (Q08), armazenamento medido (Q34), demonstrações autenticadas (Q10), marketplace de temas e apps (Q26/Q28), vitrines e widgets (LOJ-10/11), extensão de importação autorizada (NUV-003) e prontidão de 98 conectores. Detalhes em `CHANGELOG.md`; pendências em `BLOQUEIOS-E-DECISOES.md`.
+
+## Expansão final (05/12/2026)
+Classificação atual dos 202 (`node scripts/classify-final.mjs`): **154 implementado e testado**, 19 parcial, 5 dependente de decisão, 24 bloqueado por terceiros, 0 fora do escopo, **0 homologado**. Q40/Q45/Q46/Q47/Q48 reincluídos e implementados (não homologados); venda avulsa de temas e LOJ-10/11 (Plus+) autorizados. Detalhes: `EXPANSAO-Q40-Q48.md`. Q50 permanece **NO-GO comercial**.

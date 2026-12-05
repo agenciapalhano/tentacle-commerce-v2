@@ -17,7 +17,9 @@ export const LIMITS = Object.freeze({
   externalCarriers: row(0, 0, 5, 10, 20, INF),                    // Q23 (Tentacle Envios fora da contagem)
   stockLocations: row(1, 1, 3, 10, 30, INF),                      // Q44 (Free/Essential nao fixado: minimo operacional 1)
   pdvs: row(1, 1, 3, 10, 30, INF),                                // Q47 (mesma progressao)
-  marketplaceSellers: row(0, 0, 10, 50, 250, INF),                // Q48
+  marketplaceSellers: row(0, 0, 10, 50, 250, INF),                // Q48 (Free/Essential: modulo nao incluso; contratacao separada = excecao do Master em limit_overrides)
+  languages: row(1, 1, 3, 10, 10, INF),                           // Q46 (Corporate: caderno nao fixa numero; mantem 10 ate decisao)
+  currencies: row(1, 1, 3, 10, 10, INF),                          // Q46 idem
 });
 // Capacidades por plano, CUMULATIVAS (R01 secao 3 / CHECK-10): Q27 codigo do tema, Q29 APIs comerciais e Q38 checkout sao politicas distintas.
 // idx do plano minimo: free0 essential1 plus2 business3 corporate4 enterprise5. Tudo que nao esta mapeado fica NEGADO (default deny).
@@ -37,6 +39,16 @@ export const CAPS = Object.freeze({
   'stock.suppliers': from(2), 'stock.locations': from(2), 'stock.transfers': from(3), 'stock.lots': from(3), 'stock.replenish': from(4), 'stock.dc': from(4), 'stock.wms': from(5),
   // Q37 (marketing progressivo) usado onde um app o mapeia
   'apps.unmapped': from(99), // apps sem fonte aprovada em Q37: negado ao lojista (somente projeto Master) ate decisao do proprietario
+  // Q40 fiscal (Free cadastro/NCM; Essential NF-e+XML/DANFE; Plus automatica/NFC-e/cancelamento/CC-e; Business tributacao/devolucoes/contabilidade/lote; Corporate multiestabelecimento; Enterprise APIs/ERP)
+  'fiscal.registry': from(0), 'fiscal.nfe': from(1), 'fiscal.auto': from(2), 'fiscal.advanced': from(3), 'fiscal.multi': from(4), 'fiscal.api': from(5),
+  // Q45 B2B (Free CPF/CNPJ; Essential atacado e minimo; Plus tabelas/grupos/orcamento; Business catalogos exclusivos/representantes/negociacao/aprovacao; Corporate portal/hierarquia/credito/contratos; Enterprise ERP/APIs)
+  'b2b.doc': from(0), 'b2b.wholesale': from(1), 'b2b.tables': from(2), 'b2b.exclusive': from(3), 'b2b.portal': from(4), 'b2b.api': from(5),
+  // Q46 internacionalizacao (Free pt/BRL; Essential destinos/envios; Plus 3/3; Business 10/10 + precos regionais + traducao IA; Corporate mercados/dominios/tributos/localizacao; Enterprise global)
+  'intl.base': from(0), 'intl.dest': from(1), 'intl.multi': from(2), 'intl.regional_prices': from(3), 'intl.ai_translation': from(3), 'intl.markets': from(4), 'intl.global': from(5),
+  // Q47 PDV/omnichannel (Free vendas manuais; Essential PDV e caixa; Plus vendedores/leitores; Business comissoes/trocas/retirada; Corporate filiais/omnichannel; Enterprise ERP/APIs)
+  'pos.manual': from(0), 'pos.register': from(1), 'pos.sellers': from(2), 'pos.advanced': from(3), 'pos.branches': from(4), 'pos.api': from(5),
+  // Q48 marketplace proprio (modulo a partir do Plus; Business painel/comissoes; Corporate regras/financas; Enterprise APIs/automacoes)
+  'mkp.module': from(2), 'mkp.commissions': from(3), 'mkp.finance': from(4), 'mkp.api': from(5),
   'marketing.cart_recovery': from(1), 'marketing.reviews': from(2), 'marketing.loyalty_cashback': from(3),
 });
 // Sem fonte aprovada: nenhum recurso de lojista fica "pendente" por Q27 agora; pendencias restantes sao quantitativas/tarifarias.

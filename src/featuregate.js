@@ -18,8 +18,9 @@ export const FEATURES = Object.freeze({
 // Distribuicao por plano APROVADA no Caderno Mestre R03 (indice em PLANS; null = sem decisao documentada => negado ate o proprietario aprovar parametro).
 // Q49: Free digitais/servicos basicos; Essential entrega e agendamento; Plus recorrencia, licencas e downloads; Business membros e cursos; Corporate licenciamento e protecao.
 // Q26: temas inclusos progressivos/comunitarios/premium proprios em todos os planos; venda avulsa NAO confirmada. Q28: apps proprios e de terceiros, gratuitos/premium, sem restricao de plano para publicar/instalar.
+// Decisao do proprietario (04/12/2026): venda avulsa de temas autorizada; LOJ-10 (videos/stories) e LOJ-11 (widgets) a partir do Plus.
 // Q25: importacao basica de produtos desde o Free (extensao de importacao autorizada). LOJ-10/LOJ-11 nao constam na matriz R03 => decisao pendente.
-export const R03_DEFAULTS = Object.freeze({ 'q49.digital': 2, 'q49.protection': 4, 'q49.services': 1, 'q49.recurring': 2, 'q49.members': 3, 'q26.theme_store': 0, 'q28.app_publish': 0, 'nuv.import_ext': 0 });
+export const R03_DEFAULTS = Object.freeze({ 'q49.digital': 2, 'q49.protection': 4, 'q49.services': 1, 'q49.recurring': 2, 'q49.members': 3, 'q26.theme_store': 0, 'q28.app_publish': 0, 'nuv.import_ext': 0, 'q26.standalone_sale': 0, 'loj.showcases': 2, 'loj.widgets': 2 });
 export function featureMinPlan(db, id) { const o = ownerMinPlan(db, id); return o ?? (id in R03_DEFAULTS ? PLANS[R03_DEFAULTS[id]] : null); }
 function ownerMinPlan(db, id) { const p = db.prepare("SELECT value FROM commercial_params WHERE status='approved' AND source='features' AND kind='feature_min_plan' AND variant=?").get(id); return p ? PLANS[p.value] : null; }
 export function featureState(db, store, id) {

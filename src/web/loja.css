@@ -66,3 +66,6 @@ pre.mono { white-space: pre-wrap; max-height: 320px; overflow: auto; }
 [data-pos] { width: 4rem; }
 .hourly { display: flex; align-items: flex-end; gap: 2px; height: 96px; border-bottom: 1px solid var(--line); }
 .hbar { flex: 1; min-height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
+
+.partner{max-width:1000px;margin:0 auto;padding:16px}
+.danfe{white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}

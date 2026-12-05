@@ -2,11 +2,10 @@
  "total": 163,
  "contagem": {
   "Q": {
-   "IMPLEMENTADO-NÃO-HOMOLOGADO": 27,
+   "IMPLEMENTADO-NÃO-HOMOLOGADO": 32,
    "PARCIAL": 9,
    "BLOQUEADO": 6,
-   "EXISTENTE-VERIFICADO": 3,
-   "AUSENTE": 5
+   "EXISTENTE-VERIFICADO": 3
   },
   "NUV": {
    "BLOQUEADO": 5,
@@ -81,9 +80,11 @@
     "COM-01",
     "COM-03",
     "CAT-02",
-    "DRP-01"
+    "DRP-01",
+    "ATA-01",
+    "MKP-02"
    ],
-   "nota": "B2C; digitais (somente metadados) e dropshipping com fixture; B2B/marketplace ausentes"
+   "nota": "B2C; digitais (somente metadados) e dropshipping com fixture; B2B/atacado e marketplace próprio implementados (Q45/Q48, não homologados)"
   },
   {
    "id": "Q06",
@@ -91,9 +92,10 @@
    "titulo": "Loja BR em BRL/português; configuração regional independente sem habilitar países não homologados.",
    "status": "PARCIAL",
    "testes": [
-    "COM-01"
+    "COM-01",
+    "INT-01"
    ],
-   "nota": "BRL/pt-BR apenas; configuração regional independente ausente"
+   "nota": "BRL/pt-BR padrão; idiomas, moedas de exibição e mercados por loja (Q46) sem cobrança internacional"
   },
   {
    "id": "Q07",
@@ -314,9 +316,10 @@
    "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
    "testes": [
     "MKT-01",
-    "THM-02"
+    "THM-02",
+    "RTR-02"
    ],
-   "nota": "biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança)"
+   "nota": "biblioteca de temas + venda avulsa AUTORIZADA pelo proprietário (04/12/2026): autoria, revisão Master, licença, aplicar; preço/comissão continuam propostas inativas e licença paga fica pending_payment (sem cobrança)"
   },
   {
    "id": "Q27",
@@ -480,9 +483,14 @@
    "id": "Q40",
    "grupo": "Q",
    "titulo": "Cadastro fiscal/NCM, NF-e/XML/DANFE, NFC-e/cancelamento/correção, lote/contabilidade, CNPJs autorizados, ERP/API; validar sandbox fiscal; fornecedor e franquias pendentes.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "módulo fiscal inexistente — fora do escopo aprovado até confirmação expressa do proprietário (não implementado por decisão de escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "FIS-01",
+    "FIS-02",
+    "FIS-03",
+    "FIS-04"
+   ],
+   "nota": "REINCLUÍDO: Central Fiscal — cadastro/multiestabelecimento, NCM/CFOP, regras de tributação, NF-e/NFC-e SIMULADAS (XML/DANFE em JSON, sem valor legal), cancelamento, carta de correção, devolução, lote, automação e exportação contábil; transmissão SEFAZ → 423 (depende de certificado, fornecedor homologado e regras validadas por contador). Não homologado"
   },
   {
    "id": "Q41",
@@ -538,33 +546,51 @@
    "id": "Q45",
    "grupo": "Q",
    "titulo": "CPF/CNPJ, atacado/mínimo, tabelas/grupos/orçamento, catálogos/representantes/aprovação, portal/crédito/contratos, ERP/API; crédito não habilitado sem homologação.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "B2B/atacado — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "ATA-01",
+    "ATA-02",
+    "ATA-03",
+    "ATA-04"
+   ],
+   "nota": "REINCLUÍDO: contas corporativas, tabelas/grupos de preço por faixa, pedido mínimo, orçamentos com negociação, catálogos exclusivos, contratos, representantes/comissão, hierarquia de aprovação e portal por token. Crédito é limite interno (sem cobrança). Não homologado"
   },
   {
    "id": "Q46",
    "grupo": "Q",
    "titulo": "BRL/português, destinos, 3 idiomas/moedas, 10/10, mercados/domínios/tributos, Enterprise sem limite comercial predefinido; somente países homologados.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "multi-idioma/moeda — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "INT-01",
+    "INT-02",
+    "INT-03"
+   ],
+   "nota": "REINCLUÍDO: idiomas, moedas de exibição, mercados e preços regionais, tradução manual publicável, destinos/logística internacional e configuração tributária; países só com autorização do proprietário (BR padrão); tradução por IA → 423; sem cobrança internacional (liquidação BRL). Não homologado"
   },
   {
    "id": "Q47",
    "grupo": "Q",
    "titulo": "Venda manual, caixa, 3 PDVs, 10/trocas/retirada, 30/filiais, ilimitado/ERP; conciliar estoque/fiscal; offline/equipamentos pendentes.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "PDV — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "POS-01",
+    "POS-02",
+    "POS-03",
+    "POS-04"
+   ],
+   "nota": "REINCLUÍDO: frente de caixa (sessões, troco, sangria/suprimento, fechamento), vendedores e comissão, trocas/devoluções, retirada com código, filiais com estoque próprio, clientes unificados e relatórios por canal. Cartão/Pix registrados manualmente; sem dispositivo/offline. Não homologado"
   },
   {
    "id": "Q48",
    "grupo": "Q",
    "titulo": "Free/Essential módulo avulso; 10/50/250/ilimitado vendedores; pedidos multivendedor, frete, disputas e repasses segregados; split bloqueado sem contrato.",
-   "status": "AUSENTE",
-   "testes": [],
-   "nota": "marketplace próprio — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)"
+   "status": "IMPLEMENTADO-NÃO-HOMOLOGADO",
+   "testes": [
+    "MKP-01",
+    "MKP-02",
+    "MKP-03"
+   ],
+   "nota": "REINCLUÍDO: vendedores com homologação, painel independente por token, aprovação de anúncios, comissões por regra, pedidos multivendedor com split por item, frete individual, avaliações, devoluções e disputas; razão e repasses SIMULADOS (execução real → 423). Comissões sem valor padrão. Não homologado"
   },
   {
    "id": "Q49",
@@ -1581,7 +1607,7 @@
    "testes": [
     "SHW-01"
    ],
-   "nota": "vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário"
+   "nota": "vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; LIBERADO a partir do Plus por decisão do proprietário (04/12/2026)"
   },
   {
    "id": "LOJ-11",
@@ -1591,7 +1617,7 @@
    "testes": [
     "WDG-01"
    ],
-   "nota": "biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário"
+   "nota": "biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; LIBERADO a partir do Plus por decisão do proprietário (04/12/2026)"
   },
   {
    "id": "ACC-01",

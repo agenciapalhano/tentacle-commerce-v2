@@ -18,9 +18,8 @@ test('[MKT-01] tema avulso: recurso bloqueado ate decisao do proprietario; autor
   const { a, M, T, U, sid, sid2, C, allow } = await setup();
   try {
     const body = { kind: 'theme', slug: 'meu-tema', name: 'Meu Tema', pricing: 'paid', authorPriceCents: 9900, manifest: { family: fam.id, preset: preset.id } };
-    assert.equal((await C('POST', 'market/listings', body)).status, 403, 'venda avulsa por terceiros nao confirmada no R03');
     assert.equal((await C('POST', 'market/listings', { ...body, slug: 'tema-gratis', pricing: 'free' })).status, 201, 'tema comunitario gratuito permitido em qualquer plano');
-    await allow(['q26.standalone_sale']); const l = await C('POST', 'market/listings', body); assert.equal(l.status, 201); assert.equal(l.json.status, 'draft');
+    const l = await C('POST', 'market/listings', body); /* venda avulsa autorizada pelo proprietario em 04/12/2026 */ assert.equal(l.status, 201); assert.equal(l.json.status, 'draft');
     assert.equal((await C('POST', 'market/listings', { ...body, manifest: { family: 'x', preset: 'y' } })).status, 400);
     assert.equal((await C('POST', `market/listings/${l.json.id}/submit`)).status, 201);
     assert.equal((await C('POST', `market/listings/${l.json.id}/acquire`, {}, U, sid2)).status, 404, 'nao aprovado ainda');
@@ -62,8 +61,7 @@ test('[MKT-02] app de terceiros: manifesto declarativo, consentimento de escopos
 test('[SHW-01] vitrines: video (hosts/arquivo https), story, shoppable com SKU real; publicacao publica; sem script/HTML; recurso bloqueado sem decisao', async () => {
   const { a, T, U, sid, C, allow } = await setup();
   try {
-    assert.equal((await C('POST', 'showcases', { kind: 'video', title: 'v', spec: { url: 'https://youtu.be/abc' } })).status, 403, 'LOJ-10 sem decisao documentada');
-    await allow(['loj.showcases']);
+    assert.equal((await C('POST', 'showcases', { kind: 'video', title: 'v0', spec: { url: 'https://youtu.be/abc' } })).status, 201, 'LOJ-10 liberado a partir do Plus (decisao de 04/12/2026)');
     for (const spec of [{ url: 'http://youtu.be/a' }, { url: 'https://evil.example/pagina' }, { url: 'javascript:alert(1)' }]) assert.equal((await C('POST', 'showcases', { kind: 'video', title: 'v', spec })).status, 400);
     const v = await C('POST', 'showcases', { kind: 'video', title: 'Video', spec: { url: 'https://www.youtube.com/watch?v=abc', sku: 'SKU-A' } }); assert.equal(v.status, 201);
     assert.equal((await C('POST', 'showcases', { kind: 'story', title: 's', spec: { frames: [{ imageUrl: 'https://cdn.example.com/a.jpg', sku: 'NAO-EXISTE' }] } })).status, 400);
@@ -81,7 +79,7 @@ test('[SHW-01] vitrines: video (hosts/arquivo https), story, shoppable com SKU r
 test('[WDG-01] widgets: biblioteca tipada, validacao por tipo, render com escape, posicionamento e isolamento', async () => {
   const { a, U, sid, C, allow } = await setup();
   try {
-    await allow(['loj.widgets']); const lib = J(await C('GET', 'widgets/library')); assert.equal(lib.types.length, 7);
+    const lib = J(await C('GET', 'widgets/library')); assert.equal(lib.types.length, 7);
     const mk = (type, props, placement = 'home_top', extra = {}) => C('POST', 'widgets', { type, props, placement, ...extra });
     assert.equal((await mk('announcement_bar', { text: '<script>x</script>' })).status, 400); assert.equal((await mk('html_livre', {})).status, 400); assert.equal((await mk('whatsapp_button', { phone: 'abc' })).status, 400); assert.equal((await mk('faq', { items: [] })).status, 400); assert.equal((await mk('product_carousel', { skus: ['NAO'] })).status, 400); assert.equal((await mk('announcement_bar', { text: 'ok' }, 'qualquer')).status, 400);
     assert.equal((await mk('announcement_bar', { text: 'Frete gratis', href: 'javascript:alert(1)' })).status, 400);

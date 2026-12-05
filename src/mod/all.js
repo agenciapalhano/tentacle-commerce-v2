@@ -40,3 +40,8 @@ import './showcase.js';
 import './extimport.js';
 import './connready.js';
 import './ads.js';
+import './fiscal.js';
+import './b2b.js';
+import './intl.js';
+import './pos.js';
+import './mkp.js';

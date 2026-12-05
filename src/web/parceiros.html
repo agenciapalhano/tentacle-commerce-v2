@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Portal de parceiros — Tentacle Commerce</title>
+  <link rel="stylesheet" href="/loja.css">
+</head>
+<body>
+  <main id="main" class="shell partner">
+    <h1>Portal de parceiros</h1>
+    <p class="lead">Acesso para compradores corporativos (B2B) e vendedores do marketplace, com o token entregue pela loja. O token é guardado apenas nesta sessão do navegador.</p>
+    <div id="login" class="card">
+      <label>Tipo de acesso <select id="kind" aria-label="Tipo de acesso"><option value="b2b">Comprador corporativo (B2B)</option><option value="seller">Vendedor do marketplace</option></select></label>
+      <label>Token <input id="tok" type="password" autocomplete="off" aria-label="Token de acesso"></label>
+      <button class="btn primary" id="enter">Entrar</button>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <div id="view" hidden></div>
+  </main>
+  <script src="/parceiros.js" type="module"></script>
+</body>
+</html>

@@ -48,3 +48,6 @@ Falhas equivalentes encontradas e corrigidas: (1) `POST /api/stores {plan}` perm
 
 ## Recursos por plano ainda não definidos (04/12/2026)
 Q49, Q26, Q28, LOJ-10, LOJ-11 e NUV-003 usam `featuregate.js`: plano mínimo vem da matriz aprovada no Caderno Mestre R03 (`R03_DEFAULTS`: Q44 estoque, Q49 digitais, Q26 temas, Q28 apps); o Master pode sobrepor via parâmetro `features/feature_min_plan` aprovado com decisão registrada. Sem regra em R03 (LOJ-10/11, venda avulsa de temas `q26.standalone_sale`) permanece negado por padrão até decisão do proprietário. Limites oficiais dos seis planos (incl. locais de estoque e armazenamento) permanecem inalterados.
+
+## Atualização 05/12/2026
+Q40/Q45/Q46/Q47/Q48 e os planos de LOJ-10/11 e venda avulsa deixaram de estar pendentes (ver `EXPANSAO-Q40-Q48.md`). Permanecem dependentes de terceiros: certificado/fornecedor fiscal, Pay Marketplace/split, dispositivos de PDV, modelo de IA para tradução e Pay/Envios internacionais.

@@ -92,3 +92,16 @@
 - feat(subscriptions): consentimento Q09 na solicitação de plano pago com preço aprovado.
 - feat(market): venda avulsa de tema/template de terceiros sob `q26.standalone_sale`; exclusividade `minPlan`; conectores marcam marketplaces `via_hub`.
 - docs: `TABELA-COMERCIAL-CONSOLIDADA.md` (propostas inativas), matriz reclassificada: 149 IN / 19 PA / 24 BL / 5 DD / 5 FORA / 0 homologado. Q50 NO-GO.
+
+## Expansão final autorizada (04–05/12/2026) — Q40, Q45, Q46, Q47, Q48
+- decisões do proprietário aplicadas: venda avulsa de temas (`q26.standalone_sale` liberado), LOJ-10 vídeos/stories e LOJ-11 widgets a partir do Plus (`loj.showcases`/`loj.widgets` = Plus); autorização obrigatória no backend mantida (featuregate).
+- feat(fiscal) `mod/fiscal.js` — Central Fiscal simulada (cadastro, NCM/CFOP, regras, NF-e/NFC-e, XML/DANFE, cancelamento, correção, devolução, lote, automação, exportação contábil, multiestabelecimento, feed ERP); transmissão → 423. Testes FIS-01..04.
+- feat(b2b) `mod/b2b.js` — contas, tabelas/grupos, pedido mínimo, orçamentos, catálogos exclusivos, contratos, representantes, hierarquia de aprovação, portal por token. Testes ATA-01..04.
+- feat(intl) `mod/intl.js` — idiomas, moedas, mercados, preços regionais, tradução manual, destinos; países autorizados pelo Master; IA → 423. Testes INT-01..03.
+- feat(pos) `mod/pos.js` — caixa, sessões, vendedores/comissão, trocas, retirada, filiais, estoque sincronizado, clientes unificados, relatórios. Testes POS-01..04.
+- feat(mkp) `mod/mkp.js` — vendedores, painel por token, anúncios, comissões, split por item, frete individual, razão e repasses SIMULADOS, avaliações, disputas. Testes MKP-01..03.
+- feat(UI) `web/loja-ext6.js` (cinco módulos + Master "Países autorizados") e portal `web/parceiros.html/js` (comprador B2B e vendedor). Chromium `scripts/browser-ext6-check.mjs` (11/11).
+- reuso: `orders`/`order_meta` (canal), `customers`, estoque por locais (Q44), domínios Cloud, `limit_overrides`; schema aditivo `schema7.js`.
+- fix: ids de campo duplicados entre formulários do painel (cada formulário tem prefixo próprio).
+- matriz: 154 implementado-e-testado / 19 parcial / 24 bloqueado / 5 dependente de decisão / 0 fora do escopo / **0 homologado**. Q50 NO-GO.
+- Rollback: reverter o commit; tabelas novas (schema7) são aditivas.

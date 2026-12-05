@@ -81,18 +81,18 @@ Derivado de `AUDITORIA-INDIVIDUAL.json` (2026-12-04). Q50 NO-GO comercial mantid
 | Q11 | PARCIAL | comissão Free histórica não aplicada |
 | Q20 | BLOQUEADO | percentuais de comissão pendentes de decisão |
 | Q21 | BLOQUEADO | percentuais pendentes de decisão |
-| Q26 | PARCIAL | biblioteca R05; venda avulsa pendente |
+| Q26 | IMPLEMENTADO-NÃO-HOMOLOGADO | venda avulsa de temas AUTORIZADA pelo proprietário em 04/12/2026; preços/comissões seguem propostas inativas |
 | Q28 | PARCIAL | apps homologados em teste; comissão pendente |
-| Q40 | AUSENTE | módulo fiscal inexistente — fora do escopo aprovado até confirmação expressa do proprietário (não implementado por decisão de escopo) |
+| Q40 | IMPLEMENTADO-NÃO-HOMOLOGADO | REINCLUÍDO em 04/12/2026: Central Fiscal simulada (sem valor legal). Emissão oficial depende de certificado digital, fornecedor fiscal homologado, regras tributárias validadas por contador e autorização/homologação específica |
 | Q44 | PARCIAL | movimentos de estoque idempotentes; locais/transferências ausentes |
-| Q45 | AUSENTE | B2B/atacado — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
-| Q46 | AUSENTE | multi-idioma/moeda — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
-| Q47 | AUSENTE | PDV — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
-| Q48 | AUSENTE | marketplace próprio — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo) |
+| Q45 | IMPLEMENTADO-NÃO-HOMOLOGADO | REINCLUÍDO: B2B/atacado completo; crédito é limite interno de exposição (sem cobrança real) |
+| Q46 | IMPLEMENTADO-NÃO-HOMOLOGADO | REINCLUÍDO: idiomas/moedas/mercados/logística; sem cobrança internacional, sem câmbio automático, tradução por IA bloqueada; países só com autorização do proprietário |
+| Q47 | IMPLEMENTADO-NÃO-HOMOLOGADO | REINCLUÍDO: PDV/omnichannel; cartão/Pix registrados manualmente (sem maquininha/TEF), sem modo offline |
+| Q48 | IMPLEMENTADO-NÃO-HOMOLOGADO | REINCLUÍDO: marketplace multivendedor; split/repasse real bloqueado (423) até homologação jurídica/técnica e Pay Marketplace; Free/Essential só por contratação separada (limit_overrides do Master) |
 | Q49 | PARCIAL | produtos digitais: metadados, URL do arquivo hospedado pelo lojista, chave de licença e link temporário pós-pagamento; a plataforma NÃO armazena os binários |
 | NUV-003 | AUSENTE | extensão Chrome não construída: depende de decisão do proprietário (termos da plataforma de referência restringem raspagem/engenharia reversa) |
-| LOJ-10 | AUSENTE | vídeos/stories: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |
-| LOJ-11 | AUSENTE | widgets: especificação funcional não definida; aguarda decisão do proprietário (não ampliar escopo) |
+| LOJ-10 | IMPLEMENTADO-NÃO-HOMOLOGADO | liberado a partir do Plus por decisão do proprietário (04/12/2026) |
+| LOJ-11 | IMPLEMENTADO-NÃO-HOMOLOGADO | liberado a partir do Plus por decisão do proprietário (04/12/2026) |
 | ACC-09 | BLOQUEADO | taxa Pix depende de decisão de preços do proprietário (Q12/Q28) |
 | NAV-24 | PARCIAL | simulado; valores/taxas dependem de decisao do proprietario; NADA e cobrado |
 

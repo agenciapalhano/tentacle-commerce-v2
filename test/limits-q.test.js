@@ -77,7 +77,7 @@ test('[LIM-04] modalidades configuraveis conferidas contra Q05: todas listadas, 
     assert.deepEqual(MODALITIES.map((m) => m.id).sort(), [...need].sort(), 'sem omissoes contra Q05'); for (const m of MODALITIES) { assert.ok(['implemented', 'partial', 'decision', 'blocked', 'out'].includes(m.state)); assert.ok(m.evidence.length > 15); }
     const v = J(await call('GET', 'modalities')); assert.equal(v.source, 'Q05'); assert.equal(v.modalities.find((m) => m.id === 'servicos').declarable, false);
     const ok = await call('PUT', 'modalities', { declared: ['b2c', 'fisicos', 'b2b'] }); assert.equal(ok.status, 200, ok.text); assert.deepEqual(ok.json.modalities.filter((m) => m.declared).map((m) => m.id).sort(), ['b2b', 'b2c', 'fisicos']);
-    for (const id of ['marketplace_proprio', 'assinaturas', 'internacional', 'pdv', 'servicos']) assert.equal((await call('PUT', 'modalities', { declared: [id] })).status, 409, id); assert.equal((await call('PUT', 'modalities', { declared: ['inventada'] })).status, 400);
+    for (const id of ['assinaturas', 'servicos']) assert.equal((await call('PUT', 'modalities', { declared: [id] })).status, 409, id); assert.equal((await call('PUT', 'modalities', { declared: ['inventada'] })).status, 400);
     assert.deepEqual(J(await call('GET', 'modalities')).modalities.filter((m) => m.declared).map((m) => m.id).sort(), ['b2b', 'b2c', 'fisicos'], 'declaracao invalida nao altera o estado');
   } finally { await a.close(); }
 });

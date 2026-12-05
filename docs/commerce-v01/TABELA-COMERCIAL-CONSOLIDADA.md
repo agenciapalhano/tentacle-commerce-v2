@@ -30,14 +30,14 @@ Fonte: R03 Seção III (matriz quantitativa) e Q25–Q49 (progressão). O códig
 | Marketing/CRM (Q37) | cupons e promoções | + carrinho, e-mail, segmentação | + CRM, automações, avaliações, WhatsApp | + funis, fidelidade, cashback, A/B | + multicanal e predição | + jornadas e APIs |
 | Checkout (Q38) | One Step padrão | + logo, cores, tipografia | + campos, Order Bump, externo homologado | + Upsell/Downsell, A/B, pós-compra | + regras condicionais | + APIs e componentes |
 | Analytics (Q39) | vendas e visitantes | + ticket médio e conversão | + GA4, funil, exportação | + CAC, LTV, ROAS, coortes | + BI e previsão | + BI completo e DW |
-| Fiscal (Q40) | cadastro fiscal, NCM | + NF-e/DANFE | + automática, NFC-e | + tributação, lote | + multiestabelecimento | + APIs/ERP |
+| Fiscal (Q40) ✔ implementado (simulado) | cadastro fiscal, NCM | + NF-e/DANFE | + automática, NFC-e | + tributação, lote | + multiestabelecimento | + APIs/ERP |
 | Segurança (Q42) | SSL, MFA, isolamento, backup | + sessões e alertas | + auditoria e recuperação assistida | + restauração granular | + SSO e governança | + recuperação dedicada |
 | Estoque (Q44) ✔ implementado | quantidades e alertas | entradas/saídas/movimentos | inventário, fornecedores, 3 locais | 10 locais, transferências, lotes e validade | 30 locais, CDs, reposição | ilimitado, WMS |
 | Digitais/serviços/recorrência (Q49) ✔ implementado | básico (catálogo) | entrega e agendamento | recorrência, licenças, downloads | membros, cursos, conteúdos | licenciamento e proteção | APIs e jornadas |
 | Temas (Q26) ✔ | básicos + comunitários | comunitários | premium (seleção progressiva) | premium (seleção progressiva) | premium (seleção progressiva) | todos |
 | Apps (Q28) ✔ | próprios e de terceiros homologados — todos os planos; exclusividade por plano por item | próprios e de terceiros homologados — todos os planos; exclusividade por plano por item | próprios e de terceiros homologados — todos os planos; exclusividade por plano por item | próprios e de terceiros homologados — todos os planos; exclusividade por plano por item | próprios e de terceiros homologados — todos os planos; exclusividade por plano por item | próprios e de terceiros homologados — todos os planos; exclusividade por plano por item |
 
-*Itens sem “✔ implementado” seguem o R03 como escopo aprovado; sua implementação integral (B2B, PDV, marketplace multivendedor, internacionalização, fiscal) está fora desta rodada.*
+*Itens sem “✔ implementado” seguem o R03 como escopo aprovado. Q40, Q45, Q46, Q47 e Q48 foram reincluídos e implementados em 04/12/2026 (ver `EXPANSAO-Q40-Q48.md`); Free/Essential no marketplace (Q48) apenas por contratação separada. Valores, taxas e comissões continuam propostas inativas.*
 
 ## 2. Mensalidades — domínio Cloud × domínio externo 🟡
 

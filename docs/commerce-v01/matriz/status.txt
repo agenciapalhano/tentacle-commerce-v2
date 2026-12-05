@@ -4,8 +4,8 @@ Q01|IN|RTR-01,RTR-02,ENT-01,SUB-01,SUB-12|catálogo dos seis planos conferido au
 Q02|IN|TEN-03,TEN-04|onboarding 7 etapas + convites + loja básica (tenancy.js); suporte IA bloqueado (Q41)
 Q03|PA|TEN-01,TEN-07|organização merchant/operator; jornada corporativa sem SSO
 Q04|IN|LIM-04,COM-01|15 modalidades do Q05 listadas com estado real e evidência; só implementadas/parciais podem ser declaradas; demais bloqueadas
-Q05|PA|COM-01,COM-03,CAT-02,DRP-01|B2C; digitais (somente metadados) e dropshipping com fixture; B2B/marketplace ausentes
-Q06|PA|COM-01|BRL/pt-BR apenas; configuração regional independente ausente
+Q05|PA|COM-01,COM-03,CAT-02,DRP-01,ATA-01,MKP-02|B2C; digitais (somente metadados) e dropshipping com fixture; B2B/atacado e marketplace próprio implementados (Q45/Q48, não homologados)
+Q06|PA|COM-01,INT-01|BRL/pt-BR padrão; idiomas, moedas de exibição e mercados por loja (Q46) sem cobrança internacional
 Q07|IN|REV-01,REV-02,REV-04|catálogo de receitas configurável e segregado por fonte (17), sem tarifa implícita; todos os valores são parâmetros inativos até aprovação
 Q08|IN|REV-01,REV-02,REV-03,REV-04,ADS-01|17 fontes do R03 conciliadas: assinaturas mensais e anuais/prepagas separadas + publicidade patrocinada interna (campanhas, revisão, cliques deduplicados, cobrança simulada); a lacuna anterior (17ª fonte) foi corrigida
 Q09|IN|REV-07,TEN-03,SUB-04,SUB-09|nenhuma contratação paga sem consentimento explícito quando há preço aprovado; cadastro não cobra nada
@@ -25,7 +25,7 @@ Q22|IN|LIM-22,ENT-01,CEN-04,SUB-11|limite de gateways externos aplicado (Pay/fix
 Q23|IN|LIM-22,ENT-01,SUB-11|limite de transportadoras externas aplicado (manual/fixture fora da contagem); homologação real é externa
 Q24|BL||Hub de marketplace externo sem benefícios aprovados
 Q25|IN|COM-02,IMP-01,CAT-01,MIG-01|importação/exportação CSV de catálogo e clientes; migração com redirects 301 e SEO de origem (dry-run, desfazer)
-Q26|IN|MKT-01,THM-02|biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança)
+Q26|IN|MKT-01,THM-02,RTR-02|biblioteca de temas + venda avulsa AUTORIZADA pelo proprietário (04/12/2026): autoria, revisão Master, licença, aplicar; preço/comissão continuam propostas inativas e licença paga fica pending_payment (sem cobrança)
 Q27|EV|ENT-03|gradação cumulativa verificada no construtor
 Q28|IN|MKT-02,APP-01,APP-02|App Store com apps próprios e de terceiros (manifesto declarativo, revisão, consentimento de escopos, fila sem envio); comissão como parâmetro pendente do proprietário
 Q29|IN|APP-01,INT-01,API-01,NTF-01|chaves de API com escopo, OpenAPI, webhooks simulados e OAuth 2.0 (code+PKCE, escopos não administrativos, tokens de 1 h); sem portal público/marketplace de terceiros
@@ -39,15 +39,15 @@ Q36|BL||IA/OpenRouter 401; créditos sem custo definido
 Q37|PA|MKT-05,MKT-01,COM-06,CON-01|jornadas e recuperação com envio SIMULADO; e-mail/WhatsApp reais ausentes | conector preparado (contrato canônico + dry-run, chamada real 423)
 Q38|IN|CHK-01,CHK-02,PRM-01,PAY-01|One Step, bump/upsell/downsell, biblioteca, experimentos A/B de checkout, roteamento de pagamento por regra e editor completo (CHK-02); modelos adicionais seguem o plano (Corporate+)
 Q39|PA|MKT-03,ANA-03,CON-01|funil, atribuição e relatórios internos; GA4/BI ausentes | conector preparado (contrato canônico + dry-run, chamada real 423)
-Q40|AU||módulo fiscal inexistente — fora do escopo aprovado até confirmação expressa do proprietário (não implementado por decisão de escopo)
+Q40|IN|FIS-01,FIS-02,FIS-03,FIS-04|REINCLUÍDO: Central Fiscal — cadastro/multiestabelecimento, NCM/CFOP, regras de tributação, NF-e/NFC-e SIMULADAS (XML/DANFE em JSON, sem valor legal), cancelamento, carta de correção, devolução, lote, automação e exportação contábil; transmissão SEFAZ → 423 (depende de certificado, fornecedor homologado e regras validadas por contador). Não homologado
 Q41|PA|ADM-12,CON-01|chamados com resposta e nota interna; SLA e canais externos ausentes | conector preparado (contrato canônico + dry-run, chamada real 423)
 Q42|PA|CEN-01,TEN-04,TEN-05,CON-01|MFA, auditoria, isolamento; SSO/restauração isolada ausentes | conector preparado (contrato canônico + dry-run, chamada real 423)
 Q43|IN|ADM-05|ciclo de vida: past_due/grace/suspended/reativação com dados preservados (simulado, sem cobrança)
 Q44|IN|STK-01,STK-02,STK-03,STK-04,STK-05,STK-06,STK-07|locais, saldos, transferências, lotes/validade (FEFO), fornecedores, reposição, pedidos de compra (sem envio real) e WMS (bins, ondas, picking, contagens); limites por plano
-Q45|AU||B2B/atacado — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)
-Q46|AU||multi-idioma/moeda — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)
-Q47|AU||PDV — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)
-Q48|AU||marketplace próprio — fora do escopo aprovado até confirmação do proprietário (não implementado por decisão de escopo)
+Q45|IN|ATA-01,ATA-02,ATA-03,ATA-04|REINCLUÍDO: contas corporativas, tabelas/grupos de preço por faixa, pedido mínimo, orçamentos com negociação, catálogos exclusivos, contratos, representantes/comissão, hierarquia de aprovação e portal por token. Crédito é limite interno (sem cobrança). Não homologado
+Q46|IN|INT-01,INT-02,INT-03|REINCLUÍDO: idiomas, moedas de exibição, mercados e preços regionais, tradução manual publicável, destinos/logística internacional e configuração tributária; países só com autorização do proprietário (BR padrão); tradução por IA → 423; sem cobrança internacional (liquidação BRL). Não homologado
+Q47|IN|POS-01,POS-02,POS-03,POS-04|REINCLUÍDO: frente de caixa (sessões, troco, sangria/suprimento, fechamento), vendedores e comissão, trocas/devoluções, retirada com código, filiais com estoque próprio, clientes unificados e relatórios por canal. Cartão/Pix registrados manualmente; sem dispositivo/offline. Não homologado
+Q48|IN|MKP-01,MKP-02,MKP-03|REINCLUÍDO: vendedores com homologação, painel independente por token, aprovação de anúncios, comissões por regra, pedidos multivendedor com split por item, frete individual, avaliações, devoluções e disputas; razão e repasses SIMULADOS (execução real → 423). Comissões sem valor padrão. Não homologado
 Q49|IN|DGT-01,DGT-02,DGT-03,DGT-04,DGT-05|digitais com licenças/ativações/revogação, serviços e agendamentos, assinaturas do lojista (evento autenticado do gateway), cursos e área de membros; hospedagem de binários/vídeo bloqueada por ordem (URLs https do lojista); acesso por plano depende de aprovação do proprietário
 Q50|BL||NO-GO comercial mantido; piloto/publicação exigem autorização
 NUV-001|BL||conector exige API oficial autorizada
@@ -148,8 +148,8 @@ LOJ-06|IN|TEN-03|identidade na etapa 5
 LOJ-07|IN|ANA-03,ANA-04|Live View local com geografia e modo TV
 LOJ-08|IN|SIT-02|meta de verificação do Google na vitrine e no tema; a verificação efetiva é feita pelo Google
 LOJ-09|IN|SIT-01|formulário de contato com honeypot
-LOJ-10|IN|SHW-01|vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário
-LOJ-11|IN|WDG-01|biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário
+LOJ-10|IN|SHW-01|vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; LIBERADO a partir do Plus por decisão do proprietário (04/12/2026)
+LOJ-11|IN|WDG-01|biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; LIBERADO a partir do Plus por decisão do proprietário (04/12/2026)
 ACC-01|IN|TEN-04,TEN-05|funcionários, convites, perfis
 ACC-02|IN|ACC-02,SEC-01|ajuda pública sem enumerar usuários, troca de senha (senha atual, política, MFA fresco, encerra outras sessões), recuperação assistida com código de uso único
 ACC-03|PA|ADM-05|cobrança SaaS simulada; nada é cobrado

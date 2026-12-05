@@ -1,6 +1,6 @@
 {
   "ambiente": "Chromium (Playwright), servidor privado local 127.0.0.1, dados sinteticos",
-  "geradoEm": "2026-12-04T23:36:44.537Z",
+  "geradoEm": "2026-12-05T00:30:59.979Z",
   "resultado": "PASS",
   "total": 13,
   "passaram": 13,
@@ -26,9 +26,9 @@
       "detail": "licenca concedida"
     },
     {
-      "id": "vitrines-bloqueadas-ate-decisao-do-proprietario",
+      "id": "vitrines-liberadas-a-partir-do-plus-por-decisao-do-proprietario",
       "pass": true,
-      "detail": "default deny"
+      "detail": "LOJ-10/11 Plus ou superior (decisao de 04/12/2026)"
     },
     {
       "id": "vitrine-video-criada-apos-liberacao",
@@ -53,7 +53,7 @@
     {
       "id": "master-ve-17-fontes-de-receita",
       "pass": true,
-      "detail": "17 fontes (a 17a a definir pelo proprietario)"
+      "detail": "17 fontes (inclui publicidade interna)"
     },
     {
       "id": "demo-autenticada-somente-leitura",
@@ -68,7 +68,7 @@
     {
       "id": "sem-erros-de-pagina-nem-violacao-de-csp",
       "pass": true,
-      "detail": "3 mensagens"
+      "detail": "2 mensagens"
     }
   ]
 }

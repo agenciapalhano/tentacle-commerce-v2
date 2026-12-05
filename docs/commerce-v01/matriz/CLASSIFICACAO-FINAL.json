@@ -1,12 +1,11 @@
 {
- "geradoEm": "2026-12-04",
+ "geradoEm": "2026-12-05",
  "total": 202,
  "contagem": {
-  "IMPLEMENTADO-E-TESTADO": 149,
+  "IMPLEMENTADO-E-TESTADO": 154,
   "PARCIALMENTE-IMPLEMENTADO": 19,
   "BLOQUEADO-POR-TERCEIROS": 24,
   "DEPENDENTE-DE-DECISAO": 5,
-  "FORA-DO-ESCOPO-APROVADO": 5,
   "HOMOLOGADO": 0
  },
  "observacao": "Nenhum item foi homologado (depende de aceite do proprietario). Q50 NO-GO comercial mantido.",
@@ -91,11 +90,15 @@
     "COM-01",
     "COM-03",
     "CAT-02",
-    "DRP-01"
+    "DRP-01",
+    "ATA-01",
+    "MKP-02"
    ],
    "arquivosDeTeste": [
     "commerce.test.js",
-    "commerce-ops.test.js"
+    "commerce-ops.test.js",
+    "b2b.test.js",
+    "mkp.test.js"
    ],
    "motivo": "15 modalidades listadas e conferidas (Q04); B2C/D2C/fisicos implementados | B2B, digitais, dropshipping, omnichannel, orcamentos parciais; marketplace, servicos, assinaturas, PDV, encomendas dependem de decisao",
    "homologado": false
@@ -107,10 +110,14 @@
    "categoria": "PARCIALMENTE-IMPLEMENTADO",
    "statusMatriz": "PA",
    "tags": [
-    "COM-01"
+    "COM-01",
+    "INT-01"
    ],
    "arquivosDeTeste": [
-    "commerce.test.js"
+    "commerce.test.js",
+    "integ2.test.js",
+    "integ3.test.js",
+    "intl.test.js"
    ],
    "motivo": "loja BR em BRL/pt-BR | configuracao regional adicional nao homologada (nao habilita outros paises)",
    "homologado": false
@@ -242,7 +249,8 @@
    ],
    "arquivosDeTeste": [
     "integ2.test.js",
-    "integ3.test.js"
+    "integ3.test.js",
+    "intl.test.js"
    ],
    "motivo": "PSP real exige contrato/credencial",
    "homologado": false
@@ -258,7 +266,8 @@
    ],
    "arquivosDeTeste": [
     "integ2.test.js",
-    "integ3.test.js"
+    "integ3.test.js",
+    "intl.test.js"
    ],
    "motivo": "transportadora real exige contrato/credencial",
    "homologado": false
@@ -446,14 +455,16 @@
    "statusMatriz": "IN",
    "tags": [
     "MKT-01",
-    "THM-02"
+    "THM-02",
+    "RTR-02"
    ],
    "arquivosDeTeste": [
     "market.test.js",
     "marketing.test.js",
-    "themes.test.js"
+    "themes.test.js",
+    "r03.test.js"
    ],
-   "motivo": "biblioteca de temas + listagem avulsa (autoria, revisão Master, licença, aplicar); recurso e preços só após aprovação do proprietário; licença paga fica pending_payment (sem cobrança)",
+   "motivo": "biblioteca de temas + venda avulsa AUTORIZADA pelo proprietário (04/12/2026): autoria, revisão Master, licença, aplicar; preço/comissão continuam propostas inativas e licença paga fica pending_payment (sem cobrança)",
    "homologado": false
   },
   {
@@ -506,6 +517,7 @@
     "apps.test.js",
     "integ2.test.js",
     "integ3.test.js",
+    "intl.test.js",
     "commerce-ops.test.js",
     "pending3.test.js"
    ],
@@ -706,11 +718,18 @@
    "id": "Q40",
    "grupo": "Q",
    "titulo": "Cadastro fiscal/NCM, NF-e/XML/DANFE, NFC-e/cancelamento/correção, lote/contabilidade, CNPJs autorizados, ERP/API; valida",
-   "categoria": "FORA-DO-ESCOPO-APROVADO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "modulo fiscal fora do escopo aprovado ate confirmacao expressa",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "FIS-01",
+    "FIS-02",
+    "FIS-03",
+    "FIS-04"
+   ],
+   "arquivosDeTeste": [
+    "fiscal.test.js"
+   ],
+   "motivo": "REINCLUÍDO: Central Fiscal — cadastro/multiestabelecimento, NCM/CFOP, regras de tributação, NF-e/NFC-e SIMULADAS (XML/DANFE em JSON, sem valor legal), cancelamento, carta de correção, devolução, lote, automação e exportação contábil; transmissão SEFAZ → 423 (depende de certificado, fornecedor homologado e regras validadas por contador). Não homologado",
    "homologado": false
   },
   {
@@ -790,44 +809,73 @@
    "id": "Q45",
    "grupo": "Q",
    "titulo": "CPF/CNPJ, atacado/mínimo, tabelas/grupos/orçamento, catálogos/representantes/aprovação, portal/crédito/contratos, ERP/AP",
-   "categoria": "FORA-DO-ESCOPO-APROVADO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "B2B/atacado fora do escopo aprovado ate confirmacao",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "ATA-01",
+    "ATA-02",
+    "ATA-03",
+    "ATA-04"
+   ],
+   "arquivosDeTeste": [
+    "b2b.test.js"
+   ],
+   "motivo": "REINCLUÍDO: contas corporativas, tabelas/grupos de preço por faixa, pedido mínimo, orçamentos com negociação, catálogos exclusivos, contratos, representantes/comissão, hierarquia de aprovação e portal por token. Crédito é limite interno (sem cobrança). Não homologado",
    "homologado": false
   },
   {
    "id": "Q46",
    "grupo": "Q",
    "titulo": "BRL/português, destinos, 3 idiomas/moedas, 10/10, mercados/domínios/tributos, Enterprise sem limite comercial predefinid",
-   "categoria": "FORA-DO-ESCOPO-APROVADO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "multi-idioma/moeda fora do escopo aprovado ate confirmacao",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "INT-01",
+    "INT-02",
+    "INT-03"
+   ],
+   "arquivosDeTeste": [
+    "integ2.test.js",
+    "integ3.test.js",
+    "intl.test.js",
+    "operator.test.js"
+   ],
+   "motivo": "REINCLUÍDO: idiomas, moedas de exibição, mercados e preços regionais, tradução manual publicável, destinos/logística internacional e configuração tributária; países só com autorização do proprietário (BR padrão); tradução por IA → 423; sem cobrança internacional (liquidação BRL). Não homologado",
    "homologado": false
   },
   {
    "id": "Q47",
    "grupo": "Q",
    "titulo": "Venda manual, caixa, 3 PDVs, 10/trocas/retirada, 30/filiais, ilimitado/ERP; conciliar estoque/fiscal; offline/equipament",
-   "categoria": "FORA-DO-ESCOPO-APROVADO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "PDV fora do escopo aprovado ate confirmacao",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "POS-01",
+    "POS-02",
+    "POS-03",
+    "POS-04"
+   ],
+   "arquivosDeTeste": [
+    "pos.test.js"
+   ],
+   "motivo": "REINCLUÍDO: frente de caixa (sessões, troco, sangria/suprimento, fechamento), vendedores e comissão, trocas/devoluções, retirada com código, filiais com estoque próprio, clientes unificados e relatórios por canal. Cartão/Pix registrados manualmente; sem dispositivo/offline. Não homologado",
    "homologado": false
   },
   {
    "id": "Q48",
    "grupo": "Q",
    "titulo": "Free/Essential módulo avulso; 10/50/250/ilimitado vendedores; pedidos multivendedor, frete, disputas e repasses segregad",
-   "categoria": "FORA-DO-ESCOPO-APROVADO",
-   "statusMatriz": "AU",
-   "tags": [],
-   "arquivosDeTeste": [],
-   "motivo": "marketplace proprio fora do escopo aprovado ate confirmacao",
+   "categoria": "IMPLEMENTADO-E-TESTADO",
+   "statusMatriz": "IN",
+   "tags": [
+    "MKP-01",
+    "MKP-02",
+    "MKP-03"
+   ],
+   "arquivosDeTeste": [
+    "mkp.test.js"
+   ],
+   "motivo": "REINCLUÍDO: vendedores com homologação, painel independente por token, aprovação de anúncios, comissões por regra, pedidos multivendedor com split por item, frete individual, avaliações, devoluções e disputas; razão e repasses SIMULADOS (execução real → 423). Comissões sem valor padrão. Não homologado",
    "homologado": false
   },
   {
@@ -2347,7 +2395,7 @@
    "arquivosDeTeste": [
     "market.test.js"
    ],
-   "motivo": "vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; acesso por plano aguarda decisão do proprietário",
+   "motivo": "vídeos (YouTube/Vimeo/arquivo https), stories e vitrines shoppable validados no servidor; LIBERADO a partir do Plus por decisão do proprietário (04/12/2026)",
    "homologado": false
   },
   {
@@ -2362,7 +2410,7 @@
    "arquivosDeTeste": [
     "market.test.js"
    ],
-   "motivo": "biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; acesso por plano aguarda decisão do proprietário",
+   "motivo": "biblioteca de 7 widgets tipados e personalizáveis, posicionamento e render com escape; LIBERADO a partir do Plus por decisão do proprietário (04/12/2026)",
    "homologado": false
   },
   {
@@ -2981,6 +3029,7 @@
    "arquivosDeTeste": [
     "integ2.test.js",
     "integ3.test.js",
+    "intl.test.js",
     "operator.test.js",
     "pending3.test.js",
     "apps.test.js"

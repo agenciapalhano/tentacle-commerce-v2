@@ -40,3 +40,6 @@ Decisões comerciais transversais (ativam parâmetros inativos): mensalidades Cl
 | ACC-03 | cobrança SaaS simulada | cobrança real (contrato) |
 
 Observação: os números 13 (decisão) e 22 (parciais) da ordem referem-se ao estado anterior; dos 13, oito foram fechados (A) e cinco permanecem (B); dos 22, três foram fechados (Q01, Q07/Q08 já contados em A/Q33/NUV-031) e 19 permanecem (C) — todos por terceiro real ou decisão de produto, sem programação interna pendente.
+
+## Atualização 05/12/2026
+Q40/Q45/Q46/Q47/Q48 e os planos de LOJ-10/11 e venda avulsa deixaram de estar pendentes (ver `EXPANSAO-Q40-Q48.md`). Permanecem dependentes de terceiros: certificado/fornecedor fiscal, Pay Marketplace/split, dispositivos de PDV, modelo de IA para tradução e Pay/Envios internacionais.
