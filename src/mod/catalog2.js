@@ -107,6 +107,7 @@ register([
         changes.set(v.sku,{expected:int(v.expectedPriceCents,'expectedPriceCents'),next:int(v.priceCents,'priceCents')});
       }
       for (const v of vs) if (!changes.has(v.sku) || changes.get(v.sku).expected !== v.priceCents) throw bad('CONFLICT','preço de variante mudou; recarregue');
+      for(const v of vs){const promo=db.prepare('SELECT promotional_price_cents AS price FROM variant_editor_details WHERE store_id=? AND sku=?').get(s.id,v.sku)?.price;if(promo!=null&&promo>=changes.get(v.sku).next)throw bad('BAD_REQUEST','ajuste ou remova o preço promocional antes de reduzir o preço normal');}
       db.prepare('UPDATE products SET price_cents=?,updated_at=? WHERE store_id=? AND id=?').run(next,nowIso(),s.id,p.id);
       for (const v of vs) db.prepare('UPDATE variants SET price_cents=? WHERE store_id=? AND product_id=? AND sku=?').run(changes.get(v.sku).next,s.id,p.id,v.sku);
       result={id:p.id,priceCents:next,variants:vs.map(v=>({sku:v.sku,priceCents:changes.get(v.sku).next}))};

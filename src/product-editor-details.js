@@ -79,6 +79,7 @@ export function writeProductEditor(db,storeId,productId,patch){
      ON CONFLICT(store_id,sku) DO UPDATE SET weight_g=excluded.weight_g,height_cm=excluded.height_cm,width_cm=excluded.width_cm,length_cm=excluded.length_cm,estimated=0`).run(storeId,v.sku,weight,height,width,length);
   }
  }
+ if(db.prepare('SELECT 1 FROM variants v JOIN variant_editor_details d ON d.store_id=v.store_id AND d.sku=v.sku WHERE v.store_id=? AND v.product_id=? AND d.promotional_price_cents IS NOT NULL AND d.promotional_price_cents>=v.price_cents LIMIT 1').get(storeId,productId))throw bad('ajuste ou remova o preço promocional antes de reduzir o preço normal');
  const structured=readProductEditor(db,storeId,productId);const combos=new Set();for(const v of structured.variants){if(!v.optionValues.length)continue;if(v.optionValues.length!==structured.attributes.length)throw bad('atributos incompatíveis com variante existente');const key=JSON.stringify(v.optionValues.map(x=>x.toLowerCase()));if(combos.has(key))throw bad('combinação de variante repetida');combos.add(key);}
 }
 function readVariant(db,storeId,sku){

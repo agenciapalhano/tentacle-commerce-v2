@@ -96,6 +96,8 @@ const STATIC = {
   '/v2/visual-commerce.js': ['v2/visual-commerce.js', JS],
   '/v2/visual-final.js': ['v2/visual-final.js', JS],
   '/v2/visual-main.js': ['v2/visual-main.js', JS],
+  '/v2/catalog-extension.js': ['v2/catalog-extension.js', JS],
+  '/v2/photo-inpaint.js': ['v2/photo-inpaint.js', JS],
   '/v2/visual-master.js': ['v2/visual-master.js', JS],
   '/v2/visual-operations.js': ['v2/visual-operations.js', JS],
  '/loja.js': ['loja.js', JS], '/loja-ext.js': ['loja-ext.js', JS], '/loja-ext2.js': ['loja-ext2.js', JS], '/loja-ext3.js': ['loja-ext3.js', JS], '/loja-ext4.js': ['loja-ext4.js', JS], '/loja-ext5.js': ['loja-ext5.js', JS],  '/loja-ext6.js': ['loja-ext6.js', JS],  '/parceiros.js': ['parceiros.js', JS], '/parceiros.html': ['parceiros.html', 'text/html; charset=utf-8'], '/loja.css': ['loja.css', 'text/css; charset=utf-8'], '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', JS], '/draft.js': ['draft.js', JS], '/style.css': ['style.css', 'text/css; charset=utf-8'],
