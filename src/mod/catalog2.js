@@ -91,6 +91,28 @@ register([
   ['GET', '/api/stores/:sid/catalog/export.json', (c) => { const s = S(c, 'commerce.read', 'catalog'); rec(c, s, 'catalog.export', s.id); return { exportedAt: nowIso(), products: exportRows(c.engine.db, s) }; }],
   ['POST', '/api/stores/:sid/catalog/import-csv', (c) => { S(c, 'commerce.write', 'catalog'); const rows = parseCsv(c.body.csv ?? '', { max: 500 }).map((r) => { const vs = String(r.variants ?? '').split('|').filter(Boolean).map((x) => { const [sku, option, price, stock] = x.split(':'); return { sku, option: option ?? '', priceCents: Number(price), stock: Number(stock) }; });
     return { sku: r.sku, title: r.title, description: r.description, seoTitle: r.seoTitle, category: r.category, priceCents: Number(r.priceCents), status: r.status, ...(vs.length ? { variants: vs } : {}) }; }); return importProducts(c.engine, c.principal, c.params.sid, rows); }, { max: 2_000_000 }],
+  // V14 R02: edição de preço normal sem sobrescrever variantes diferenciadas ou estoque.
+  ['PUT', '/api/stores/:sid/products/:pid/prices', (c) => {
+    const s = S(c, 'commerce.write', 'catalog'), db = c.engine.db, b = c.body;
+    const next = int(b.priceCents, 'priceCents'), expected = int(b.expectedPriceCents, 'expectedPriceCents');
+    let result;
+    tx(db, () => {
+      const p = prod(db, s, c.params.pid);
+      const vs = db.prepare('SELECT sku,price_cents priceCents FROM variants WHERE store_id=? AND product_id=? ORDER BY sku').all(s.id,p.id);
+      if (p.price_cents !== expected || !Array.isArray(b.variants) || b.variants.length !== vs.length) throw bad('CONFLICT','preços ou variantes mudaram; recarregue');
+      const changes = new Map();
+      for (const v of b.variants) {
+        if (typeof v.sku !== 'string' || changes.has(v.sku)) throw bad('BAD_REQUEST','SKU de variante');
+        changes.set(v.sku,{expected:int(v.expectedPriceCents,'expectedPriceCents'),next:int(v.priceCents,'priceCents')});
+      }
+      for (const v of vs) if (!changes.has(v.sku) || changes.get(v.sku).expected !== v.priceCents) throw bad('CONFLICT','preço de variante mudou; recarregue');
+      db.prepare('UPDATE products SET price_cents=?,updated_at=? WHERE store_id=? AND id=?').run(next,nowIso(),s.id,p.id);
+      for (const v of vs) db.prepare('UPDATE variants SET price_cents=? WHERE store_id=? AND product_id=? AND sku=?').run(changes.get(v.sku).next,s.id,p.id,v.sku);
+      result={id:p.id,priceCents:next,variants:vs.map(v=>({sku:v.sku,priceCents:changes.get(v.sku).next}))};
+    });
+    rec(c,s,'catalog.product.prices',result.id,{previous:expected,next,variants:result.variants.length});
+    return {__status:200,body:result};
+  }],
   // edicao em massa
   ['POST', '/api/stores/:sid/catalog/bulk-edit', (c) => {
     const s = S(c, 'commerce.write', 'catalog'); const db = c.engine.db; const b = c.body; const op = validOp(b.op); if (op.type === 'stock_delta') S(c, 'commerce.write', 'stock');
