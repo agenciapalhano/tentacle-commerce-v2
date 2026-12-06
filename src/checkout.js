@@ -11,6 +11,7 @@ import { optionsOf, installmentFor, enforceCart, digitalOnly, prepareDigital } f
 import { evaluate as evalApps, appConfig, onOrderPaid, onRefund } from './apps.js';
 
 import { evaluatePromotions, recordPromoUses } from './mod/promos.js';
+import { variantCommerce,isPurchasable,allFreeShipping } from './product-editor-details.js';
 import { shippingQuoteStore } from './mod/shipping.js';
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const QUOTE_TTL_MS = 15 * 60_000; const RESERVATION_TTL_MS = 15 * 60_000; const PIX_TTL_MS = 30 * 60_000; const BOLETO_TTL_MS = 3 * 24 * 3600_000;
@@ -97,8 +98,8 @@ export function startSession(engine, principal, storeId, { items, customer = {} 
   const lines = items.map((it) => {
     if (it && ('priceCents' in it || 'unitCents' in it || 'price' in it || 'total' in it)) throw bad('BAD_REQUEST', 'PRICE_FROM_CLIENT_REJECTED');
     if (!Number.isInteger(it?.qty) || it.qty < 1 || it.qty > 1000) throw bad('BAD_REQUEST', 'qty');
-    const v = engine.db.prepare("SELECT v.sku, v.price_cents, p.status FROM variants v JOIN products p ON p.id=v.product_id WHERE v.store_id=? AND v.sku=?").get(s.id, it.sku);
-    if (!v) throw bad('NOT_FOUND', `sku ${it.sku}`); if (v.status !== 'active') throw bad('CONFLICT', 'PRODUCT_NOT_ACTIVE');
+    const v = variantCommerce(engine.db,s.id,it.sku);
+    if (!v) throw bad('NOT_FOUND', `sku ${it.sku}`); if (v.status !== 'active'||!isPurchasable(v)) throw bad('CONFLICT', 'PRODUCT_NOT_ACTIVE');
     return { sku: v.sku, qty: it.qty, unitCents: v.price_cents };
   });
   const cust = {}; for (const k of ['email', 'name', 'document', 'phone']) if (customer[k] != null) { if (typeof customer[k] !== 'string' || customer[k].length > 120) throw bad('BAD_REQUEST', k); cust[k] = customer[k]; }
@@ -116,7 +117,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   if (!['draft', 'quoted', 'confirmation_required'].includes(sess.state)) throw bad('CONFLICT', `sessao ${sess.state}`);
   const base = JSON.parse(sess.lines);
   // preco recalculado SEMPRE do catalogo (cliente nao decide)
-  const lines = base.map((l) => { const v = engine.db.prepare('SELECT price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, l.sku); if (!v) throw bad('NOT_FOUND', `sku ${l.sku}`); return { sku: l.sku, qty: l.qty, unitCents: v.price_cents }; });
+  const lines = base.map((l) => { const v = variantCommerce(engine.db,s.id,l.sku); if (!v) throw bad('NOT_FOUND', `sku ${l.sku}`);if(v.status!=='active'||!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE'); return { sku: l.sku, qty: l.qty, unitCents: v.price_cents }; });
   const cust0 = JSON.parse(sess.customer);
   if (cust0.offer) for (const l of lines) { l.unitCents -= pctOf(l.unitCents, cust0.offer.bps); l.bump = `offer:${cust0.offer.kind}`; } // oferta pos-compra aceita com consentimento
   // Order Bump: opt-in explicito, ofertas definidas no layout ativo, exige o plano (Q38 Plus)
@@ -124,7 +125,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   for (const id of bumps) {
     requireCap(engine, principal, s, 'checkout.orderbump');
     const b = [...(layout?.data?.orderBumps ?? []), ...(appConfig(engine, s, 'order-bump')?.bumps ?? [])].find((x) => x.id === id); if (!b) throw bad('BAD_REQUEST', 'BUMP_UNKNOWN');
-    const v = engine.db.prepare('SELECT price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, b.sku); if (!v) throw bad('NOT_FOUND', `sku ${b.sku}`);
+    const v = variantCommerce(engine.db,s.id,b.sku); if (!v) throw bad('NOT_FOUND', `sku ${b.sku}`);if(v.status!=='active'||!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE');
     lines.push({ sku: b.sku, qty: 1, unitCents: v.price_cents - pctOf(v.price_cents, b.discountBps ?? 0), bump: id });
   }
   for (const l of lines) { const av = availability(engine, s, l.sku, sess.id); if (av < l.qty) throw bad('CONFLICT', `INSUFFICIENT_STOCK ${l.sku}`); }
@@ -135,7 +136,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   const ufOf = cep != null && /^\d{8}$/.test(String(cep)) ? shippingQuoteStore(engine.db, s, { cep, items: [], subtotalCents: 0 }).uf : null;
   const promo = evaluatePromotions(engine.db, s, { lines, subtotal, coupon, method: method ?? null, uf: ufOf, customerEmail: cust0.email ?? '', nowMs: ts(engine) });
   if (coupon && isPromoCode && !promo.applied.length && !promo.freeShipping && !promo.gifts.length) throw bad('BAD_REQUEST', 'COUPON_INVALID');
-  for (const g of promo.gifts) { if (availability(engine, s, g.sku, sess.id) >= g.qty) lines.push({ sku: g.sku, qty: g.qty, unitCents: 0, gift: g.promoId }); }
+  for (const g of promo.gifts) { if (isPurchasable(variantCommerce(engine.db,s.id,g.sku)) && availability(engine, s, g.sku, sess.id) >= g.qty) lines.push({ sku: g.sku, qty: g.qty, unitCents: 0, gift: g.promoId }); }
   const apps = evalApps(engine, s, lines, subtotal);
   // descontos de apps: "exclusive" (desconto progressivo sem empilhar) nao soma com cupom; total nunca passa do subtotal
   let appDiscount = apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).reduce((a, d) => a + d.cents, 0);
@@ -143,7 +144,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   let shipping = 0; let shippingOpt = null; const isDigitalOnly = digitalOnly(engine.db, s.id, lines);
   if (cep != null && !isDigitalOnly) {
     const sq = storeShip ? (() => { const r = shippingQuoteStore(engine.db, s, { cep, items: lines.filter((l) => !l.gift).map((l) => ({ sku: l.sku, qty: l.qty })), subtotalCents: subtotal - discount }); return { options: r.options.map((o) => ({ id: o.rateId, name: `${o.carrier} - ${o.name}`, days: o.daysMax, cents: o.cents })) }; })() : shippingQuote(cep, lines.reduce((a, l) => a + l.qty, 0)); shippingOpt = sq.options.find((o) => o.id === shippingId) ?? null;
-    if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = (apps.freeShipping || promo.freeShipping) && shippingOpt.id !== 'pickup-fixture' ? 0 : shippingOpt.cents;
+    if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = (apps.freeShipping || promo.freeShipping || allFreeShipping(engine.db,s.id,lines.filter(l=>!l.gift))) && shippingOpt.id !== 'pickup-fixture' ? 0 : shippingOpt.cents;
   }
   enforceCart(engine.db, s.id, lines, subtotal - discount);
   const pixBps = method === 'pix' ? optionsOf(engine.db, s.id).pix_discount_bps : 0; const pixDiscountCents = pctOf(subtotal - discount, pixBps);
@@ -195,8 +196,8 @@ export function confirm(engine, principal, storeId, sessionId, { quoteId, method
   if (q.expires_at <= ts(engine)) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'QUOTE_EXPIRED'); }
   // reconfere preco/estoque/frete na confirmacao: se mudou, exige nova confirmacao do cliente (nunca cobra valor diferente do mostrado)
   for (const l of q.body.lines) {
-    const v = engine.db.prepare('SELECT price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, l.sku);
-    const expected = l.bump ? null : l.unitCents; if (!v || (expected != null && v.price_cents !== expected)) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'PRICE_CHANGED'); }
+    const v = variantCommerce(engine.db,s.id,l.sku);
+    const expected = l.bump||l.gift ? null : l.unitCents; if (!v || v.status!=='active' || !isPurchasable(v) || (expected != null && v.price_cents !== expected)) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'PRICE_CHANGED'); }
     const held = engine.db.prepare("SELECT COALESCE(SUM(qty),0) q FROM inventory_reservations WHERE session_id=? AND sku=? AND status='active' AND expires_at>?").get(sess.id, l.sku, ts(engine)).q;
     if (held < l.qty) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'RESERVATION_LOST'); }
   }

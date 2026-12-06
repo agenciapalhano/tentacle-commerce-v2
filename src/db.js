@@ -301,6 +301,13 @@ export function openDb(file = ':memory:') {
     store_id TEXT NOT NULL, sku TEXT NOT NULL, cost_cents INTEGER CHECK(cost_cents IS NULL OR cost_cents>=0),
     barcode TEXT, mpn TEXT, age_group TEXT, gender TEXT,
     PRIMARY KEY(store_id,sku), FOREIGN KEY(store_id,sku) REFERENCES variants(store_id,sku) ON DELETE CASCADE);`);
+  const addEditorColumn=(table,name,definition)=>{if(!db.prepare('PRAGMA table_info('+table+')').all().some(c=>c.name===name))db.exec('ALTER TABLE '+table+' ADD COLUMN '+name+' '+definition);};
+  for(const [name,definition] of Object.entries({visibility:"TEXT CHECK(visibility IN ('visible','unlisted','hidden'))",kind:"TEXT CHECK(kind IN ('physical','digital'))",free_shipping:"INTEGER CHECK(free_shipping IN (0,1))"}))addEditorColumn('product_editor_details',name,definition);
+  for(const [name,definition] of Object.entries({promotional_price_cents:"INTEGER CHECK(promotional_price_cents IS NULL OR promotional_price_cents>=0)",contact_only:"INTEGER CHECK(contact_only IN (0,1))",image_id:"TEXT",option_values:"TEXT"}))addEditorColumn('variant_editor_details',name,definition);
+  db.exec(`CREATE TABLE IF NOT EXISTS product_editor_attributes(store_id TEXT NOT NULL,product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,attributes TEXT NOT NULL,PRIMARY KEY(store_id,product_id));
+    CREATE TABLE IF NOT EXISTS product_editor_relations(store_id TEXT NOT NULL,product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,target_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,kind TEXT NOT NULL CHECK(kind IN ('alternative','similar')),PRIMARY KEY(store_id,product_id,target_id,kind));
+    CREATE TABLE IF NOT EXISTS catalog_custom_definitions(id TEXT PRIMARY KEY,store_id TEXT NOT NULL,name TEXT NOT NULL,type TEXT NOT NULL CHECK(type IN ('text','number','date','list')),options TEXT NOT NULL DEFAULT '[]',UNIQUE(store_id,name));
+    CREATE TABLE IF NOT EXISTS catalog_custom_values(store_id TEXT NOT NULL,product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,scope TEXT NOT NULL,field_id TEXT NOT NULL REFERENCES catalog_custom_definitions(id) ON DELETE CASCADE,value TEXT NOT NULL,PRIMARY KEY(store_id,product_id,scope,field_id));`);
   const cols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!cols.includes('flow')) db.exec("ALTER TABLE sessions ADD COLUMN flow TEXT NOT NULL DEFAULT 'pilot'");
   if (!cols.includes('backlog_item')) db.exec("ALTER TABLE sessions ADD COLUMN backlog_item TEXT NOT NULL DEFAULT '{}'");

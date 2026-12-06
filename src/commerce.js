@@ -3,7 +3,7 @@
 // HONESTIDADE: o pagamento aqui e o "sandbox-simulado" interno. NAO ha cobranca real nem chamada a Mercado Pago/Stripe/Nuvemshop/Shopify:
 // esses conectores dependem de conta de teste do proprietario e ficam como candidatos no Integration Center.
 import { newId, nowIso, tx } from './db.js';
-import { readProductEditor, writeProductEditor } from './product-editor-details.js';
+import { readProductEditor, writeProductEditor, variantCommerce, isPurchasable } from './product-editor-details.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
 import { onRestock } from './apps.js';
@@ -171,7 +171,7 @@ export function createOrder(engine, principal, storeId, { items }, idemKey) {
   if (!Array.isArray(items) || !items.length || items.length > 50) throw bad('BAD_REQUEST', 'items');
   let total = 0; const lines = items.map((it) => {
     const qty = it?.qty; if (!Number.isInteger(qty) || qty < 1 || qty > 1000) throw bad('BAD_REQUEST', 'qty');
-    const v = engine.db.prepare('SELECT sku, price_cents FROM variants WHERE store_id=? AND sku=?').get(s.id, it.sku); if (!v) throw bad('NOT_FOUND', `sku ${it.sku}`);
+    const v = variantCommerce(engine.db,s.id,it.sku); if (!v) throw bad('NOT_FOUND', `sku ${it.sku}`); if(!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE');
     total += v.price_cents * qty; return { sku: v.sku, qty, unitCents: v.price_cents }; // preco congelado no pedido
   });
   requireQuota(engine, principal, s, 'ordersPerMonth', engine.db.prepare("SELECT COUNT(*) c FROM orders WHERE store_id=? AND substr(created_at,1,7)=substr(?,1,7)").get(s.id, nowIso()).c);
