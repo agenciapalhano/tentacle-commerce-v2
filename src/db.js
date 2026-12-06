@@ -295,12 +295,12 @@ export function openDb(file = ':memory:') {
   db.exec(SCHEMA3); db.exec(SCHEMA4); db.exec(SCHEMA5); db.exec(SCHEMA5B); db.exec(SCHEMA5C); db.exec(SCHEMA5D); db.exec(SCHEMA5E); db.exec(SCHEMA5F); db.exec(SCHEMA5G); db.exec(SCHEMA5H); db.exec(SCHEMA5I); db.exec(SCHEMA5J); db.exec(SCHEMA5K); db.exec(SCHEMA5L); db.exec(SCHEMA5M); db.exec(SCHEMA5N); db.exec(SCHEMA5O); db.exec(SCHEMA5P); db.exec(SCHEMA5Q); db.exec(SCHEMA5R); db.exec(SCHEMA5S); for (const k of Object.keys(SCHEMA6)) db.exec(SCHEMA6[k]); for (const k of Object.keys(SCHEMA7)) db.exec(SCHEMA7[k]);
 
   db.exec(`CREATE TABLE IF NOT EXISTS product_editor_details(
-    store_id TEXT NOT NULL, product_id TEXT NOT NULL REFERENCES products(id), brand TEXT,
+    store_id TEXT NOT NULL, product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE, brand TEXT,
     PRIMARY KEY(store_id,product_id));
   CREATE TABLE IF NOT EXISTS variant_editor_details(
     store_id TEXT NOT NULL, sku TEXT NOT NULL, cost_cents INTEGER CHECK(cost_cents IS NULL OR cost_cents>=0),
     barcode TEXT, mpn TEXT, age_group TEXT, gender TEXT,
-    PRIMARY KEY(store_id,sku), FOREIGN KEY(store_id,sku) REFERENCES variants(store_id,sku));`);
+    PRIMARY KEY(store_id,sku), FOREIGN KEY(store_id,sku) REFERENCES variants(store_id,sku) ON DELETE CASCADE);`);
   const cols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!cols.includes('flow')) db.exec("ALTER TABLE sessions ADD COLUMN flow TEXT NOT NULL DEFAULT 'pilot'");
   if (!cols.includes('backlog_item')) db.exec("ALTER TABLE sessions ADD COLUMN backlog_item TEXT NOT NULL DEFAULT '{}'");
