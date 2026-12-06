@@ -61,6 +61,7 @@ register([
    rec(c,s,'catalog.variants.generate',p.id,{count:candidate.length});return {__status:200,body:readProductEditor(db,s.id,p.id)};
   });
  }],
+ ['PUT','/api/stores/:sid/products/:pid/promotional-prices',(c)=>{const s=S(c,'commerce.write','catalog'),db=c.engine.db,p=product(db,s,c.params.pid),body=arr(c.body?.variants,100,'variantes');return tx(db,()=>{const prev=readProductEditor(db,s.id,p.id);const current=db.prepare('SELECT sku,price_cents FROM variants WHERE store_id=? AND product_id=?').all(s.id,p.id);for(const v of body){const row=current.find(r=>r.sku===v.sku),old=prev.variants.find(r=>r.sku===v.sku);if(!row||!old||row.price_cents!==v.expectedPriceCents||old.promotionalPriceCents!==(v.expectedPromotionalPriceCents??null))throw bad('CONFLICT','Preço alterado; recarregue.');}writeProductEditor(db,s.id,p.id,{variants:body.map(v=>({sku:v.sku,promotionalPriceCents:v.promotionalPriceCents}))});rec(c,s,'catalog.price.promotion',p.id);return {__status:200,body:readProductEditor(db,s.id,p.id)};});}],
  ['PUT','/api/stores/:sid/products/:pid/stock-level',(c)=>{
   const s=S(c,'commerce.write','stock'),db=c.engine.db,p=product(db,s,c.params.pid),b=c.body??{};
   if(!db.prepare('SELECT 1 FROM variants WHERE store_id=? AND product_id=? AND sku=?').get(s.id,p.id,b.sku))throw bad('NOT_FOUND','variante');

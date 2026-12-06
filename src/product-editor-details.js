@@ -9,7 +9,7 @@ const number=(v,f,max)=>{if(v==null||v==='')return null;if(!Number.isSafeInteger
 const choice=(v,f,allowed)=>{if(v==null||v==='')return null;if(!allowed.includes(v))throw bad(f);return v;};
 const flag=(v,f)=>{if(v==null)return null;if(typeof v!=='boolean')throw bad(f);return v?1:0;};
 export function variantCommerce(db,storeId,sku){
- const row=db.prepare(`SELECT v.sku,v.price_cents AS normalCents,v.stock,p.status,pe.visibility,pe.kind,pe.free_shipping AS freeShipping,ve.promotional_price_cents AS promotionalPriceCents,ve.contact_only AS contactOnly FROM variants v JOIN products p ON p.id=v.product_id AND p.store_id=v.store_id LEFT JOIN product_editor_details pe ON pe.store_id=v.store_id AND pe.product_id=p.id LEFT JOIN variant_editor_details ve ON ve.store_id=v.store_id AND ve.sku=v.sku WHERE v.store_id=? AND v.sku=?`).get(storeId,sku);
+ const row=db.prepare(`SELECT v.sku,v.price_cents AS normalCents,v.stock,p.status,pe.visibility,pe.kind,pe.free_shipping AS freeShipping,ve.promotional_price_cents AS promotionalPriceCents,ve.contact_only AS contactOnly,ve.stock_unlimited AS stockUnlimited FROM variants v JOIN products p ON p.id=v.product_id AND p.store_id=v.store_id LEFT JOIN product_editor_details pe ON pe.store_id=v.store_id AND pe.product_id=p.id LEFT JOIN variant_editor_details ve ON ve.store_id=v.store_id AND ve.sku=v.sku WHERE v.store_id=? AND v.sku=?`).get(storeId,sku);
  if(!row)return null;
  const promo=row.promotionalPriceCents;return {...row,price_cents:promo!=null&&promo<row.normalCents?promo:row.normalCents};
 }
@@ -19,14 +19,14 @@ export function productVisibility(db,p){return db.prepare('SELECT visibility FRO
 export function allFreeShipping(db,storeId,lines){return lines.length>0&&lines.every(l=>{const v=variantCommerce(db,storeId,l.sku);return v&&(v.kind==='digital'||v.freeShipping===1);});}
 export function readProductEditor(db,storeId,productId){
  const product=db.prepare('SELECT brand,visibility,kind,free_shipping AS freeShipping FROM product_editor_details WHERE store_id=? AND product_id=?').get(storeId,productId);
- const variants=db.prepare(`SELECT v.sku,d.cost_cents AS costCents,d.barcode,d.mpn,d.age_group AS ageGroup,d.gender,d.promotional_price_cents AS promotionalPriceCents,d.contact_only AS contactOnly,d.image_id AS imageId,d.option_values AS optionValues,
+ const variants=db.prepare(`SELECT v.sku,d.cost_cents AS costCents,d.barcode,d.mpn,d.age_group AS ageGroup,d.gender,d.promotional_price_cents AS promotionalPriceCents,d.contact_only AS contactOnly,d.image_id AS imageId,d.option_values AS optionValues,d.stock_unlimited AS stockUnlimited,
    a.weight_g AS weightG,a.height_cm AS heightCm,a.width_cm AS widthCm,a.length_cm AS lengthCm
    FROM variants v LEFT JOIN variant_editor_details d ON d.store_id=v.store_id AND d.sku=v.sku
    LEFT JOIN variant_attrs a ON a.store_id=v.store_id AND a.sku=v.sku
    WHERE v.store_id=? AND v.product_id=? ORDER BY v.id`).all(storeId,productId);
  const p=db.prepare('SELECT status FROM products WHERE id=? AND store_id=?').get(productId,storeId);
  const attrs=db.prepare('SELECT attributes FROM product_editor_attributes WHERE store_id=? AND product_id=?').get(storeId,productId);
- return {brand:product?.brand??null,visibility:product?.visibility??(p?.status==='active'?'visible':'hidden'),kind:product?.kind??null,freeShipping:product?.freeShipping==null?null:!!product.freeShipping,attributes:attrs?JSON.parse(attrs.attributes):[],variants:variants.map(v=>({...v,contactOnly:!!v.contactOnly,optionValues:v.optionValues?JSON.parse(v.optionValues):[]}))};
+ return {brand:product?.brand??null,visibility:product?.visibility??(p?.status==='active'?'visible':'hidden'),kind:product?.kind??null,freeShipping:product?.freeShipping==null?null:!!product.freeShipping,attributes:attrs?JSON.parse(attrs.attributes):[],variants:variants.map(v=>({...v,contactOnly:!!v.contactOnly,stockUnlimited:!!v.stockUnlimited,optionValues:v.optionValues?JSON.parse(v.optionValues):[]}))};
 }
 export function writeProductEditor(db,storeId,productId,patch){
  obj(patch,'editor');
@@ -49,7 +49,7 @@ export function writeProductEditor(db,storeId,productId,patch){
   if(typeof v.sku!=='string'||seen.has(v.sku)||!db.prepare('SELECT 1 FROM variants WHERE store_id=? AND product_id=? AND sku=?').get(storeId,productId,v.sku))throw bad('variant sku');
   seen.add(v.sku);
   const existing=readVariant(db,storeId,v.sku);
-  const allowed=['sku','costCents','barcode','mpn','ageGroup','gender','weightG','heightCm','widthCm','lengthCm','promotionalPriceCents','contactOnly','imageId','optionValues'];
+  const allowed=['sku','costCents','barcode','mpn','ageGroup','gender','weightG','heightCm','widthCm','lengthCm','promotionalPriceCents','contactOnly','imageId','optionValues','stockUnlimited'];
   for(const key of Object.keys(v))if(!allowed.includes(key))throw bad(key);
   const get=(k,validate)=>own(v,k)?validate(v[k]):existing[k]??null;
   const cost=get('costCents',x=>number(x,'costCents',100000000));
@@ -62,6 +62,10 @@ export function writeProductEditor(db,storeId,productId,patch){
   for(const [key,col,validate] of [
    ['promotionalPriceCents','promotional_price_cents',x=>{const n=number(x,'promotionalPriceCents',100000000),price=db.prepare('SELECT price_cents FROM variants WHERE store_id=? AND sku=?').get(storeId,v.sku).price_cents;if(n!==null&&(n<=0||n>=price))throw bad('preço promocional deve ser positivo e menor que preço normal');return n;}],
    ['contactOnly','contact_only',x=>flag(x,'contactOnly')],
+   ['stockUnlimited','stock_unlimited',x=>{const val=flag(x,'stockUnlimited'),current=db.prepare('SELECT stock_unlimited FROM variant_editor_details WHERE store_id=? AND sku=?').get(storeId,v.sku)?.stock_unlimited??0;if((val??0)===current)return val;
+     if(db.prepare("SELECT 1 FROM inventory_reservations WHERE store_id=? AND sku=? AND status='active' AND expires_at>? LIMIT 1").get(storeId,v.sku,Date.now()))throw Object.assign(new Error('Há reservas ativas; não é possível mudar o controle de estoque.'),{code:'CONFLICT'});
+     if(db.prepare("SELECT 1 FROM orders o,json_each(o.items) j WHERE o.store_id=? AND o.status IN ('pending','payment_failed') AND json_extract(j.value,'$.sku')=? LIMIT 1").get(storeId,v.sku))throw Object.assign(new Error('Há pedidos pendentes para esta variante.'),{code:'CONFLICT'});
+     if(val&&db.prepare('SELECT track_lots FROM stock_sku_config WHERE store_id=? AND sku=?').get(storeId,v.sku)?.track_lots)throw Object.assign(new Error('Estoque por lote não pode ser ilimitado.'),{code:'CONFLICT'});return val;}],
    ['imageId','image_id',x=>{if(x==null||x==='')return null;if(typeof x!=='string'||!db.prepare("SELECT 1 FROM product_media WHERE store_id=? AND product_id=? AND id=? AND kind='image'").get(storeId,productId,x))throw bad('imageId');return x;}],
    ['optionValues','option_values',x=>{if(!Array.isArray(x)||x.length>3)throw bad('optionValues');const vals=x.map(y=>str(y,'optionValue',60));if(vals.some(y=>!y))throw bad('optionValues');const attrs=db.prepare('SELECT attributes FROM product_editor_attributes WHERE store_id=? AND product_id=?').get(storeId,productId);if(vals.length!==JSON.parse(attrs?.attributes??'[]').length)throw bad('optionValues');return JSON.stringify(vals);}]
   ])if(own(v,key))db.prepare('INSERT INTO variant_editor_details(store_id,sku,'+col+') VALUES (?,?,?) ON CONFLICT(store_id,sku) DO UPDATE SET '+col+'=excluded.'+col).run(storeId,v.sku,validate(v[key]));

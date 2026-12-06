@@ -36,11 +36,11 @@ export function combinationEditor(sid,id,p,onReload){
  return section('Variações','Adicione propriedades como cor, tamanho ou sabor. As combinações têm preço e SKU próprios.',grid,generate,candidates);
 }
 export function stockEditor(sid,id,p){
- const content=h('div',{},h('p',{class:'mu'},'Carregue os saldos reais por local. Estoque ilimitado ainda não habilitado.'));
+ const content=h('div',{},h('p',{class:'mu'},'Carregue os saldos físicos por local. O saldo registrado é preservado quando a variante é ilimitada.'));
  const base='/api/stores/'+sid;
  const load=guardedButton('Consultar estoque por local',async()=>{live(sid);const locations=(await api('GET',base+'/stock/locations')).locations;const map=new Map(locations.map(x=>[x.id,x.name]));
   const views=[];for(const v of p.variants??[]){const data=await api('GET',base+'/stock/skus/'+encodeURIComponent(v.sku));views.push({v,data});}live(sid);
-  content.replaceChildren(...views.map(({v,data})=>h('details',{open:true},h('summary',{},v.option||v.sku,' — ',data.total,' unidades'),...(data.locations??[]).map(l=>{const field=input(l.qty,{type:'number',min:'0',step:'1'});let expected=l.qty;const save=guardedButton('Salvar',async()=>{live(sid);const result=await api('PUT',base+'/products/'+encodeURIComponent(id)+'/stock-level',{sku:v.sku,locationId:l.locationId,quantity:qty(field.value),expected});expected=result.quantity;field.value=String(result.quantity);toast('Saldo salvo. Total: '+result.total);});return h('div',{class:'catalog-level'},label(map.get(l.locationId)??l.code,field),save);}))));});
+  content.replaceChildren(...views.map(({v,data})=>h('details',{open:true},h('summary',{},v.option||v.sku,' — ',p.editor?.variants?.find(x=>x.sku===v.sku)?.stockUnlimited?'ilimitado (saldo físico preservado)':data.total+' unidades'),...(data.locations??[]).map(l=>{const field=input(l.qty,{type:'number',min:'0',step:'1'});let expected=l.qty;const save=guardedButton('Salvar',async()=>{live(sid);const result=await api('PUT',base+'/products/'+encodeURIComponent(id)+'/stock-level',{sku:v.sku,locationId:l.locationId,quantity:qty(field.value),expected});expected=result.quantity;field.value=String(result.quantity);toast('Saldo salvo. Total: '+result.total);});return h('div',{class:'catalog-level'},label(map.get(l.locationId)??l.code,field),save);}))));});
  return section('Estoque por variante e local','Movimentos auditados; nenhuma mudança sem confirmação pelo botão de salvar.',load,content);
 }
 function fieldsEditor(sid,id,p,data,base,refresh){

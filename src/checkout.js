@@ -74,9 +74,9 @@ export function shippingQuote(cep, qtyItems) {
 }
 
 // ---------------- sessao e cotacao ----------------
-const cartHash = (lines) => createHash('sha256').update(JSON.stringify(lines.map((l) => [l.sku, l.qty, l.unitCents, l.bump ?? null]))).digest('hex');
+const cartHash = (lines) => createHash('sha256').update(JSON.stringify(lines.map((l) => [l.sku, l.qty, l.unitCents, l.bump ?? null,...(l.stockUnlimited?[true]:[])]))).digest('hex');
 function availability(engine, s, sku, excludeSession = null) {
-  const v = engine.db.prepare('SELECT stock FROM variants WHERE store_id=? AND sku=?').get(s.id, sku); if (!v) throw bad('NOT_FOUND', `sku ${sku}`);
+  const v = variantCommerce(engine.db,s.id,sku); if (!v) throw bad('NOT_FOUND', `sku ${sku}`);if(v.stockUnlimited)return Number.MAX_SAFE_INTEGER;
   const held = engine.db.prepare("SELECT COALESCE(SUM(qty),0) q FROM inventory_reservations WHERE store_id=? AND sku=? AND status='active' AND expires_at>? AND session_id IS NOT ?").get(s.id, sku, ts(engine), excludeSession).q;
   return v.stock - held;
 }
@@ -117,7 +117,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   if (!['draft', 'quoted', 'confirmation_required'].includes(sess.state)) throw bad('CONFLICT', `sessao ${sess.state}`);
   const base = JSON.parse(sess.lines);
   // preco recalculado SEMPRE do catalogo (cliente nao decide)
-  const lines = base.map((l) => { const v = variantCommerce(engine.db,s.id,l.sku); if (!v) throw bad('NOT_FOUND', `sku ${l.sku}`);if(v.status!=='active'||!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE'); return { sku: l.sku, qty: l.qty, unitCents: v.price_cents }; });
+  const lines = base.map((l) => { const v = variantCommerce(engine.db,s.id,l.sku); if (!v) throw bad('NOT_FOUND', `sku ${l.sku}`);if(v.status!=='active'||!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE'); return { sku: l.sku, qty: l.qty, unitCents: v.price_cents, ...(v.stockUnlimited?{stockUnlimited:true}:{}) }; });
   const cust0 = JSON.parse(sess.customer);
   if (cust0.offer) for (const l of lines) { l.unitCents -= pctOf(l.unitCents, cust0.offer.bps); l.bump = `offer:${cust0.offer.kind}`; } // oferta pos-compra aceita com consentimento
   // Order Bump: opt-in explicito, ofertas definidas no layout ativo, exige o plano (Q38 Plus)
@@ -126,9 +126,9 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
     requireCap(engine, principal, s, 'checkout.orderbump');
     const b = [...(layout?.data?.orderBumps ?? []), ...(appConfig(engine, s, 'order-bump')?.bumps ?? [])].find((x) => x.id === id); if (!b) throw bad('BAD_REQUEST', 'BUMP_UNKNOWN');
     const v = variantCommerce(engine.db,s.id,b.sku); if (!v) throw bad('NOT_FOUND', `sku ${b.sku}`);if(v.status!=='active'||!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE');
-    lines.push({ sku: b.sku, qty: 1, unitCents: v.price_cents - pctOf(v.price_cents, b.discountBps ?? 0), bump: id });
+    lines.push({ sku: b.sku, qty: 1, unitCents: v.price_cents - pctOf(v.price_cents, b.discountBps ?? 0), bump: id, ...(v.stockUnlimited?{stockUnlimited:true}:{}) });
   }
-  for (const l of lines) { const av = availability(engine, s, l.sku, sess.id); if (av < l.qty) throw bad('CONFLICT', `INSUFFICIENT_STOCK ${l.sku}`); }
+  const demand=new Map();for(const l of lines)demand.set(l.sku,(demand.get(l.sku)??0)+l.qty);for(const [sku,qty] of demand)if(availability(engine,s,sku,sess.id)<qty)throw bad('CONFLICT',`INSUFFICIENT_STOCK ${sku}`);
   const subtotal = lines.reduce((a, l) => a + l.unitCents * l.qty, 0);
   const isPromoCode = coupon && !engine.db.prepare('SELECT 1 FROM coupons WHERE store_id=? AND code=?').get(s.id, String(coupon).toUpperCase()) && engine.db.prepare('SELECT 1 FROM store_promos WHERE store_id=? AND code=?').get(s.id, String(coupon).toUpperCase());
   const { discount: couponDiscount, coupon: appliedCoupon } = applyCoupon(engine, s, isPromoCode ? null : coupon, subtotal);
@@ -136,7 +136,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   const ufOf = cep != null && /^\d{8}$/.test(String(cep)) ? shippingQuoteStore(engine.db, s, { cep, items: [], subtotalCents: 0 }).uf : null;
   const promo = evaluatePromotions(engine.db, s, { lines, subtotal, coupon, method: method ?? null, uf: ufOf, customerEmail: cust0.email ?? '', nowMs: ts(engine) });
   if (coupon && isPromoCode && !promo.applied.length && !promo.freeShipping && !promo.gifts.length) throw bad('BAD_REQUEST', 'COUPON_INVALID');
-  for (const g of promo.gifts) { if (isPurchasable(variantCommerce(engine.db,s.id,g.sku)) && availability(engine, s, g.sku, sess.id) >= g.qty) lines.push({ sku: g.sku, qty: g.qty, unitCents: 0, gift: g.promoId }); }
+  for (const g of promo.gifts) { if (isPurchasable(variantCommerce(engine.db,s.id,g.sku)) && availability(engine, s, g.sku, sess.id) >= g.qty+lines.filter(l=>l.sku===g.sku).reduce((n,l)=>n+l.qty,0)) lines.push({ sku: g.sku, qty: g.qty, unitCents: 0, gift: g.promoId, ...(variantCommerce(engine.db,s.id,g.sku)?.stockUnlimited?{stockUnlimited:true}:{}) }); }
   const apps = evalApps(engine, s, lines, subtotal);
   // descontos de apps: "exclusive" (desconto progressivo sem empilhar) nao soma com cupom; total nunca passa do subtotal
   let appDiscount = apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).reduce((a, d) => a + d.cents, 0);
@@ -197,7 +197,7 @@ export function confirm(engine, principal, storeId, sessionId, { quoteId, method
   // reconfere preco/estoque/frete na confirmacao: se mudou, exige nova confirmacao do cliente (nunca cobra valor diferente do mostrado)
   for (const l of q.body.lines) {
     const v = variantCommerce(engine.db,s.id,l.sku);
-    const expected = l.bump||l.gift ? null : l.unitCents; if (!v || v.status!=='active' || !isPurchasable(v) || (expected != null && v.price_cents !== expected)) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'PRICE_CHANGED'); }
+    const expected = l.bump||l.gift ? null : l.unitCents; if (!v || v.status!=='active' || !isPurchasable(v) || (!!v.stockUnlimited!==!!l.stockUnlimited) || (expected != null && v.price_cents !== expected)) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'PRICE_CHANGED'); }
     const held = engine.db.prepare("SELECT COALESCE(SUM(qty),0) q FROM inventory_reservations WHERE session_id=? AND sku=? AND status='active' AND expires_at>?").get(sess.id, l.sku, ts(engine)).q;
     if (held < l.qty) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'RESERVATION_LOST'); }
   }
@@ -246,12 +246,13 @@ function applyPaymentEvent(engine, s, { eventId, attemptId, kind, seq = 0, sourc
       else {
         const q = quoteOf(engine, a.quote_id); const items = q.body.lines;
         for (const l of items) { // consome reserva e baixa estoque (reserva garante disponibilidade)
+          if(l.stockUnlimited)continue;
           const r = db.prepare('UPDATE variants SET stock=stock-? WHERE store_id=? AND sku=? AND stock>=?').run(l.qty, s.id, l.sku, l.qty); if (!r.changes) throw bad('CONFLICT', `INSUFFICIENT_STOCK ${l.sku}`);
           db.prepare("INSERT OR IGNORE INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)").run(s.id, `ck_${a.id}`, l.sku, -l.qty, 'checkout', nowIso());
         }
         db.prepare("UPDATE inventory_reservations SET status='consumed' WHERE session_id=? AND status='active'").run(sess.id);
         const oid = newId('ord'); const at = nowIso();
-        db.prepare("INSERT INTO orders(id,store_id,idem_key,status,total_cents,items,provider,created_by,created_at,updated_at) VALUES (?,?,?,'paid',?,?,'psp-fixture',?,?,?)").run(oid, s.id, `checkout:${sess.id}`, q.body.totalCents, JSON.stringify(items.map((l) => ({ sku: l.sku, qty: l.qty, unitCents: l.unitCents }))), sess.created_by, at, at);
+        db.prepare("INSERT INTO orders(id,store_id,idem_key,status,total_cents,items,provider,created_by,created_at,updated_at) VALUES (?,?,?,'paid',?,?,'psp-fixture',?,?,?)").run(oid, s.id, `checkout:${sess.id}`, q.body.totalCents, JSON.stringify(items.map((l) => ({ sku: l.sku, qty: l.qty, unitCents: l.unitCents, ...(l.stockUnlimited?{stockUnlimited:true}:{}) }))), sess.created_by, at, at);
         db.prepare("INSERT INTO ledger(id,store_id,order_id,kind,amount_cents,ref,at) VALUES (?,?,?,'capture',?,?,?)").run(newId('led'), s.id, oid, q.body.totalCents, a.psp_ref, at);
         prepareDigital(db, s.id, oid, items, at, newId);
         onOrderPaid(engine, s, { orderId: oid, totalCents: q.body.totalCents, customerEmail: JSON.parse(sess.customer).email });

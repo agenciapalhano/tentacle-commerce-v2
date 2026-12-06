@@ -172,7 +172,7 @@ export function createOrder(engine, principal, storeId, { items }, idemKey) {
   let total = 0; const lines = items.map((it) => {
     const qty = it?.qty; if (!Number.isInteger(qty) || qty < 1 || qty > 1000) throw bad('BAD_REQUEST', 'qty');
     const v = variantCommerce(engine.db,s.id,it.sku); if (!v) throw bad('NOT_FOUND', `sku ${it.sku}`); if(!isPurchasable(v))throw bad('CONFLICT','PRODUCT_NOT_FOR_SALE');
-    total += v.price_cents * qty; return { sku: v.sku, qty, unitCents: v.price_cents }; // preco congelado no pedido
+    total += v.price_cents * qty; return { sku: v.sku, qty, unitCents: v.price_cents, ...(v.stockUnlimited?{stockUnlimited:true}:{}) }; // preco e política de estoque congelados no pedido
   });
   requireQuota(engine, principal, s, 'ordersPerMonth', engine.db.prepare("SELECT COUNT(*) c FROM orders WHERE store_id=? AND substr(created_at,1,7)=substr(?,1,7)").get(s.id, nowIso()).c);
   const id = newId('ord'); const at = nowIso();
@@ -199,11 +199,11 @@ export function paymentEvent(engine, principal, storeId, orderId, { eventId, kin
     if (kind === 'failed') { next = o.status === 'pending' ? 'payment_failed' : o.status; note = 'pagamento recusado: pedido NAO confirmado'; }
     else if (kind === 'approved') {
       if (o.status !== 'pending' && o.status !== 'payment_failed') { note = `ignorado: pedido ja esta ${o.status}`; }
-      else if (items.some((l) => (db.prepare('SELECT stock FROM variants WHERE store_id=? AND sku=?').get(s.id, l.sku)?.stock ?? 0) < l.qty)) { next = 'blocked_stock'; note = 'estoque insuficiente: pedido NAO confirmado'; }
-      else { for (const l of items) { db.prepare('UPDATE variants SET stock=stock-? WHERE store_id=? AND sku=?').run(l.qty, s.id, l.sku); db.prepare('INSERT INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)').run(s.id, `pay:${eventId}`, l.sku, -l.qty, `pedido ${o.id}`, at); } next = 'paid'; }
+      else if (items.some((l) => !l.stockUnlimited && (db.prepare('SELECT stock FROM variants WHERE store_id=? AND sku=?').get(s.id, l.sku)?.stock ?? 0) < l.qty)) { next = 'blocked_stock'; note = 'estoque insuficiente: pedido NAO confirmado'; }
+      else { for (const l of items) { if(l.stockUnlimited)continue; db.prepare('UPDATE variants SET stock=stock-? WHERE store_id=? AND sku=?').run(l.qty, s.id, l.sku); db.prepare('INSERT INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)').run(s.id, `pay:${eventId}`, l.sku, -l.qty, `pedido ${o.id}`, at); } next = 'paid'; }
     } else if (kind === 'refunded') {
       if (o.status !== 'paid') note = `ignorado: so pedido pago pode ser reembolsado (atual: ${o.status})`;
-      else { for (const l of items) { db.prepare('UPDATE variants SET stock=stock+? WHERE store_id=? AND sku=?').run(l.qty, s.id, l.sku); db.prepare('INSERT INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)').run(s.id, `pay:${eventId}`, l.sku, l.qty, `reembolso ${o.id}`, at); } next = 'refunded'; }
+      else { for (const l of items) { if(l.stockUnlimited)continue; db.prepare('UPDATE variants SET stock=stock+? WHERE store_id=? AND sku=?').run(l.qty, s.id, l.sku); db.prepare('INSERT INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)').run(s.id, `pay:${eventId}`, l.sku, l.qty, `reembolso ${o.id}`, at); } next = 'refunded'; }
     }
     if (next !== o.status) db.prepare('UPDATE orders SET status=?, updated_at=? WHERE id=?').run(next, at, o.id);
     db.prepare('INSERT INTO payment_events(store_id,event_id,order_id,kind,applied,note,at) VALUES (?,?,?,?,?,?,?)').run(s.id, eventId, o.id, kind, next !== o.status ? 1 : 0, note, at);
