@@ -2,7 +2,8 @@
 // pedidos, eventos de pagamento IDEMPOTENTES e tema versionado com rollback.
 // HONESTIDADE: o pagamento aqui e o "sandbox-simulado" interno. NAO ha cobranca real nem chamada a Mercado Pago/Stripe/Nuvemshop/Shopify:
 // esses conectores dependem de conta de teste do proprietario e ficam como candidatos no Integration Center.
-import { newId, nowIso } from './db.js';
+import { newId, nowIso, tx } from './db.js';
+import { readProductEditor, writeProductEditor } from './product-editor-details.js';
 import { ENVIRONMENTS } from './config.js';
 import { audit } from './audit.js';
 import { onRestock } from './apps.js';
@@ -64,7 +65,7 @@ function normProduct(b) {
   return { sku: b.sku, title: txt(b.title, 160, 'title'), description: txt(b.description ?? '', 4000, 'description', { empty: true }), seoTitle: txt(b.seoTitle ?? '', 70, 'seoTitle', { empty: true }), category: txt(b.category ?? '', 60, 'category', { empty: true }), priceCents: cents(b.priceCents, 'priceCents'), status: b.status === 'active' ? 'active' : 'draft', variants: vs };
 }
 const shapeP = (db, p) => ({ id: p.id, sku: p.sku, title: p.title, description: p.description, seoTitle: p.seo_title, category: p.category, priceCents: p.price_cents, status: p.status, aiDraft: p.ai_draft ? JSON.parse(p.ai_draft) : null,
-  variants: db.prepare('SELECT sku, option, price_cents priceCents, stock FROM variants WHERE product_id=? ORDER BY id').all(p.id) });
+  variants: db.prepare('SELECT sku, option, price_cents priceCents, stock FROM variants WHERE product_id=? ORDER BY id').all(p.id), editor: readProductEditor(db,p.store_id,p.id) });
 
 function writeProduct(db, s, n, { allowUpdate, engine, principal }) {
   const cur = db.prepare('SELECT * FROM products WHERE store_id=? AND sku=?').get(s.id, n.sku);
@@ -91,13 +92,14 @@ function writeProduct(db, s, n, { allowUpdate, engine, principal }) {
 
 export function createProduct(engine, principal, storeId, body) {
   const s = store(engine, principal, storeId, 'commerce.write'); const n = normProduct(body ?? {});
-  const r = writeProduct(engine.db, s, n, { allowUpdate: false, engine, principal });
+  const r = tx(engine.db,()=>{const result=writeProduct(engine.db, s, n, { allowUpdate: false, engine, principal });if(body?.editor!==undefined)writeProductEditor(engine.db,s.id,result.id,body.editor);return result;});
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.product.create', resource: `${s.id}/${n.sku}`, decision: 'allow', now: engine.now() });
   return getProduct(engine, principal, storeId, r.id);
 }
 export function updateProduct(engine, principal, storeId, productId, body) {
   const s = store(engine, principal, storeId, 'commerce.write'); const cur = engine.db.prepare('SELECT sku FROM products WHERE id=? AND store_id=?').get(productId, s.id); if (!cur) throw bad('NOT_FOUND');
-  const n = normProduct({ ...body, sku: cur.sku }); writeProduct(engine.db, s, n, { allowUpdate: true, engine, principal });
+  const n = normProduct({ ...body, sku: cur.sku }); tx(engine.db,()=>{writeProduct(engine.db, s, n, { allowUpdate: true, engine, principal });if(body?.editor!==undefined)writeProductEditor(engine.db,s.id,productId,body.editor);});
+  audit(engine.db,{actor:principal.id,orgId:s.org_id,action:'commerce.product.update',resource:productId,decision:'allow',now:engine.now()});
   return getProduct(engine, principal, storeId, productId);
 }
 export function getProduct(engine, principal, storeId, productId) {
