@@ -1,3 +1,4 @@
+import { parseJsonObject } from './json-body.js';
 // API HTTP + painel estatico. Principal, papeis e escopo vem do BANCO a cada requisicao (sessao revogavel);
 // nada sensivel e decidido no cliente. Erros publicos sao curtos, com ID de ocorrencia.
 //
@@ -118,7 +119,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
   const readBody = (req, max = MAX_BODY) => new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
     req.on('data', (c) => { size += c.length; if (size > max) { reject(Object.assign(new Error('too_large'), { code: 'BAD_REQUEST' })); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(Object.assign(new Error('bad_json'), { code: 'BAD_REQUEST' })); } });
+    req.on('end', () => { try { resolve(parseJsonObject(Buffer.concat(chunks))); } catch { reject(Object.assign(new Error('bad_json'), { code: 'BAD_REQUEST' })); } });
     req.on('error', reject);
   });
 
@@ -627,7 +628,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
     } catch (e) {
       const code = e.code === 'FORBIDDEN' && e.reason === 'MFA_REQUIRED' ? 'MFA_REQUIRED' : e.code;
       if (STATUS[code]) return fail(req, res, code, corr, undefined, ['BAD_REQUEST', 'PLAN_LIMIT', 'QUOTA_EXCEEDED', 'CONFLICT', 'LIMIT_EXCEEDED', 'SOURCE_BLOCKED', 'DEST_NOT_WIRED', 'AI_UNAVAILABLE', 'AI_NOT_ROUTED', 'MODEL_NOT_FREE', 'BUDGET_BLOCKED', 'PROVIDER_UNAVAILABLE', 'ISOLATION_UNAVAILABLE', 'SECRET_BLOCKED', 'VALIDATION_FAILED', 'EVIDENCE_REQUIRED', 'SEPARATION_OF_DUTIES', 'VERSION_NOT_ELIGIBLE', 'MERGE_CONFLICT', 'COMMAND_NOT_ALLOWED', 'BUSY', 'LINK_KIND_NOT_WIRED', 'SOURCE_UNREACHABLE', 'SOURCE_NOT_FOUND', 'SOURCE_AUTH', 'CREDENTIAL_UNAVAILABLE', ...CODES3].includes(code) && e.detail && typeof e.detail === 'object' ? e.detail : undefined);
-      const incident = engine._restricted(`HTTP ${req.method} ${String(req.url).slice(0, 200)} :: ${e.stack ?? e.message}`);
+      const incident = engine._restricted(`HTTP_INTERNAL correlation_id=${corr}`);
       return fail(req, res, 'INTERNAL', corr, incident);
     }
   };
