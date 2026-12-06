@@ -45,3 +45,5 @@ import './b2b.js';
 import './intl.js';
 import './pos.js';
 import './mkp.js';
+
+import './nuvemshop.js';
