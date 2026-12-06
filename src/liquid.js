@@ -93,7 +93,7 @@ export const FILTERS = {
   sort: (v, k) => [...arr(v)].sort((a, b) => { const x = k ? get(a, k) : a; const y = k ? get(b, k) : b; return x < y ? -1 : x > y ? 1 : 0; }), map: (v, k) => arr(v).map((x) => get(x, toS(k))), where: (v, k, val) => arr(v).filter((x) => (val === undefined ? Boolean(get(x, toS(k))) : get(x, toS(k)) === val)),
   plus: (a, b) => num(a) + num(b), minus: (a, b) => num(a) - num(b), times: (a, b) => num(a) * num(b), divided_by: (a, b) => (num(b) === 0 ? 0 : Number.isInteger(num(b)) && Number.isInteger(num(a)) ? Math.floor(num(a) / num(b)) : num(a) / num(b)), modulo: (a, b) => (num(b) === 0 ? 0 : num(a) % num(b)),
   round: (v, d = 0) => { const p = 10 ** num(d); return Math.round(num(v) * p) / p; }, floor: (v) => Math.floor(num(v)), ceil: (v) => Math.ceil(num(v)), abs: (v) => Math.abs(num(v)),
-  money: (v) => `R$ ${(num(v) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`, // centavos -> BRL
+  money: (v) => v===null?'Preço sob consulta':`R$ ${(num(v) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`, // centavos -> BRL
   date: (v, f = '%d/%m/%Y') => { const d = new Date(v); if (Number.isNaN(d.getTime())) return ''; const p = (n) => String(n).padStart(2, '0'); return toS(f).replace(/%Y/g, d.getUTCFullYear()).replace(/%m/g, p(d.getUTCMonth() + 1)).replace(/%d/g, p(d.getUTCDate())).replace(/%H/g, p(d.getUTCHours())).replace(/%M/g, p(d.getUTCMinutes())); },
   json: (v) => safe(JSON.stringify(v ?? null).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')), url_encode: (v) => encodeURIComponent(toS(v)),
   handleize: (v) => toS(v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),

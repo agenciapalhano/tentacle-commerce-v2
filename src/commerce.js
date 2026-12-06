@@ -97,8 +97,8 @@ export function createProduct(engine, principal, storeId, body) {
   return getProduct(engine, principal, storeId, r.id);
 }
 export function updateProduct(engine, principal, storeId, productId, body) {
-  const s = store(engine, principal, storeId, 'commerce.write'); const cur = engine.db.prepare('SELECT sku FROM products WHERE id=? AND store_id=?').get(productId, s.id); if (!cur) throw bad('NOT_FOUND');
-  const n = normProduct({ ...body, sku: cur.sku }); tx(engine.db,()=>{writeProduct(engine.db, s, n, { allowUpdate: true, engine, principal });if(body?.editor!==undefined)writeProductEditor(engine.db,s.id,productId,body.editor);});
+  const s = store(engine, principal, storeId, 'commerce.write'); const cur = engine.db.prepare('SELECT sku,status FROM products WHERE id=? AND store_id=?').get(productId, s.id); if (!cur) throw bad('NOT_FOUND');
+  const n = normProduct({ ...body, sku: cur.sku }); tx(engine.db,()=>{writeProduct(engine.db, s, n, { allowUpdate: true, engine, principal });if(body?.editor!==undefined)writeProductEditor(engine.db,s.id,productId,body.editor);if(n.status!==cur.status&&body?.editor?.visibility===undefined)engine.db.prepare('UPDATE product_editor_details SET visibility=? WHERE store_id=? AND product_id=?').run(n.status==='active'?'visible':'hidden',s.id,productId);});
   audit(engine.db,{actor:principal.id,orgId:s.org_id,action:'commerce.product.update',resource:productId,decision:'allow',now:engine.now()});
   return getProduct(engine, principal, storeId, productId);
 }

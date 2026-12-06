@@ -40,7 +40,8 @@ function pickEstablishment(db, s, id) {
   if (!e) throw bad('UNPROCESSABLE', 'cadastre um estabelecimento fiscal ativo antes de emitir'); return e;
 }
 function taxFor(db, s, est, item, fp, ufDest) {
-  const rules = db.prepare('SELECT * FROM fiscal_rules WHERE store_id=? AND active=1 ORDER BY priority DESC, created_at').all(s.id);
+  const assigned=new Set(db.prepare('SELECT rule_id FROM fiscal_product_rule_links WHERE store_id=? AND sku=?').all(s.id,item.sku).map(x=>x.rule_id));
+  const rules = db.prepare('SELECT * FROM fiscal_rules WHERE store_id=? AND active=1 ORDER BY priority DESC, created_at').all(s.id).filter(r=>!assigned.size||assigned.has(r.id));
   const r = rules.find((x) => (!x.ncm_prefix || fp.ncm.startsWith(x.ncm_prefix)) && (!x.uf_dest || x.uf_dest === ufDest));
   const base = item.unitCents * item.qty; const pct = (b) => Math.round(base * (b ?? 0) / 10000);
   return { base, cfop: r?.cfop || fp.cfop, csosnCst: r?.csosn_cst || '', ruleId: r?.id ?? null, ruleWarning: r ? null : 'sem regra de tributacao: aliquotas zeradas, revisar com o contador', icms: est.regime === 'mei' || est.regime === 'simples' && !r ? 0 : pct(r?.icms_bps), ipi: pct(r?.ipi_bps), pis: pct(r?.pis_bps), cofins: pct(r?.cofins_bps) };
