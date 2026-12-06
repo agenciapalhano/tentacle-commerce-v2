@@ -74,7 +74,7 @@ const MONACO_ROOT = path.join(WEB, 'vendor', 'monaco');
 const MONACO_TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json; charset=utf-8' };
 export const BUILDER_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const STATIC = {
-  '/painel': ['v2/painel.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'] + "; media-src 'self'" }],
+  '/painel': ['v2/painel.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: https://dcdn-us.mitiendanube.com/stores/006/846/847/products/") + "; media-src 'self'" }],
   '/v2/core.js': ['v2/core.js', JS],
   '/v2/icons.js': ['v2/icons.js', JS],
   '/v2/kit.js': ['v2/kit.js', JS],
@@ -90,7 +90,7 @@ const STATIC = {
   '/v2/painel.css': ['v2/painel.css', 'text/css; charset=utf-8'],
   '/v2/design-system.css': ['v2/design-system.css', 'text/css; charset=utf-8'],
   '/v2/refinamento.css': ['v2/refinamento.css', 'text/css; charset=utf-8'],
-  '/v2/painel.html': ['v2/painel.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'] + "; media-src 'self'" }],
+  '/v2/painel.html': ['v2/painel.html', 'text/html; charset=utf-8', { 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: https://dcdn-us.mitiendanube.com/stores/006/846/847/products/") + "; media-src 'self'" }],
   '/v2/ui.js': ['v2/ui.js', JS],
   '/v2/visual-centers.js': ['v2/visual-centers.js', JS],
   '/v2/visual-commerce.js': ['v2/visual-commerce.js', JS],
