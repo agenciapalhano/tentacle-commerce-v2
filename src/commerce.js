@@ -105,7 +105,12 @@ export function getProduct(engine, principal, storeId, productId) {
 }
 export function listProducts(engine, principal, storeId, { q = '', category = '' } = {}) {
   const s = store(engine, principal, storeId, 'commerce.read');
-  const rows = engine.db.prepare('SELECT * FROM products WHERE store_id=? ORDER BY title').all(s.id).map((p) => shapeP(engine.db, p));
+  const tagsByProduct = new Map();
+  for (const t of engine.db.prepare('SELECT product_id,tag FROM product_tags WHERE store_id=? ORDER BY tag').all(s.id)) {
+    if (!tagsByProduct.has(t.product_id)) tagsByProduct.set(t.product_id, []);
+    tagsByProduct.get(t.product_id).push(t.tag);
+  }
+  const rows = engine.db.prepare('SELECT * FROM products WHERE store_id=? ORDER BY title').all(s.id).map((p) => ({ ...shapeP(engine.db, p), tags: tagsByProduct.get(p.id) ?? [] }));
   const needle = String(q).toLowerCase();
   return rows.filter((p) => (!needle || p.title.toLowerCase().includes(needle) || p.sku.toLowerCase().includes(needle)) && (!category || p.category === category));
 }
