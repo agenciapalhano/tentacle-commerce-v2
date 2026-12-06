@@ -56,15 +56,15 @@ export function errorState(e, retry) {
 }
 export const loading = () => h('div', {}, h('div', { class: 'skel' }), h('div', { class: 'skel' }), h('div', { class: 'skel' }));
 export function pageHeader(title, desc, ...actions) { return h('div', { class: 'ph' }, h('div', { class: 'grow' }, h('h1', {}, title), desc ? h('p', {}, desc) : null), h('div', { class: 'row' }, actions)); }
-export function modal(title, body, { wide = false, actions = [] } = {}) {
+export function modal(title, body, { wide = false, actions = [], canDismiss = () => true } = {}) {
   const prev = document.activeElement; const close = () => { ov.remove(); prev?.focus?.(); };
-  const ov = h('div', { class: 'ov', onclick: (e) => { if (e.target === ov) close(); } }, h('div', { class: `modal${wide ? ' wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-    h('div', { class: 'mh' }, h('h2', {}, title), h('button', { class: 'ib', 'aria-label': 'Fechar', onclick: close }, '✕')), h('div', { class: 'mb' }, body), actions.length ? h('div', { class: 'mf' }, actions.map((a) => (a.nodeType ? a : h('button', { class: `btn ${a.cls ?? ''}`, onclick: () => a.on(close) }, a.label)))) : null));
-  ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); if(e.key==='Tab'){const els=[...ov.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}} }); document.body.append(ov); (ov.querySelector('input,select,textarea,button.btn') ?? ov).focus?.(); return { close, ov };
+  const ov = h('div', { class: 'ov', onclick: (e) => { if (e.target === ov && canDismiss()) close(); } }, h('div', { class: `modal${wide ? ' wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('div', { class: 'mh' }, h('h2', {}, title), h('button', { class: 'ib', 'aria-label': 'Fechar', onclick: () => { if (canDismiss()) close(); } }, '✕')), h('div', { class: 'mb' }, body), actions.length ? h('div', { class: 'mf' }, actions.map((a) => (a.nodeType ? a : h('button', { class: `btn ${a.cls ?? ''}`, onclick: () => a.on(close) }, a.label)))) : null));
+  ov.addEventListener('keydown', (e) => { if (e.key === 'Escape' && canDismiss()) close(); if(e.key==='Tab'){const els=[...ov.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}} }); document.body.append(ov); (ov.querySelector('input,select,textarea,button.btn') ?? ov).focus?.(); return { close, ov };
 }
 export function setPath(o, path, v) { const ks = path.split('.'); let c = o; ks.slice(0, -1).forEach((k) => { c = c[k] ??= {}; }); c[ks.at(-1)] = v; }
 // Formulario a partir de especificacao. campo: {n,label,type,opts,req,hint,cents,json,csv,def}
-export function formModal({ title, fields, submit, label = 'Salvar', init = {}, wide }) {
+export function formModal({ title, fields, submit, afterSuccess, label = 'Salvar', init = {}, wide }) {
   const uid = `f${Math.random().toString(36).slice(2, 7)}`; const els = {};
   const body = h('div', { class: 'g2' }, fields.map((f, i) => {
     const id = `${uid}-${i}`; let el;
@@ -80,7 +80,30 @@ export function formModal({ title, fields, submit, label = 'Salvar', init = {}, 
     let v = f.type === 'checkbox' ? el.checked : el.value.trim(); if (v === '' && !f.type?.startsWith('check')) { if (f.req) throw new Error(`Preencha: ${f.label}`); continue; }
     if (f.type === 'number') v = Number(v); if (f.cents) v = Math.round(Number(String(v).replace(',', '.')) * 100); if (f.csv) v = String(v).split(',').map((x) => x.trim()).filter(Boolean);
     if (f.json) { try { v = JSON.parse(v); } catch { throw new Error(`JSON inválido: ${f.label}`); } } setPath(o, n, v); } return o; };
-  const m = modal(title, body, { wide, actions: [{ label: 'Cancelar', on: (c) => c() }, { label, cls: 'pri', on: async (c) => { let o; try { o = collect(); } catch (e) { return toast(e.message, true); } const r = await act(() => submit(o), 'Salvo com sucesso.'); if (r) c(); } }] });
+  // A confirmação MFA repete a operação inteira, inclusive fechar o formulário.
+  let pending = false, completed = false;
+  const setBusy = (busy) => {
+    for (const el of m.ov.querySelectorAll('button,input,select,textarea')) {
+      if (busy) { if (!el.disabled) { el.dataset.formBusy = '1'; el.disabled = true; } }
+      else if (el.dataset.formBusy === '1') { delete el.dataset.formBusy; el.disabled = false; }
+    }
+    m.ov.setAttribute('aria-busy', String(busy));
+  };
+  const m = modal(title, body, { wide, canDismiss: () => !pending, actions: [{ label: 'Cancelar', on: (c) => { if (!pending) c(); } }, { label, cls: 'pri', on: async (c) => {
+    if (pending || completed) return;
+    let o; try { o = collect(); } catch (e) { return toast(e.message, true); }
+    await act(async () => {
+      if (pending || completed || !m.ov.isConnected) return false;
+      pending = true; setBusy(true);
+      try {
+        const r = await submit(o);
+        completed = true;
+        c();
+        if (afterSuccess) await afterSuccess(r);
+        return r;
+      } finally { pending = false; if (!completed) setBusy(false); }
+    }, 'Salvo com sucesso.');
+  } }] });
   return m;
 }
 // Tabela com busca, filtro por status, paginacao local e estados.
