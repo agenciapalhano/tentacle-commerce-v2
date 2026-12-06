@@ -30,7 +30,7 @@ export function enforceCart(db, storeId, lines, subtotalAfterDiscount) {
 }
 
 // Digital
-export const isDigital = (db, storeId, sku) => Boolean(db.prepare('SELECT 1 FROM digital_products WHERE store_id=? AND sku=?').get(storeId, sku));
+export const isDigital = (db, storeId, sku) => {const explicit=db.prepare('SELECT pe.kind FROM variants v JOIN product_editor_details pe ON pe.store_id=v.store_id AND pe.product_id=v.product_id WHERE v.store_id=? AND v.sku=?').get(storeId,sku)?.kind;if(explicit)return explicit==='digital';return Boolean(db.prepare('SELECT 1 FROM digital_products WHERE store_id=? AND sku=?').get(storeId,sku));};
 export const digitalOnly = (db, storeId, lines) => { const real = lines.filter((l) => !l.gift); return real.length > 0 && real.every((l) => isDigital(db, storeId, l.sku)); };
 // Apos a captura: reserva a chave de licenca do pedido (links de download sao emitidos sob demanda, verificados pelo e-mail da compra).
 export function prepareDigital(db, storeId, orderId, items, nowIso, newId) {
