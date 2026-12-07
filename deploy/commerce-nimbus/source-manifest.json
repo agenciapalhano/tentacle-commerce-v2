@@ -321,6 +321,10 @@
       "sha": "0be463504fdea6eb552f167be0d4a76d7439434f"
     },
     {
+      "path": "scripts/recover-sabedoria-media-r17.mjs",
+      "sha": "825ad5348d3b39a0bfed88b2f68ceee13c84e180"
+    },
+    {
       "path": "scripts/recover-source-media-r13.mjs",
       "sha": "a93f4977a1a8077e94a8399bcbfe5773b6fa0768"
     },
@@ -339,6 +343,10 @@
     {
       "path": "scripts/review-source-sku-r13.mjs",
       "sha": "6af4421ccb6e4e01cd7db4b79a5cf471197aab7c"
+    },
+    {
+      "path": "scripts/sabedoria-media-pending-r17.txt",
+      "sha": "a16bcd4a3b7f7d94bff943371be88a4d0c1d4b25"
     },
     {
       "path": "scripts/scan-secrets.mjs",
@@ -2205,5 +2213,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R17: entrega de mídias próprias por loja, somente produto ativo, respeitando proteção de acesso; sem publicar."
+  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação."
 }
