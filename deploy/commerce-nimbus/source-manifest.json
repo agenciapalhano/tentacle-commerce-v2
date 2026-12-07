@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "5acef4699689bad25980c2702cc3103163cca73f",
+  "sourceCommit": "5ec2b3f39b3c5d711d280292ab614875c6999a64",
   "requiredRoots": [
     "src",
     "scripts",
@@ -38,7 +38,7 @@
     },
     {
       "path": "admin-nimbus/operational-details.jsx",
-      "sha": "2d10e95768debcf2dcfb5bb1ebfcb1363321fa20"
+      "sha": "314a6b6f9cdf809b7bbd7f9ce3bd4c36be96dfb5"
     },
     {
       "path": "admin-nimbus/operations-contracts.mjs",
@@ -1890,7 +1890,7 @@
     },
     {
       "path": "test/nimbus-operations-r07.test.js",
-      "sha": "d62242ae1918b4518ec9004e8fbcb8756dfa23c1"
+      "sha": "f3b8261ca73581feea4cb3f6efc942cc83d82b3c"
     },
     {
       "path": "test/nuvemshop.test.js",
@@ -2085,5 +2085,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R07.2: validação do rastreio, proteção de sessão e testes de integração."
+  "revisionNote": "R07.3: alinhar teste HTTP ao retorno 201 e formato tentacle-migration/1; mesmo hash do ensaio local."
 }

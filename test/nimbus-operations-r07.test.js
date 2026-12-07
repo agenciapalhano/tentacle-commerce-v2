@@ -18,7 +18,7 @@ test('R07: adaptador Nimbus sobre HTTP real, dados sintéticos, rastreio não mu
   const order=await a.call('POST',b+'/orders',{token,headers:{'Idempotency-Key':'qa-r07'},body:{items:[{sku:'QA-R07-A',qty:1}]}});
   assert.equal(order.status,201);
   const oid=order.json.id;
-  assert.equal((await a.call('POST',b+'/orders/'+oid+'/payment-events',{token,headers:{'Idempotency-Key':'qa-r07-payment'},body:{kind:'approved'}})).status,200);
+  assert.equal((await a.call('POST',b+'/orders/'+oid+'/payment-events',{token,headers:{'Idempotency-Key':'qa-r07-payment'},body:{kind:'approved'}})).status,201);
   const old=await api.get(b+'/orders/'+oid);
   assert.equal(old.state,'approved');
   await api.write('POST',b+'/orders/'+oid+'/notes',{note:'Nota sintética'});
@@ -28,7 +28,7 @@ test('R07: adaptador Nimbus sobre HTTP real, dados sintéticos, rastreio não mu
   assert.equal(current.tracking[0].code,'QA123456BR');assert.ok(current.timeline.some(x=>x.note==='Nota sintética'));
   assert.equal((await a.call('GET',b+'/orders/'+oid,{token:await a.login('owner-b')})).status,404);
   const before=(await api.get(b+'/products')).length;
-  const pkg={products:[],categories:[],redirects:[]};
+  const pkg={format:'tentacle-migration/1',platform:'Nuvemshop',products:[],categories:[],redirects:[]};
   assert.equal((await api.write('POST',b+'/migration/dry-run',{package:pkg})).errors,0);
   assert.equal((await api.write('POST',b+'/migration/loss-report',{package:pkg})).counts.error,0);
   assert.equal((await api.get(b+'/products')).length,before);
