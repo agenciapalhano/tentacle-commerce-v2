@@ -1,0 +1,2 @@
+/* Apenas legibilidade da tabela HTML sem reestilizar componentes Nimbus. */
+.fc-table{width:100%;border-collapse:collapse;text-align:left;font:inherit}.fc-table td,.fc-table th{padding:12px;vertical-align:top;border-bottom:1px solid var(--nimbus-colors-neutral-surfaceHighlight,#e6e6e6)}
