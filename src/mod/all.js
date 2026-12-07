@@ -25,6 +25,7 @@ import './links.js';
 import './usage.js';
 import './support.js';
 import './migration2.js';
+import './migration-source.js';
 import './dashboard.js';
 import './seats.js';
 import './modalities.js';

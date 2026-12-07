@@ -6,45 +6,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openDb, sha256 } from './db.js';
 import { applyLedger } from './identity.js';
-
-function walk(dir, base = dir) {
-  const out = [];
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const abs = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...walk(abs, base)); else out.push(path.relative(base, abs));
-  }
-  return out.sort();
-}
+import {listBackupFiles,verifyBackupManifest,assertSeparatePaths} from './backup-contract.js';
 
 export function createBackup(db, { workRoot, outDir }) {
   const t0 = Date.now();
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.rmSync(path.join(outDir, 'pilot.db'), { force: true });
+  assertSeparatePaths(workRoot,outDir);
+  if(fs.existsSync(outDir)&&(fs.lstatSync(outDir).isSymbolicLink()||fs.readdirSync(outDir).length))throw Object.assign(new Error('destino nao vazio'),{code:'TARGET_NOT_EMPTY'});
+  if(fs.existsSync(workRoot))listBackupFiles(workRoot);
+  fs.mkdirSync(outDir,{recursive:true,mode:0o700});fs.chmodSync(outDir,0o700);
   db.exec(`VACUUM INTO '${path.join(outDir, 'pilot.db').replace(/'/g, "''")}'`);
   if (fs.existsSync(workRoot)) fs.cpSync(workRoot, path.join(outDir, 'work'), { recursive: true });
-  const files = walk(outDir).filter((f) => f !== 'manifest.json').map((f) => ({ path: f, sha256: sha256(fs.readFileSync(path.join(outDir, f))) }));
+  const files = listBackupFiles(outDir).filter((f) => f !== 'manifest.json').map((f) => ({ path: f, sha256: sha256(fs.readFileSync(path.join(outDir, f))) }));
   const count = (sql) => db.prepare(sql).get().c;
   const manifest = {
     createdAtMs: t0, files,
     counts: { sessions: count('SELECT COUNT(*) c FROM sessions'), tasks: count('SELECT COUNT(*) c FROM tasks'), artifacts: count('SELECT COUNT(*) c FROM artifacts'), approvals: count('SELECT COUNT(*) c FROM approvals'), users: count('SELECT COUNT(*) c FROM users') },
   };
-  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2),{mode:0o600});
+  verifyBackupManifest(outDir,manifest);
   return { outDir, files: files.length, counts: manifest.counts, durationMs: Date.now() - t0 };
 }
 
 export function restoreBackup({ backupDir, targetDir, ledgerFile }) {
   const t0 = Date.now();
-  const manifest = JSON.parse(fs.readFileSync(path.join(backupDir, 'manifest.json'), 'utf8'));
-  for (const f of manifest.files) { // integridade ANTES de tocar o destino
-    const got = sha256(fs.readFileSync(path.join(backupDir, f.path)));
-    if (got !== f.sha256) throw Object.assign(new Error(`integridade: ${f.path}`), { code: 'BACKUP_CORRUPT' });
-  }
-  if (fs.existsSync(targetDir) && fs.readdirSync(targetDir).length) throw Object.assign(new Error('destino nao vazio'), { code: 'TARGET_NOT_EMPTY' });
-  fs.mkdirSync(targetDir, { recursive: true });
-  fs.cpSync(backupDir, targetDir, { recursive: true });
-  fs.rmSync(path.join(targetDir, 'manifest.json'), { force: true });
+  assertSeparatePaths(backupDir,targetDir);
+  listBackupFiles(backupDir);
+  const manifest=JSON.parse(fs.readFileSync(path.join(backupDir,'manifest.json'),'utf8'));
+  const files=verifyBackupManifest(backupDir,manifest);
+  if(fs.existsSync(targetDir)&&(fs.lstatSync(targetDir).isSymbolicLink()||fs.readdirSync(targetDir).length))throw Object.assign(new Error('destino nao vazio'),{code:'TARGET_NOT_EMPTY'});
+  fs.mkdirSync(path.dirname(path.resolve(targetDir)),{recursive:true});
+  const stage=fs.mkdtempSync(path.join(path.dirname(path.resolve(targetDir)),'.commerce-restore-'));
+  let db;
+  try{
+   for(const name of files){const dest=path.join(stage,name);fs.mkdirSync(path.dirname(dest),{recursive:true,mode:0o700});fs.copyFileSync(path.join(backupDir,name),dest,fs.constants.COPYFILE_EXCL);fs.chmodSync(dest,0o600);}
+   verifyBackupManifest(stage,manifest);
+   db=openDb(path.join(stage,'pilot.db'));
 
-  const db = openDb(path.join(targetDir, 'pilot.db'));
   const integrity = db.prepare('PRAGMA integrity_check').get().integrity_check;
   const fkViolations = db.prepare('PRAGMA foreign_key_check').all().length;
   if (integrity !== 'ok' || fkViolations) throw Object.assign(new Error('banco restaurado invalido'), { code: 'RESTORE_INVALID' });
@@ -62,6 +59,9 @@ export function restoreBackup({ backupDir, targetDir, ledgerFile }) {
     sessions: db.prepare('SELECT COUNT(*) c FROM sessions').get().c, tasks: db.prepare('SELECT COUNT(*) c FROM tasks').get().c,
     artifacts: db.prepare('SELECT COUNT(*) c FROM artifacts').get().c, approvals: db.prepare('SELECT COUNT(*) c FROM approvals').get().c, users: db.prepare('SELECT COUNT(*) c FROM users').get().c,
   };
-  db.close();
+  db.close();db=null;
+  if(fs.existsSync(targetDir))fs.rmdirSync(targetDir); // somente diretório vazio
+  fs.renameSync(stage,targetDir);
   return { targetDir, integrity, fkViolations, counts, expectedCounts: manifest.counts, ledgerApplied, sessionsRevoked, jobsHeld: held, rpoMs: now - manifest.createdAtMs, rtoMs: Date.now() - t0 };
+  }finally{if(db)db.close();if(fs.existsSync(stage))fs.rmSync(stage,{recursive:true,force:true});}
 }

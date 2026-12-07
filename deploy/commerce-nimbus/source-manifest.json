@@ -325,6 +325,10 @@
       "sha": "2b58e914be89c8529e00c0eb251eecfae3562248"
     },
     {
+      "path": "scripts/review-migration-source.mjs",
+      "sha": "ce1c981899d2b10b34569b0913dc58ba516e2c0f"
+    },
+    {
       "path": "scripts/scan-secrets.mjs",
       "sha": "57b28dfd7cf71d4f0947a284de6e39695055a5a2"
     },
@@ -389,8 +393,12 @@
       "sha": "a36a30bfa7d1933aa542affbd8492d6b24fb3d64"
     },
     {
+      "path": "src/backup-contract.js",
+      "sha": "819ec1f6a29b3e16d259aa6cd8311eefa581ffa7"
+    },
+    {
       "path": "src/backup.js",
-      "sha": "ddfc3bf160f90d30f8d721a231597530f0b7f24c"
+      "sha": "3819ae9ec51543eca0ee10eea943c64517a9a2cf"
     },
     {
       "path": "src/builder.js",
@@ -553,6 +561,10 @@
       "sha": "ab11ba83c3c40e4bc24999cb5a8fc08afc033f19"
     },
     {
+      "path": "src/migration-source-review.js",
+      "sha": "e57658804fd559508f0eeaed8dd694c498edbc14"
+    },
+    {
       "path": "src/missions.js",
       "sha": "42b31e05f54ebdc11736a89ef56487c008c56625"
     },
@@ -562,7 +574,7 @@
     },
     {
       "path": "src/mod/all.js",
-      "sha": "7a998b06eadea874d506a8664ce1cdce6ad56d50"
+      "sha": "cd44fb5624d65e656ea63c6af82a2af099cda99b"
     },
     {
       "path": "src/mod/analytics.js",
@@ -655,6 +667,10 @@
     {
       "path": "src/mod/masterlib.js",
       "sha": "15c7e0d185fbcd84e397b7c334a712bbd200794c"
+    },
+    {
+      "path": "src/mod/migration-source.js",
+      "sha": "430aedc123a003f73235bed6573a880b830013ea"
     },
     {
       "path": "src/mod/migration.js",
@@ -750,7 +766,7 @@
     },
     {
       "path": "src/mod/storefront.js",
-      "sha": "0e941a582a5cbda4dfbfbb52dead44072565a22e"
+      "sha": "ebc61c41d31dbe8d11270a8488dc02a4dffe8917"
     },
     {
       "path": "src/mod/subscriptions.js",
@@ -1745,6 +1761,10 @@
       "sha": "3df8a20d10847bbf7def032c55318c4c11c29b19"
     },
     {
+      "path": "test/backup-source-contract-r12.test.js",
+      "sha": "744bb7dbb6bb0cba28aba7a737a1789bd65380c0"
+    },
+    {
       "path": "test/bloco2a.test.js",
       "sha": "7681a649698fbb77313e503cdb3f0e81f5ce0458"
     },
@@ -2109,5 +2129,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R12 backend: bloqueio de PSP fixture no realm production, recotação de frete e consistência de idempotência, permissões explícitas."
+  "revisionNote": "R12.1: segurança de backup, auditoria de fontes de migração, alias privado de URLs originais de produto e metadados, R12 checkout/frete/PSP/RBAC preservados."
 }
