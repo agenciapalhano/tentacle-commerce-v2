@@ -113,6 +113,10 @@
       "sha": "5ab4a0b5081b65817a1c52f8cb00c463d83ade1f"
     },
     {
+      "path": "docs/oficial/bloco2-drive.json",
+      "sha": "99670588f67fefb94db326fd6658dd7a1bc04714"
+    },
+    {
       "path": "fixtures/drop/cj-fixture.json",
       "sha": "def71c5467122d6d80663ef072c0365ec38f3860"
     },
@@ -458,7 +462,7 @@
     },
     {
       "path": "src/commerce.js",
-      "sha": "d09cc4000895656ae93cc520b617cc72da82eeda"
+      "sha": "d4c36306ce089d507361bb9b210ca19371052fbf"
     },
     {
       "path": "src/config.js",
@@ -1870,7 +1874,7 @@
     },
     {
       "path": "test/commerce-ops.test.js",
-      "sha": "b051bad2749d678b5c9ea68427e69c320b970eac"
+      "sha": "123fdf461f3e7c1ba688da6083fc9b5eec33377f"
     },
     {
       "path": "test/commerce-provider-bridge-http-r13.test.js",
@@ -2002,7 +2006,7 @@
     },
     {
       "path": "test/nimbus-operations-r07.test.js",
-      "sha": "f3b8261ca73581feea4cb3f6efc942cc83d82b3c"
+      "sha": "74e0fc5f1ecaa2f1f625bbc7dffc99a493d59cc9"
     },
     {
       "path": "test/nuvemshop-export-r14.test.js",
@@ -2114,7 +2118,7 @@
     },
     {
       "path": "test/sec-server.test.js",
-      "sha": "5d13a4bdeb5af12b0a749da54910613ac2826e46"
+      "sha": "a2a547d52b740afff7ce4899fef4f2216518af43"
     },
     {
       "path": "test/sec-supply.test.js",
@@ -2174,7 +2178,7 @@
     },
     {
       "path": "test/themeengine.test.js",
-      "sha": "8080a9d01678673e7b9913d91baf7a1f0b8c421b"
+      "sha": "88b9064c42c635bec7403aca47873a6e2e32ed57"
     },
     {
       "path": "test/themelab.test.js",
@@ -2213,5 +2217,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação. | R18.1: teste legado R07 alinhado ao contrato seguro R08 (AbortError sem status); implementação de autenticação inalterada. | R18.2: fechamento do objeto de menu Configurações no JSX, sem alteração de permissões."
+  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação. | R18.1: teste legado R07 alinhado ao contrato seguro R08 (AbortError sem status); implementação de autenticação inalterada. | R18.2: fechamento do objeto de menu Configurações no JSX, sem alteração de permissões. | R18.3: fixtures explícitas de visibilidade; replay estrito; rollback protegido; auditoria de cota após reversão; inventário web explícito e manifesto Drive histórico restaurado da revisão 141ea4f. Validação integrada pendente."
 }

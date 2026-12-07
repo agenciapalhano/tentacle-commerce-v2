@@ -25,7 +25,7 @@ test('[THM-05] biblioteca: 4 familias x 5 variacoes = 20 pacotes validos e disti
 
 async function seed() {
   const w = await world(); const { a, org, store, prod } = w; const TA = await org('org-t', 'owner-t'); const TB = await org('org-u', 'owner-u'); const s1 = await store(TA, 'Loja T'); const b1 = await store(TB, 'Loja U'); await a.mfa(TA, 'owner-t'); await a.mfa(TB, 'owner-u');
-  await prod(TA, s1, 'T1'); const p = J(await a.call('GET', `/api/stores/${s1}/products`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${p.id}`, { token: TA, body: { ...p, title: 'Camiseta <b>X</b>', status: 'active' } });
+  await prod(TA, s1, 'T1'); const p = J(await a.call('GET', `/api/stores/${s1}/products`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${p.id}`, { token: TA, body: { ...p, title: 'Camiseta <b>X</b>', status: 'active', editor: { ...p.editor, visibility: 'visible' } } });
   await a.call('PUT', `/api/stores/${s1}/site`, { token: TA, body: { slug: 'loja-t', title: 'Loja T', description: 'Desc', previewEnabled: true } });
   const M = (m, path, body, T = TA, sid = s1) => a.call(m, `/api/stores/${sid}/theme-engine/${path}`, { token: T, body });
   return { ...w, TA, TB, s1, b1, M };
@@ -115,6 +115,6 @@ test('[MIG-01] migracao de loja: dry-run, importacao idempotente em rascunho, sl
     const pg = await a.call('GET', '/api/public/shop/loja-t/produto/camiseta-africana', {}); assert.equal(pg.status, 200); assert.match(pg.text, /rel="canonical" href="https:\/\/exemplo.test\/produto\/camiseta-africana"/); assert.match(pg.text, /alt="Camiseta estampada"/); assert.match(pg.text, /"@type":"Product"/); assert.match(pg.text, /<title>Camiseta Africana \| Loja/);
     // isolamento e rollback
     assert.equal((await I('runs', undefined, TB, s1, 'GET')).status, 404); assert.equal(J(await I('runs', undefined, TB, b1, 'GET')).length, 0); assert.equal((await I(`runs/${imp.runId}/rollback`, {})).status, 400, 'exige confirmacao');
-    assert.equal((await I(`runs/${imp.runId}/rollback`, { confirm: true })).status, 201); assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=MIG`, { token: TA })).length, 0); assert.equal(J(await I('redirects', undefined, TA, s1, 'GET')).length, 0); assert.equal(a.db.prepare('SELECT COUNT(*) n FROM migrated_orders').get().n, 0);
+    assert.equal((await I(`runs/${imp.runId}/rollback`, { confirm: true })).status, 409, 'rollback bloqueado com produto ativo'); assert.equal((await a.call('PUT', `/api/stores/${s1}/products/${prod.id}`, { token: TA, body: { ...prod, status: 'draft', editor: { ...prod.editor, visibility: 'hidden' } } })).status, 200); assert.equal((await I(`runs/${imp.runId}/rollback`, { confirm: true })).status, 201); assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=MIG`, { token: TA })).length, 0); assert.equal(J(await I('redirects', undefined, TA, s1, 'GET')).length, 0); assert.equal(a.db.prepare('SELECT COUNT(*) n FROM migrated_orders').get().n, 0);
   } finally { await a.close(); }
 });

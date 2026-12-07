@@ -8,7 +8,7 @@ async function seed() {
   const s1 = await store(TA, 'Loja Um', 'business'); const s2 = await store(TA, 'Loja Dois'); const b1 = await store(TB, 'Loja B');
   await prod(TA, s1, 'P1'); await prod(TB, b1, 'P1');
   // ativa produto para checkout
-  const act = async (T, sid, sku) => { const p = J(await a.call('GET', `/api/stores/${sid}/products`, { token: T })).find((x) => x.sku === sku); await a.call('PUT', `/api/stores/${sid}/products/${p.id}`, { token: T, body: { ...p, status: 'active' } }); };
+  const act = async (T, sid, sku) => { const p = J(await a.call('GET', `/api/stores/${sid}/products`, { token: T })).find((x) => x.sku === sku); await a.call('PUT', `/api/stores/${sid}/products/${p.id}`, { token: T, body: { ...p, status: 'active', editor: { ...p.editor, visibility: 'visible' } } }); };
   await act(TA, s1, 'P1'); await act(TB, b1, 'P1');
   const buy = async (T, sid, email, extra = {}) => {
     const ses = J(await a.call('POST', `/api/stores/${sid}/checkout/sessions`, { token: T, body: { items: [{ sku: 'P1-A', qty: 1 }], customer: { email, name: 'Cli', ...extra } } }));
@@ -235,7 +235,7 @@ test('[PAY-01] pagamentos por loja: provedor externo bloqueado, roteamento por v
     const r0 = J(await P('payments/route', { ref: 'r0', amountCents: 5000, method: 'card' })); assert.equal(r0.providerId, A.id, 'externo bloqueado nunca roteia, mesmo com prioridade 1');
     await P('payments/rules', { name: 'alto valor no B', minCents: 100000, providerId: B.id }); assert.equal(J(await P('payments/route', { ref: 'r1', amountCents: 150000, method: 'card' })).providerId, B.id);
     assert.equal(J(await P('payments/route', { ref: 'r2', amountCents: 5000, method: 'boleto' })).providerId, B.id, 'so B atende boleto');
-    assert.equal(J(await P('payments/route', { ref: 'r1', amountCents: 5000, method: 'pix' })).replayed, true, 'idempotente por ref');
+    assert.equal(J(await P('payments/route', { ref: 'r1', amountCents: 150000, method: 'card' })).replayed, true, 'idempotente por ref, valor e modalidade'); assert.equal((await P('payments/route', { ref: 'r1', amountCents: 5000, method: 'pix' })).status, 409, 'reutilizacao divergente recusada');
     await P(`payments/providers/${B.id}/health`, { state: 'down' }); const c1 = J(await P('payments/route', { ref: 'r3', amountCents: 150000, method: 'card' })); assert.equal(c1.providerId, A.id); assert.match(c1.reason, /contingencia/);
     await P(`payments/providers/${A.id}/health`, { state: 'down' }); assert.equal(J(await P('payments/route', { ref: 'r4', amountCents: 100, method: 'pix' })).providerId, null);
     await P('payments/policy', { maxRetries: 3, retryDelayMin: 10, highTicketCents: 200000, highTicketAction: 'require_3ds' }, 'PUT'); await P(`payments/providers/${A.id}/health`, { state: 'up' });
@@ -380,7 +380,7 @@ test('[DRP-01] Tentacle Drop: conector real bloqueado, importacao idempotente em
     const again = J(await P('drop/import', { supplierId: fx.id, extId: 'FX-1001' })); assert.equal(again.imported, false); assert.equal(J(await a.call('GET', `/api/stores/${s1}/products?q=CJ-FX-1001`, { token: TA })).length, 1, 'nao duplica');
     await P('drop/import', { supplierId: fx.id, extId: 'FX-1004', markupBps: 500 }); await P('drop/policy', { minMarginBps: 2000 }, 'PUT'); const mg = J(await a.call('GET', `/api/stores/${s1}/drop/margins`, { token: TA })); assert.equal(mg.rows.find((r) => r.sku === 'CJ-FX-1004-1').belowMinimum, true); assert.equal(mg.rows.find((r) => r.sku === 'CJ-FX-1001-1').belowMinimum, false);
     // pedido pago com item mapeado e item local
-    for (const sku of ['CJ-FX-1001', 'CJ-FX-1004']) { const p = J(await a.call('GET', `/api/stores/${s1}/products?q=${sku}`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${p.id}`, { token: TA, body: { ...p, status: 'active' } }); for (const v of p.variants) await a.call('POST', `/api/stores/${s1}/stock`, { token: TA, body: { sku: v.sku, delta: 10, eventId: `st-${v.sku}` } }); }
+    for (const sku of ['CJ-FX-1001', 'CJ-FX-1004']) { const p = J(await a.call('GET', `/api/stores/${s1}/products?q=${sku}`, { token: TA }))[0]; await a.call('PUT', `/api/stores/${s1}/products/${p.id}`, { token: TA, body: { ...p, status: 'active', editor: { ...p.editor, visibility: 'visible' } } }); for (const v of p.variants) await a.call('POST', `/api/stores/${s1}/stock`, { token: TA, body: { sku: v.sku, delta: 10, eventId: `st-${v.sku}` } }); }
     const mkOrder = async (k, items) => J(await a.call('POST', `/api/stores/${s1}/orders`, { token: TA, headers: { 'Idempotency-Key': k }, body: { items } })); const o = await mkOrder('dpo1', [{ sku: 'CJ-FX-1001-1', qty: 2 }, { sku: 'P1-A', qty: 1 }]); assert.ok(o.id); assert.equal((await P('drop/orders/propose', { orderId: o.id })).status, 409, 'pedido nao pago');
     await a.call('POST', `/api/stores/${s1}/orders/${o.id}/payment-events`, { token: TA, headers: { 'Idempotency-Key': 'dp1' }, body: { kind: 'approved' } });
     assert.equal(J(await a.call('GET', `/api/stores/${s1}/drop/reconciliation`, { token: TA })).issues[0].kind, 'pedido_dropshipping_sem_encaminhamento');

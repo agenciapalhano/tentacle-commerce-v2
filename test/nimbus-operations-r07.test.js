@@ -14,7 +14,7 @@ test('R07: adaptador Nimbus sobre HTTP real, dados sintéticos, rastreio não mu
   await api.write('POST',b+'/products',{sku:'QA-R07',title:'Produto teste',priceCents:1000,status:'draft',variants:[{sku:'QA-R07-A',option:'A',priceCents:1000,stock:10}]});
   const p=(await api.get(b+'/products'))[0];assert.equal(p.status,'draft');
   // Ativação e pagamento EXCLUSIVAMENTE de fixture neste banco sintético, para testar o estado do pedido.
-  assert.equal((await a.call('PUT',b+'/products/'+p.id,{token,body:{...p,status:'active'}})).status,200);
+  assert.equal((await a.call('PUT',b+'/products/'+p.id,{token,body:{...p,status:'active',editor:{...p.editor,visibility:'visible'}}})).status,200);
   const order=await a.call('POST',b+'/orders',{token,headers:{'Idempotency-Key':'qa-r07'},body:{items:[{sku:'QA-R07-A',qty:1}]}});
   assert.equal(order.status,201);
   const oid=order.json.id;

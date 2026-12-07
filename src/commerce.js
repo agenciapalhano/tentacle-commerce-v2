@@ -94,7 +94,7 @@ function writeProduct(db, s, n, { allowUpdate, engine, principal }) {
 
 export function createProduct(engine, principal, storeId, body) {
   const s = store(engine, principal, storeId, 'commerce.write'); const n = normProduct(body ?? {});
-  const r = tx(engine.db,()=>{const result=writeProduct(engine.db, s, n, { allowUpdate: false, engine, principal });if(body?.editor!==undefined)writeProductEditor(engine.db,s.id,result.id,body.editor);return result;});
+  let r; try { r = tx(engine.db,()=>{const result=writeProduct(engine.db, s, n, { allowUpdate: false, engine, principal });if(body?.editor!==undefined)writeProductEditor(engine.db,s.id,result.id,body.editor);return result;}); } catch (e) { if(e.code==='QUOTA_EXCEEDED' && e.detail?.quota==='products') audit(engine.db,{actor:principal.id,orgId:s.org_id,action:'quota.products',resource:s.id,decision:'deny',reason:`limite ${e.detail.limit}`,now:engine.now()}); throw e; }
   audit(engine.db, { actor: principal.id, orgId: s.org_id, action: 'commerce.product.create', resource: `${s.id}/${n.sku}`, decision: 'allow', now: engine.now() });
   return getProduct(engine, principal, storeId, r.id);
 }
