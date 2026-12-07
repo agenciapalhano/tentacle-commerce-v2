@@ -1,0 +1,14 @@
+# Full Commerce — Backend R13.1
+Base R12.1 95d348e416b43b7b2581db59c441f72ec2df0073. R13 bridge 868913cb28311b94993f991679f1412c8e7a61c3. R13.1 staging 8181bc6b2cefccd63950c9db6a2a719326d6fd71. Data 2026-12-07.
+## Implementado
+- Recuperados pacotes originais Pay R18 e Envios R21; novos contratos baseados nesses adaptadores, com transporte injetado e configuração runtime por loja. Rotas POST checkout/sessions/:id/sandbox-pix, sandbox-pix/reconcile, shipping/sandbox-quote. Valor vinculado a cotação persistida, registro idempotente no banco, MFA, sem confirmação de liquidação. Só realm test; sem configuração autorizada não há tráfego. Não é conexão ativa de produção, nem cobrança real; cartão/boleto, webhooks reais e integração da tarifa externa à confirmação comercial ainda faltam.
+- SKU: captura original comprova 10 produtos com SKU, 27 produtos com SKU nulo e 29 sem evidência de variante. 37 IDs originais de produto e 39 IDs de variante; 29 variantes explicitamente sem SKU. IDs nunca tratados como SKU recuperado. CLI review-source-sku-r13.mjs gera proposta de referência interna para variantes sem SKU, requer aprovação e exportação oficial.
+- Script recover-source-media-r13.mjs valida 61 URLs exatas do CDN e WebP/limite/hash; exige diretório novo e --fetch-approved. Não publica nem importa. Acesso DNS/binário continua bloqueado no ambiente; zero das 61 novas imagens gravadas. Substituição/associação dos bytes aos produtos no banco ainda não realizada.
+## Evidências
+- 538 arquivos no manifesto, todos conferidos na árvore Git, zero divergências/extra.
+- 7/7 testes novos executados Node v22.16.0 com cópias exatas de blobs (4 provider bridge, 3 mídia) e transporte simulado; não representa homologação externa. Arquivos: commerce-provider-bridge.js 791e138feb0b6a8dd5da56b2abaa3ca5e6ca5c52, source-media-r13.js a15b06cc4448cb1e630993bfbbd169275f0887cd; respectivos testes 874d031470d0288304fcdecc9779df37bd812d99 e 24f772ba510a97e18150d62f2186003397a69abf.
+- Auditoria do inventário real executada no source-sku-r13.js 388f28f31fa15bd0ea1ef4ba7a224df1fe397f52: 66 produtos, 37 IDs, 39 variantes, 10/27/29 estados; 61 URLs passaram allowlist. Arquivo de evidência separado sabedoria-africana-auditoria-sku-r13.json SHA256 acd49c45b8244250d6a29f7d6be28a250d71206ebd2d94f73abf27ae09d20e54.
+- Teste HTTP commerce-provider-bridge-http-r13.test.js preparado, não executado: árvore completa privada não disponível no runtime. Jornada de checkout, segurança e restauração integral ainda pendente.
+- Pesquisa no Drive da loja não localizou exportação comercial oficial. Nenhuma importação definitiva, alteração na loja, VPS, DNS, operação real, ativação ou custo adicional.
+## Decisão
+NO-GO produção. Próximo bloqueio: exportação oficial por variante com SKU e estoque; acesso de rede para as 61 imagens e homologação em ambiente isolado com credenciais de teste. Não habilitar produção enquanto checkout real e jornada integral não forem validados.
