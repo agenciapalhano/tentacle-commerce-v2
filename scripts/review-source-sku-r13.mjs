@@ -1,0 +1,1 @@
+import fs from 'node:fs';import {auditSourceSku} from '../src/source-sku-r13.js';try{console.log(JSON.stringify(auditSourceSku(JSON.parse(fs.readFileSync(process.argv[2],'utf8'))),null,2));}catch(e){console.error(e.message);process.exitCode=1;}

@@ -321,12 +321,20 @@
       "sha": "0be463504fdea6eb552f167be0d4a76d7439434f"
     },
     {
+      "path": "scripts/recover-source-media-r13.mjs",
+      "sha": "a93f4977a1a8077e94a8399bcbfe5773b6fa0768"
+    },
+    {
       "path": "scripts/requirements-matrix.mjs",
       "sha": "2b58e914be89c8529e00c0eb251eecfae3562248"
     },
     {
       "path": "scripts/review-migration-source.mjs",
       "sha": "ce1c981899d2b10b34569b0913dc58ba516e2c0f"
+    },
+    {
+      "path": "scripts/review-source-sku-r13.mjs",
+      "sha": "6af4421ccb6e4e01cd7db4b79a5cf471197aab7c"
     },
     {
       "path": "scripts/scan-secrets.mjs",
@@ -955,6 +963,14 @@
     {
       "path": "src/sitestudio.js",
       "sha": "41206e178878b0d8d96bbb16049b1cda7be077cd"
+    },
+    {
+      "path": "src/source-media-r13.js",
+      "sha": "a15b06cc4448cb1e630993bfbbd169275f0887cd"
+    },
+    {
+      "path": "src/source-sku-r13.js",
+      "sha": "388f28f31fa15bd0ea1ef4ba7a224df1fe397f52"
     },
     {
       "path": "src/sources.js",
@@ -1825,6 +1841,10 @@
       "sha": "b051bad2749d678b5c9ea68427e69c320b970eac"
     },
     {
+      "path": "test/commerce-provider-bridge-http-r13.test.js",
+      "sha": "a6d5830de1d4feec819f4c936f7a27ca44ab158f"
+    },
+    {
       "path": "test/commerce-provider-bridge-r13.test.js",
       "sha": "874d031470d0288304fcdecc9779df37bd812d99"
     },
@@ -2061,6 +2081,10 @@
       "sha": "291aa75ba36fe6550f4649705dd3100ea1b79753"
     },
     {
+      "path": "test/source-media-r13.test.js",
+      "sha": "24f772ba510a97e18150d62f2186003397a69abf"
+    },
+    {
       "path": "test/sources.test.js",
       "sha": "d20445071d29b74f0a53c38a2393b8cc8a3e8abc"
     },
@@ -2141,5 +2165,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R13 backend: bridge sandbox por loja a partir dos contratos Pay R18 e Envios R21; rotas de laboratório vinculadas a cotação e evidência idempotente; sem confirmação real."
+  "revisionNote": "R13.1: recuperação binária em staging, auditoria de SKU/IDs e teste HTTP do conector de sandbox preparado."
 }
