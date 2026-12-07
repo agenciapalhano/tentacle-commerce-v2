@@ -798,7 +798,7 @@
     },
     {
       "path": "src/mod/storefront.js",
-      "sha": "ebc61c41d31dbe8d11270a8488dc02a4dffe8917"
+      "sha": "34928888131672f8553fc33e042f5ca6a5fadf7f"
     },
     {
       "path": "src/mod/subscriptions.js",
@@ -810,7 +810,7 @@
     },
     {
       "path": "src/mod/themeengine.js",
-      "sha": "139c114048ea4dfcf8790231dcf4ef813d1495eb"
+      "sha": "f53338b3df101f3c8045fcd028a5188a5be99cd5"
     },
     {
       "path": "src/mod/token-kit.js",
@@ -867,6 +867,10 @@
     {
       "path": "src/preview.js",
       "sha": "cd45061a2a51a4022269b6d07fedde74a29b2a9a"
+    },
+    {
+      "path": "src/product-asset-r17.js",
+      "sha": "794eb05122a134ca30728fa40861dfc19ebe3a7d"
     },
     {
       "path": "src/product-editor-details.js",
@@ -950,7 +954,7 @@
     },
     {
       "path": "src/server.js",
-      "sha": "3e2662acef12652023fd77842d22fa5d9bb0c11f"
+      "sha": "d5dea09235d5a52fd6e999662d4ac941628110c1"
     },
     {
       "path": "src/simulated/assets/transfer.buggy.js.tpl",
@@ -2049,6 +2053,10 @@
       "sha": "e2da338c73638935389e8839c8761452dc5440c4"
     },
     {
+      "path": "test/product-asset-r17.test.js",
+      "sha": "448ae8cd2f54e88e78f130b3b2e1ca9be857afec"
+    },
+    {
       "path": "test/product-editor-details.test.js",
       "sha": "9fa97be41ff360baa2b05ae2477a7c3da2746fa5"
     },
@@ -2197,5 +2205,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R16.1: preserva CEP explicitamente não informado em endereço exclusivamente histórico; não reutiliza endereço para frete."
+  "revisionNote": "R17: entrega de mídias próprias por loja, somente produto ativo, respeitando proteção de acesso; sem publicar."
 }

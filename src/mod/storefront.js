@@ -4,6 +4,7 @@
 import { register, registerPublic } from './router.js';
 import crypto from 'node:crypto';
 import { seoMeta } from './kit.js';
+import {mediaHref,visibleProductAsset} from '../product-asset-r17.js';
 import { S, rec, bad, txt, int, oneOf, newId, nowIso, slug, json, norm, EMAIL } from './kit.js';
 import { collectionProducts } from './catalog2.js';
 import { activeThemeFiles, renderPage, PUBLIC_HEADERS } from './themeengine.js';
@@ -64,10 +65,11 @@ const renderProductPreview=(c)=>{ const st = siteBySlug(c.db, c.params.slug); if
     const media = c.db.prepare("SELECT url, alt FROM product_media WHERE product_id=? AND kind='image' ORDER BY position").all(p.id); const reviews = prefs.showReviews === false ? [] : c.db.prepare("SELECT rating, body, author FROM reviews WHERE store_id=? AND sku IN (SELECT sku FROM variants WHERE product_id=?) AND status='approved' ORDER BY at DESC LIMIT 10").all(st.store_id, p.id);
     const related=c.db.prepare("SELECT p.*, (SELECT slug FROM product_seo WHERE product_id=p.id) slug,r.kind FROM product_editor_relations r JOIN products p ON p.id=r.target_id AND p.store_id=r.store_id WHERE r.store_id=? AND r.product_id=? AND p.status='active'").all(st.store_id,p.id).filter(x=>productVisibility(c.db,x)==='visible');
     const relatedHtml=related.length?'<h3>Produtos relacionados</h3><ul>'+related.map(x=>productCard(st,x,c.db)).join('')+'</ul>':'';
-    const html = layout(st, seo?.meta_title || p.title, `<h2>${esc(p.title)}</h2>${media.map((m) => `<img src="${esc(m.url)}" alt="${esc(m.alt)}" width="320">`).join('')}${descriptionHtml(p.description)}<ul>${vs.map((v) => `<li>${esc(v.option || v.sku)} — ${variantCommerce(c.db,st.store_id,v.sku)?.contactOnly?'Preço sob consulta':money(variantCommerce(c.db,st.store_id,v.sku)?.price_cents??v.price_cents)}${prefs.showStock ? ` (${v.stock > 0||variantCommerce(c.db,st.store_id,v.sku)?.stockUnlimited ? 'em estoque' : 'esgotado'})` : ''}</li>`).join('')}</ul>${relatedHtml}${reviews.length ? `<h3>Avaliações</h3><ul>${reviews.map((r) => `<li>${esc(r.rating)}/5 — ${esc(r.body)} (${esc(r.author)})</li>`).join('')}</ul>` : ''}`, c.db,seo??{});
+    const html = layout(st, seo?.meta_title || p.title, `<h2>${esc(p.title)}</h2>${media.map((m) => `<img src="${esc(mediaHref(`/api/public/shop/${st.slug}`,m.url))}" alt="${esc(m.alt)}" width="320">`).join('')}${descriptionHtml(p.description)}<ul>${vs.map((v) => `<li>${esc(v.option || v.sku)} — ${variantCommerce(c.db,st.store_id,v.sku)?.contactOnly?'Preço sob consulta':money(variantCommerce(c.db,st.store_id,v.sku)?.price_cents??v.price_cents)}${prefs.showStock ? ` (${v.stock > 0||variantCommerce(c.db,st.store_id,v.sku)?.stockUnlimited ? 'em estoque' : 'esgotado'})` : ''}</li>`).join('')}</ul>${relatedHtml}${reviews.length ? `<h3>Avaliações</h3><ul>${reviews.map((r) => `<li>${esc(r.rating)}/5 — ${esc(r.body)} (${esc(r.author)})</li>`).join('')}</ul>` : ''}`, c.db,seo??{});
     return { __html: seo?.noindex ? html.replace('content="noindex"', 'content="noindex,nofollow"') : html }; };
 
 registerPublic([
+  ['GET','/api/public/shop/:slug/media/:id',c=>{const st=siteBySlug(c.db,c.params.slug);if(!st||locked(c,st))return {__notFound:true};return visibleProductAsset(c.db,st.store_id,c.params.id)??{__notFound:true};}],
   ['POST', '/api/public/shop/:slug/unlock', (c) => { const st = siteBySlug(c.db, c.params.slug); if (!st) return { __notFound: true }; const a = c.db.prepare('SELECT * FROM store_access WHERE store_id=?').get(st.store_id); if (!a) return { __status: 200, body: { open: true } };
     const f = FAILS.get(st.store_id) ?? { n: 0, until: 0 }; const now = c.engine.now(); if (f.until > now) return { __status: 429, body: { error: { code: 'RATE_LIMITED', message: 'Muitas tentativas. Aguarde.' } } };
     const ok = typeof c.body.password === 'string' && crypto.timingSafeEqual(Buffer.from(scrypt(c.body.password, a.salt)), Buffer.from(a.hash)); if (!ok) { f.n += 1; if (f.n >= 5) { f.until = now + 5 * 60_000; f.n = 0; } FAILS.set(st.store_id, f); return { __status: 401, body: { error: { code: 'UNAUTHENTICATED', message: 'Senha incorreta.' } } }; }

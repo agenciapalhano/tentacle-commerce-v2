@@ -288,6 +288,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
           if (rec0.n > 120) return fail(req, res, 'RATE_LIMITED', corr);
           const body = ['POST', 'PUT'].includes(req.method) ? await readBody(req, pub.max) : {};
           const out = await pub.fn({ engine, params: pub.params, q: Object.fromEntries(url.searchParams), body, headers: req.headers, db });
+          if(Buffer.isBuffer(out?.__binary)&&['image/webp','image/png','image/jpeg','image/gif'].includes(out.__type)){res.writeHead(200,{...baseHeaders(req),...(out.__headers??{}),'Content-Type':out.__type,'Content-Length':out.__binary.length,'X-Content-Type-Options':'nosniff'});return res.end(out.__binary);}
           if (out?.__text !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': `${out.__type ?? 'text/plain'}; charset=utf-8`, ...(out.__headers ?? {}) }); return res.end(out.__text); }
           if (out?.__html !== undefined) { res.writeHead(200, { ...baseHeaders(req), 'Content-Type': 'text/html; charset=utf-8', ...(out.__headers ?? {}) }); return res.end(out.__html); }
           if (out?.__text !== undefined && false) return;
