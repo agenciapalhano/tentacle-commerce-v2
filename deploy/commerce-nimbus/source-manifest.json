@@ -18,27 +18,31 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "a34ccf858c3af3f5621a81392b667149750fcdf7"
+      "sha": "952af97197ffcbc77a3c9d3b50e2229ad3c56271"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "2a27bc24ada6168b36693702e65845f240ee0b5d"
+      "sha": "9aa9eab283821fbdb6dc1e2882515536bb22ce3d"
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "e7fb66301ffd25d459697dc24d4b6a59327e9b4c"
+      "sha": "131c79ac278b97e92fb9235c5a64b9537bf20b5b"
     },
     {
       "path": "admin-nimbus/build.mjs",
       "sha": "7976cbd86cf46f6984f54c0a7d2df31202e4e273"
     },
     {
+      "path": "admin-nimbus/catalog-r09.jsx",
+      "sha": "abb1a09cea4c47202db18a23e96262e2dbc80f8a"
+    },
+    {
       "path": "admin-nimbus/index.html",
-      "sha": "e346a546323ad7f92191db4974aaa9102fe1966e"
+      "sha": "5146c26347ad576a8b5fbc9540e61345ed89a519"
     },
     {
       "path": "admin-nimbus/operational-details.jsx",
-      "sha": "5d7cf92ea26bedd781e999ecba67663ec454e20b"
+      "sha": "8322199c78946882f05fb9edb6cb74b3f1950221"
     },
     {
       "path": "admin-nimbus/operations-contracts.mjs",
@@ -2085,5 +2089,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R08: proteção de sessão e IDs de loja; detalhes de perdas da migração e identificação da revisão. Testes novos aguardam execução Node."
+  "revisionNote": "R09: catálogo, SEO, referências de mídia e importação explícita em rascunho; não homologada."
 }
