@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 root="$(pwd -P)"
 mode="${1:-check}"
 image="${COMMERCE_NODE_IMAGE:-node:22-bookworm-slim}"
-target="tentacle-full-commerce:nimbus-v01-r06"
+target="tentacle-full-commerce:nimbus-v01-r07"
 case "$mode" in check|lock|build) ;; *) echo "Uso: bash deploy/commerce-nimbus/prepare-build.sh [check|lock|build]" >&2; exit 2;; esac
 command -v docker >/dev/null || { echo "Docker indisponível."; exit 1; }
 docker info --format '{{.ServerVersion}}' >/dev/null

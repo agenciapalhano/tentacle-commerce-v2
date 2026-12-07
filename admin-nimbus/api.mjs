@@ -1,19 +1,20 @@
 // Same-origin contract only; bearer is kept in closure memory. No storage, no fixtures.
 export function createApi(transport = fetch) {
-  let token = null;
+  let token = null; let sessionEpoch=0;
   async function request(method, pathname, body, signal) {
     if (!/^\/api\/(?:login|logout|me|stores(?:\/[\w-]+(?:\/[\w./-]+)?)?)(?:\?[^#]*)?$/.test(pathname) ||
         pathname.split('?')[0].split('/').some(x => x === '..' || x === '.')) throw new Error('Rota não autorizada pelo cliente.');
+    const requestEpoch=sessionEpoch;
     const r = await transport(pathname, { method, redirect: 'error', cache: 'no-store', credentials: 'same-origin',
       headers: { Accept: 'application/json', ...(token ? { Authorization: 'Bearer '+token } : {}), ...(body === undefined ? {} : {'Content-Type':'application/json'}) },
       ...(body === undefined ? {} : {body: JSON.stringify(body)}), signal });
     let j, validJson=true; try { j = await r.json(); } catch { j = null; validJson=false; }
-    if (!r.ok) { if(r.status===401)token=null; const e = new Error(r.status===401?'Sessão inválida ou expirada.':r.status===403?'Sem permissão para esta área.':'Não foi possível concluir a consulta ('+r.status+').'); e.status=r.status; e.code=j?.error?.code; if(r.status===409)e.message='Os dados mudaram ou o estado atual impede a ação. Recarregue antes de tentar novamente.'; if(e.code==='MFA_REQUIRED')e.message='A ação exige confirmação MFA. Use o administrador completo para esta operação.'; throw e; }
+    if (!r.ok) { if(r.status===401&&requestEpoch===sessionEpoch){token=null;sessionEpoch++;} const e = new Error(r.status===401?'Sessão inválida ou expirada.':r.status===403?'Sem permissão para esta área.':'Não foi possível concluir a consulta ('+r.status+').'); e.status=r.status; e.code=j?.error?.code; if(r.status===409)e.message='Os dados mudaram ou o estado atual impede a ação. Recarregue antes de tentar novamente.'; if(e.code==='MFA_REQUIRED')e.message='A ação exige confirmação MFA. Use o administrador completo para esta operação.'; throw e; }
     if(!validJson)throw new Error('Resposta inválida do servidor.');
     return j;
   }
   return {
-    async login(userId,password){ if(token)throw Error('Encerre a sessão anterior.'); const r=await request('POST','/api/login',{userId,password});if(typeof r.token!=='string'||!r.token)throw Error('Sessão inválida.');token=r.token; },
+    async login(userId,password){ if(token)throw Error('Encerre a sessão anterior.'); const r=await request('POST','/api/login',{userId,password});if(typeof r.token!=='string'||!r.token)throw Error('Sessão inválida.');token=r.token;sessionEpoch++; },
     get(path,signal){return request('GET',path,undefined,signal);},
     write(method,path,body){
       const allow={POST:/^\/api\/stores\/\w+\/(?:products|promotions|orders\/[\w.-]+\/(?:notes|tracking)|migration\/(?:dry-run|loss-report))$/,PUT:/^\/api\/stores\/\w+\/products\/[\w.-]+\/prices$/};
@@ -23,7 +24,7 @@ export function createApi(transport = fetch) {
       if(method==='POST'&&/\/migration\/(dry-run|loss-report)$/.test(path)&&(!body?.package||Object.keys(body).some(k=>k!=='package')))throw Error('Somente análise do pacote, sem importação.');
       return request(method,path,body);
     },
-    async logout(){try{if(token)await request('POST','/api/logout');}finally{token=null;}},
+    async logout(){const epoch=sessionEpoch;try{if(token)await request('POST','/api/logout');}finally{if(epoch===sessionEpoch){token=null;sessionEpoch++;}}},
     store(id,resource,query={}){if(!/^[\w-]+$/.test(id)||!/^[-\w]+(?:\/[-\w.]+)*$/.test(resource)||resource.split('/').some(x=>x==='..'||x==='.'))throw Error('Recurso inválido.');const q=new URLSearchParams(query).toString();return '/api/stores/'+id+'/'+resource+(q?'?'+q:'');}
   };
 }
