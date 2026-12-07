@@ -18,7 +18,7 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "952af97197ffcbc77a3c9d3b50e2229ad3c56271"
+      "sha": "ee5e4757fdb0943ccd6fa11bddfaad03957873e2"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
@@ -26,7 +26,7 @@
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "131c79ac278b97e92fb9235c5a64b9537bf20b5b"
+      "sha": "d99696f8493096721aa21859a93d8aa9a8b42364"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -34,7 +34,7 @@
     },
     {
       "path": "admin-nimbus/catalog-r09.jsx",
-      "sha": "abb1a09cea4c47202db18a23e96262e2dbc80f8a"
+      "sha": "7521ee83ecddc770671fcba1980b6b5aac114c05"
     },
     {
       "path": "admin-nimbus/index.html",
@@ -59,6 +59,10 @@
     {
       "path": "admin-nimbus/package.json",
       "sha": "6ea922f187d9ac5e143c9f943ca6e85b77047ff5"
+    },
+    {
+      "path": "admin-nimbus/product-r10.jsx",
+      "sha": "731728ab270c78ef6c49e6542f5d14244add4de2"
     },
     {
       "path": "admin-nimbus/README.md",
@@ -570,7 +574,7 @@
     },
     {
       "path": "src/mod/catalog-editor-extra.js",
-      "sha": "88406171db3269ce4d363ce0cdb28f821aab4f45"
+      "sha": "4d6e2002d8f1aa464252609501d3b4c6235da713"
     },
     {
       "path": "src/mod/catalog2.js",
@@ -2089,5 +2093,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R09: catálogo, SEO, referências de mídia e importação explícita em rascunho; não homologada."
+  "revisionNote": "R10 editor parcial, variantes simples, estoque por local, consultas avançadas. Não compilado."
 }

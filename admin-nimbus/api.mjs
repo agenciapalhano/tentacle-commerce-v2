@@ -19,7 +19,7 @@ export function createApi(transport = fetch) {
     async login(userId,password){ if(token||loggingIn)throw Error('Encerre a sessão anterior ou aguarde o login.'); loggingIn=true;try{const r=await request('POST','/api/login',{userId,password});if(typeof r.token!=='string'||!r.token)throw Error('Sessão inválida.');token=r.token;sessionEpoch++;}finally{loggingIn=false;} },
     get(path,signal){return request('GET',path,undefined,signal);},
     write(method,path,body){
-      const allow={POST:/^\/api\/stores\/[\w-]+\/(?:products|promotions|categories|collections|products\/[\w.-]+\/(?:categories|media)|orders\/[\w.-]+\/(?:notes|tracking)|migration\/(?:dry-run|loss-report|import))$/,PUT:/^\/api\/stores\/[\w-]+\/(?:products\/[\w.-]+\/(?:prices|seo|tags|media\/[\w.-]+\/alt|catalog-editor)|categories\/[\w.-]+|customers\/[\w.-]+)$/};
+      const allow={POST:/^\/api\/stores\/[\w-]+\/(?:products|promotions|categories|collections|products\/[\w.-]+\/(?:categories|media|variant-add|variant-combinations)|orders\/[\w.-]+\/(?:notes|tracking)|migration\/(?:dry-run|loss-report|import))$/,PUT:/^\/api\/stores\/[\w-]+\/(?:products\/[\w.-]+\/(?:prices|seo|tags|media\/[\w.-]+\/alt|catalog-editor|basic-details|stock-level|promotional-prices)|categories\/[\w.-]+|customers\/[\w.-]+)$/};
       if(!Object.hasOwn(allow,method)||!allow[method].test(path))throw Error('Operação não autorizada pelo cliente.');
       if(method==='POST'&&path.endsWith('/products')&&(body?.status!=='draft'||(body?.editor?.visibility&&body.editor.visibility!=='hidden')))throw Error('O cadastro inicial exige rascunho.');
       if(method==='POST'&&path.endsWith('/tracking')&&body?.promote!==false)throw Error('O rastreio não pode alterar automaticamente o estado da venda.');

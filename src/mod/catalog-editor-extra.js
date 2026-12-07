@@ -30,7 +30,27 @@ function extra(db,s,p){
  const productionMode=db.prepare('SELECT production_mode FROM product_editor_details WHERE store_id=? AND product_id=?').get(s.id,p.id)?.production_mode??null;
  return {relations,collections,fields,values,productionMode};
 }
+const basicFields=['title','description','seoTitle','category'];
+const basicSnapshot=p=>({title:p.title,description:p.description,seoTitle:p.seo_title,category:p.category});
 register([
+ ['PUT','/api/stores/:sid/products/:pid/basic-details',c=>{
+  const s=S(c,'commerce.write','catalog'),db=c.engine.db,b=c.body??{};
+  if(!b.expected||!b.values||Object.keys(b).some(k=>!['expected','values','editor','expectedEditor'].includes(k))||Object.keys(b.values).some(k=>!basicFields.includes(k)))throw bad('BAD_REQUEST','edição parcial inválida');
+  return tx(db,()=>{const p=product(db,s,c.params.pid),old=basicSnapshot(p);
+   if(basicFields.some(k=>b.expected[k]!==old[k]))throw bad('CONFLICT','Produto alterado; recarregue.');
+   const v={...old,...b.values};
+   if(b.editor!==undefined){const current=readProductEditor(db,s.id,p.id);if(JSON.stringify(current)!==JSON.stringify(b.expectedEditor))throw bad('CONFLICT','Detalhes alterados; recarregue.');
+    if(!b.editor||Object.keys(b.editor).some(k=>!['brand','kind','freeShipping','variants'].includes(k))||b.editor.variants?.some(x=>Object.keys(x).some(k=>!['sku','costCents','barcode','mpn','weightG','heightCm','widthCm','lengthCm'].includes(k))))throw bad('BAD_REQUEST','campo não permitido');writeProductEditor(db,s.id,p.id,b.editor);}
+   db.prepare('UPDATE products SET title=?,description=?,seo_title=?,category=?,updated_at=? WHERE store_id=? AND id=?').run(txt(v.title,160,'nome'),txt(v.description,4000,'descrição',{empty:true}),txt(v.seoTitle,70,'SEO',{empty:true}),txt(v.category,60,'categoria',{empty:true}),nowIso(),s.id,p.id);
+   rec(c,s,'catalog.basic_details.update',p.id);return {__status:200,body:{...basicSnapshot(product(db,s,p.id)),editor:readProductEditor(db,s.id,p.id)}};
+  });
+ }],
+ ['POST','/api/stores/:sid/products/:pid/variant-add',c=>{
+  const s=S(c,'commerce.write','catalog'),db=c.engine.db,b=c.body??{};
+  if(typeof b.sku!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(b.sku))throw bad('BAD_REQUEST','SKU');
+  const option=txt(b.option??'',60,'opção',{empty:true}),price=int(b.priceCents,'preço',{max:100000000});
+  return tx(db,()=>{const p=product(db,s,c.params.pid),e=readProductEditor(db,s.id,p.id);if(e.attributes.length)throw bad('CONFLICT','Use o gerador de combinações.');if(e.variants.length>=100)throw bad('QUOTA_EXCEEDED','100 variantes');if(db.prepare('SELECT 1 FROM variants WHERE store_id=? AND sku=?').get(s.id,b.sku))throw bad('CONFLICT','SKU existente');db.prepare('INSERT INTO variants(store_id,product_id,sku,option,price_cents,stock) VALUES (?,?,?,?,?,0)').run(s.id,p.id,b.sku,option,price);rec(c,s,'catalog.variant.add',p.id);return {__status:201,body:{sku:b.sku,stock:0}};});
+ }],
  ['GET','/api/stores/:sid/products/:pid/catalog-editor',(c)=>{const s=S(c,'commerce.read','catalog'),db=c.engine.db;return extra(db,s,product(db,s,c.params.pid));}],
  ['PUT','/api/stores/:sid/products/:pid/catalog-editor',(c)=>{
   const s=S(c,'commerce.write','catalog'),db=c.engine.db,b=c.body??{},p=product(db,s,c.params.pid);
