@@ -22,7 +22,7 @@
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "9aa9eab283821fbdb6dc1e2882515536bb22ce3d"
+      "sha": "ccb4b37809edf2e5657e1550410a1d4b1a5b1412"
     },
     {
       "path": "admin-nimbus/app.jsx",
@@ -38,7 +38,7 @@
     },
     {
       "path": "admin-nimbus/index.html",
-      "sha": "5146c26347ad576a8b5fbc9540e61345ed89a519"
+      "sha": "9eafe157973847d1c19a72bd900bb6f15afe95e8"
     },
     {
       "path": "admin-nimbus/operational-details.jsx",
@@ -62,7 +62,7 @@
     },
     {
       "path": "admin-nimbus/product-r10.jsx",
-      "sha": "731728ab270c78ef6c49e6542f5d14244add4de2"
+      "sha": "fbc01bb1d9228250a60f93b6a5d302301c3ed960"
     },
     {
       "path": "admin-nimbus/README.md",
@@ -2093,5 +2093,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R10 editor parcial, variantes simples, estoque por local, consultas avançadas. Não compilado."
+  "revisionNote": "R10: editor parcial, combinações, estoque, consultas e preparação npm; não compilado."
 }
