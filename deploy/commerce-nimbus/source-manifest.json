@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "69f810cb02784bfe04235e50b3d4faae0c9a6407",
+  "sourceCommit": "52abdd29c60169cd8b8f8828bd7fc4d8620e09c0",
   "requiredRoots": [
     "src",
     "scripts",
@@ -18,7 +18,7 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "4c6a7b4185aabae6bb792f12b9851b9e6354d347"
+      "sha": "9b47561270e07a5305e7a4519efddc0f162871be"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
@@ -26,7 +26,7 @@
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "5ad5d46357d1dcddfb21c7d0501ad7e3314e82cf"
+      "sha": "e706f04a85064c1cc5b92e4213bb897458531a95"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -37,8 +37,20 @@
       "sha": "3344e1011a929cfa0b6a09771c5fd30706bc78ba"
     },
     {
+      "path": "admin-nimbus/operations-contracts.mjs",
+      "sha": "a29789f339f8ad992d9cb779743ab52e4f2da051"
+    },
+    {
+      "path": "admin-nimbus/operations-contracts.test.mjs",
+      "sha": "ade1ebf688e51386748ad563205b178612c2d021"
+    },
+    {
+      "path": "admin-nimbus/operations.jsx",
+      "sha": "ffc96450c4c468b3ada1d5fb37485c2244d54630"
+    },
+    {
       "path": "admin-nimbus/package.json",
-      "sha": "394d37441261c08897c394b5b603eaee040b26e6"
+      "sha": "6ea922f187d9ac5e143c9f943ca6e85b77047ff5"
     },
     {
       "path": "admin-nimbus/README.md",
@@ -2061,5 +2073,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R03: app.jsx atualizado para componentes originais Table, Select, AppShell.Body e Menu.expanded; hash explícito da revisão incluído."
+  "revisionNote": "R05: seis arquivos de interface/contrato; manter todas as demais fontes."
 }
