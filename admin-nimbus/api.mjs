@@ -3,7 +3,7 @@ export function createApi(transport = fetch) {
   let token = null; let sessionEpoch=0; let loggingIn=false;
   const stale=()=>Object.assign(new Error('Resposta de sessão anterior descartada.'),{name:'AbortError'});
   async function request(method, pathname, body, signal) {
-    if (!/^\/api\/(?:login|logout|me|stores(?:\/[\w-]+(?:\/[\w./-]+)?)?)(?:\?[^#]*)?$/.test(pathname) ||
+    if (!/^\/api\/(?:login|logout|mfa|me|stores(?:\/[\w-]+(?:\/[\w./-]+)?)?)(?:\?[^#]*)?$/.test(pathname) ||
         pathname.split('?')[0].split('/').some(x => x === '..' || x === '.')) throw new Error('Rota não autorizada pelo cliente.');
     const requestEpoch=sessionEpoch;
     const r = await transport(pathname, { method, redirect: 'error', cache: 'no-store', credentials: 'same-origin',
@@ -11,12 +11,13 @@ export function createApi(transport = fetch) {
       ...(body === undefined ? {} : {body: JSON.stringify(body)}), signal });
     let j, validJson=true; try { j = await r.json(); } catch { j = null; validJson=false; }
     if(requestEpoch!==sessionEpoch||signal?.aborted)throw stale();
-    if (!r.ok) { if(r.status===401&&requestEpoch===sessionEpoch){token=null;sessionEpoch++;} const e = new Error(r.status===401?'Sessão inválida ou expirada.':r.status===403?'Sem permissão para esta área.':'Não foi possível concluir a consulta ('+r.status+').'); e.status=r.status; e.code=j?.error?.code; if(r.status===409)e.message='Os dados mudaram ou o estado atual impede a ação. Recarregue antes de tentar novamente.'; if(e.code==='MFA_REQUIRED')e.message='A ação exige confirmação MFA. Use o administrador completo para esta operação.'; throw e; }
+    if (!r.ok) { if(r.status===401&&pathname!=='/api/mfa'&&requestEpoch===sessionEpoch){token=null;sessionEpoch++;} const e = new Error(r.status===401?'Sessão inválida ou expirada.':r.status===403?'Sem permissão para esta área.':'Não foi possível concluir a consulta ('+r.status+').'); e.status=r.status; e.code=j?.error?.code; if(r.status===409)e.message='Os dados mudaram ou o estado atual impede a ação. Recarregue antes de tentar novamente.'; if(pathname==='/api/mfa'&&r.status===401)e.message='Código inválido ou expirado. Confira o autenticador.'; if(e.code==='MFA_REQUIRED')e.message='Confirme sua identidade no botão Verificar identidade e tente novamente.'; throw e; }
     if(!validJson)throw new Error('Resposta inválida do servidor.');
     return j;
   }
   return {
     async login(userId,password){ if(token||loggingIn)throw Error('Encerre a sessão anterior ou aguarde o login.'); loggingIn=true;try{const r=await request('POST','/api/login',{userId,password});if(typeof r.token!=='string'||!r.token)throw Error('Sessão inválida.');token=r.token;sessionEpoch++;}finally{loggingIn=false;} },
+    verifyMfa(code){if(!/^\d{6}$/.test(String(code)))throw Error('Informe o código de seis dígitos.');return request('POST','/api/mfa',{code:String(code)});},
     get(path,signal){return request('GET',path,undefined,signal);},
     write(method,path,body){
       const allow={POST:/^\/api\/stores\/[\w-]+\/(?:products|promotions|categories|collections|products\/[\w.-]+\/(?:categories|media|variant-add|variant-combinations)|orders\/[\w.-]+\/(?:notes|tracking)|migration\/(?:dry-run|loss-report|import))$/,PUT:/^\/api\/stores\/[\w-]+\/(?:products\/[\w.-]+\/(?:prices|seo|tags|media\/[\w.-]+\/alt|catalog-editor|basic-details|stock-level|promotional-prices)|categories\/[\w.-]+|customers\/[\w.-]+)$/};

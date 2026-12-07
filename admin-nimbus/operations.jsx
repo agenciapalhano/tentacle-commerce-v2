@@ -17,7 +17,7 @@ export function ProductActions({api,sid,products,has,reload,onAuth}){
  const can=has('catalog.write');
  return <Box display="flex" flexDirection="column" gap="3">{can&&<Button appearance="primary" onClick={()=>{F(!newOpen);S('')}}>{newOpen?'Fechar cadastro':'Adicionar produto'}</Button>}{newOpen&&can&&<NewProduct api={api} sid={sid} reload={reload} onAuth={onAuth}/>}
  {can&&<Card><Box display="flex" flexDirection="column" gap="2"><Title as="h2">Editar preços</Title><Label htmlFor="price-product">Produto</Label><Select id="price-product" value={selected} onChange={e=>{S(e.target.value);F(false)}}><Select.Option value="" label="Selecione um produto"/>{(arr(products)??[]).map(p=><Select.Option key={p.id} value={p.id} label={p.title}/>)}</Select>{product&&<PriceEdit key={product.id+':'+product.priceCents+':'+JSON.stringify(product.variants?.map(v=>v.priceCents))} p={product} api={api} sid={sid} reload={reload} onAuth={onAuth}/>}</Box></Card>}
- <a href="/painel#/produtos/todos">Editor completo existente: descrição formatada, mídia, estoque, variantes, SEO, categorias e campos personalizados (nova sessão)</a></Box>
+ </Box>
 }
 function NewProduct({api,sid,reload,onAuth}){const [sku,S]=useState(''),[title,T]=useState(''),[price,P]=useState(''),[stock,Q]=useState('0'),[description,D]=useState('');const w=useWrite(onAuth);
  async function save(e){e.preventDefault();const ok=await w.run(()=>api.write('POST',api.store(sid,'products'),productDraft({sku,title,price,stock,description})),'Produto salvo como rascunho.');if(ok){S('');T('');P('');Q('0');D('');reload();}}
@@ -33,7 +33,6 @@ function DiscountDraft({api,sid,reload,onAuth}){const [name,N]=useState(''),[cod
 }
 export function CommerceOperations({page,data,extra,api,sid,has,reload,onAuth}){
  const block=(v)=>arr(v);
- const links={pagamentos:'/painel#/pagamentos/gateways',envios:'/painel#/logistica/transportadoras',checkouts:'/painel#/checkouts/lista',descontos:'/painel#/marketing/cupons',estatisticas:'/painel#/analytics/vendas',apps:'/painel#/apps/explorar',configuracoes:'/painel#/conta/prefs',kraken:'/loja/kraken',migracao:'/loja/migration'};
  let body;
  if(page==='pagamentos')body=<><Alert appearance="warning" title="Provedores de teste não recebem pagamentos reais. Gateway externo permanece bloqueado até homologação."/><Data title="Provedores cadastrados" headers={['Nome','Tipo','Métodos','Estado','Saúde']} rows={block(data)?.map(p=>[p.name,state(p.kind),join(p.methods),state(p.status),p.health])??null}/></>;
  if(page==='envios')body=<><Alert appearance="warning" title="Transportadoras externas precisam de homologação. Configuração local não equivale a cotação real."/><Data title="Transportadoras" headers={['Nome','Tipo','Situação','Homologada','Cadastro ativo']} rows={block(data)?.map(x=>[x.name,state(x.kind),state(x.status),yn(x.homologated),yn(x.active)])??null}/><Data title="Regiões" headers={['Nome','UFs','CEP inicial','CEP final']} rows={block(extra)?.map(x=>[x.name,join(x.ufs),x.cepFrom,x.cepTo])??null}/></>;
@@ -44,5 +43,5 @@ export function CommerceOperations({page,data,extra,api,sid,has,reload,onAuth}){
  if(page==='configuracoes')body=<Data title="Dados comerciais" headers={['Campo','Valor']} rows={Object.entries({email:'E-mail comercial',phone:'Telefone',locale:'Idioma',timezone:'Fuso',website:'Site',instagram:'Instagram',slogan:'Slogan',primaryColor:'Cor principal'}).map(([k,label])=>[label,data.data?.[k]??'—'])}/>;
  if(page==='kraken')body=<><Alert appearance="warning" title="Histórico de conversas. Modelo de IA e ações dependem de autorização e configuração."/><Data title="Conversas" headers={['Título','Criada em']} rows={block(data)?.map(x=>[x.title,date(x.createdAt)])??null}/></>;
  if(page==='migracao')body=<><Alert appearance="warning" title="A importação e a restauração devem ser aprovadas separadamente."/><Data title="Histórico de migração" headers={['Execução','Estado','Criada em']} rows={block(data)?.map(x=>[x.id,state(x.status),date(x.createdAt)])??null}/></>;
- return <Box display="flex" flexDirection="column" gap="4">{body}<a href={links[page]??'/painel'}>Operações avançadas no administrador existente (nova sessão)</a></Box>;
+ return <Box display="flex" flexDirection="column" gap="4">{body}</Box>;
 }

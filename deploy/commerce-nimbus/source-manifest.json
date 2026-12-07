@@ -18,19 +18,19 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "ee5e4757fdb0943ccd6fa11bddfaad03957873e2"
+      "sha": "50d5c86f176390b170a00e20cf8c4f39861a58e0"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "ccb4b37809edf2e5657e1550410a1d4b1a5b1412"
+      "sha": "45b1c74467fc1bf4fdfedc91810cd90a410bc0b5"
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "ce7456cca0b711059168764bf3604ab4452552d0"
+      "sha": "04f6245ba23e7d0ce4b2d1a8f281c84c478a1dfc"
     },
     {
       "path": "admin-nimbus/build.mjs",
-      "sha": "7976cbd86cf46f6984f54c0a7d2df31202e4e273"
+      "sha": "c9ae367eebdd86936e28f6342d7a646ccd0068e8"
     },
     {
       "path": "admin-nimbus/catalog-r09.jsx",
@@ -54,7 +54,7 @@
     },
     {
       "path": "admin-nimbus/operations.jsx",
-      "sha": "d384cb1e89f3552ac396a6c40572c46d303902f6"
+      "sha": "6f7d5b145949921d1e36a1d1f276c3e8e5d5f51e"
     },
     {
       "path": "admin-nimbus/package.json",
@@ -966,7 +966,7 @@
     },
     {
       "path": "src/server.js",
-      "sha": "d5dea09235d5a52fd6e999662d4ac941628110c1"
+      "sha": "ae9a53a0739d97d28aef555e41cf04bf3cf08498"
     },
     {
       "path": "src/simulated/assets/transfer.buggy.js.tpl",
@@ -2002,7 +2002,7 @@
     },
     {
       "path": "test/nimbus-homologation.test.js",
-      "sha": "322173c501846c84036cfa551109b77ee8437faa"
+      "sha": "3a3e1214efc3948cca0f8daab3fc91a685d578b1"
     },
     {
       "path": "test/nimbus-operations-r07.test.js",
@@ -2217,5 +2217,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação. | R18.1: teste legado R07 alinhado ao contrato seguro R08 (AbortError sem status); implementação de autenticação inalterada. | R18.2: fechamento do objeto de menu Configurações no JSX, sem alteração de permissões. | R18.3: fixtures explícitas de visibilidade; replay estrito; rollback protegido; auditoria de cota após reversão; inventário web explícito e manifesto Drive histórico restaurado da revisão 141ea4f. Validação integrada pendente."
+  "revisionNote": "R19.1: entrada exclusiva Nimbus em sandbox, MFA na interface, retirada dos links legados, build browser globalThis e testes de regressao. Motores e dados preservados; homologacao visual e funcional pendente."
 }

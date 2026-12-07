@@ -207,6 +207,13 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
       }
       // Nimbus R01: opt-in private preview only, no deployment or storefront change.
       if (req.method === 'GET' && process.env.COMMERCE_NIMBUS_PREVIEW === '1' && process.env.TDC_ENV === 'sandbox') {
+        // A instancia privada Nimbus tem uma unica entrada administrativa.
+        // Os arquivos legados permanecem no repositorio, sem exposicao nesta instancia.
+        if (p === '/' || /^\/(?:loja|painel|tdc)(?:\/|$)/.test(p) || p === '/v2/painel.html' || p === '/loja.html' || p === '/index.html') {
+          res.writeHead(302, { ...baseHeaders(req), Location: '/loja-nimbus', 'X-Robots-Tag': 'noindex, nofollow' });
+          return res.end();
+        }
+        if (p.startsWith('/v2/') || /^\/loja(?:-ext\d*)?\.(?:js|css)$/.test(p) || p === '/parceiros.html' || p === '/parceiros.js') return fail(req, res, 'NOT_FOUND', corr);
         const nimbusAssets = { '/loja-nimbus': ['index.html', 'text/html; charset=utf-8'], '/loja-nimbus/': ['index.html', 'text/html; charset=utf-8'], '/loja-nimbus/app.js': ['app.js', JS], '/loja-nimbus/app.css': ['app.css', 'text/css; charset=utf-8'] };
         if (Object.hasOwn(nimbusAssets, p)) {
           const [filename, mime] = nimbusAssets[p];
