@@ -18,15 +18,15 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "944f0277a21f0d1f1f5666a6859ca92308ffd3d4"
+      "sha": "a34ccf858c3af3f5621a81392b667149750fcdf7"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "858c35f090995224676ceef3d33c4f1d3f01dffb"
+      "sha": "2a27bc24ada6168b36693702e65845f240ee0b5d"
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "44e47457166d9b1bb0da2020f6d4586a3adc0d2e"
+      "sha": "e7fb66301ffd25d459697dc24d4b6a59327e9b4c"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -34,11 +34,11 @@
     },
     {
       "path": "admin-nimbus/index.html",
-      "sha": "3344e1011a929cfa0b6a09771c5fd30706bc78ba"
+      "sha": "e346a546323ad7f92191db4974aaa9102fe1966e"
     },
     {
       "path": "admin-nimbus/operational-details.jsx",
-      "sha": "314a6b6f9cdf809b7bbd7f9ce3bd4c36be96dfb5"
+      "sha": "5d7cf92ea26bedd781e999ecba67663ec454e20b"
     },
     {
       "path": "admin-nimbus/operations-contracts.mjs",
@@ -2085,5 +2085,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R07.3: alinhar teste HTTP ao retorno 201 e formato tentacle-migration/1; mesmo hash do ensaio local."
+  "revisionNote": "R08: proteção de sessão e IDs de loja; detalhes de perdas da migração e identificação da revisão. Testes novos aguardam execução Node."
 }
