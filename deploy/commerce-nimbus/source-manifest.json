@@ -50,7 +50,7 @@
     },
     {
       "path": "admin-nimbus/operations-contracts.test.mjs",
-      "sha": "2b25c08993c2b4a59e5e60b9353210ce458d6e67"
+      "sha": "c021b1b374d03c10d691b0c99106678051c267d5"
     },
     {
       "path": "admin-nimbus/operations.jsx",
@@ -2213,5 +2213,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação."
+  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação. | R18.1: teste legado R07 alinhado ao contrato seguro R08 (AbortError sem status); implementação de autenticação inalterada."
 }
