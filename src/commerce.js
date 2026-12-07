@@ -9,6 +9,7 @@ import { audit } from './audit.js';
 import { onRestock } from './apps.js';
 import { loadStore, myStoreIds, orgProfile, needsMembership, isOperator } from './tenancy.js';
 import { PLANS, planOf, requireQuota, entitlementsOf } from './entitlements.js';
+import {defaultLocation,qtyAt,config as stockConfig} from './stock-core.js';
 
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const SKU = /^[A-Za-z0-9][A-Za-z0-9._\-]{0,39}$/;
@@ -154,6 +155,10 @@ export function adjustStock(engine, principal, storeId, { sku, delta, eventId, r
   const v = db.prepare('SELECT stock FROM variants WHERE store_id=? AND sku=?').get(s.id, sku); if (!v) throw bad('NOT_FOUND', 'sku');
   if (v.stock + delta < 0) throw bad('CONFLICT', 'estoque insuficiente');
   db.exec('BEGIN IMMEDIATE'); try {
+    if(stockConfig(db,s.id,sku).track_lots)throw bad('CONFLICT','Use a central de estoque com identificação de lote.');
+    const current=db.prepare('SELECT stock FROM variants WHERE store_id=? AND sku=?').get(s.id,sku).stock;
+    const reserved=db.prepare("SELECT COALESCE(SUM(qty),0) q FROM inventory_reservations WHERE store_id=? AND sku=? AND status='active' AND expires_at>?").get(s.id,sku,engine.now()).q;
+    if(delta<0&&(current+delta<reserved||qtyAt(db,s.id,defaultLocation(db,s.id),sku)+delta<0))throw bad('CONFLICT','Estoque comprometido por reservas ou outros locais.');
     db.prepare('UPDATE variants SET stock=stock+? WHERE store_id=? AND sku=?').run(delta, s.id, sku);
     db.prepare('INSERT INTO stock_events(store_id,event_id,sku,delta,reason,at) VALUES (?,?,?,?,?,?)').run(s.id, eventId, sku, delta, String(reason).slice(0, 80), nowIso()); db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }

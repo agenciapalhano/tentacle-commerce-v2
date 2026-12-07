@@ -3,6 +3,7 @@
 // nao as capacidades de exportacao de terceiros (nao verificadas aqui).
 import { register } from './router.js';
 import { S, rec, bad } from './kit.js';
+import {migrationShape} from '../migration-contract.js';
 
 const FMT = 'tentacle-migration/1';
 const CARRIED = {
@@ -24,6 +25,7 @@ export const manifest = () => ({ format: FMT, carried: CARRIED, limits: { produc
   notCarried: NEVER, disclaimer: 'Descreve o importador do Tentacle. Não afirma o que cada plataforma de origem consegue exportar.' });
 const unknownKeys = (arr, known) => { const m = new Map(); for (const o of arr ?? []) for (const k of Object.keys(o ?? {})) if (!known.includes(k)) { const e = m.get(k) ?? { count: 0, examples: [] }; e.count += 1; if (e.examples.length < 3) e.examples.push(String(o.sku ?? o.id ?? o.slug ?? o.email ?? o.name ?? '?')); m.set(k, e); } return m; };
 export function lossReport(pkg, opts = {}) {
+  migrationShape(pkg);
   if (pkg?.format !== FMT) throw bad('BAD_REQUEST', `formato esperado: ${FMT}`);
   const losses = []; const add = (entity, field, count, examples, effect, severity = 'warn') => losses.push({ entity, field, count, examples, effect, severity });
   for (const [ent, known] of Object.entries(CARRIED)) {

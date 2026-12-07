@@ -426,7 +426,7 @@
     },
     {
       "path": "src/commerce.js",
-      "sha": "a1e540e0a3ce7845c12ce43fa2fe091d48df02e0"
+      "sha": "b521360213bc7d50afd026a2a127f8c4b7ae8471"
     },
     {
       "path": "src/config.js",
@@ -549,6 +549,10 @@
       "sha": "a62e47369f62564ef77870712110468eace20066"
     },
     {
+      "path": "src/migration-contract.js",
+      "sha": "ab11ba83c3c40e4bc24999cb5a8fc08afc033f19"
+    },
+    {
       "path": "src/missions.js",
       "sha": "42b31e05f54ebdc11736a89ef56487c008c56625"
     },
@@ -654,11 +658,11 @@
     },
     {
       "path": "src/mod/migration.js",
-      "sha": "d8565920be304be82d1d07755d6f7cd730eb820b"
+      "sha": "f025ea09c8676a814fb6903206db99b7a42c47b1"
     },
     {
       "path": "src/mod/migration2.js",
-      "sha": "2e700cc7b2937a33688718ebecb6079953b77b31"
+      "sha": "a7dfedf5fb038eb63764576e749920ca15b1c7bd"
     },
     {
       "path": "src/mod/mkp.js",
@@ -738,7 +742,7 @@
     },
     {
       "path": "src/mod/stockpro.js",
-      "sha": "44d448288ac07092802bb7cb90a6b5d0a3afbf39"
+      "sha": "84f1b4e5b6b6ac181bbade66d3d61a53fc9a74cb"
     },
     {
       "path": "src/mod/storage.js",
@@ -1881,6 +1885,10 @@
       "sha": "68d4460566b1cdffdbebce7179d0ca7c2d40d6ee"
     },
     {
+      "path": "test/migration-contract.test.js",
+      "sha": "702cbb8c89daa9b55d3e1efbf2b6d979ff7b6e83"
+    },
+    {
       "path": "test/migration-loss.test.js",
       "sha": "2dc7ae3c2ed8c04543833e5e99e071f381d823a0"
     },
@@ -2093,5 +2101,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R10: editor parcial, combinações, estoque, consultas e preparação npm; não compilado."
+  "revisionNote": "R11 backend: contrato de migração, reservas de estoque, proteção de categorias existentes e rollback de produtos em uso."
 }
