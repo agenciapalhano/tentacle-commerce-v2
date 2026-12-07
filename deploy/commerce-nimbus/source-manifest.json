@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "52abdd29c60169cd8b8f8828bd7fc4d8620e09c0",
+  "sourceCommit": "40513150bd247a029588773797569cf86f15b18f",
   "requiredRoots": [
     "src",
     "scripts",
@@ -878,7 +878,7 @@
     },
     {
       "path": "src/server.js",
-      "sha": "f1fed205b27c37d1b2a91160b8de72e621072095"
+      "sha": "3e2662acef12652023fd77842d22fa5d9bb0c11f"
     },
     {
       "path": "src/simulated/assets/transfer.buggy.js.tpl",
@@ -962,7 +962,7 @@
     },
     {
       "path": "src/tenancy.js",
-      "sha": "faeef674cbb0c4a5f57d3ebeee2b4c32681009c6"
+      "sha": "80517e43bced0e085e99f21d59a2ebf23b70a971"
     },
     {
       "path": "src/termcenter.js",
@@ -2073,5 +2073,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R05: seis arquivos de interface/contrato; manter todas as demais fontes."
+  "revisionNote": "R06.1: marketing RBAC e prévia somente sandbox."
 }

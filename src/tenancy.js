@@ -35,6 +35,8 @@ export function permFor(area, action) {
   if (area === 'settings') return read ? 'store.read' : 'store.configure';
   if (area === 'apps') return read ? 'store.read' : 'apps.manage';
   if (area === 'stock') return read ? 'catalog.read' : 'stock.write';
+  // A capacidade de marketing existente cobre leitura e escrita; sem conceder a outros perfis.
+  if (area === 'marketing') return 'marketing.write';
   if (area === 'staff') return 'staff.manage';
   return `${area}.${read ? 'read' : 'write'}`;
 }

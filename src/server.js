@@ -206,13 +206,13 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         return fs.createReadStream(f).pipe(res);
       }
       // Nimbus R01: opt-in private preview only, no deployment or storefront change.
-      if (req.method === 'GET' && process.env.COMMERCE_NIMBUS_PREVIEW === '1') {
+      if (req.method === 'GET' && process.env.COMMERCE_NIMBUS_PREVIEW === '1' && process.env.TDC_ENV === 'sandbox') {
         const nimbusAssets = { '/loja-nimbus': ['index.html', 'text/html; charset=utf-8'], '/loja-nimbus/': ['index.html', 'text/html; charset=utf-8'], '/loja-nimbus/app.js': ['app.js', JS], '/loja-nimbus/app.css': ['app.css', 'text/css; charset=utf-8'] };
         if (Object.hasOwn(nimbusAssets, p)) {
           const [filename, mime] = nimbusAssets[p];
           const file = path.join(WEB, 'nimbus-admin', filename);
           if (!fs.existsSync(file)) return fail(req, res, 'NOT_FOUND', corr);
-          res.writeHead(200, { ...baseHeaders(req), 'Content-Type': mime, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+          res.writeHead(200, { ...baseHeaders(req), 'Content-Type': mime, 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'] + "; font-src 'self' data:", 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
           return res.end(fs.readFileSync(file));
         }
       }
