@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {assertMigrationSource} from '../src/migration-source-r15.js';
+import {decodeNuvemshopExport,reviewNuvemshopExport} from '../src/nuvemshop-export-r14.js';
+const k='NS-V-'+'a'.repeat(24),path='/produtos/a/';
+const p={sku:'NS-P-'+'b'.repeat(24),status:'draft',handle:'a',originalPath:path,variants:[{sku:k}],editor:{visibility:'hidden',variants:[{sku:k}]},source:{platform:'nuvemshop',originalPath:path,sourceVisibility:'Visível',sourcePublished:true,variants:[{internalSku:k,sourceSku:null,skuOrigin:'generated_internal'}],rawRows:[{'Identificador URL':'a',SKU:''}]}};
+test('R15: SKU vazio preservado, referência interna distinta, somente draft',()=>{assert.doesNotThrow(()=>assertMigrationSource(p));assert.throws(()=>assertMigrationSource({...p,status:'active'}),{code:'BAD_REQUEST'});const q=structuredClone(p);q.source.rawRows[0].SKU='ORIGINAL';assert.throws(()=>assertMigrationSource(q),{code:'BAD_REQUEST'});});
+test('R15: exportação em Windows-1252, linha de variante sem nome, milhar monetário',()=>{const text='Identificador URL;Nome;SKU;Preço;Estoque;Nome da variação 1;Valor da variação 1\na;Òsún;;2,500.00;1;Peso;P\na;;;20.00;2;Peso;G';const decoded=decodeNuvemshopExport(Buffer.from(text,'latin1'));const q=reviewNuvemshopExport(decoded,[path]);assert.equal(q.issues.length,0);assert.equal(q.counts.variants,2);assert.equal(q.products[0].variants[0].priceCents,250000);assert.equal(q.products[0].variants[0].sourceRow.nome,'Òsún');});

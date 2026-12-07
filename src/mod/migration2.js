@@ -7,7 +7,7 @@ import {migrationShape} from '../migration-contract.js';
 
 const FMT = 'tentacle-migration/1';
 const CARRIED = {
-  products: ['sku', 'title', 'description', 'priceCents', 'status', 'handle', 'variants', 'images', 'tags', 'categories', 'category', 'seo', 'originalPath'],
+  products: ['sku', 'title', 'description', 'priceCents', 'status', 'handle', 'variants', 'images', 'tags', 'categories', 'category', 'seo', 'originalPath','editor','source'],
   variants: ['sku', 'option', 'priceCents', 'stock'], images: ['url', 'alt'], seo: ['title', 'description', 'canonical', 'noindex'],
   categories: ['slug', 'name', 'parent', 'position'], collections: ['slug', 'name', 'products'], customers: ['email', 'name', 'document', 'phone'],
   orders: ['id', 'email', 'totalCents', 'status', 'placedAt', 'items'], pages: ['slug', 'title', 'body', 'originalPath'], menus: ['name', 'items'], redirects: ['from', 'to'],
@@ -48,5 +48,5 @@ export function lossReport(pkg, opts = {}) {
 }
 register([
   ['GET', '/api/stores/:sid/migration/manifest', (c) => { S(c, 'commerce.read', 'settings'); return manifest(); }],
-  ['POST', '/api/stores/:sid/migration/loss-report', (c) => { const s = S(c, 'commerce.write', 'settings'); const r = lossReport(c.body.package, { preserveStatus: c.body.preserveStatus === true }); rec(c, s, 'migration.loss_report', s.id, { errors: r.counts.error }); return { __status: 200, body: r }; }],
+  ['POST', '/api/stores/:sid/migration/loss-report', (c) => { const s = S(c, 'commerce.write', 'settings'); const r = lossReport(c.body.package, { preserveStatus: c.body.preserveStatus === true }); rec(c, s, 'migration.loss_report', s.id, { errors: r.counts.error }); return { __status: 200, body: r }; },{max:2000000}],
 ]);

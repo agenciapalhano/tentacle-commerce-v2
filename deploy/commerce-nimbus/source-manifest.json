@@ -334,7 +334,7 @@
     },
     {
       "path": "scripts/review-nuvemshop-export-r14.mjs",
-      "sha": "022f613bb4bb03d7722066e42beb624df63dd33a"
+      "sha": "e746ba6d3f373d5c5e3e1516fc410d470768e396"
     },
     {
       "path": "scripts/review-source-sku-r13.mjs",
@@ -462,7 +462,7 @@
     },
     {
       "path": "src/db.js",
-      "sha": "3ca46e7139cfd2522e1c96ecabd0f2610e2b4e72"
+      "sha": "ab005afa11dc0ded80a3f9f4e552ce733586f717"
     },
     {
       "path": "src/design.js",
@@ -574,7 +574,11 @@
     },
     {
       "path": "src/migration-contract.js",
-      "sha": "ab11ba83c3c40e4bc24999cb5a8fc08afc033f19"
+      "sha": "2eabf1273b6576190409484e7133fb70904933f9"
+    },
+    {
+      "path": "src/migration-source-r15.js",
+      "sha": "eb1bcd9ba3971d2e03c2abc3fb9e52ce3da99981"
     },
     {
       "path": "src/migration-source-review.js",
@@ -694,11 +698,11 @@
     },
     {
       "path": "src/mod/migration.js",
-      "sha": "f025ea09c8676a814fb6903206db99b7a42c47b1"
+      "sha": "34956c0f264713677c56a36b71ccb4ed5cf1c2f5"
     },
     {
       "path": "src/mod/migration2.js",
-      "sha": "a7dfedf5fb038eb63764576e749920ca15b1c7bd"
+      "sha": "1b06b25bdaef39dee6961372c11f19a61e5328a5"
     },
     {
       "path": "src/mod/mkp.js",
@@ -822,7 +826,7 @@
     },
     {
       "path": "src/nuvemshop-export-r14.js",
-      "sha": "1494a421e16e3442921514884a114bc247f48565"
+      "sha": "7bce0fcc69432732f51914c585374752c80e7435"
     },
     {
       "path": "src/order-core.js",
@@ -1961,6 +1965,10 @@
       "sha": "2dc7ae3c2ed8c04543833e5e99e071f381d823a0"
     },
     {
+      "path": "test/migration-source-r15.test.js",
+      "sha": "93c6a89c8e214549ef8f9cdef7079ee04a28c608"
+    },
+    {
       "path": "test/mkp.test.js",
       "sha": "a2fb408c07cb314f3f527241df47fbe402364525"
     },
@@ -2181,5 +2189,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R14: revisão de exportação oficial por variante e vínculo de bytes originais em rascunho, proteção contra exclusão de asset em uso."
+  "revisionNote": "R15: exportação Nuvemshop real (encoding Windows-1252 e linhas de continuação), metadados de origem persistidos, editor de variantes na migração em rascunho."
 }
