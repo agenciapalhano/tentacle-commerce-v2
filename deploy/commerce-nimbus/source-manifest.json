@@ -433,6 +433,10 @@
       "sha": "4b65704d5557a228fe69a600ae893321f84cdf43"
     },
     {
+      "path": "src/commerce-provider-bridge.js",
+      "sha": "791e138feb0b6a8dd5da56b2abaa3ca5e6ca5c52"
+    },
+    {
       "path": "src/commerce.js",
       "sha": "d09cc4000895656ae93cc520b617cc72da82eeda"
     },
@@ -446,7 +450,7 @@
     },
     {
       "path": "src/db.js",
-      "sha": "396a7948fdded0fa066ad07ba83e57d7c39ec919"
+      "sha": "3ca46e7139cfd2522e1c96ecabd0f2610e2b4e72"
     },
     {
       "path": "src/design.js",
@@ -470,7 +474,7 @@
     },
     {
       "path": "src/engine.js",
-      "sha": "0679114925cf427b913fdc8da49326875c59f446"
+      "sha": "bdb97e23af69af4b2e6e09f636551283f98ecf2a"
     },
     {
       "path": "src/entitlements.js",
@@ -574,7 +578,7 @@
     },
     {
       "path": "src/mod/all.js",
-      "sha": "cd44fb5624d65e656ea63c6af82a2af099cda99b"
+      "sha": "87d65ce178eee0c97e274e8e0ebd6308d83528d7"
     },
     {
       "path": "src/mod/analytics.js",
@@ -595,6 +599,10 @@
     {
       "path": "src/mod/catalog2.js",
       "sha": "aee2323a707ffc83fcbbf94c9d4bbf275c1ea6c2"
+    },
+    {
+      "path": "src/mod/commerce-provider-bridge.js",
+      "sha": "1394ba14e2c463f4a86aa28af221c76f84543912"
     },
     {
       "path": "src/mod/commercial.js",
@@ -1817,6 +1825,10 @@
       "sha": "b051bad2749d678b5c9ea68427e69c320b970eac"
     },
     {
+      "path": "test/commerce-provider-bridge-r13.test.js",
+      "sha": "874d031470d0288304fcdecc9779df37bd812d99"
+    },
+    {
       "path": "test/commerce.test.js",
       "sha": "48f8c98c6e17ca2669f612284ca6522105dc0b5b"
     },
@@ -2129,5 +2141,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R12.1: segurança de backup, auditoria de fontes de migração, alias privado de URLs originais de produto e metadados, R12 checkout/frete/PSP/RBAC preservados."
+  "revisionNote": "R13 backend: bridge sandbox por loja a partir dos contratos Pay R18 e Envios R21; rotas de laboratório vinculadas a cotação e evidência idempotente; sem confirmação real."
 }

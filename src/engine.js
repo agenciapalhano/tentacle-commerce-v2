@@ -55,8 +55,10 @@ export const MAX_CORRECTIONS = 2;
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 
 export class Engine {
-  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false, vaultKey = null, runtimeHome = null } = {}) {
+  constructor({ db, provider, handlers, workRoot, skeletonDir, harnessPath, limits, hooks = {}, now = Date.now, enforceMfa = true, realProviderAuthorized = false, vaultKey = null, runtimeHome = null, commerceSandboxConnectors = null } = {}) {
     this.db = db;
+    // Runtime-only Map keyed by store ID. Configuration is supplied by the operator, never by HTTP request.
+    this.commerceSandboxConnectors=commerceSandboxConnectors instanceof Map?commerceSandboxConnectors:new Map();
     this.runtimeHome = runtimeHome; // pasta de releases, dados e logs dos ambientes executaveis
     this.vaultKey = vaultKey; // chave-mestra do cofre (somente memoria; nunca persistida nem registrada)
     this.provider = provider;
