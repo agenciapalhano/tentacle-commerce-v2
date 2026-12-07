@@ -1,9 +1,11 @@
 # Candidato de pacote integral privado. Não instala, não ativa, não publica por si só.
 # Fixar digest aprovado da imagem antes de homologar a versão de produção.
 ARG NODE_IMAGE=node:22-bookworm-slim
-FROM ${NODE_IMAGE} AS build
+FROM ${NODE_IMAGE} AS base
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+FROM base AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .gitignore .env.example README.md VERSAO-V13.1.md MANIFEST.sha256 ./
 COPY src ./src
 COPY scripts ./scripts
 COPY fixtures ./fixtures
@@ -12,15 +14,21 @@ COPY catalog ./catalog
 COPY backlog ./backlog
 COPY test ./test
 COPY admin-nimbus ./admin-nimbus
-COPY deploy/commerce-nimbus ./deploy/commerce-nimbus
+COPY deploy ./deploy
+COPY docs ./docs
+COPY design-system ./design-system
+COPY extension ./extension
 RUN node deploy/commerce-nimbus/verify-full.mjs
 # Falha fechada: exige lockfile previamente resolvido e revisado, sem depender de ranges transitivos.
 RUN test -s admin-nimbus/package-lock.json
-RUN cd admin-nimbus && npm ci --ignore-scripts --no-audit --no-fund && npm test && npm run build
+RUN git init -q && git add -A && git add -f .env.example && git -c user.name=Commerce-QA -c user.email=qa@local.invalid commit -qm 'snapshot sintético de build; não é histórico original'
+RUN --network=none npm test
+RUN cd admin-nimbus && npm ci --ignore-scripts --no-audit --no-fund
+RUN --network=none cd admin-nimbus && npm test && npm run build
 RUN node deploy/commerce-nimbus/verify-full.mjs --compiled
-RUN npm test
+RUN --network=none COMMERCE_REQUIRE_NIMBUS_BUILD=1 node --disable-warning=ExperimentalWarning --test test/nimbus-homologation.test.js
 
-FROM ${NODE_IMAGE} AS runtime
+FROM base AS runtime
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data
 COPY --from=build /app/package.json /app/package-lock.json ./

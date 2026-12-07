@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "0848063206b06fe38da836fee77f1fe83e9f7aec",
+  "sourceCommit": "1e94420edea964f84757721e3fee5aede7946a09",
   "requiredRoots": [
     "src",
     "scripts",
@@ -1881,6 +1881,10 @@
       "sha": "95fad8600fe3488759f1dd3634249a30552a780e"
     },
     {
+      "path": "test/nimbus-homologation.test.js",
+      "sha": "322173c501846c84036cfa551109b77ee8437faa"
+    },
+    {
       "path": "test/nuvemshop.test.js",
       "sha": "929238afbf5fda145e40ffb69cbd9f5d3b3a5e8f"
     },
@@ -2073,5 +2077,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R06.2: contratos de catálogo, estoque ilimitado e preço promocional."
+  "revisionNote": "R06.3: teste de homologação integrado; correções anteriores mantidas."
 }

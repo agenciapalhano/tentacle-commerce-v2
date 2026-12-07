@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 root="$(pwd -P)"
 mode="${1:-check}"
 image="${COMMERCE_NODE_IMAGE:-node:22-bookworm-slim}"
-target="tentacle-full-commerce:nimbus-v01-r05"
+target="tentacle-full-commerce:nimbus-v01-r06"
 case "$mode" in check|lock|build) ;; *) echo "Uso: bash deploy/commerce-nimbus/prepare-build.sh [check|lock|build]" >&2; exit 2;; esac
 command -v docker >/dev/null || { echo "Docker indisponível."; exit 1; }
 docker info --format '{{.ServerVersion}}' >/dev/null
@@ -37,6 +37,11 @@ fi
 [[ -s admin-nimbus/package-lock.json ]] || { echo "Lockfile ausente. Execute lock e revise primeiro."; exit 1; }
 [[ "${COMMERCE_LOCK_REVIEWED:-}" == YES ]] || { echo "Exige COMMERCE_LOCK_REVIEWED=YES após revisão real do lockfile."; exit 1; }
 # Build only: no tags remote, pushes, ports, volumes or live service changes.
-docker build --build-arg "NODE_IMAGE=$image" -f deploy/commerce-nimbus/Dockerfile -t "$target" .
+# Contexto somente de arquivos versionados; exclui arquivos locais da loja e credenciais.
+ctx="$(mktemp -d -t commerce-build.XXXXXXXX)"
+trap 'rm -rf -- "$ctx"' EXIT
+git archive HEAD | tar -x -C "$ctx"
+cp admin-nimbus/package-lock.json "$ctx/admin-nimbus/package-lock.json"
+docker build --build-arg "NODE_IMAGE=$image" -f "$ctx/deploy/commerce-nimbus/Dockerfile" -t "$target" "$ctx"
 docker image inspect --format '{{.Id}} {{.Size}}' "$target"
 echo "Imagem local criada, não instalada nem iniciada. Homologação privada obrigatória."
