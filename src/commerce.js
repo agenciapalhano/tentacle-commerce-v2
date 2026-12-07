@@ -5,6 +5,7 @@
 import { newId, nowIso, tx } from './db.js';
 import { readProductEditor, writeProductEditor, variantCommerce, isPurchasable } from './product-editor-details.js';
 import { ENVIRONMENTS } from './config.js';
+import {assertFixtureAllowed} from './release-contract.js';
 import { audit } from './audit.js';
 import { onRestock } from './apps.js';
 import { loadStore, myStoreIds, orgProfile, needsMembership, isOperator } from './tenancy.js';
@@ -191,7 +192,7 @@ export function listOrders(engine, principal, storeId) {
 }
 // Evento de pagamento: approved | failed | refunded. O mesmo event_id nunca altera estado nem estoque duas vezes.
 export function paymentEvent(engine, principal, storeId, orderId, { eventId, kind }) {
-  const s = store(engine, principal, storeId, kind === 'refunded' ? 'commerce.refund' : 'commerce.write', 'orders');
+  const s = store(engine, principal, storeId, kind === 'refunded' ? 'commerce.refund' : 'commerce.write', 'orders');assertFixtureAllowed(s);
   if (kind === 'refunded') engine._assert(principal, 'commerce.refund', { orgId: s.org_id, critical: true }); // reembolso = acao critica (MFA)
   if (typeof eventId !== 'string' || !eventId || eventId.length > 120) throw bad('BAD_REQUEST', 'eventId');
   if (!['approved', 'failed', 'refunded'].includes(kind)) throw bad('BAD_REQUEST', 'kind');

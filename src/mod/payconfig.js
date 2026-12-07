@@ -2,6 +2,7 @@
 // contingencia entre provedores (saude), politica de retentativa e high-ticket, conciliacao (pedidos x livro-razao x tentativas) e webhooks de saida
 // com selecao granular de campos. HONESTIDADE: nada e enviado a rede; entregas de webhook ficam "queued_simulated" assinadas (HMAC).
 import crypto from 'node:crypto';
+import {assertFixtureAllowed} from '../release-contract.js';
 import { requireQuota } from '../entitlements.js';
 import { register } from './router.js';
 import { S, rec, bad, txt, int, oneOf, newId, nowIso, json } from './kit.js';
@@ -12,7 +13,8 @@ export const FIELD_CATALOG = ['orderId', 'status', 'totalCents', 'currency', 'it
 const pv = (r) => ({ id: r.id, name: r.name, kind: r.kind, status: r.status, methods: json(r.methods, []), priority: r.priority, health: r.health, active: Boolean(r.active) });
 
 export function routePayment(db, s, { ref, amountCents, method }) {
-  const prior = db.prepare('SELECT * FROM pay_routes WHERE store_id=? AND ref=?').get(s.id, ref); if (prior) return { providerId: prior.provider_id, reason: prior.reason, replayed: true };
+  assertFixtureAllowed(s);
+  const prior = db.prepare('SELECT * FROM pay_routes WHERE store_id=? AND ref=?').get(s.id, ref); if (prior) {if(prior.amount_cents!==amountCents||prior.method!==method)throw bad('CONFLICT','referencia reutilizada com outro valor ou modalidade');return { providerId: prior.provider_id, reason: prior.reason, replayed: true };}
   const pol = db.prepare('SELECT * FROM pay_policy WHERE store_id=?').get(s.id);
   const usable = db.prepare("SELECT * FROM pay_providers WHERE store_id=? AND active=1 AND kind='fixture' ORDER BY priority, created_at").all(s.id).filter((p) => json(p.methods, []).includes(method));
   const rule = db.prepare('SELECT * FROM pay_rules WHERE store_id=? ORDER BY created_at').all(s.id).find((r) => (!r.method || r.method === method) && amountCents >= r.min_cents && (r.max_cents == null || amountCents <= r.max_cents));

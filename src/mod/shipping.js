@@ -2,6 +2,7 @@
 // tarifas (base + peso + item, frete gratis, minimo), cotacao deterministica, fulfillment com rastreio individual e em massa.
 // HONESTIDADE: nenhuma transportadora real e chamada; "external" fica sem cotacao e sem homologacao (sem credencial/contrato).
 import { requireQuota } from '../entitlements.js';
+import {assertRange} from '../release-contract.js';
 import { register } from './router.js';
 import { S, rec, bad, txt, int, newId, nowIso, json, tx, parseCsv, oneOf } from './kit.js';
 import { setTracking } from '../orderflow.js';
@@ -12,13 +13,13 @@ export const FULFILLMENT_STATES = ['pending', 'picking', 'packed', 'shipped', 'i
 const NEXT = { pending: ['picking', 'cancelled'], picking: ['packed', 'cancelled'], packed: ['shipped', 'cancelled'], shipped: ['in_transit', 'delivered', 'returned'], in_transit: ['delivered', 'returned'], delivered: ['returned'], returned: [], cancelled: [] };
 
 function quote(db, s, { cep, items = [], subtotalCents = 0 }) {
-  if (!/^\d{8}$/.test(String(cep))) throw bad('BAD_REQUEST', 'cep');
+  if (!/^\d{8}$/.test(String(cep))) throw bad('BAD_REQUEST', 'cep');if(!Array.isArray(items)||items.length>200||items.some(x=>!x||typeof x!=='object'))throw bad('BAD_REQUEST','items');
   const uf = ufOfCep(cep); let qty = 0; let grams = 0;
   for (const it of items) { int(it.qty, 'qty', { min: 1, max: 1000 }); qty += it.qty; const a = db.prepare('SELECT weight_g FROM variant_attrs WHERE store_id=? AND sku=?').get(s.id, String(it.sku)); grams += (a?.weight_g ?? 300) * it.qty; }
   const zones = db.prepare('SELECT * FROM ship_zones WHERE store_id=? AND active=1').all(s.id).filter((z) => json(z.ufs, []).includes(uf) || (z.cep_from && z.cep_to && cep >= z.cep_from && cep <= z.cep_to));
   const out = [];
   for (const z of zones) for (const r of db.prepare('SELECT r.*, c.kind, c.name cname, c.status cstatus FROM ship_rates r JOIN carriers c ON c.id=r.carrier_id WHERE r.store_id=? AND r.zone_id=? AND r.active=1 AND c.active=1').all(s.id, z.id)) {
-    if (r.kind === 'external') continue; // sem credencial/contrato: nao cota
+    if (r.kind === 'external'||(s.realm==='production'&&r.kind==='fixture')) continue; // sem credencial/contrato: nao cota
     if (subtotalCents < r.min_order_cents) continue;
     const free = r.free_over_cents != null && subtotalCents >= r.free_over_cents;
     const cents = free ? 0 : r.base_cents + Math.ceil(grams / 1000) * r.per_kg_cents + Math.max(0, qty - 1) * r.per_item_cents;
@@ -44,12 +45,12 @@ register([
     rec(c, s, 'shipping.carrier.create', id); return { id, kind, status: kind === 'external' ? 'blocked_no_credentials' : 'sandbox', homologated: false }; }],
   ['GET', '/api/stores/:sid/shipping/carriers', (c) => { const s = S(c, 'commerce.read', 'shipping'); return c.engine.db.prepare('SELECT id,name,kind,status,homologated,active FROM carriers WHERE store_id=? ORDER BY name').all(s.id).map((r) => ({ ...r, homologated: Boolean(r.homologated), active: Boolean(r.active) })); }],
   ['POST', '/api/stores/:sid/shipping/zones', (c) => { const s = S(c, 'commerce.write', 'shipping'); const b = c.body; const ufs = Array.isArray(b.ufs) ? b.ufs.map((u) => String(u).toUpperCase()) : []; if (ufs.some((u) => !/^[A-Z]{2}$/.test(u))) throw bad('BAD_REQUEST', 'ufs');
-    if (!ufs.length && !(b.cepFrom && b.cepTo)) throw bad('BAD_REQUEST', 'informe ufs ou faixa de cep'); for (const k of ['cepFrom', 'cepTo']) if (b[k] && !/^\d{8}$/.test(b[k])) throw bad('BAD_REQUEST', k);
+    if (!ufs.length && !(b.cepFrom && b.cepTo)) throw bad('BAD_REQUEST', 'informe ufs ou faixa de cep'); for (const k of ['cepFrom', 'cepTo']) if (b[k] && !/^\d{8}$/.test(b[k])) throw bad('BAD_REQUEST', k);if(Boolean(b.cepFrom)!==Boolean(b.cepTo))throw bad('BAD_REQUEST','faixa CEP incompleta');assertRange(b.cepFrom,b.cepTo,'faixa CEP invertida');
     const id = newId('zon'); try { c.engine.db.prepare('INSERT INTO ship_zones(id,store_id,name,ufs,cep_from,cep_to,active) VALUES (?,?,?,?,?,?,1)').run(id, s.id, txt(b.name, 60, 'name'), JSON.stringify(ufs), b.cepFrom ?? null, b.cepTo ?? null); } catch (e) { if (/UNIQUE/.test(e.message)) throw bad('CONFLICT', 'regiao ja existe'); throw e; } rec(c, s, 'shipping.zone.create', id); return { id, ufs }; }],
   ['GET', '/api/stores/:sid/shipping/zones', (c) => { const s = S(c, 'commerce.read', 'shipping'); return c.engine.db.prepare('SELECT * FROM ship_zones WHERE store_id=? ORDER BY name').all(s.id).map((z) => ({ id: z.id, name: z.name, ufs: json(z.ufs, []), cepFrom: z.cep_from, cepTo: z.cep_to, active: Boolean(z.active) })); }],
   ['POST', '/api/stores/:sid/shipping/rates', (c) => { const s = S(c, 'commerce.write', 'shipping'); const b = c.body; const db = c.engine.db;
     if (!db.prepare('SELECT 1 FROM ship_zones WHERE store_id=? AND id=?').get(s.id, String(b.zoneId)) || !db.prepare('SELECT 1 FROM carriers WHERE store_id=? AND id=?').get(s.id, String(b.carrierId))) throw bad('NOT_FOUND', 'regiao ou transportadora');
-    const id = newId('rat'); db.prepare('INSERT INTO ship_rates(id,store_id,zone_id,carrier_id,name,base_cents,per_kg_cents,per_item_cents,free_over_cents,min_order_cents,days_min,days_max,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)').run(id, s.id, b.zoneId, b.carrierId, txt(b.name, 60, 'name'), int(b.baseCents, 'baseCents'), int(b.perKgCents ?? 0, 'perKgCents'), int(b.perItemCents ?? 0, 'perItemCents'), b.freeOverCents == null ? null : int(b.freeOverCents, 'freeOverCents'), int(b.minOrderCents ?? 0, 'minOrderCents'), int(b.daysMin ?? 1, 'daysMin', { max: 90 }), int(b.daysMax ?? 7, 'daysMax', { max: 90 }));
+    assertRange(b.daysMin??1,b.daysMax??7,'prazo de entrega invertido');const id = newId('rat'); db.prepare('INSERT INTO ship_rates(id,store_id,zone_id,carrier_id,name,base_cents,per_kg_cents,per_item_cents,free_over_cents,min_order_cents,days_min,days_max,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)').run(id, s.id, b.zoneId, b.carrierId, txt(b.name, 60, 'name'), int(b.baseCents, 'baseCents'), int(b.perKgCents ?? 0, 'perKgCents'), int(b.perItemCents ?? 0, 'perItemCents'), b.freeOverCents == null ? null : int(b.freeOverCents, 'freeOverCents'), int(b.minOrderCents ?? 0, 'minOrderCents'), int(b.daysMin ?? 1, 'daysMin', { max: 90 }), int(b.daysMax ?? 7, 'daysMax', { max: 90 }));
     rec(c, s, 'shipping.rate.create', id); return { id }; }],
   ['GET', '/api/stores/:sid/shipping/rates', (c) => { const s = S(c, 'commerce.read', 'shipping'); return c.engine.db.prepare('SELECT * FROM ship_rates WHERE store_id=?').all(s.id); }],
   ['POST', '/api/stores/:sid/shipping/quote', (c) => { const s = S(c, 'commerce.read', 'shipping'); return quote(c.engine.db, s, { cep: c.body.cep, items: c.body.items ?? [], subtotalCents: int(c.body.subtotalCents ?? 0, 'subtotalCents') }); }],

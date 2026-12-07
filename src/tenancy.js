@@ -13,8 +13,8 @@ const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const forbid = (reason) => Object.assign(new Error(`forbidden:${reason}`), { code: 'FORBIDDEN', reason });
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-export const PERMS = Object.freeze(['store.read', 'store.configure', 'catalog.read', 'catalog.write', 'stock.write', 'orders.read', 'orders.write', 'orders.refund', 'abandoned.read', 'customers.read', 'customers.export', 'checkout.read', 'checkout.write', 'payments.read', 'payments.write', 'shipping.read', 'shipping.write', 'themes.read', 'themes.write', 'marketing.write', 'apps.manage', 'staff.manage', 'finance.read']);
-const NOT_FOR_MANAGER = new Set(['staff.manage', 'finance.read', 'payments.write', 'orders.refund']);
+export const PERMS = Object.freeze(['store.read', 'store.configure', 'catalog.read', 'catalog.write', 'stock.write', 'orders.read', 'orders.write', 'orders.refund', 'abandoned.read', 'customers.read', 'customers.write', 'customers.export', 'checkout.read', 'checkout.write', 'payments.read', 'payments.write', 'shipping.read', 'shipping.write', 'themes.read', 'themes.write', 'marketing.write', 'apps.manage', 'staff.manage', 'finance.read']);
+const NOT_FOR_MANAGER = new Set(['staff.manage', 'finance.read', 'payments.write', 'orders.refund', 'customers.write']);
 export const BUILTIN_PROFILES = Object.freeze({
   admin: { name: 'Administrador da loja', permissions: [...PERMS] },
   manager: { name: 'Gerente', permissions: PERMS.filter((p) => !NOT_FOR_MANAGER.has(p)) },

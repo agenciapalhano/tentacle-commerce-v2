@@ -13,6 +13,7 @@ import { evaluate as evalApps, appConfig, onOrderPaid, onRefund } from './apps.j
 import { evaluatePromotions, recordPromoUses } from './mod/promos.js';
 import { variantCommerce,isPurchasable,allFreeShipping } from './product-editor-details.js';
 import { shippingQuoteStore } from './mod/shipping.js';
+import {assertFixtureAllowed,assertPaymentReplay,assertShippingUnchanged} from './release-contract.js';
 const bad = (code, m) => Object.assign(new Error(m ?? code), { code });
 const QUOTE_TTL_MS = 15 * 60_000; const RESERVATION_TTL_MS = 15 * 60_000; const PIX_TTL_MS = 30 * 60_000; const BOLETO_TTL_MS = 3 * 24 * 3600_000;
 export const SESSION_STATES = ['draft', 'quoted', 'confirmation_required', 'payment_pending', 'completed', 'expired', 'canceled'];
@@ -111,6 +112,12 @@ export function startSession(engine, principal, storeId, { items, customer = {} 
 export function getSession(engine, principal, storeId, id) { const s = store(engine, principal, storeId, 'commerce.read'); sweep(engine, s); return shapeSession(sessionOf(engine, s, id)); }
 
 // Cotacao: recalcula tudo a partir do catalogo; congela como versao imutavel; reserva estoque com TTL.
+function chosenShipping(engine,s,cep,lines,subtotalCents,shippingId){
+  const configured=engine.db.prepare('SELECT 1 FROM ship_rates WHERE store_id=? AND active=1 LIMIT 1').get(s.id);
+  if(configured){const r=shippingQuoteStore(engine.db,s,{cep,items:lines.filter(l=>!l.gift).map(l=>({sku:l.sku,qty:l.qty})),subtotalCents});return r.options.map(o=>({id:o.rateId,name:`${o.carrier} - ${o.name}`,days:o.daysMax,cents:o.cents,source:o.source})).find(o=>o.id===shippingId)??null;}
+  if(s.realm==='production')return null;
+  return shippingQuote(cep,lines.reduce((a,l)=>a+l.qty,0)).options.map(o=>({...o,source:'fixture'})).find(o=>o.id===shippingId)??null;
+}
 export function quote(engine, principal, storeId, sessionId, { cep, shippingId, coupon = null, bumps = [], method = null } = {}) {
   const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s);
   const sess = sessionOf(engine, s, sessionId);
@@ -132,7 +139,6 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   const subtotal = lines.reduce((a, l) => a + l.unitCents * l.qty, 0);
   const isPromoCode = coupon && !engine.db.prepare('SELECT 1 FROM coupons WHERE store_id=? AND code=?').get(s.id, String(coupon).toUpperCase()) && engine.db.prepare('SELECT 1 FROM store_promos WHERE store_id=? AND code=?').get(s.id, String(coupon).toUpperCase());
   const { discount: couponDiscount, coupon: appliedCoupon } = applyCoupon(engine, s, isPromoCode ? null : coupon, subtotal);
-  const storeShip = engine.db.prepare('SELECT 1 FROM ship_rates WHERE store_id=? AND active=1 LIMIT 1').get(s.id);
   const ufOf = cep != null && /^\d{8}$/.test(String(cep)) ? shippingQuoteStore(engine.db, s, { cep, items: [], subtotalCents: 0 }).uf : null;
   const promo = evaluatePromotions(engine.db, s, { lines, subtotal, coupon, method: method ?? null, uf: ufOf, customerEmail: cust0.email ?? '', nowMs: ts(engine) });
   if (coupon && isPromoCode && !promo.applied.length && !promo.freeShipping && !promo.gifts.length) throw bad('BAD_REQUEST', 'COUPON_INVALID');
@@ -143,7 +149,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   const discount = Math.min(subtotal, couponDiscount + appDiscount + promo.discountCents); appDiscount = Math.min(subtotal, couponDiscount + appDiscount) - couponDiscount;
   let shipping = 0; let shippingOpt = null; const isDigitalOnly = digitalOnly(engine.db, s.id, lines);
   if (cep != null && !isDigitalOnly) {
-    const sq = storeShip ? (() => { const r = shippingQuoteStore(engine.db, s, { cep, items: lines.filter((l) => !l.gift).map((l) => ({ sku: l.sku, qty: l.qty })), subtotalCents: subtotal - discount }); return { options: r.options.map((o) => ({ id: o.rateId, name: `${o.carrier} - ${o.name}`, days: o.daysMax, cents: o.cents })) }; })() : shippingQuote(cep, lines.reduce((a, l) => a + l.qty, 0)); shippingOpt = sq.options.find((o) => o.id === shippingId) ?? null;
+    shippingOpt=chosenShipping(engine,s,cep,lines,subtotal-discount,shippingId);
     if (!shippingOpt) throw bad('BAD_REQUEST', 'SHIPPING_OPTION_INVALID'); shipping = (apps.freeShipping || promo.freeShipping || allFreeShipping(engine.db,s.id,lines.filter(l=>!l.gift))) && shippingOpt.id !== 'pickup-fixture' ? 0 : shippingOpt.cents;
   }
   enforceCart(engine.db, s.id, lines, subtotal - discount);
@@ -152,7 +158,7 @@ export function quote(engine, principal, storeId, sessionId, { cep, shippingId, 
   const alloc = allocate(discount, lines.map((l) => l.unitCents * l.qty)); // desconto rateado por linha, deterministico
   const priorVer = engine.db.prepare('SELECT COALESCE(MAX(version),0) v FROM checkout_quotes WHERE session_id=?').get(sess.id).v;
   const qid = newId('qte'); const now = ts(engine);
-  const body = { lines: lines.map((l, i) => ({ ...l, discountCents: alloc[i], lineTotalCents: l.unitCents * l.qty - alloc[i] })), subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, pixDiscountCents, requiresShipping: !isDigitalOnly, totalCents: total, coupon: appliedCoupon, promotions: promo.applied, appDiscounts: apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).map((d) => ({ app: d.app, label: d.label, cents: d.cents })), couponDiscountCents: couponDiscount, messages: apps.messages, suggestions: apps.suggestions, shipping: shippingOpt ? { id: shippingOpt.id, name: shippingOpt.name, days: shippingOpt.days, source: 'fixture' } : null, cep: cep ?? null, currency: s.currency };
+  const body = { lines: lines.map((l, i) => ({ ...l, discountCents: alloc[i], lineTotalCents: l.unitCents * l.qty - alloc[i] })), subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, pixDiscountCents, requiresShipping: !isDigitalOnly, totalCents: total, coupon: appliedCoupon, promotions: promo.applied, appDiscounts: apps.discounts.filter((d) => !(d.exclusive && couponDiscount > 0)).map((d) => ({ app: d.app, label: d.label, cents: d.cents })), couponDiscountCents: couponDiscount, messages: apps.messages, suggestions: apps.suggestions, shipping: shippingOpt ? { id: shippingOpt.id, name: shippingOpt.name, days: shippingOpt.days, source: shippingOpt.source, quotedCents: shippingOpt.cents } : null, cep: cep ?? null, currency: s.currency };
   const hash = cartHash(lines);
   engine.db.exec('BEGIN IMMEDIATE'); try {
     engine.db.prepare("UPDATE inventory_reservations SET status='released' WHERE session_id=? AND status='active'").run(sess.id);
@@ -181,10 +187,10 @@ const shapeAttempt = (a) => ({ id: a.id, sessionId: a.session_id, quoteId: a.quo
 
 // Confirma a cotacao: cria PaymentAttempt IDEMPOTENTE (mesma Idempotency-Key => mesma tentativa, sem nova cobranca).
 export function confirm(engine, principal, storeId, sessionId, { quoteId, method, token = null, card = null, installments = 1 }, idemKey) {
-  const s = store(engine, principal, storeId, 'commerce.write'); sweep(engine, s); if (s.realm === 'demo') throw bad('CONFLICT', 'loja de demonstracao nao confirma pagamentos');
+  const s = store(engine, principal, storeId, 'commerce.write'); assertFixtureAllowed(s); sweep(engine, s); if (s.realm === 'demo') throw bad('CONFLICT', 'loja de demonstracao nao confirma pagamentos');
   if (typeof idemKey !== 'string' || !idemKey || idemKey.length > 120) throw bad('BAD_REQUEST', 'Idempotency-Key');
   const prior = engine.db.prepare('SELECT * FROM payment_attempts WHERE store_id=? AND idem_key=?').get(s.id, idemKey);
-  if (prior) { if (prior.session_id !== sessionId) throw bad('CONFLICT', 'IDEMPOTENCY_KEY_REUSED'); return { ...shapeAttempt(prior), replayed: true }; }
+  if (prior) { const meta=engine.db.prepare('SELECT installments FROM attempt_meta WHERE store_id=? AND attempt_id=?').get(s.id,prior.id);assertPaymentReplay(prior,{sessionId,quoteId,method,installments},meta?.installments??1); return { ...shapeAttempt(prior), replayed: true }; }
   if (!METHODS.includes(method)) throw bad('BAD_REQUEST', 'method');
   if (card && Object.keys(card).some((k) => FORBIDDEN_CARD_KEYS.test(k))) throw bad('BAD_REQUEST', 'CARD_DATA_REJECTED'); // nunca PAN/CVV
   const sess = sessionOf(engine, s, sessionId);
@@ -201,6 +207,7 @@ export function confirm(engine, principal, storeId, sessionId, { quoteId, method
     const held = engine.db.prepare("SELECT COALESCE(SUM(qty),0) q FROM inventory_reservations WHERE session_id=? AND sku=? AND status='active' AND expires_at>?").get(sess.id, l.sku, ts(engine)).q;
     if (held < l.qty) { engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id); throw bad('CONFLICT', 'RESERVATION_LOST'); }
   }
+  if(q.body.shipping){try{assertShippingUnchanged(q.body.shipping,chosenShipping(engine,s,q.body.cep,q.body.lines,q.body.subtotalCents-q.body.discountCents,q.body.shipping.id));}catch(e){engine.db.prepare("UPDATE checkout_sessions SET state='confirmation_required' WHERE id=?").run(sess.id);throw e;}}
   if (optionsOf(engine.db, s.id).pix_discount_bps > 0 && Boolean(q.body.pixDiscountCents) !== (method === 'pix')) throw bad('CONFLICT', 'QUOTE_METHOD_MISMATCH'); // desconto Pix so vale para Pix: gere nova cotacao com o metodo
   if (!Number.isInteger(installments) || installments < 1 || (installments > 1 && method !== 'card')) throw bad('BAD_REQUEST', 'installments');
   requireQuota(engine, principal, s, 'ordersPerMonth', engine.db.prepare("SELECT COUNT(*) c FROM orders WHERE store_id=? AND substr(created_at,1,7)=substr(?,1,7)").get(s.id, nowIso()).c); // Q33: excedente negado ANTES de cobrar; replay idempotente ja retornou acima
@@ -229,6 +236,7 @@ export function confirm(engine, principal, storeId, sessionId, { quoteId, method
 
 // Aplicador unico de eventos de pagamento (webhook assinado, resposta sincrona e reconciliacao passam por aqui).
 function applyPaymentEvent(engine, s, { eventId, attemptId, kind, seq = 0, source }) {
+  assertFixtureAllowed(s);
   const db = engine.db;
   if (db.prepare('SELECT 1 FROM webhook_inbox WHERE store_id=? AND event_id=?').get(s.id, eventId)) return { applied: false, note: 'DUPLICATE' };
   const a = db.prepare('SELECT * FROM payment_attempts WHERE id=? AND store_id=?').get(attemptId, s.id);
@@ -277,7 +285,7 @@ function applyPaymentEvent(engine, s, { eventId, attemptId, kind, seq = 0, sourc
 
 // Webhook assinado: exige assinatura valida sobre o corpo CRU; invalido e rejeitado sem alterar estado.
 export function receiveWebhook(engine, storeId, rawBody, signature) {
-  const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(storeId); if (!s) throw bad('NOT_FOUND');
+  const s = engine.db.prepare('SELECT * FROM stores WHERE id=?').get(storeId); if (!s) throw bad('NOT_FOUND');assertFixtureAllowed(s);
   if (!sigOk(pspSecret(engine, s.id), rawBody, signature)) { audit(engine.db, { actor: 'webhook', orgId: s.org_id, action: 'checkout.webhook', resource: s.id, decision: 'deny', reason: 'BAD_SIGNATURE', now: engine.now() }); throw bad('FORBIDDEN', 'BAD_SIGNATURE'); }
   let ev; try { ev = JSON.parse(rawBody); } catch { throw bad('BAD_REQUEST', 'json'); }
   if (typeof ev?.id !== 'string' || typeof ev?.attemptId !== 'string' || typeof ev?.type !== 'string') throw bad('BAD_REQUEST', 'evento');
@@ -293,7 +301,7 @@ export function fixtureDeliver(engine, principal, storeId, { attemptId, type, se
 
 // Reconciliacao: consulta o "PSP" (fixture) para tentativas em estado desconhecido, antes de qualquer nova tentativa.
 export function reconcile(engine, principal, storeId, attemptId) {
-  const s = store(engine, principal, storeId, 'commerce.write');
+  const s = store(engine, principal, storeId, 'commerce.write');assertFixtureAllowed(s);
   const a = engine.db.prepare('SELECT * FROM payment_attempts WHERE id=? AND store_id=?').get(attemptId, s.id); if (!a) throw bad('NOT_FOUND');
   if (a.status !== 'unknown') return { ...shapeAttempt(a), reconciled: false };
   engine.db.prepare("UPDATE payment_attempts SET status='pending' WHERE id=?").run(a.id); // sai de 'unknown' para o aplicador unico decidir
@@ -311,10 +319,10 @@ export function webhookInbox(engine, principal, storeId) {
 
 // ---------------- reembolso (parcial/total) e ledger ----------------
 export function refundOrder(engine, principal, storeId, orderId, { amountCents }, idemKey) {
-  const s = store(engine, principal, storeId, 'commerce.refund'); engine._assert(principal, 'commerce.refund', { orgId: s.org_id, critical: true });
+  const s = store(engine, principal, storeId, 'commerce.refund');assertFixtureAllowed(s); engine._assert(principal, 'commerce.refund', { orgId: s.org_id, critical: true });
   if (typeof idemKey !== 'string' || !idemKey) throw bad('BAD_REQUEST', 'Idempotency-Key');
   const prior = engine.db.prepare("SELECT * FROM ledger WHERE store_id=? AND kind='refund' AND ref=?").get(s.id, `idem:${idemKey}`);
-  if (prior) return { ...orderLedger(engine, s, orderId), replayed: true };
+  if (prior) {if(prior.order_id!==orderId)throw bad('CONFLICT','IDEMPOTENCY_KEY_REUSED');return { ...orderLedger(engine, s, orderId), replayed: true };}
   const o = engine.db.prepare('SELECT * FROM orders WHERE id=? AND store_id=?').get(orderId, s.id); if (!o) throw bad('NOT_FOUND');
   if (!['paid'].includes(o.status)) throw bad('CONFLICT', `pedido ${o.status}`);
   if (!Number.isInteger(amountCents) || amountCents < 1) throw bad('BAD_REQUEST', 'amountCents');

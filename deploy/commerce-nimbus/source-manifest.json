@@ -406,7 +406,7 @@
     },
     {
       "path": "src/checkout.js",
-      "sha": "88e129be168e88fd27a917bbeb442f54ae5ccb33"
+      "sha": "098cd15b823a3ff22980a87bca2f99e681b6a8e4"
     },
     {
       "path": "src/cli.js",
@@ -426,7 +426,7 @@
     },
     {
       "path": "src/commerce.js",
-      "sha": "b521360213bc7d50afd026a2a127f8c4b7ae8471"
+      "sha": "d09cc4000895656ae93cc520b617cc72da82eeda"
     },
     {
       "path": "src/config.js",
@@ -570,7 +570,7 @@
     },
     {
       "path": "src/mod/apikeys.js",
-      "sha": "e2c9f5a2e825402516ee9cca88f6cc2b11a582b0"
+      "sha": "081aec2baedb1cca1a706066a8c6007d5d031812"
     },
     {
       "path": "src/mod/b2b.js",
@@ -694,7 +694,7 @@
     },
     {
       "path": "src/mod/payconfig.js",
-      "sha": "f3a9c7d422d4ab6a0761557dc94a2203bedeb335"
+      "sha": "f3959362d0601fe764f09b317ed2f8619c888ae8"
     },
     {
       "path": "src/mod/paytools.js",
@@ -734,7 +734,7 @@
     },
     {
       "path": "src/mod/shipping.js",
-      "sha": "7206b360951b19a5e08df0a9b70034d1a16aea49"
+      "sha": "98c2c687ba94b7f385c1d5c852d7b1fcf58ffc43"
     },
     {
       "path": "src/mod/showcase.js",
@@ -855,6 +855,10 @@
     {
       "path": "src/registry.js",
       "sha": "4a216b493492bda42714f4f697aeda458b4d954f"
+    },
+    {
+      "path": "src/release-contract.js",
+      "sha": "137c2803a94aea70303561338dab8bfcefac1ef3"
     },
     {
       "path": "src/review.js",
@@ -978,7 +982,7 @@
     },
     {
       "path": "src/tenancy.js",
-      "sha": "80517e43bced0e085e99f21d59a2ebf23b70a971"
+      "sha": "1a8deda346f02b42ea7955c335234bd14cfb0297"
     },
     {
       "path": "src/termcenter.js",
@@ -1989,6 +1993,10 @@
       "sha": "f3f0d0c2af78c1fb3f37e69f103819b5cfe144bd"
     },
     {
+      "path": "test/release-contract.test.js",
+      "sha": "847284bd86030699f7054b79ab37329559e0b9e9"
+    },
+    {
       "path": "test/runtime.test.js",
       "sha": "a4b3fcfc1bda0d77c578ce648900e1269f3c136a"
     },
@@ -2101,5 +2109,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R11 backend: contrato de migração, reservas de estoque, proteção de categorias existentes e rollback de produtos em uso."
+  "revisionNote": "R12 backend: bloqueio de PSP fixture no realm production, recotação de frete e consistência de idempotência, permissões explícitas."
 }

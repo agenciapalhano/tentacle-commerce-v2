@@ -31,7 +31,7 @@ export function buildOpenApi(version = '0.1.0') {
 }
 register([
   ['POST', '/api/stores/:sid/api-keys', (c) => { const s = adminStore(c); const b = c.body; const scopes = [...new Set((Array.isArray(b.scopes) ? b.scopes : []).map((x) => { if (!PERMS.includes(x)) throw bad('BAD_REQUEST', `escopo invalido: ${x}`); return x; }))];
-    if (!scopes.length) throw bad('BAD_REQUEST', 'scopes'); if (scopes.some((x) => ['staff.manage', 'finance.read', 'store.configure'].includes(x))) throw bad('BAD_REQUEST', 'escopo administrativo nao permitido em chave de API');
+    if (!scopes.length) throw bad('BAD_REQUEST', 'scopes'); if (scopes.some((x) => ['staff.manage', 'finance.read', 'store.configure', 'customers.write'].includes(x))) throw bad('BAD_REQUEST', 'escopo administrativo nao permitido em chave de API');
     const token = `tck_${crypto.randomBytes(32).toString('base64url')}`; const id = newId('key'); const days = b.expiresInDays == null ? null : int(b.expiresInDays, 'expiresInDays', { min: 1, max: 365 });
     c.engine.db.prepare('INSERT INTO api_keys(id,org_id,store_id,name,key_hash,prefix,scopes,expires_ms,revoked,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,0,?,?)').run(id, s.org_id, s.id, txt(b.name, 60, 'name'), sha(token), token.slice(0, 10), JSON.stringify(scopes), days ? c.engine.now() + days * 86_400_000 : null, c.principal.id, nowIso()); rec(c, s, 'apikey.create', id, { scopes }); return { id, key: token, shownOnce: true, scopes }; }],
   ['GET', '/api/stores/:sid/api-keys', (c) => { const s = adminStore(c); return c.engine.db.prepare('SELECT * FROM api_keys WHERE store_id=? ORDER BY created_at DESC').all(s.id).map(kview); }],

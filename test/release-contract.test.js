@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assertFixtureAllowed,assertPaymentReplay,assertShippingUnchanged,assertRange} from '../src/release-contract.js';
+test('R12: produção não admite PSP fixture',()=>{assert.throws(()=>assertFixtureAllowed({realm:'production',environment:'sandbox'}),{code:'CONFLICT'});assert.throws(()=>assertFixtureAllowed({environment:'production'}),{code:'CONFLICT'});assert.doesNotThrow(()=>assertFixtureAllowed({realm:'test'}));});
+test('R12: replay exige mesma sessão, cotação, modalidade e parcelas',()=>{const p={session_id:'s',quote_id:'q',method:'card'};const v={sessionId:'s',quoteId:'q',method:'card',installments:2};assert.doesNotThrow(()=>assertPaymentReplay(p,v,2));for(const m of [{sessionId:'x'},{quoteId:'x'},{method:'pix'},{installments:3}])assert.throws(()=>assertPaymentReplay(p,{...v,...m},2),{code:'CONFLICT'});});
+test('R12: recotação obrigatória por mudança de origem, preço, prazo ou opção',()=>{const p={id:'r',quotedCents:100,days:2,source:'manual'},c={id:'r',cents:100,days:2,source:'manual'};assert.doesNotThrow(()=>assertShippingUnchanged(p,c));for(const x of [null,{...c,cents:101},{...c,days:3},{...c,id:'x'},{...c,source:'fixture'}])assert.throws(()=>assertShippingUnchanged(p,x),{code:'CONFLICT'});});
+test('R12: limites de CEP e prazo ordenados',()=>{assert.doesNotThrow(()=>assertRange('01000000','01999999','cep'));assert.throws(()=>assertRange('01999999','01000000','cep'),{code:'BAD_REQUEST'});assert.throws(()=>assertRange(7,2,'prazo'),{code:'BAD_REQUEST'});});
