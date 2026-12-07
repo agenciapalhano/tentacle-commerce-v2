@@ -462,7 +462,7 @@
     },
     {
       "path": "src/db.js",
-      "sha": "ab005afa11dc0ded80a3f9f4e552ce733586f717"
+      "sha": "9bca9336f0505f460d8fb2b8753d78cabb8c1dc2"
     },
     {
       "path": "src/design.js",
@@ -574,7 +574,11 @@
     },
     {
       "path": "src/migration-contract.js",
-      "sha": "2eabf1273b6576190409484e7133fb70904933f9"
+      "sha": "5a8364cd157116af7b06fffc71a077209e5bbe80"
+    },
+    {
+      "path": "src/migration-history-r16.js",
+      "sha": "95b2444f25cdebf4ffd104fb51263f4f43d8aede"
     },
     {
       "path": "src/migration-source-r15.js",
@@ -638,7 +642,7 @@
     },
     {
       "path": "src/mod/customers.js",
-      "sha": "c7134b939b239e1bc77c560419c649d83358fc7b"
+      "sha": "d40cc84fee6fd8a359b06da0dba15bf31914c8d0"
     },
     {
       "path": "src/mod/dashboard.js",
@@ -698,11 +702,11 @@
     },
     {
       "path": "src/mod/migration.js",
-      "sha": "34956c0f264713677c56a36b71ccb4ed5cf1c2f5"
+      "sha": "6406facfa9467e25a3d72005ac956587f05ef80a"
     },
     {
       "path": "src/mod/migration2.js",
-      "sha": "1b06b25bdaef39dee6961372c11f19a61e5328a5"
+      "sha": "9b0f98bb51e92610d2a6aeb5dc830dcdcca5f6e0"
     },
     {
       "path": "src/mod/mkp.js",
@@ -1961,6 +1965,10 @@
       "sha": "702cbb8c89daa9b55d3e1efbf2b6d979ff7b6e83"
     },
     {
+      "path": "test/migration-history-r16.test.js",
+      "sha": "b1b6ddd38eb775751a225bea11db1b60188e19b0"
+    },
+    {
       "path": "test/migration-loss.test.js",
       "sha": "2dc7ae3c2ed8c04543833e5e99e071f381d823a0"
     },
@@ -2189,5 +2197,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R15: exportação Nuvemshop real (encoding Windows-1252 e linhas de continuação), metadados de origem persistidos, editor de variantes na migração em rascunho."
+  "revisionNote": "R16: clientes e histórico Nuvemshop, endereços, metadados de origem, segregação de pedidos operacionais, validação de valores e privacidade."
 }

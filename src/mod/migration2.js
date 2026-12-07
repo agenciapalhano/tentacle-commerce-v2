@@ -9,8 +9,8 @@ const FMT = 'tentacle-migration/1';
 const CARRIED = {
   products: ['sku', 'title', 'description', 'priceCents', 'status', 'handle', 'variants', 'images', 'tags', 'categories', 'category', 'seo', 'originalPath','editor','source'],
   variants: ['sku', 'option', 'priceCents', 'stock'], images: ['url', 'alt'], seo: ['title', 'description', 'canonical', 'noindex'],
-  categories: ['slug', 'name', 'parent', 'position'], collections: ['slug', 'name', 'products'], customers: ['email', 'name', 'document', 'phone'],
-  orders: ['id', 'email', 'totalCents', 'status', 'placedAt', 'items'], pages: ['slug', 'title', 'body', 'originalPath'], menus: ['name', 'items'], redirects: ['from', 'to'],
+  categories: ['slug', 'name', 'parent', 'position'], collections: ['slug', 'name', 'products'], customers: ['email', 'name', 'document', 'phone','source'],
+  orders: ['id', 'email', 'totalCents', 'status', 'placedAt', 'items','source'], pages: ['slug', 'title', 'body', 'originalPath'], menus: ['name', 'items'], redirects: ['from', 'to'],
 };
 const TOP = [...Object.keys(CARRIED).filter((k) => !['variants', 'images', 'seo'].includes(k)), 'format', 'platform'];
 const NEVER = [

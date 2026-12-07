@@ -1,5 +1,6 @@
 // Contratos independentes de UI e de rede; validação compartilhada pelas rotas de migração.
 import {assertMigrationSource} from './migration-source-r15.js';
+import {validateHistory} from './migration-history-r16.js';
 const bad=message=>Object.assign(new Error(message),{code:'BAD_REQUEST'});
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const sku=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(x);
@@ -31,6 +32,7 @@ export function migrationShape(pkg){
 export function migrationIssues(pkg){
  migrationShape(pkg);const issues=[],seen=new Set();
  const add=(kind,ref,msg)=>issues.push({level:'error',kind,ref:String(ref??''),msg});
+ try{validateHistory(pkg)}catch(e){add('historico','source',e.message);}
  for(const p of pkg.products??[]){
   try{assertMigrationSource(p)}catch(e){add('produto',p.sku,e.message);}
   if(!sku(p.sku)||typeof p.title!=='string'||!p.title.trim()||p.title.length>160||!amount(p.priceCents))add('produto',p.sku,'SKU, título ou preço inválido');
