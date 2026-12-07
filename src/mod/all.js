@@ -27,6 +27,7 @@ import './support.js';
 import './migration2.js';
 import './migration-source.js';
 import './commerce-provider-bridge.js';
+import './source-media-r14.js';
 import './dashboard.js';
 import './seats.js';
 import './modalities.js';

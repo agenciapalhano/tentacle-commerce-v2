@@ -333,6 +333,10 @@
       "sha": "ce1c981899d2b10b34569b0913dc58ba516e2c0f"
     },
     {
+      "path": "scripts/review-nuvemshop-export-r14.mjs",
+      "sha": "022f613bb4bb03d7722066e42beb624df63dd33a"
+    },
+    {
       "path": "scripts/review-source-sku-r13.mjs",
       "sha": "6af4421ccb6e4e01cd7db4b79a5cf471197aab7c"
     },
@@ -586,7 +590,7 @@
     },
     {
       "path": "src/mod/all.js",
-      "sha": "87d65ce178eee0c97e274e8e0ebd6308d83528d7"
+      "sha": "700c79c431a6b60eb331ce96dd46894e5d7ffc4c"
     },
     {
       "path": "src/mod/analytics.js",
@@ -773,12 +777,16 @@
       "sha": "0f812f692d6b08adb48a465e7a676d4183f468f0"
     },
     {
+      "path": "src/mod/source-media-r14.js",
+      "sha": "43c58aa1fd89bd19aa29e06a44601072bd7f88b3"
+    },
+    {
       "path": "src/mod/stockpro.js",
       "sha": "84f1b4e5b6b6ac181bbade66d3d61a53fc9a74cb"
     },
     {
       "path": "src/mod/storage.js",
-      "sha": "1397253698e71e2d5cdc2c55e50b3bd2de4805dc"
+      "sha": "b2a811915f97b7cde1c24b0c8c876ac04ed315d6"
     },
     {
       "path": "src/mod/storefront.js",
@@ -811,6 +819,10 @@
     {
       "path": "src/navigation.js",
       "sha": "e6b490894399030addbc1cd849acf41f5c0dac4f"
+    },
+    {
+      "path": "src/nuvemshop-export-r14.js",
+      "sha": "1494a421e16e3442921514884a114bc247f48565"
     },
     {
       "path": "src/order-core.js",
@@ -1965,6 +1977,10 @@
       "sha": "f3b8261ca73581feea4cb3f6efc942cc83d82b3c"
     },
     {
+      "path": "test/nuvemshop-export-r14.test.js",
+      "sha": "33ef9aa0af9bb483977bd35811a057966bffe8dc"
+    },
+    {
       "path": "test/nuvemshop.test.js",
       "sha": "929238afbf5fda145e40ffb69cbd9f5d3b3a5e8f"
     },
@@ -2165,5 +2181,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R13.1: recuperação binária em staging, auditoria de SKU/IDs e teste HTTP do conector de sandbox preparado."
+  "revisionNote": "R14: revisão de exportação oficial por variante e vínculo de bytes originais em rascunho, proteção contra exclusão de asset em uso."
 }
