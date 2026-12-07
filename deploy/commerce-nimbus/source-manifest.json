@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "7d8e8eefdf3deb31efef5ce4799f80504ce42aed",
+  "sourceCommit": "69f810cb02784bfe04235e50b3d4faae0c9a6407",
   "requiredRoots": [
     "src",
     "scripts",
@@ -26,7 +26,7 @@
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "be0c59d2539dee8518ffb4d15a526a5d72977adf"
+      "sha": "5ad5d46357d1dcddfb21c7d0501ad7e3314e82cf"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -2060,5 +2060,6 @@
       "path": "test/zip-fixture.js",
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
-  ]
+  ],
+  "revisionNote": "R03: app.jsx atualizado para componentes originais Table, Select, AppShell.Body e Menu.expanded; hash explícito da revisão incluído."
 }
