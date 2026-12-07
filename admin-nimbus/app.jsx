@@ -16,7 +16,7 @@ const sections=[
   {title:'Gestão',items:[['vendas','Vendas',CashIcon,'orders.read','orders'],['produtos','Produtos',TagIcon,'catalog.read','products'],['estoque','Estoque',TagIcon,'catalog.read','stock/overview'],['pagamentos','Tentacle Pay',CashIcon,'payments.read','payments/providers'],['envios','Tentacle Envios',ToolsIcon,'shipping.read','shipping/carriers'],['clientes','Clientes',UserIcon,'customers.read','customers'],['descontos','Descontos',DiscountCircleIcon,'marketing.write','promotions'],['checkouts','Checkout',CashIcon,'checkout.read','checkout/layouts']]},
   {title:'Canais de venda',items:[['layout','Loja online · Layout',ToolsIcon,'themes.read','theme-engine/themes']]},
   {title:'Aplicativos',items:[['apps','Aplicativos',AppsIcon,'apps.manage','connectors/catalog'],['kraken','Kraken',ToolsIcon,'store.read','kraken/conversations']]},
-  {title:'Configurações',items:[['configuracoes','Configurações',CogIcon,'store.read','settings'],['migracao','Migração',ToolsIcon,'store.configure','migration/runs']]
+  {title:'Configurações',items:[['configuracoes','Configurações',CogIcon,'store.read','settings'],['migracao','Migração',ToolsIcon,'store.configure','migration/runs']]}
 ];
 const settings=['configuracoes','Configurações',CogIcon,'store.read','settings'];
 const all=sections.flatMap(s=>s.items);

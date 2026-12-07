@@ -26,7 +26,7 @@
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "d99696f8493096721aa21859a93d8aa9a8b42364"
+      "sha": "ce7456cca0b711059168764bf3604ab4452552d0"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -2213,5 +2213,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação. | R18.1: teste legado R07 alinhado ao contrato seguro R08 (AbortError sem status); implementação de autenticação inalterada."
+  "revisionNote": "R17.1: lista exata de 61 mídias pendentes e cópia retomável sem instalação. | R18.1: teste legado R07 alinhado ao contrato seguro R08 (AbortError sem status); implementação de autenticação inalterada. | R18.2: fechamento do objeto de menu Configurações no JSX, sem alteração de permissões."
 }
