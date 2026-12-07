@@ -7,17 +7,20 @@ export function createApi(transport = fetch) {
     const r = await transport(pathname, { method, redirect: 'error', cache: 'no-store', credentials: 'same-origin',
       headers: { Accept: 'application/json', ...(token ? { Authorization: 'Bearer '+token } : {}), ...(body === undefined ? {} : {'Content-Type':'application/json'}) },
       ...(body === undefined ? {} : {body: JSON.stringify(body)}), signal });
-    let j; try { j = await r.json(); } catch { j = null; }
+    let j, validJson=true; try { j = await r.json(); } catch { j = null; validJson=false; }
     if (!r.ok) { if(r.status===401)token=null; const e = new Error(r.status===401?'Sessão inválida ou expirada.':r.status===403?'Sem permissão para esta área.':'Não foi possível concluir a consulta ('+r.status+').'); e.status=r.status; e.code=j?.error?.code; if(r.status===409)e.message='Os dados mudaram ou o estado atual impede a ação. Recarregue antes de tentar novamente.'; if(e.code==='MFA_REQUIRED')e.message='A ação exige confirmação MFA. Use o administrador completo para esta operação.'; throw e; }
-    if(j===null)throw new Error('Resposta inválida do servidor.');
+    if(!validJson)throw new Error('Resposta inválida do servidor.');
     return j;
   }
   return {
     async login(userId,password){ if(token)throw Error('Encerre a sessão anterior.'); const r=await request('POST','/api/login',{userId,password});if(typeof r.token!=='string'||!r.token)throw Error('Sessão inválida.');token=r.token; },
     get(path,signal){return request('GET',path,undefined,signal);},
     write(method,path,body){
-      const allow={POST:/^\/api\/stores\/\w+\/(?:products|promotions)$/,PUT:/^\/api\/stores\/\w+\/products\/[\w.-]+\/prices$/};
+      const allow={POST:/^\/api\/stores\/\w+\/(?:products|promotions|orders\/[\w.-]+\/(?:notes|tracking)|migration\/(?:dry-run|loss-report))$/,PUT:/^\/api\/stores\/\w+\/products\/[\w.-]+\/prices$/};
       if(!Object.hasOwn(allow,method)||!allow[method].test(path))throw Error('Operação não autorizada pelo cliente.');
+      if(method==='POST'&&path.endsWith('/products')&&(body?.status!=='draft'||(body?.editor?.visibility&&body.editor.visibility!=='hidden')))throw Error('O cadastro inicial exige rascunho.');
+      if(method==='POST'&&path.endsWith('/tracking')&&body?.promote!==false)throw Error('O rastreio não pode alterar automaticamente o estado da venda.');
+      if(method==='POST'&&/\/migration\/(dry-run|loss-report)$/.test(path)&&(!body?.package||Object.keys(body).some(k=>k!=='package')))throw Error('Somente análise do pacote, sem importação.');
       return request(method,path,body);
     },
     async logout(){try{if(token)await request('POST','/api/logout');}finally{token=null;}},
