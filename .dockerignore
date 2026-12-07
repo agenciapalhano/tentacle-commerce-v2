@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/.env
+**/.env.*
+.tdc-pilot
+**/*.sqlite
+**/*.sqlite-*
+**/*.db
+**/*.db-*
+src/web/nimbus-admin
