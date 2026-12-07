@@ -10,7 +10,7 @@ const addressKeys=['cep','street','number','complement','neighborhood','city','u
 function address(x,delivery=false){
  if(x===null)return;
  const k=delivery?['recipient','phone','street','number','complement','neighborhood','city','cep','state','country']:addressKeys;
- if(!keys(x,k)||k.some(y=>!text(x[y],180))||!(delivery?/^\d{5}-?\d{3}$/.test(x.cep):/^\d{8}$/.test(x.cep))||!x.street.trim()||!x.city.trim()||(!delivery&&!/^[A-Z]{2}$/.test(x.uf)))throw bad('endereço de origem inválido');
+ if(!keys(x,k)||k.some(y=>!text(x[y],180))||!(delivery?(/^\d{5}-?\d{3}$/.test(x.cep)||x.cep==='Não informado'):/^\d{8}$/.test(x.cep))||!x.street.trim()||!x.city.trim()||(!delivery&&!/^[A-Z]{2}$/.test(x.uf)))throw bad('endereço de origem inválido');
 }
 export function validateHistory(pkg){
  const emails=new Set(),ids=new Set();
