@@ -14,7 +14,7 @@
     "@nimbus-ds/components": "5.70.0",
     "@nimbus-ds/styles": "9.76.0",
     "@nimbus-ds/patterns": "1.42.0",
-    "@nimbus-ds/icons": "1.35.0",
+    "@nimbus-ds/icons": "1.28.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
