@@ -1,0 +1,72 @@
+name: Full Commerce - build do painel lojista e imagem
+# Roda no GitHub (que tem acesso ao npm), onde o ambiente de desenvolvimento nao tinha.
+# 1) gera e versiona o lockfile do painel Nimbus; 2) roda testes; 3) compila o Nimbus;
+# 4) monta a imagem Docker e publica no registro privado GHCR. Nao faz deploy, nao mexe em DNS.
+on:
+  push:
+    branches: ['claude/full-commerce-subida-lojista']
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: fc-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Integridade do inventario
+        run: node deploy/commerce-nimbus/verify-full.mjs
+      - name: Testes do backend
+        run: npm test
+      - name: Gerar lockfile do painel (se ausente)
+        run: |
+          if [ ! -s admin-nimbus/package-lock.json ]; then
+            npm --prefix admin-nimbus install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Instalar dependencias do painel
+        run: npm --prefix admin-nimbus ci --ignore-scripts --no-audit --no-fund
+      - name: Testes do painel
+        run: npm --prefix admin-nimbus test
+      - name: Compilar painel Nimbus
+        run: npm --prefix admin-nimbus run build
+      - name: Conferir artefatos compilados
+        run: node deploy/commerce-nimbus/verify-full.mjs --compiled
+      - name: Teste de homologacao Nimbus (exige bundle)
+        run: COMMERCE_REQUIRE_NIMBUS_BUILD=1 node --disable-warning=ExperimentalWarning --test test/nimbus-homologation.test.js
+      - name: Versionar lockfile
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add admin-nimbus/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore(admin-nimbus): adiciona package-lock.json gerado no CI'
+            git push
+          fi
+      - name: Guardar painel compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: nimbus-admin-compilado
+          path: |
+            src/web/nimbus-admin
+            admin-nimbus/package-lock.json
+      - name: Montar e publicar imagem privada
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-lojista"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          # contexto limpo: sem o bundle local (a imagem compila o seu proprio)
+          rm -rf src/web/nimbus-admin
+          docker build -f deploy/commerce-nimbus/Dockerfile -t "$image:$GITHUB_SHA" -t "$image:latest" .
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:latest"
+          docker image inspect "$image:latest" --format '{{join .RepoDigests "\n"}}' >> "$GITHUB_STEP_SUMMARY"

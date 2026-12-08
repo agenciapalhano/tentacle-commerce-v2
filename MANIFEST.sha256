@@ -247,7 +247,7 @@ c7dc87c34389a0f8e9a652d06332f16e5feb2689b5b7405fca463d10b520ccd4  ./src/schema7.
 e63e9039c8ae538ca955bcf686f070448a279bcbc213e4aaee07b3e0bf48b85a  ./src/schemas.js
 8352c3bb26c24db5e65ce6cc9f29e45187449cf87e343504144303c0bfe7e696  ./src/secops.js
 8c1812f77e9900c1061d37372aee16531e69ee97c18104a081e108d94688064c  ./src/sections.js
-b2a4513ce15a9c65e92a5fa6ed894cc897ab2f74c6e68648e2b665bec661195d  ./src/server.js
+f05a1bb610c4e2bfd52f206ad528378b7b05bcfd2190a8aed3b83ca1ed4a7ed7  ./src/server.js
 fba597e983ab81fff09301b411cb1d4cfdd62c9a65561f8ddff37981d9958406  ./src/simulated/assets/transfer.buggy.js.tpl
 8622052cbb283d1f27d6dd9724e98ee396d2389fe77937a30a82d5d7899f4500  ./src/simulated/assets/transfer.good.js.tpl
 315b1dcfd3822d801071c57733e9aa6e09bb32351d02fe1ee80d39e79cb62a60  ./src/simulated/assets/transfer.test.js.tpl

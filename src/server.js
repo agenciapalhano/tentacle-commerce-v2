@@ -206,7 +206,7 @@ export function createServer({ engine, background = true, allowedOrigins = [], h
         return fs.createReadStream(f).pipe(res);
       }
       // Nimbus R01: opt-in private preview only, no deployment or storefront change.
-      if (req.method === 'GET' && process.env.COMMERCE_NIMBUS_PREVIEW === '1' && process.env.TDC_ENV === 'sandbox') {
+      if (req.method === 'GET' && process.env.COMMERCE_NIMBUS_PREVIEW === '1' && process.env.TDC_ENV === 'sandbox' && fs.existsSync(path.join(WEB, 'nimbus-admin', 'index.html'))) { // sem o bundle compilado nao ha redirecionamento: o painel anterior (/loja) continua acessivel em vez de 404
         // A instancia privada Nimbus tem uma unica entrada administrativa.
         // Os arquivos legados permanecem no repositorio, sem exposicao nesta instancia.
         if (p === '/' || /^\/(?:loja|painel|tdc)(?:\/|$)/.test(p) || p === '/v2/painel.html' || p === '/loja.html' || p === '/index.html') {
