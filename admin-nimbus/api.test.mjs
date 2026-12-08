@@ -18,3 +18,5 @@ test('R19: MFA no proprio Nimbus, erro preserva token para revogar a sessao',asy
 
 // Regressao estrutural da entrega, nao substitui o teste no navegador.
 test('R19.2: composicao oficial Page/Menu, folha de estrutura e sem retorno ao legado',async()=>{const fs=await import('node:fs/promises');const src=await fs.readFile(new URL('./app.jsx',import.meta.url),'utf8');assert.match(src,/<Page.Header title=/);assert.match(src,/<Page.Body>/);assert.match(src,/<Menu.Footer /);assert.match(src,/<Sidebar open/);assert.match(src,/import '.\/table.css'/);assert.doesNotMatch(src,/href=["']\/(?:painel|loja)["']/);assert.doesNotMatch(src,/Nuvorafy|Live View/);});
+
+test('R20: instalação e prévia de tema sem publicação',async()=>{const calls=[];const a=createApi(async(p,o)=>{calls.push([p,o.method]);return {ok:true,json:async()=>({})}});for(const p of ['theme-engine/themes','theme-engine/themes/t-1/preview'])await a.write('POST',a.store('store-1',p),{});for(const p of ['theme-engine/themes/t-1/publish','theme-engine/themes/t-1/approve','theme-engine/rollback'])assert.throws(()=>a.write('POST',a.store('store-1',p),{}));assert.equal(calls.length,2);});
