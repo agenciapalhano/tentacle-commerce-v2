@@ -22,11 +22,11 @@
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "45b1c74467fc1bf4fdfedc91810cd90a410bc0b5"
+      "sha": "9a51beedd19c3b20684f101ac6c15188fdfd4954"
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "04f6245ba23e7d0ce4b2d1a8f281c84c478a1dfc"
+      "sha": "4dcdf75861d0cfffd02daaa308559762bb536533"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -38,7 +38,7 @@
     },
     {
       "path": "admin-nimbus/index.html",
-      "sha": "9eafe157973847d1c19a72bd900bb6f15afe95e8"
+      "sha": "9d44cb005816edcf9a98bdb64f66fc76cf779865"
     },
     {
       "path": "admin-nimbus/operational-details.jsx",
@@ -70,7 +70,7 @@
     },
     {
       "path": "admin-nimbus/table.css",
-      "sha": "75fb9bfb3d807bf609bb225df647f979a3977912"
+      "sha": "6662cf647e1552e00116c44b085dfe7367df3fcc"
     },
     {
       "path": "backlog/capabilities.json",
@@ -2217,5 +2217,5 @@
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
     }
   ],
-  "revisionNote": "R19.1: entrada exclusiva Nimbus em sandbox, MFA na interface, retirada dos links legados, build browser globalThis e testes de regressao. Motores e dados preservados; homologacao visual e funcional pendente."
+  "revisionNote": "R19.2: estrutura geral AppShell, Page, Menu, Sidebar oficiais, estilos responsivos, sem painel legado. Sem mudancas de dados ou vitrine; verificacao visual real pendente."
 }
