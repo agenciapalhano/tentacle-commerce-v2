@@ -610,7 +610,7 @@
     },
     {
       "path": "src/mod/all.js",
-      "sha": "700c79c431a6b60eb331ce96dd46894e5d7ffc4c"
+      "sha": "de8641177567b47f5baaa78ae08268f82d853a2f"
     },
     {
       "path": "src/mod/analytics.js",
@@ -2215,6 +2215,50 @@
     {
       "path": "test/zip-fixture.js",
       "sha": "8cb45c3d92c12fabd1de19b8f91adcadee1ab2fa"
+    },
+    {
+      "path": "src/mod/payship-adapters.js",
+      "sha": "1af70edbdaa662de56408378a6aeeaa2046a4533"
+    },
+    {
+      "path": "src/connectors/superfrete.js",
+      "sha": "22ad58cc641e93e04d8fdafd88ceae51859dad6b"
+    },
+    {
+      "path": "src/connectors/http.js",
+      "sha": "0e790df0c15f0952bc3dce0e05fa4fb49ce949d8"
+    },
+    {
+      "path": "src/connectors/efi.js",
+      "sha": "1f7acc6b4a6314cbb7abd7727124c466c827df08"
+    },
+    {
+      "path": "src/connectors/getnet.js",
+      "sha": "91e647a2c3d933585bf8906843e9ef547e6ef912"
+    },
+    {
+      "path": "src/connectors/registry.js",
+      "sha": "5e94db942365b28fb09a1d20e2b5121fe1a25719"
+    },
+    {
+      "path": "test/connectors-mtls.test.js",
+      "sha": "6f1d32e9d2d5c0c99de4904da9c01ed78049e97d"
+    },
+    {
+      "path": "test/connectors-superfrete.test.js",
+      "sha": "1cc84c8bacb93bbb5ef15084056115c0fed3d52d"
+    },
+    {
+      "path": "test/connectors-getnet.test.js",
+      "sha": "f50b546c62e02018baa10b982628fa7b5aad7ec4"
+    },
+    {
+      "path": "test/connectors-efi.test.js",
+      "sha": "3aa23a16a9a8bde62b04257e09dbdcf4dab38d15"
+    },
+    {
+      "path": "test/connectors-panel.test.js",
+      "sha": "9dde7210f25c450ea43e0abdfd68cf8cd0413812"
     }
   ],
   "revisionNote": "R19.2: estrutura geral AppShell, Page, Menu, Sidebar oficiais, estilos responsivos, sem painel legado. Sem mudancas de dados ou vitrine; verificacao visual real pendente."

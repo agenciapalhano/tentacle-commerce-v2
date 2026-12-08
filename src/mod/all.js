@@ -52,3 +52,4 @@ import './mkp.js';
 import './nuvemshop.js';
 
 import './catalog-editor-extra.js';
+import './payship-adapters.js';
