@@ -2237,8 +2237,12 @@
       "sha": "91e647a2c3d933585bf8906843e9ef547e6ef912"
     },
     {
+      "path": "src/connectors/infinitepay.js",
+      "sha": "da620f8c2d0de334f1baa472b470569836fcf0ca"
+    },
+    {
       "path": "src/connectors/registry.js",
-      "sha": "5e94db942365b28fb09a1d20e2b5121fe1a25719"
+      "sha": "57653ccda740d62a4150e028f1afc69c5df68973"
     },
     {
       "path": "test/connectors-mtls.test.js",
@@ -2257,8 +2261,12 @@
       "sha": "3aa23a16a9a8bde62b04257e09dbdcf4dab38d15"
     },
     {
+      "path": "test/connectors-infinitepay.test.js",
+      "sha": "4bd53e8505efe4b73bbd566341896718feb2b1d2"
+    },
+    {
       "path": "test/connectors-panel.test.js",
-      "sha": "9dde7210f25c450ea43e0abdfd68cf8cd0413812"
+      "sha": "31468b4b47281f1dea4607608ddcabeec79bc042"
     }
   ],
   "revisionNote": "R19.2: estrutura geral AppShell, Page, Menu, Sidebar oficiais, estilos responsivos, sem painel legado. Sem mudancas de dados ou vitrine; verificacao visual real pendente."

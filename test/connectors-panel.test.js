@@ -8,7 +8,7 @@ test('Conectores de pagamento/frete: bloqueados sem config/credencial/aprovaçã
   a.engine.fetchImpl=async(url,o)=>{calls.push({url,o});if(url.includes('/api/v0/user'))return Response.json({balance:42,limits:{shipments_available:5}});if(url.endsWith('/v1/authorize'))return Response.json({access_token:'AT',expires_in:3600});if(url.endsWith('/auth/oauth/v2/token'))return Response.json({access_token:'AT',expires_in:3600});return Response.json({message:'x'},{status:404});};
   a.engine.mtlsFactory=({pfx})=>{assert.ok(Buffer.isBuffer(pfx)&&pfx.length>0);return async(url,o)=>{calls.push({url,o,mtls:true});return Response.json({access_token:'ATPIX',expires_in:3600});};};
   const st=async()=>(await call('GET','payship/connectors')).json.items;
-  let items=await st();assert.deepEqual(items.map(i=>[i.id,i.state,i.homologated]),[['superfrete','needs_config',false],['efi','needs_config',false],['getnet','needs_config',false]]);
+  let items=await st();assert.deepEqual(items.map(i=>[i.id,i.state,i.homologated]),[['superfrete','needs_config',false],['efi','needs_config',false],['getnet','needs_config',false],['infinitepay','needs_config',false]]);
   // ping sem config/credencial: bloqueado e sem rede
   const p0=await call('POST','payship/connectors/superfrete/ping',{confirm:true});assert.equal(p0.json.results.superfrete.code,'EXTERNAL_BLOCKED');assert.equal(calls.length,0);
   assert.equal((await call('POST','payship/connectors/superfrete/ping',{})).status,403,'confirmação explícita');
@@ -19,7 +19,9 @@ test('Conectores de pagamento/frete: bloqueados sem config/credencial/aprovaçã
   assert.ok((await call('PUT','payship/connectors/superfrete/config',{environment:'sandbox',originCep:'87010-000',userAgent:UA})).status<300);
   assert.ok((await call('PUT','payship/connectors/efi/config',{environment:'sandbox',pixKey:'chave-pix-sintetica'})).status<300);
   assert.ok((await call('PUT','payship/connectors/getnet/config',{environment:'sandbox'})).status<300);
-  items=await st();assert.deepEqual(items.map(i=>i.state),['needs_credential','needs_credential','needs_credential']);
+  assert.equal((await call('PUT','payship/connectors/infinitepay/config',{environment:'production',handle:'x y'})).status,400);
+  assert.ok((await call('PUT','payship/connectors/infinitepay/config',{environment:'production',handle:'$sabedoria'})).status<300);
+  items=await st();assert.deepEqual(items.map(i=>i.state),['needs_credential','needs_credential','needs_credential','production_not_approved']);
   // credenciais pelo cofre (nunca por estas rotas)
   const TOK='sf_token_sintetico_123456',CS='efi_secret_sintetico_123456';
   const cred=(name,value)=>a.call('PUT','/api/credentials',{token:T,body:{name,value}});
