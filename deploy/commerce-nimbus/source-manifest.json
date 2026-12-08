@@ -18,15 +18,15 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "440374df3e3bff01de949e5d031d49dc970829a4"
+      "sha": "690a8879eccba4352e251fd72d414453136d90a4"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "67da49fb9a0fa5184f77bfa01f8426d078265971"
+      "sha": "27afe6e630f1f8b9015580c6dbbc5e8ed51714f9"
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "01454e78751c984dec6f1049a71d29664fa4602d"
+      "sha": "8a730849b0309d5c9605d37b6152c1003b3d8dae"
     },
     {
       "path": "admin-nimbus/build.mjs",
@@ -70,7 +70,7 @@
     },
     {
       "path": "admin-nimbus/table.css",
-      "sha": "6662cf647e1552e00116c44b085dfe7367df3fcc"
+      "sha": "46739bbff4d8dcf4b77905b11dc39c412c26ebec"
     },
     {
       "path": "backlog/capabilities.json",
