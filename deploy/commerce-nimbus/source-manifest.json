@@ -18,15 +18,15 @@
     },
     {
       "path": "admin-nimbus/api.mjs",
-      "sha": "690a8879eccba4352e251fd72d414453136d90a4"
+      "sha": "628372f6f81e2b312721667fbadcf1413ddb7942"
     },
     {
       "path": "admin-nimbus/api.test.mjs",
-      "sha": "27afe6e630f1f8b9015580c6dbbc5e8ed51714f9"
+      "sha": "1fcc797ee1c412b8e12931008410b8b2c42c08ef"
     },
     {
       "path": "admin-nimbus/app.jsx",
-      "sha": "5f58f076d5cb0dc06c6bb3d32b22299aca865b40"
+      "sha": "b0de5eb699eb6db1222b2a1164630f30f04bead5"
     },
     {
       "path": "admin-nimbus/build.mjs",
