@@ -23,7 +23,7 @@ RUN node deploy/commerce-nimbus/verify-full.mjs
 RUN test -s admin-nimbus/package-lock.json
 RUN git init -q && git add -A && git add -f .env.example && git -c user.name=Commerce-QA -c user.email=qa@local.invalid commit -qm 'snapshot sintético de build; não é histórico original'
 # Exclui 5 arquivos do centro de desenvolvimento que exigem unshare/ffmpeg/pdftotext (ausentes na imagem base); nao sao da loja.
-RUN --network=none sh -c "node --disable-warning=ExperimentalWarning --test $(ls test/*.test.js | grep -vE 'bloco2a|bloco4-journey|bloco4\.test|design\.test|workspace\.test' | tr '\\n' ' ')"
+RUN --network=none node --disable-warning=ExperimentalWarning --test $(ls test/*.test.js | grep -vE 'bloco2a|bloco4-journey|bloco4\.test|design\.test|workspace\.test')
 RUN cd admin-nimbus && npm ci --ignore-scripts --no-audit --no-fund
 RUN --network=none cd admin-nimbus && npm test && npm run build
 RUN node deploy/commerce-nimbus/verify-full.mjs --compiled
